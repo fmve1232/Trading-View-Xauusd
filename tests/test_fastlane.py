@@ -37,14 +37,14 @@ def _env(monkeypatch):
 
 
 def _node(payload: dict) -> dict:
-    r = subprocess.run([NODE, os.path.join(HERE, "fastlane_parity.mjs")], input=json.dumps(payload), capture_output=True,
+    r = subprocess.run([NODE, os.path.join(HERE, "fastlane_parity.mjs")], input=json.dumps(payload), capture_output=True, check=False,
                        text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-2000:]
     return json.loads(r.stdout)
 
 
 def test_node_suite():
-    r = subprocess.run([NODE, "--test", os.path.join(HERE, "fastlane.test.mjs")], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([NODE, "--test", os.path.join(HERE, "fastlane.test.mjs")], capture_output=True, text=True, timeout=120, check=False)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
 
 
@@ -151,3 +151,21 @@ def test_round2_and_trading_day_parity():
     assert got["rounds"] == [round(x, 2) for x in xs]
     want = sessions.calendar(bars)["trading_date"].dt.strftime("%Y-%m-%d").tolist()
     assert got["days"] == want
+
+
+def test_the_workflows_deploy_only_by_hand_and_never_to_the_production_topic():
+    """Plain-text checks (requirements.txt has no YAML library): fast-lane.yml runs only from workflow_dispatch, refuses
+    a FAST_NTFY_TOPIC equal to the production NTFY_TOPIC, and the export workflow never deploys."""
+    with open(os.path.join(HERE, "..", ".github", "workflows", "fast-lane.yml"), encoding="utf-8") as f:
+        wf = f.read()
+    on = wf.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert "workflow_dispatch:" in on and "push:" not in on and "schedule:" not in on and "pull_request" not in on
+    assert '[ "$S_FAST_NTFY_TOPIC" = "$PRODUCTION_TOPIC" ]' in wf and "ready=false" in wf
+    assert "PRODUCTION_TOPIC: ${{ secrets.NTFY_TOPIC }}" in wf
+    assert "--var FAST_ENABLED:false" in wf and "wrangler@4 delete --name xau-fast-lane" in wf
+    with open(os.path.join(HERE, "..", ".github", "workflows", "fast-lane-export.yml"), encoding="utf-8") as f:
+        ex = f.read()
+    assert "wrangler@" not in ex and "npx " not in ex                  # it archives; it never runs a deploy command
+    with open(os.path.join(HERE, "..", "fastlane", "wrangler.toml"), encoding="utf-8") as f:
+        toml = f.read()
+    assert 'name = "xau-fast-lane"' in toml and 'FAST_ENABLED = "true"' in toml and "NTFY_TOPIC" not in toml

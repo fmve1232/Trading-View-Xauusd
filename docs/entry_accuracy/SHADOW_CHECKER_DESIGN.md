@@ -1,5 +1,9 @@
 # Shadow entry checker: design, test plan, files, risks and rollback
 
+**Update, 29 Nov (operator: "be independent without using MT5 PC for notifications"):** the alert path is now the
+PC-free fast lane, `fastlane/README.md` (ENTRY-ACC-1 amendment A2). The MT5 EA described below is no longer needed for
+alerts. MT5-grade prices for acceptance come from MetaApi in the cloud (`quantum/mt5.py`), also without a PC.
+
 **Status:** DESIGN ONLY.
 - Nothing here is deployed, and nothing sends a phone alert or places a trade.
 - Deployment needs the operator's explicit approval (mandate 29 Nov, section 2).

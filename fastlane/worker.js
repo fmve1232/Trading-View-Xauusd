@@ -114,12 +114,14 @@ export class Lane {
     const since = Math.min(...pend.map((s) => Math.max(s.t_close, c1.t - BAR)));
     const n = Math.min(16, Math.ceil((boundary - since) / BAR) + 2);
     let bars = null;
-    for (let k = 0; k < 4; k++) {          // the closed bar is final once the vendor has started the next one
+    // The closed bar is final once the vendor has started the next one; at most 2 reads a close, so the fast lane adds
+    // at most 192 Twelve Data credits a day to the pipeline's 384 (free plan: 800).
+    for (let k = 0; k < 2; k++) {
       bars = await this.bars(n);
       const has = (t) => Boolean(bars && bars.some((b) => b.t === t));
-      if (has(boundary - BAR) && (has(boundary) || k === 3)) break;
+      if (has(boundary - BAR) && (has(boundary) || k === 1)) break;
       bars = null;
-      if (k < 3) await this.sleep(8000);
+      if (k === 0) await this.sleep(12000);
     }
     const tFetch = Math.floor(Date.now() / 1000);
     if (!bars) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
