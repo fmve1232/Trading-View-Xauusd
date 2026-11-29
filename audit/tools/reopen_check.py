@@ -362,7 +362,9 @@ def write_doc(evidence: list[tuple[str, str]], doc: str, check: bool = False) ->
     return 0
 
 
-DOC_EVIDENCE = [("docs/final_audit/evidence/reopen_dryrun_2026-11-22.json",
+DOC_EVIDENCE = [("docs/final_audit/evidence/reopen_check_2026-11-29.json",
+                 "PRODUCTION: 29 Nov 2026 reopening (records written by production runs 4261-4263, checked 23:41 UTC)"),
+                ("docs/final_audit/evidence/reopen_dryrun_2026-11-22.json",
                  "DRY RUN: 22 Nov 2026 reopening (records from the 27 Nov evidence run, not production)")]
 
 
