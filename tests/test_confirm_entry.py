@@ -614,5 +614,11 @@ def test_the_snapshot_publishes_the_plan_config_and_cap_that_reproduce_the_plan(
         assert C1.plan_at(entry, d, snap["plan_cfg"]) == C1.plan_at(entry, d, pl)
     assert C1.plan_at(3849.42, -1, snap["plan_cfg"])["risk_usd"] == pytest.approx(642.62)     # the hand value above
     assert C1.snapshot({}, T0)["plan_cfg"] is None
+    ch = _chart(3)
+    ch["pdh"], ch["pdl"], ch["pwh"], ch["pwl"] = [None, 1.0, 4012.5], [None, 1.0, 3990.25], [None, 1.0, float("nan")], [1, 2, 3]
+    lb = json.loads(json.dumps(C1.snapshot({}, T0, 1.5, pl, {"chart": ch})))
+    assert lb["last_bar"] == {"t": T0 + 1800, "pdh": 4012.5, "pdl": 3990.25, "pwh": None, "pwl": 3.0}
+    assert lb["mt5_offset"] == 1.5 and lb["rr_min"] == 1.0
+    assert C1.snapshot({}, T0, 0.0, pl, {"chart": {"t": []}})["last_bar"] is None
     monkeypatch.setenv("CONFIRM_CAP_USD", "20")
     assert C1.snapshot({}, T0, 0.0, pl)["cap_usd"] == 20.0
