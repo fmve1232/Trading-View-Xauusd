@@ -11,7 +11,12 @@ Source: the delivery log on `forward-ledger` (`notifications/`, since 15 Nov), r
 | Send failed | 4 |
 | Retry failed | 2 |
 
-- **Lost:** 2 alerts on 27 Nov 09:18 UTC (HTTP 429 rate limit; GA-07). They were disclosed in the next message but not re-sent.
+- **Lost:** 3 alerts to HTTP 429 (rate limit; GA-07), all monitoring alerts and none a C1 entry:
+  - 22 Nov 23:52 UTC, M15 CONFIRMED;
+  - 27 Nov 09:19 UTC, +$10 REACHED;
+  - 27 Nov 09:19 UTC, M15 BREAKOUT.
+  - *Correction, 29 Nov:* the first version said 2.
+- **Message order:** setup #2's ENTRY line (18 Nov) was sent second, after setup #1's TP1 line, so the phone preview could hide it. This was fixed in production on 18 Nov; the entry line now leads.
 - **Phone receipt:** NOT MEASURED. ntfy returns no receipt, so "accepted" is the most the server can prove. No alert is called delivered.
 
 ## Delay: signal close → server acceptance

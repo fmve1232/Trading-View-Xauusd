@@ -48,3 +48,21 @@ Screenshots support the comparison but cannot replace broker prices. For ENTRY-A
 1. **MT5 history export:** a desktop MT5 export of XAUUSD M1 bars (bid) and your trade history for each week. The repository already reads this format (`quantum/mt5.py`, Phase D importer); the files stay on your computer, not in GitHub.
 2. **A live bid/ask feed:** a small MT5 script on a desktop terminal that writes bid/ask every second to a file or to the existing relay. This gives the price at the moment each alert arrives.
 3. **Screenshot per alert:** at minimum, an MT5 screenshot with the time visible each time you act on an alert.
+
+## TradingView vs MT5 vs our feed (operator's TradingView screenshot, 29 Nov)
+
+The screenshot shows TradingView, symbol OANDA:XAUUSD, 15m, Friday 27 Nov, at 23:20 PKT. It carries an "Indicative data" badge.
+
+| Source | Last price at Friday's close | Day high |
+|---|---|---|
+| TradingView (OANDA) | 3652.33 | 3685.39 (CDH line) |
+| Twelve Data (our feed, mid) | 3654.40 (last active bar) | 3684.87 |
+| MT5 bid (your broker) | 3654.27 | — |
+| MT5 ask (your broker) | about 3654.84 | — |
+
+**What this means:**
+- TradingView's OANDA price closed about **$1.94 below your MT5 bid** and about **$2.51 below your MT5 ask**.
+- The Pine display's LONG PLAN entry (3652.33) is an OANDA price. Bought on MT5 at the ask, it would cost about $2.5 more.
+- **Prices read from TradingView must be shifted to MT5 before trading. Do not enter TradingView levels directly on MT5.**
+- This is a single comparison, at the close. The offset can change during the session and needs MT5-grade data to measure.
+- The Pine line (v101) is display only. Its "NO EDGE SHOWN" agrees with the forward record.

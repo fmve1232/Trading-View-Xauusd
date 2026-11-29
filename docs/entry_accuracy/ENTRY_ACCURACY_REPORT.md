@@ -24,7 +24,7 @@ acceptance. The sample is far below the registered 100.
 |---|---|---|---|---|---|---|
 | #1 | SELL | 3849.42 | 3848.12 | +1.30 | yes | 6.5 min |
 | #2 | SELL | 3831.37 | 3824.59 | +6.78 | **no** (moved before the alert) | 6.2 min |
-| #5 | SELL | 3531.44 | 3547.00 | −15.56 | **no** (the entry was the stale reopen quote, GA-29) | 6.9 min |
+| #5 | SELL | 3531.44 | 3547.00 | −15.56 | **no** (a genuine reversal during the delay) | 6.9 min |
 | #6 | SELL | 3541.53 | 3545.74 | −4.21 | **no** | 7.8 min |
 
 - **Both sides:** 1 of 4 (25%).
@@ -48,7 +48,9 @@ acceptance. The sample is far below the registered 100.
 3. **The entry is a bar close on Twelve Data mid, not an MT5 executable price.**
    - Your MT5 bid closed a median $0.32–0.63 below our mid on 27 Nov.
    - The spread was about $0.60 (`MT5_PRICE_RECONCILIATION.md`).
-4. **Bad first quote after the weekend.** Setup #5's entry was the carried-over Sunday quote (GA-29): an entry error of $15.56.
+4. **A fast reversal during the delay.** Setup #5 (Thursday 20 Nov, mid-session) fell to 3526.83, then rose to 3561.18 within minutes.
+   - *Correction, 29 Nov:* the first version of this report blamed the stale weekend quote (GA-29). Checked against the bars, that was wrong.
+   - All three failures share one cause: price moved more than $3.90 during the 6–8 minute delay (`SHADOW_CHECKER_DESIGN.md`, section 1).
 5. **Too few signals to validate.** 4 confirmed setups in 11 days: about 275 days to reach the registered 100 at this rate.
 
 ## Responsible code
@@ -58,5 +60,4 @@ acceptance. The sample is far below the registered 100.
 | Schedule and delay | `.github/workflows/quantum-site.yml` (cron); `quantum/pipeline.py` `main` → `notify.run` |
 | Entry = confirming close | `quantum/confirm_entry.py` `advance` (CONFIRMED / ENTRY_ELIGIBLE at the 15m close) |
 | Price at alert | `quantum/notify.py` `price_now` (Twelve Data 5m forming bar) |
-| Reopen quote | `quantum/data/sources.py` `repair_reopen` (an engine source: frozen) |
 | Tolerance | `alerts.plans.late_frac` = 0.30 (`PLAN_LATE_FRAC`) |
