@@ -1,52 +1,52 @@
 {
- "id": "ENTRY-ACC-1",
- "title": "Entry-price accuracy of the phone entry alerts (operator's final mandate, 2026-11-29)",
- "registered_utc": "2026-11-29",
- "status": "REGISTERED before any forward observation of a changed alert path; the 7 C1 setups of 17-27 Nov are the baseline, not the test",
- "question": "When an ENTRY alert reaches the operator, is the price he can execute on MT5 within the registered tolerance of the alert's entry price?",
- "eligible_signal": "every C1 setup that reaches CONFIRMED / ENTRY ELIGIBLE (quantum/confirm_entry.py), whatever happened to its alert. A lost, failed, rate-limited, unsent or expired alert counts as a FAILURE in the denominator; nothing is excluded for market conditions",
- "metric": {
-  "deviation": "d = executable price at the action time - alert entry price (signed); |d| is tested",
-  "executable_price": "MT5 ask for a BUY, MT5 bid for a SELL, at the action time",
-  "action_time": "the operator's phone receipt time when it is recorded; otherwise the server acceptance time of the alert (then labelled SERVER-TIME, not RECEIPT)",
-  "tolerance": "0.30 x stop distance, both sides. 0.30 is the existing production LATE rule (alerts.plans.late_frac, declared 2026-11-03), not a new threshold. Both sides, because the stop and the targets are anchored to the entry: a SELL whose market is already $4 above the entry has a stop $4 nearer than planned",
-  "also_reported": "the one-sided LATE rule exactly as production applies it; |d| at p50 / p90 / p95; alert latency (signal close -> server acceptance -> receipt); missed, expired and invalid counts"
- },
- "accuracy": "eligible signals with |d| <= tolerance / all eligible signals",
- "evidence_grades": {
-  "MT5": "the executable price is the operator's MT5 bid/ask (statement, tick export, screenshot with time, or broker feed). Only this grade counts for acceptance",
-  "PROXY": "Twelve Data mid at the action time plus the broker offset measured by reconciliation. Reported for diagnosis, never counted for acceptance"
- },
- "sample": "initial assessment at 100 independent eligible signals (one per setup); Wilson 95% interval always reported; continued out-of-sample after that",
- "acceptance": "point estimate >= 90% on MT5-grade evidence, with n >= 100 and the interval reported. 80% is reported as 80%",
- "forbidden": [
-  "changing the tolerance after seeing results",
-  "dropping failed or lost alerts from the denominator",
-  "selecting market conditions or sessions after the fact",
-  "counting PROXY observations toward acceptance"
- ],
- "amendments": [
-  {
-   "id": "A1",
-   "registered_utc": "2026-11-29",
-   "by": "operator mandate of 29 Nov (section 3 and 8); written before any changed alert path has run",
-   "acceptance": "the LOWER bound of the Wilson 95% interval must be >= 90% (replaces 'point estimate >= 90%'); n >= 100 independent eligible signals",
-   "bands_reported": "share within $1.00, within $2.00, within $3.90; outside tolerance; MISSED / EXPIRED / LATE / INVALID counts. The $3.90 tolerance is unchanged",
-   "stage_prices": "MT5 bid and ask at signal generation, at phone receipt, at the operator's action, and the fill; each deviation reported separately; acceptance uses the price at phone receipt (or at action when receipt is not recorded)",
-   "independence": "one observation per C1 setup; setups of the same side within 4 h and $15 of an open setup are one cluster (the production one-idea rule); if clusters < setups, the cluster bootstrap 95% lower bound is used when it is lower than Wilson",
-   "limit_entries": "a limit-entry method's unfilled alert is MISSED and counts as outside tolerance; fill rate reported",
-   "grades": "unchanged: only MT5-grade prices count; vendor prices are PROXY and screenshots are supporting evidence"
+  "id": "ENTRY-ACC-1",
+  "title": "Entry-price accuracy of the phone entry alerts (operator's final mandate, 2026-11-29)",
+  "registered_utc": "2026-11-29",
+  "status": "REGISTERED before any forward observation of a changed alert path; the 7 C1 setups of 17-27 Nov are the baseline, not the test",
+  "question": "When an ENTRY alert reaches the operator, is the price he can execute on MT5 within the registered tolerance of the alert's entry price?",
+  "eligible_signal": "every C1 setup that reaches CONFIRMED / ENTRY ELIGIBLE (quantum/confirm_entry.py), whatever happened to its alert. A lost, failed, rate-limited, unsent or expired alert counts as a FAILURE in the denominator; nothing is excluded for market conditions",
+  "metric": {
+    "deviation": "d = executable price at the action time - alert entry price (signed); |d| is tested",
+    "executable_price": "MT5 ask for a BUY, MT5 bid for a SELL, at the action time",
+    "action_time": "the operator's phone receipt time when it is recorded; otherwise the server acceptance time of the alert (then labelled SERVER-TIME, not RECEIPT)",
+    "tolerance": "0.30 x stop distance, both sides. 0.30 is the existing production LATE rule (alerts.plans.late_frac, declared 2026-11-03), not a new threshold. Both sides, because the stop and the targets are anchored to the entry: a SELL whose market is already $4 above the entry has a stop $4 nearer than planned",
+    "also_reported": "the one-sided LATE rule exactly as production applies it; |d| at p50 / p90 / p95; alert latency (signal close -> server acceptance -> receipt); missed, expired and invalid counts"
   },
-  {
-   "id": "A2",
-   "registered_utc": "2026-11-29",
-   "by": "operator, 29 Nov 2026: 'I need you to be independent without using MT5 PC for notifications, so get the best solution for all these issues we have leftover'; written before any fast-lane code",
-   "fast_lane": "a Cloudflare Worker (xau-fast-lane, separate from the relay, the scheduler and the pipeline) applies the C1 PRICE rule of quantum/confirm_entry.py to each 15m bar within seconds of its close, on Twelve Data XAU/USD (the engine's own source, so P0 and the confirming close come from one series), for the setups the pipeline has already opened and published in data/index.json. It needs no PC. It does not compute engine signals or structure",
-   "what_it_cannot_see": "an opposite 15m BOS / MSS / CHoCH or an opposite engine signal on the confirming bar (engine logic, frozen). The engine's own C1 result follows about 6 minutes later; when it disagrees with a fast ENTRY READY, the fast lane sends one CANCEL at once. Rows where the engine disagrees are reported, never dropped",
-   "scoring": "the fast lane's ENTRY READY alerts are scored under this registration exactly as the production path: same eligibility (every setup the fast lane called READY; lost or unsent = failure), same deviation, same $3.90 two-sided tolerance, A1 bands and clusters. Its executable price at send is the Twelve Data price (PROXY) unless a broker bid / ask from MetaApi (quantum/mt5.py, cloud, no PC) is available at that second (MT5-grade). The production path is scored alongside on the same setups (paired)",
-   "stamps": "every fast record carries t_bar_close, t_fetch (bar received), t_decide, t_send, t_server_ack (ntfy HTTP 2xx), t_phone_ack (the alert's Received button, when tapped) and the Twelve Data bar close vs the engine's later close of the same bar",
-   "go_live": "the fast lane sends to its own ntfy topic until the operator approves it for the production topic. Recommended conditions for that approval, reported, not tuned: on every setup it saw, its CONFIRMED / INVALIDATED / no-event result on the price rule equals the engine's except where the two Twelve Data reads of the same bar differ; no duplicate send; no send while gold is shut; every engine disagreement followed by a CANCEL",
-   "unchanged": "the tolerance, the eligibility rule, A1, the production alert path, the engine, config.py and the freeze key"
-  }
- ]
+  "accuracy": "eligible signals with |d| <= tolerance / all eligible signals",
+  "evidence_grades": {
+    "MT5": "the executable price is the operator's MT5 bid/ask (statement, tick export, screenshot with time, or broker feed). Only this grade counts for acceptance",
+    "PROXY": "Twelve Data mid at the action time plus the broker offset measured by reconciliation. Reported for diagnosis, never counted for acceptance"
+  },
+  "sample": "initial assessment at 100 independent eligible signals (one per setup); Wilson 95% interval always reported; continued out-of-sample after that",
+  "acceptance": "point estimate >= 90% on MT5-grade evidence, with n >= 100 and the interval reported. 80% is reported as 80%",
+  "forbidden": [
+    "changing the tolerance after seeing results",
+    "dropping failed or lost alerts from the denominator",
+    "selecting market conditions or sessions after the fact",
+    "counting PROXY observations toward acceptance"
+  ],
+  "amendments": [
+    {
+      "id": "A1",
+      "registered_utc": "2026-11-29",
+      "by": "operator mandate of 29 Nov (section 3 and 8); written before any changed alert path has run",
+      "acceptance": "the LOWER bound of the Wilson 95% interval must be >= 90% (replaces 'point estimate >= 90%'); n >= 100 independent eligible signals",
+      "bands_reported": "share within $1.00, within $2.00, within $3.90; outside tolerance; MISSED / EXPIRED / LATE / INVALID counts. The $3.90 tolerance is unchanged",
+      "stage_prices": "MT5 bid and ask at signal generation, at phone receipt, at the operator's action, and the fill; each deviation reported separately; acceptance uses the price at phone receipt (or at action when receipt is not recorded)",
+      "independence": "one observation per C1 setup; setups of the same side within 4 h and $15 of an open setup are one cluster (the production one-idea rule); if clusters < setups, the cluster bootstrap 95% lower bound is used when it is lower than Wilson",
+      "limit_entries": "a limit-entry method's unfilled alert is MISSED and counts as outside tolerance; fill rate reported",
+      "grades": "unchanged: only MT5-grade prices count; vendor prices are PROXY and screenshots are supporting evidence"
+    },
+    {
+      "id": "A2",
+      "registered_utc": "2026-11-29",
+      "by": "operator, 29 Nov 2026: 'I need you to be independent without using MT5 PC for notifications, so get the best solution for all these issues we have leftover'; written before any fast-lane code",
+      "fast_lane": "a Cloudflare Worker (xau-fast-lane, separate from the relay, the scheduler and the pipeline) applies the C1 PRICE rule of quantum/confirm_entry.py to each 15m bar within seconds of its close, on Twelve Data XAU/USD (the engine's own source, so P0 and the confirming close come from one series), for the setups the pipeline has already opened and published in data/index.json. It needs no PC. It does not compute engine signals or structure",
+      "what_it_cannot_see": "an opposite 15m BOS / MSS / CHoCH or an opposite engine signal on the confirming bar (engine logic, frozen). The engine's own C1 result follows about 6 minutes later; when it disagrees with a fast ENTRY READY, the fast lane sends one CANCEL at once. Rows where the engine disagrees are reported, never dropped",
+      "scoring": "the fast lane's ENTRY READY alerts are scored under this registration exactly as the production path: same eligibility (every setup the fast lane called READY; lost or unsent = failure), same deviation, same $3.90 two-sided tolerance, A1 bands and clusters. Its executable price at send is the Twelve Data price (PROXY) unless a broker bid / ask from MetaApi (quantum/mt5.py, cloud, no PC) is available at that second (MT5-grade). The production path is scored alongside on the same setups (paired)",
+      "stamps": "every fast record carries t_bar_close, t_fetch (bar received), t_decide, t_send, t_server_ack (ntfy HTTP 2xx), t_phone_ack (the alert's Received button, when tapped) and the Twelve Data bar close vs the engine's later close of the same bar",
+      "go_live": "the fast lane sends to its own ntfy topic until the operator approves it for the production topic. Recommended conditions for that approval, reported, not tuned: on every setup it saw, its CONFIRMED / INVALIDATED / no-event result on the price rule equals the engine's except where the two Twelve Data reads of the same bar differ; no duplicate send; no send while gold is shut; every engine disagreement followed by a CANCEL",
+      "unchanged": "the tolerance, the eligibility rule, A1, the production alert path, the engine, config.py and the freeze key"
+    }
+  ]
 }
