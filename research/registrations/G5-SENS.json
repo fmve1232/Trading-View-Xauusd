@@ -56,5 +56,21 @@
  "feasibility_first": "Before the grid, the frozen cell is run once per arm and timeframe and its trade counts and run time are reported as they are. If a frozen cell has fewer than 20 closed trades, that arm / timeframe's cells are still run and reported, flagged INSUFFICIENT; nothing is re-designed to raise the count.",
  "not_done_by_design": ["no combination of parameters", "no search beyond the listed values", "no validation, holdout, recent or forward data", "no change to config.py or any arm module", "no new strategy"],
  "trials_log": "research/trials.jsonl, append-only, one line per cell: registration id, partition, arm, timeframe, parameter, value, data hash, metrics",
- "outputs": "research/G5_SENS_RESULTS.md and research/G5_SENS_RESULTS.json, generated from the run, every number from the run file"
+ "outputs": "research/G5_SENS_RESULTS.md and research/G5_SENS_RESULTS.json, generated from the run, every number from the run file",
+ "amendments": [
+  {
+   "id": "A1",
+   "utc": "2026-11-28",
+   "status": "written and committed before any G5-SENS code or run; adds measurements only, changes no cell, no value list and no decision rule",
+   "authority": "Operator mandate 2026-11-28, Part 3: \"Measure net expectancy, win/loss distribution, drawdown and target-hit probabilities. Examine stability across timeframes and market regimes. ... Report sensitivity to transaction costs. Record every tested configuration. Preserve failed experiments. Report sample sizes and confidence intervals. Apply appropriate multiple-testing corrections. Do not select the best-performing parameter combination and present it as validated.\"",
+   "added_metrics_per_cell": {
+    "target_hit": "+$10 / +$15 / +$20 before the ORIGINAL stop, distances scaled by P0 / 4000 (the B19 / B30 convention, so $10 is the same relative move in 2020 as at $4,000), from the fill on the development 5-minute bars (research-data TD_XAU_USD_5min, which starts 2020-03-16 01:10 UTC: earlier fills are excluded and counted), a bar touching both counts as the stop, horizon 7 days, Wilson 95% intervals",
+    "win_loss_distribution": "net R quartiles, share of trades at or below -1 R, average win and average loss in R",
+    "by_regime_and_session": "n and mean net R per engine regime label and per session label at entry (the trade record's own fields)"
+   },
+   "multiple_testing": "Each cell's one-sided t-test of mean net R > 0 on its trades; Holm and Benjamini-Hochberg adjusted across all cells of the study. Reported so that no single cell can be read as an edge; nothing is selected by it.",
+   "supplementary_not_a_cell": "Cost sensitivity at FIXED signals: the frozen cell's trades re-priced with each trade's modelled cost multiplied by 0.5 / 1.5 / 2.0. Disclosed reason: features.compute floors the session spread (max(0.18 / 0.22 / 0.30 / 0.50, spread_cost)), so the registered config multiplier does not scale costs proportionally; the registered cells are still run exactly as declared.",
+   "disclosed": "30m on this partition is resampled from 15m (sources.resample_ohlc, as b19.engine_runs does); production fetches 30-minute bars from the vendor."
+  }
+ ]
 }
