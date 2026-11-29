@@ -1,0 +1,21 @@
+# XAU/USD fast lane (ENTRY-ACC-1 amendment A2). Deployed only by hand: .github/workflows/fast-lane.yml (workflow_dispatch).
+# Separate from xau-stream (relay/) and xau-scheduler (scheduler/): its own name, its own Durable Object, its own topic.
+name = "xau-fast-lane"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+SITE_URL = "https://fmve1232.github.io/Trading-View-Xauusd/"   # read-only: data/index.json -> alerts.c1
+TD_SYMBOL = "XAU/USD"                                            # the engine's source (quantum/data/market.py)
+FAST_ENABLED = "true"                                            # the kill switch: "false" stops every tick at once
+
+[triggers]
+crons = ["* * * * *"]   # every minute; it acts at each 15m close and while an alert waits for the engine's result
+
+[[durable_objects.bindings]]
+name = "LANE"
+class_name = "Lane"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Lane"]   # SQLite-backed class: available on the Workers free plan
