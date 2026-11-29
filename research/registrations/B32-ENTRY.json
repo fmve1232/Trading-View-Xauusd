@@ -1,0 +1,79 @@
+{
+ "id": "B32-ENTRY",
+ "title": "90% research framework: every entry condition the operator named, tested alone and in combination, for +$10 / +$15 / +$20 before the stop, against matched random entries, after costs",
+ "status": "Written and committed before any B32 code or run (operator mandate 29 Nov 2026, 'QUANTUM XAUUSD - PR #155 validation & next execution mandate', section 2). Research only: nothing here changes the engine, config.py, alerts, Pine files or forward records, and nothing is imported by production.",
+ "approval": "Operator mandate 2026-11-29: test each condition independently and in combination; report totals, TP-first %, SL-first %, timeout %, confidence intervals, significance, out-of-sample results, regimes, net expectancy after costs, maximum drawdown and a matched random baseline with identical windows, stops, targets and costs. Validation and holdout stay sealed until the operator approves them for this registration.",
+ "created_utc": "2026-11-29",
+ "partitions": {
+  "used": "development only: quantum/research/harness.py DEV, 2020-01-24 02:00 to 2023-01-24 02:00 UTC",
+  "sealed": "validation (2023-01-24 to 2024-07-01) and holdout (2024-07-01 to 2026-01-01) are opened only with the operator's explicit approval recorded in this file ('approved_by_operator': true and the partition listed), once, after the candidates are frozen on development",
+  "walk_forward": "inside development: purged walk-forward with an embargo of one day between folds (harness purged CV), so a fold never scores on bars its own conditions saw"
+ },
+ "data": {
+  "price": "XAU/USD spot 5-minute bars from the research store (the series every earlier B-study used); 15m, 30m, 1h, 4h and 1d are built from it on New York 17:00 sessions with completed bars only",
+  "execution": "Dukascopy XAU/USD bid / ask where available (xcheck-dukascopy) to model spread; otherwise the cost of record below. No vendor series is substituted for another without a label",
+  "cross_asset": "DXY, US10Y, EUR/USD and XAG/USD at the finest resolution the store holds for the whole development window. A series not held intraday for the whole window is tested at daily resolution, labelled DAILY, or recorded NOT TESTED; it is never filled from another series",
+  "no_lookahead": "every condition is computed from bars that closed at or before the signal bar's close; daily and higher-timeframe values use the last COMPLETED bar only; a test asserts this for every condition"
+ },
+ "base_events": {
+  "grid": "every completed bar close on the signal timeframes 5m, 15m, 30m and 1h, both sides (BUY and SELL), inside the development window, excluding the daily 17:00-18:00 New York break and the weekend",
+  "entry": "the signal bar's close, then delayed by the latency scenario (0, 1, 5 and 7 minutes; 7 = the measured production delay) on 1-minute or 5-minute bars, at the executable side (ask for BUY, bid for SELL) when bid / ask is held, else mid plus half the modelled spread",
+  "independence": "one trade at a time per timeframe and side: a new entry is skipped while a same-side trade on that timeframe is open; and the production one-idea rule (same side, within 4 h and $15 of an open trade) forms clusters; intervals resample whole New York trading days"
+ },
+ "conditions": {
+  "C01_sweep_rejection": "a wick beyond a liquidity level (previous day high / low, previous week high / low, Asia / London / New York session high / low, equal highs / lows) with the bar closing back inside; side = against the sweep",
+  "C02_breakout_retest": "a close beyond one of the C01 levels, then within 8 bars a touch of the level that closes on the breakout side; side = the breakout's",
+  "C03_BOS": "break of structure in the side's direction on the signal timeframe, as the engine publishes it (quantum structure markers, imported read-only, no parameter changed)",
+  "C04_CHoCH": "change of character into the side's direction, engine definition",
+  "C05_MSS": "market structure shift into the side's direction, engine definition",
+  "C06_MTF_alignment": "for each of 5m, 15m, 30m, 1h, 4h and 1d: close above (BUY) / below (SELL) its EMA 200 and EMA 20 above / below EMA 100; tested per timeframe and as the count k of 6 aligned (k >= 4, 5, 6)",
+  "C07_EMA_stack": "EMA 20 > 100 > 200 (BUY) or the reverse (SELL) on the signal timeframe",
+  "C08_VWAP": "close on the side of the session VWAP (anchored at the New York 17:00 open)",
+  "C09_volatility": "ATR(14) of the signal timeframe in its development tercile (low / mid / high), terciles fixed from the first development year only",
+  "C10_momentum": "RSI(14) above 50 (BUY) / below 50 (SELL), and the 3-bar return in the side's direction",
+  "C11_session": "Asia (18:00-02:00 New York), London (02:00-08:00), New York (08:00-17:00), London-New York overlap (08:00-11:00)",
+  "C12_DXY": "DXY 20-bar return opposite to the side (falling dollar for a gold BUY)",
+  "C13_US10Y": "US 10-year yield 20-bar change opposite to the side",
+  "C14_EURUSD": "EUR/USD 20-bar return in the side's direction",
+  "C15_XAGUSD": "XAG/USD 20-bar return in the side's direction"
+ },
+ "family": {
+  "singles": "each of C01-C15 alone (C06 per timeframe and per k; C09 and C11 per level): every cell on 4 timeframes x 3 targets",
+  "pairs": "every pair of the 15 conditions (105) on each timeframe and target",
+  "forward_combination": "a greedy forward selection (add the condition that most raises the +$10 rate's lower bound, stop when the cell falls below 100 clusters) built inside each walk-forward training fold and scored on its test fold; the combination is frozen on development before any validation request",
+  "multiple_testing": "Holm (family-wise) and Benjamini-Hochberg (false discovery) across every cell of the family, reported side by side; the count of cells tested is reported with every result"
+ },
+ "outcome": {
+  "stop": "$13 (the production C1 plan stop) primary; $10 reported alongside",
+  "targets": "+$10, +$15, +$20 before the stop",
+  "race": "from the entry on 5-minute bars (1-minute where held); a bar touching both the target and the stop counts as the stop; a bar opening beyond a level fills there",
+  "timeout": "undecided after 24 hours = TIMEOUT, reported as its own share and never counted as a win",
+  "costs": "cost of record: $0.50 spread + $0.40 slippage + $0.07 commission per ounce; sensitivity at $0.80 spread"
+ },
+ "metrics": [
+  "totals: events, trades, clusters",
+  "TP-first %, SL-first %, TIMEOUT %, each with a Wilson 95% interval",
+  "matched random: 50 random entries per trade on the same timeframe grid, New York clock time +-60 minutes on another day, same side, stop, target, costs and latency; the difference per trade with a whole-day bootstrap 95% interval and a one-sided p",
+  "net expectancy in R after costs with a whole-day bootstrap 95% interval",
+  "maximum drawdown in R, one trade at a time, in exit order",
+  "MFE / MAE median and p75; minutes to each target",
+  "regimes: daily regime (long / short / flat, report.daily_regime), volatility tercile, session, year",
+  "entry accuracy under each latency scenario: share within $1 / $2 / $3.90 of the signal price at the executable side (ENTRY-ACC-1 A1 bands)"
+ ],
+ "acceptance": {
+  "candidate_on_development": "ALL of: the +$10 TP-first Wilson lower bound >= 90% at the 7-minute latency; the matched-random difference's whole-day interval above zero with BH q < 0.05 across the family; net expectancy after costs with its interval above zero; at least 100 independent clusters",
+  "validation": "a development candidate is frozen (conditions, timeframe, side, stop, target) and tested ONCE on validation, only after the operator approves it here; it must meet the same rule there",
+  "otherwise": "NO CANDIDATE. The cells, their statistics and this registration are kept; nothing is promoted to alerts. Tuning a condition after seeing development results is a new registration, never an edit of this one"
+ },
+ "prior_evidence_disclosed_before_running": "research/trials.jsonl (1,714 records at registration): 428 trials record a Wilson interval for a target of $10 or more with n >= 30. The highest TP-first rate among them is 72.4% (15m, +$10 before a $22 stop), below its random baseline; no lower bound reaches 90%. The engine's forward record (836 trades) is 53.9% at +$10 vs 55.8% for matched random (final audit 2026-11-28 section 11). These results set the expectation; they do not change any rule above.",
+ "forbidden": [
+  "widening the $3.90 entry tolerance or any stop / target to raise a rate",
+  "opening validation or holdout without the operator's approval recorded here",
+  "artificial signals to raise the frequency",
+  "importing research code from production"
+ ],
+ "deliverables": [
+  "research/b32_entry/ (code, written after this file is committed) and tests: no-lookahead per condition, hand-worked race, matched-random equality with the forward study's method, mutation",
+  "research/b32_entry/RESULTS.md generated from the evidence JSON; trials appended to research/trials.jsonl"
+ ]
+}
