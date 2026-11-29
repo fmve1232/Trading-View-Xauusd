@@ -1,0 +1,212 @@
+{
+ "tool": "audit/tools/entry_accuracy.py",
+ "registration": "ENTRY-ACC-1",
+ "grade": "PROXY (Twelve Data mid at alert time)",
+ "c1_eligible": 4,
+ "c1_rows": [
+  {
+   "id": 1,
+   "dir": "SELL",
+   "entry": 3849.42,
+   "stop": 13.0,
+   "tolerance": 3.9,
+   "price_at_alert": 3848.12,
+   "deviation": 1.3,
+   "within_both_sides": true,
+   "within_late_rule": true,
+   "delivery": "SERVER_ACCEPTED",
+   "lost": false,
+   "latency_sec": 390,
+   "status": "TP2",
+   "grade": "PROXY",
+   "read_before_send_sec": 67,
+   "t_confirm": 1794944700,
+   "t_done": 1794962700
+  },
+  {
+   "id": 2,
+   "dir": "SELL",
+   "entry": 3831.37,
+   "stop": 13.0,
+   "tolerance": 3.9,
+   "price_at_alert": 3824.59,
+   "deviation": 6.78,
+   "within_both_sides": false,
+   "within_late_rule": false,
+   "delivery": "SERVER_ACCEPTED",
+   "lost": false,
+   "latency_sec": 372,
+   "status": "TP2",
+   "grade": "PROXY",
+   "read_before_send_sec": 56,
+   "t_confirm": 1794961800,
+   "t_done": 1794964500
+  },
+  {
+   "id": 5,
+   "dir": "SELL",
+   "entry": 3531.44,
+   "stop": 13.0,
+   "tolerance": 3.9,
+   "price_at_alert": 3547.0,
+   "deviation": -15.56,
+   "within_both_sides": false,
+   "within_late_rule": true,
+   "delivery": "SERVER_ACCEPTED",
+   "lost": false,
+   "latency_sec": 414,
+   "status": "SL",
+   "grade": "PROXY",
+   "read_before_send_sec": 55,
+   "t_confirm": 1795188600,
+   "t_done": 1795189500
+  },
+  {
+   "id": 6,
+   "dir": "SELL",
+   "entry": 3541.53,
+   "stop": 13.0,
+   "tolerance": 3.9,
+   "price_at_alert": 3545.74,
+   "deviation": -4.21,
+   "within_both_sides": false,
+   "within_late_rule": true,
+   "delivery": "SERVER_ACCEPTED",
+   "lost": false,
+   "latency_sec": 470,
+   "status": "TP2",
+   "grade": "PROXY",
+   "read_before_send_sec": 73,
+   "t_confirm": 1795192200,
+   "t_done": 1795197600
+  }
+ ],
+ "accuracy_both_sides": {
+  "k": 1,
+  "n": 4,
+  "rate": 0.25,
+  "wilson95": [
+   0.046,
+   0.699
+  ]
+ },
+ "accuracy_late_rule_one_side": {
+  "k": 3,
+  "n": 4,
+  "rate": 0.75,
+  "wilson95": [
+   0.301,
+   0.954
+  ]
+ },
+ "sample_needed": 100,
+ "c1_lost": 0,
+ "bands_a1": {
+  "within_1usd": {
+   "k": 0,
+   "n": 4,
+   "wilson95": [
+    0.0,
+    0.49
+   ]
+  },
+  "within_2usd": {
+   "k": 1,
+   "n": 4,
+   "wilson95": [
+    0.046,
+    0.699
+   ]
+  },
+  "within_tolerance": {
+   "k": 1,
+   "n": 4,
+   "wilson95": [
+    0.046,
+    0.699
+   ]
+  },
+  "outside_tolerance": 3
+ },
+ "clusters_a1": {
+  "clusters": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ]
+  ],
+  "n_clusters": 4,
+  "n_setups": 4,
+  "cluster_bootstrap_needed": false
+ },
+ "latency_c1_sec": [
+  390,
+  372,
+  414,
+  470
+ ],
+ "price_read_before_send_sec": [
+  67,
+  56,
+  55,
+  73
+ ],
+ "latency_engine_open_sec": {
+  "n": 9,
+  "p50": 427.13,
+  "max": 550.7
+ },
+ "latency_engine_repeat_sec": {
+  "n": 11,
+  "p50": 425.63,
+  "max": 562.0
+ },
+ "tolerances_seen": [
+  3.9
+ ],
+ "latency_engine_alerts_sec": {
+  "n": 20,
+  "p50": 426.33,
+  "p90": 541.24,
+  "p95": 550.72,
+  "max": 562.0
+ },
+ "delivery_states": {
+  "SERVER_ACCEPTED": 489,
+  "SEND_FAILED": 4,
+  "RETRY_FAILED": 2,
+  "RETRY_SUCCEEDED": 1
+ },
+ "drift_ceiling": {
+  "tolerance": 3.9,
+  "5min": {
+   "n": 5436,
+   "median": 1.96,
+   "p90": 6.05,
+   "p95": 8.07,
+   "share_within_tolerance": 0.767
+  },
+  "10min": {
+   "n": 5413,
+   "median": 2.78,
+   "p90": 8.38,
+   "p95": 11.1,
+   "share_within_tolerance": 0.644
+  },
+  "15min": {
+   "n": 5398,
+   "median": 3.39,
+   "p90": 10.4,
+   "p95": 13.77,
+   "share_within_tolerance": 0.559
+  }
+ }
+}
