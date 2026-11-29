@@ -19,7 +19,9 @@
    "latency_sec": 390,
    "status": "TP2",
    "grade": "PROXY",
-   "read_before_send_sec": 67
+   "read_before_send_sec": 67,
+   "t_confirm": 1794944700,
+   "t_done": 1794962700
   },
   {
    "id": 2,
@@ -36,7 +38,9 @@
    "latency_sec": 372,
    "status": "TP2",
    "grade": "PROXY",
-   "read_before_send_sec": 56
+   "read_before_send_sec": 56,
+   "t_confirm": 1794961800,
+   "t_done": 1794964500
   },
   {
    "id": 5,
@@ -53,7 +57,9 @@
    "latency_sec": 414,
    "status": "SL",
    "grade": "PROXY",
-   "read_before_send_sec": 55
+   "read_before_send_sec": 55,
+   "t_confirm": 1795188600,
+   "t_done": 1795189500
   },
   {
    "id": 6,
@@ -70,7 +76,9 @@
    "latency_sec": 470,
    "status": "TP2",
    "grade": "PROXY",
-   "read_before_send_sec": 73
+   "read_before_send_sec": 73,
+   "t_confirm": 1795192200,
+   "t_done": 1795197600
   }
  ],
  "accuracy_both_sides": {
@@ -93,6 +101,52 @@
  },
  "sample_needed": 100,
  "c1_lost": 0,
+ "bands_a1": {
+  "within_1usd": {
+   "k": 0,
+   "n": 4,
+   "wilson95": [
+    0.0,
+    0.49
+   ]
+  },
+  "within_2usd": {
+   "k": 1,
+   "n": 4,
+   "wilson95": [
+    0.046,
+    0.699
+   ]
+  },
+  "within_tolerance": {
+   "k": 1,
+   "n": 4,
+   "wilson95": [
+    0.046,
+    0.699
+   ]
+  },
+  "outside_tolerance": 3
+ },
+ "clusters_a1": {
+  "clusters": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ]
+  ],
+  "n_clusters": 4,
+  "n_setups": 4,
+  "cluster_bootstrap_needed": false
+ },
  "latency_c1_sec": [
   390,
   372,

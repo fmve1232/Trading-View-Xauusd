@@ -16,7 +16,8 @@ acceptance. The sample is far below the registered 100.
 | Deviation | Executable price at action time − alert entry (MT5 ask for BUY, bid for SELL) |
 | Tolerance | 0.30 × stop distance, both sides. 0.30 is the existing production LATE rule, not a new number. With the C1 stop of $13 it is **$3.90** |
 | Accuracy | Eligible signals within tolerance / all eligible signals |
-| Acceptance | ≥ 90% on MT5-grade evidence, n ≥ 100, interval reported |
+| Acceptance (amendment A1, 29 Nov) | The **lower bound** of the Wilson 95% interval ≥ 90%, on MT5-grade evidence, n ≥ 100 independent signals. This replaces "point estimate ≥ 90%". The $3.90 tolerance is unchanged |
+| Independence (A1) | One observation per idea: a setup confirming within 4 h and $15 of an open same-side setup joins its cluster |
 
 ## Baseline: the 4 confirmed C1 setups (17–27 Nov)
 
@@ -29,6 +30,21 @@ acceptance. The sample is far below the registered 100.
 
 - **Both sides:** 1 of 4 (25%).
 - **One-sided LATE rule as production applies it:** 3 of 4 (75%).
+- **Delivery:** all 4 confirmation messages were accepted by the server; none was lost.
+  - The tool has scored a lost confirmation as a failure since 29 Nov, as registered. The first version priced every confirmed setup without checking delivery.
+  - The result is unchanged: 0 of 4 lost.
+- **Bands (A1):**
+
+  | Within | Setups | Wilson 95% |
+  |---|---|---|
+  | $1 | 0 of 4 | 0–49% |
+  | $2 | 1 of 4 | 4.6–69.9% |
+  | $3.90 | 1 of 4 | 4.6–69.9% |
+
+- **Independence (A1):** 4 clusters for 4 setups.
+  - #5 had stopped out before #6 confirmed.
+  - #2 confirmed 4 h 45 min after #1 and $18 away.
+  - The Wilson interval therefore stands.
 
 ## Why accuracy is low (measured)
 

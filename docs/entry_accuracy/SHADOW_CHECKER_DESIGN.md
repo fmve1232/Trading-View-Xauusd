@@ -26,7 +26,7 @@ All four prices lie inside the independent bar, so the 25% measurement stands. G
 - None was caused by a stale or bad price.
 - The broker offset was not measurable for these alerts (no MT5 prices at those times).
 
-**Why the delay exists.** The alert is produced by the 15-minute GitHub Actions job, which waits for the next scheduled start and then downloads and computes. Measured: 7.1 min median for engine entry alerts, 9.4 min max.
+**Why the delay exists.** The alert is produced by the 15-minute GitHub Actions job, which waits for the next scheduled start and then downloads and computes. Measured, signal close to server acceptance: new engine ideas (OPEN) median 7.1 min, max 9.2 (n = 9); repeats of an open idea (REPEAT) median 7.1 min, max 9.4 (n = 11); C1 confirmations 6.2–7.8 min (n = 4). *Corrected 29 Nov:* the first version called all 20 engine alerts "entry alerts".
 
 **Ceiling.** How often gold stays within $3.90 of a bar close, after:
 
@@ -52,8 +52,8 @@ Data: Twelve Data 5-minute bars, 1–27 Nov, active bars. **No strategy can reac
 ### Architecture
 
 ```
-MT5 terminal (operator's PC)          Finnhub ticks (existing relay, read-only client)
-  EA: symbol, bid, ask, broker time     OANDA XAU/USD, used only when the EA is offline
+MT5 terminal (operator's PC / VPS)    Finnhub ticks (existing relay, read-only client)
+  EA: symbol, bid, ask, broker time     OANDA XAU/USD: a labelled REFERENCE, logged apart, never an MT5 price
         │ HTTPS POST every 1 s (token)        │ WebSocket (existing hub)
         ▼                                     ▼
   ┌──────────────────── new Cloudflare Worker "xau-shadow-entry" (separate from the relay) ────────────────┐
@@ -188,7 +188,7 @@ Each rejection is recorded with its reason, and none sends anything:
 | Cloudflare free-plan request limits (100,000 / day) | The EA posts one batch per second while the market is open: about 86,000 / day. Batches every 2 s, or a paid plan, keep headroom. Measured on deploy |
 | The JavaScript rule drifts from the Python C1 | The parity test fails CI on any difference |
 | Clock skew (EA, broker, Cloudflare) | Each record carries all three clocks; skew is reported, not corrected silently |
-| EA offline (PC off) | Records say SOURCE=FINNHUB (vendor, PROXY grade) or NO DATA. MT5-grade evidence counts only EA records |
+| EA offline (PC off) | Records say NO MT5 DATA, and the setup counts as a failure under ENTRY-ACC-1. The OANDA reference stays in its own field and never fills an MT5 one (section 7). MT5-grade evidence counts only EA records |
 | Private data | The EA sends no balance, positions or account number; export records hold prices and times only |
 | Interference with production | None by construction: different Worker, storage, branch and topic. Production code is not changed |
 
@@ -219,3 +219,57 @@ Pass only if the **lower bound of the Wilson 95% interval is at least 90%**, on 
 | 92% | 830 |
 
 With 100 signals, passing needs **at least 96 within $3.90**.
+
+## 7. Shadow architecture: A (MT5 script only) vs B (MT5 primary, relay backup)
+
+Requested 29 Nov ("compare A and B ... recommend the safest"). Nothing below is deployed.
+
+**What the relay streams.** The existing relay streams Finnhub `OANDA:XAU_USD`, the same feed as TradingView's OANDA chart, not the broker's.
+- At Friday's close (27 Nov) the OANDA close was 3652.33, against the MT5 bid of 3654.27 and ask of 3654.84.
+- The gap was $1.94–2.51: half the $3.90 tolerance.
+- Source: `MT5_PRICE_RECONCILIATION.md`, TradingView section.
+
+| Criterion | A: MT5 script only | B: MT5 primary, relay as backup |
+|---|---|---|
+| Accuracy of the price that is scored | The broker's own bid / ask: the price the operator trades | While the EA is down, scores OANDA prices that differed by $1.94–2.51 from the broker at Friday's close: PROXY grade at best |
+| Price-source integrity | One source; nothing to switch | A failover switches source mid-record. Labelling it prevents a *silent* switch, but the series mixes two sources |
+| Timestamps / sync | EA sends the tick time (broker clock), the PC's UTC and a sequence number; the Worker adds its receive time | The same, plus a second clock (Finnhub) whose offset to the broker is unmeasured |
+| Latency | PC → Worker, one HTTPS hop. NOT MEASURED (no EA yet) | Relay WebSocket hop; NOT MEASURED for the shadow |
+| Gaps | Visible as gaps: no data means the setup is a failure, never silently filled | Hidden by the backup unless every record carries its source |
+| Reconnection | MT5 reconnects to the broker itself. EA queue + resend on HTTP failure. Terminal restart needs the host set up (section 8) | Adds the relay's own reconnect to Finnhub (single connection per key; a second client can disconnect it) |
+| Disagreement detection | None by itself | Possible when both run: a large broker-vs-OANDA gap can be flagged |
+| Duplicates | Sequence numbers; the Worker keeps the first copy per (terminal, sequence) | The same, plus overlap between two streams at each failover |
+| Logging | One append-only log | Two logs and a failover log, all required to reproduce a score |
+
+**Recommendation: A.** It is the safest because every scored price is the broker's own, and an outage shows up as a failure, never as a substitute price. That follows the mandate: do not silently switch between conflicting price sources, and use MT5-grade prices for acceptance.
+
+The relay may still run beside A, as **reference only**:
+- logged in its own field (`ref_oanda_bid` / `ref_oanda_ask`);
+- used to flag disagreement and to show that the market is live when the EA is silent;
+- never used to score, and never to fill an MT5 field.
+
+That is A with an extra log line, not B. It needs the one-line relay origin change (section 4), which needs approval. Without it, A runs alone.
+
+## 8. MT5 desktop / VPS requirements (nothing is assumed running)
+
+**Readiness today: NOT VERIFIED.**
+- No EA exists yet: `mt5/QuantumBidAsk.mq5` is planned in section 4.
+- The cloud MetaApi reader (`quantum/mt5.py`) exists but has never been connected: no credentials, no MT5 records in the store.
+- The operator's screenshots are from the MT5 **mobile** app; a desktop terminal has not been confirmed.
+
+| Requirement | What is needed | How it is checked |
+|---|---|---|
+| Host | A Windows 10 / 11 PC or a Windows VPS running the MT5 **desktop** terminal (the mobile app cannot run an EA), logged in to the broker account, XAUUSD in Market Watch | The EA's first heartbeat reaches the Worker |
+| Connection stability | Wired or stable broadband; for a VPS, one near the broker's server. The terminal's connection indicator stays green during market hours | Heartbeat gaps per day, reported |
+| Script restart | MT5 starts at Windows logon (Startup folder or Task Scheduler) with the chart and EA saved in the profile. Windows auto-logon, sleep off, updates outside market hours. **Algo Trading stays OFF**: the EA only reads prices and needs no trading permission. Expected behaviour, to be verified on the operator's terminal | After a reboot, the heartbeat returns without anyone touching the PC |
+| Timestamp sync | Windows time synced to an NTP server. Each record carries the tick time in ms (broker clock), the PC's UTC and the Worker's receive time. Skew is reported, never corrected silently | Skew median and p95 per day |
+| Storage | The EA also writes every batch to a local CSV (the terminal's common files folder), so a network outage loses nothing | Daily file present; row count matches the Worker's |
+| Transmission | HTTPS POST every 1–2 s to the shadow Worker. The WebRequest allow-list holds the Worker's address only. Token in the EA inputs (`SHADOW_TOKEN`). Failed batches are queued and resent with their sequence numbers | Sequence gaps = lost batches; duplicates dropped by sequence |
+| Monitoring and alerts | Heartbeat every 10 s. The Worker marks the feed STALE after 30 s of silence while the market is open. A stale feed sends a notice on a **separate test topic**, never the production alert topic (needs approval) | STALE minutes per day, reported |
+| Privacy | The EA sends symbol, bid, ask and times only: no account number, balance, positions or history | Code review of the EA; the export holds prices and times only |
+| No automatic trading | The EA contains no order functions, and Algo Trading stays off | Code review; a test that fails if the EA source contains a trade call |
+
+**What the operator must confirm before any of this is built or deployed:**
+- whether a Windows PC or VPS will run MT5 desktop during market hours;
+- approval to deploy the Worker and the two workflows;
+- whether the relay origin change is allowed.

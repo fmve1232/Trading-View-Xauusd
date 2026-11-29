@@ -95,8 +95,48 @@ def c1_rows(state: dict, delivery: dict | None = None) -> list[dict]:
                     "latency_sec": (t_alert - cf["t"]) if t_alert else None, "status": s.get("status"), "grade": "PROXY",
                     # the price was read this long BEFORE the send; the operator acts later still, so the deviation at
                     # the action time is unmeasured and may be larger
-                    "read_before_send_sec": (t_alert - now["t_px"]) if (t_alert and now.get("t_px")) else None})
+                    "read_before_send_sec": (t_alert - now["t_px"]) if (t_alert and now.get("t_px")) else None,
+                    "t_confirm": cf["t"], "t_done": s.get("t_done")})
     return sorted(out, key=lambda r: r["id"])
+
+
+def bands(rows: list[dict]) -> dict:
+    """ENTRY-ACC-1 A1: the share within $1, $2 and the tolerance (both sides); lost or unpriced setups are outside all."""
+    n = len(rows)
+    ok = [r for r in rows if not r.get("lost") and r["deviation"] is not None]
+    out = {}
+    for name, lim in (("within_1usd", 1.0), ("within_2usd", 2.0)):
+        k = sum(abs(r["deviation"]) <= lim + 1e-9 for r in ok)
+        out[name] = {"k": k, "n": n, "wilson95": wilson(k, n)}
+    k = sum(r["within_both_sides"] for r in rows)
+    out["within_tolerance"] = {"k": k, "n": n, "wilson95": wilson(k, n)}
+    out["outside_tolerance"] = n - k
+    return out
+
+
+CLUSTER_SEC, CLUSTER_USD = 4 * 3600, 15.0   # A1: the production one-idea rule (same side, within 4 h and $15 of an open setup)
+
+
+def clusters(rows: list[dict]) -> list[list[int]]:
+    """ENTRY-ACC-1 A1 independence: a setup joins the cluster of an earlier same-side setup that was still open when it
+    confirmed (t_done after its confirmation, or not done) and confirmed within 4 h and $15 of it."""
+    out: list[list[int]] = []
+    seen: list[tuple[dict, int]] = []
+    for r in sorted(rows, key=lambda x: x["t_confirm"]):
+        home = None
+        for q, ci in seen:
+            still_open = q.get("t_done") is None or q["t_done"] > r["t_confirm"]
+            if (q["dir"] == r["dir"] and still_open and r["t_confirm"] - q["t_confirm"] <= CLUSTER_SEC
+                    and abs(r["entry"] - q["entry"]) <= CLUSTER_USD):
+                home = ci
+                break
+        if home is None:
+            out.append([r["id"]])
+            home = len(out) - 1
+        else:
+            out[home].append(r["id"])
+        seen.append((r, home))
+    return out
 
 
 def engine_latency(notif_dir: str, kinds: tuple = ("OPEN", "REPEAT")) -> list[float]:
@@ -169,6 +209,10 @@ def main(argv=None) -> int:
         "accuracy_late_rule_one_side": {"k": k1, "n": n, "rate": round(k1 / n, 3) if n else None, "wilson95": wilson(k1, n)},
         "sample_needed": 100,
         "c1_lost": sum(r["lost"] for r in rows),
+        "bands_a1": bands(rows),
+        "clusters_a1": {"clusters": clusters(rows), "n_clusters": len(clusters(rows)), "n_setups": n,
+                        # A1: when clusters < setups, the cluster bootstrap lower bound is used if it is below Wilson
+                        "cluster_bootstrap_needed": len(clusters(rows)) < n},
         "latency_c1_sec": [r["latency_sec"] for r in rows],
         "price_read_before_send_sec": [r["read_before_send_sec"] for r in rows],
         "latency_engine_open_sec": {"n": len(lat_open), "p50": pct(lat_open, .5), "max": round(max(lat_open), 1) if lat_open else None},

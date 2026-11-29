@@ -83,3 +83,18 @@ def test_a_lost_confirmation_counts_as_a_failure_and_a_missing_alert_time_has_no
     assert E.c1_rows(state)[1]["within_both_sides"] is True          # without the log: price only, as before
     bare = {"c1": {"log": [{"id": 9, "dir": 1, "conf": {"t": 5, "now": {"px": 1.0}}, "plan": {"entry": 1.0, "sl": -12.0}}]}}
     assert E.c1_rows(bare)[0]["latency_sec"] is None
+
+
+def test_a1_bands_and_clusters_by_hand():
+    """A1: bands within $1 / $2 / $3.90, and one cluster per idea: setup 2 joins setup 1 (same side, 1 h later, $5 away,
+    1 still open); setup 3 is $16 from setup 2 and $21 from setup 1; setup 4 confirms after setup 1 closed; setup 5 is the other side."""
+    def row(i, d, entry, dev, tc, done):
+        return {"id": i, "dir": d, "entry": entry, "deviation": dev, "within_both_sides": abs(dev) <= 3.9, "lost": False,
+                "t_confirm": tc, "t_done": done}
+    rows = [row(1, "SELL", 100.0, 0.5, 0, 9000), row(2, "SELL", 105.0, -1.5, 3600, 7200), row(3, "SELL", 121.0, 3.0, 3600, None),
+            row(4, "SELL", 101.0, 5.0, 9600, None), row(5, "BUY", 100.0, -0.2, 1800, None)]
+    b = E.bands(rows)
+    assert (b["within_1usd"]["k"], b["within_2usd"]["k"], b["within_tolerance"]["k"], b["outside_tolerance"]) == (2, 3, 4, 1)
+    assert E.clusters(rows) == [[1, 2], [5], [3], [4]]
+    lost = dict(rows[0], lost=True, within_both_sides=False)
+    assert E.bands([lost])["within_1usd"]["k"] == 0
