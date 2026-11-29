@@ -2,9 +2,9 @@
 
   python -m quantum.smoke --url https://<owner>.github.io/<repo>/ --site site
 
-Every file this run built (index.html, app.js, style.css, costs.js, method.html and data/*.json) is fetched from the live
-URL and must answer 200 and be byte-identical to the built file; the root URL must serve index.html; data/index.json
-must have been generated within the last 45 minutes. Byte identity is valid because site runs never overlap (the
+Every file this run built (index.html, app.js, style.css, costs.js, method.html, the installable-app files and
+data/*.json) is fetched from the live URL and must answer 200 and be byte-identical to the built file; the root URL must
+serve index.html; data/index.json must have been generated within the last 45 minutes. Byte identity is valid because site runs never overlap (the
 workflow's concurrency group), so nothing else deploys between this run's deploy and this check.
 
 Pages can take a few seconds to serve a new deployment, so the whole check is retried. If it still fails, the step fails
@@ -24,7 +24,10 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-PAGES = ("index.html", "app.js", "style.css", "costs.js", "method.html")
+PAGES = ("index.html", "app.js", "style.css", "costs.js", "method.html",
+         # the installable app (2026-11-29): a page that cannot fetch these installs as a shortcut, not an app
+         "pwa.js", "sw.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+         "icons/icon-maskable-512.png", "icons/apple-touch-icon.png")
 MAX_AGE_SEC = 45 * 60
 
 

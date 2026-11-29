@@ -1,0 +1,144 @@
+{
+ "tool": "audit/tools/pwa_check.mjs",
+ "url_path": "/Trading-View-Xauusd/",
+ "local_render": true,
+ "chromium": "153.0.8010.12",
+ "sw_scope": "http://localhost:46157/Trading-View-Xauusd/",
+ "sw_scope_ok": true,
+ "requests": [
+  {
+   "path": "",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "style.css",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "pwa.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "costs.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "vendor/lightweight-charts.standalone.production.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "app.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "data/index.json",
+   "sw": false,
+   "status": 200
+  },
+  {
+   "path": "data/15m.json",
+   "sw": false,
+   "status": 200
+  },
+  {
+   "path": "data/events.json",
+   "sw": false,
+   "status": 404
+  },
+  {
+   "path": "data/macro_panel.json",
+   "sw": false,
+   "status": 404
+  },
+  {
+   "path": "data/reference.json",
+   "sw": false,
+   "status": 404
+  },
+  {
+   "path": "method.html",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "data/mt5.json",
+   "sw": false,
+   "status": 404
+  },
+  {
+   "path": "data/stream.json",
+   "sw": false,
+   "status": 404
+  },
+  {
+   "path": "manifest.webmanifest",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "style.css",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "pwa.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "costs.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "app.js",
+   "sw": true,
+   "status": 200
+  },
+  {
+   "path": "vendor/lightweight-charts.standalone.production.js",
+   "sw": true,
+   "status": 200
+  }
+ ],
+ "data_requests": 7,
+ "data_answered_by_sw": [],
+ "shell_answered_by_sw": [
+  "",
+  "app.js",
+  "costs.js",
+  "method.html",
+  "pwa.js",
+  "style.css",
+  "vendor/lightweight-charts.standalone.production.js"
+ ],
+ "manifest_url": "/Trading-View-Xauusd/manifest.webmanifest",
+ "manifest_errors": [],
+ "manifest_display": "standalone",
+ "manifest_icons": [
+  "192x192 any",
+  "512x512 any",
+  "512x512 maskable"
+ ],
+ "installability_errors": [],
+ "installable": true,
+ "install_button_visible": true,
+ "install_help_text": "Open the browser menu (⋮) and choose Install app (Chrome, Edge) or Add to Home screen. Already installed? Open it from your home screen or app list.",
+ "offline_shell_opened": true,
+ "offline_banner": "No data for 15m yet (Failed to fetch). The pipeline publishes it on its next run.",
+ "ios_install_button_visible": true,
+ "ios_help_text": "On iPhone or iPad: tap the Share button, then Add to Home Screen, then Add. It opens full screen, as an app.",
+ "page_errors": [],
+ "pass": true
+}
