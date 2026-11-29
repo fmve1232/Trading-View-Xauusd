@@ -1,0 +1,53 @@
+{
+ "tool": "audit/tools/pwa_mutation.py",
+ "target": "site/sw.js",
+ "original_passes": true,
+ "killed": 10,
+ "mutants": 10,
+ "rows": [
+  {
+   "mutant": "none (original)",
+   "tests_pass": true
+  },
+  {
+   "mutant": "data/ answered by the worker",
+   "killed": true
+  },
+  {
+   "mutant": "other sites answered by the worker",
+   "killed": true
+  },
+  {
+   "mutant": "non-GET answered by the worker",
+   "killed": true
+  },
+  {
+   "mutant": "paths outside the app answered",
+   "killed": true
+  },
+  {
+   "mutant": "cache first instead of network first",
+   "killed": true
+  },
+  {
+   "mutant": "error pages stored over the good copy",
+   "killed": true
+  },
+  {
+   "mutant": "offline fallback removed",
+   "killed": true
+  },
+  {
+   "mutant": "navigation fallback removed",
+   "killed": true
+  },
+  {
+   "mutant": "old caches kept on activate",
+   "killed": true
+  },
+  {
+   "mutant": "install precache removed",
+   "killed": true
+  }
+ ]
+}

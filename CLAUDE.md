@@ -121,4 +121,8 @@ sha256sum -c audit/MANIFEST.sha256
 - Deliberate differences from Pine are listed in `docs/PLATFORM.md` (D-01 … D-07 and D-09 … D-13; D-08 is now shared with Pine v32; D-11 = the Pine line's v33–v43 fixes, Amendment 7; D-12 = its v64 / v65 macro fixes, Amendment 9; D-13 = lot sizing includes the round-trip cost, display only; D-14 / D-15 = Amendment F (2026-11-15), the weekly range and the vetoes as shadow flags). Any other
   difference is a bug.
 - The artefact delivery rule above applies to the `.pine` files only; the site deploys itself.
+- The site installs as an app (operator 2026-11-29): `site/manifest.webmanifest`, `site/icons/`, `site/pwa.js` (registers
+  the worker, Install button) and `site/sw.js`. The service worker must never answer `data/` or another site, so the app
+  never shows a cached price or signal; the shell is network-first. Tests: `tests/pwa.test.mjs` (runs the worker),
+  `tests/test_site_pwa.py`; mutation `audit/tools/pwa_mutation.py`; installability in Chromium `audit/tools/pwa_check.mjs`.
 

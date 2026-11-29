@@ -665,3 +665,11 @@ footer a { color: var(--muted); }
   .tvd-cols, .tvd-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tvd-col > .p { font-size: 11.5px; }
 }
+
+/* Install as an app (site/pwa.js). The button is hidden inside the installed app. */
+.chips { position: relative; }
+.install-btn { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.install-btn[hidden], .install-help[hidden] { display: none; }
+.install-help { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; max-width: min(340px, calc(100vw - 32px));
+  background: var(--card); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 10px 12px; font-size: 13px; line-height: 1.45; }
