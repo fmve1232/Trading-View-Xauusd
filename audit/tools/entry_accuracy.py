@@ -63,12 +63,16 @@ def c1_rows(state: dict) -> list[dict]:
                     "tolerance": round(tol, 2), "price_at_alert": now.get("px"), "deviation": dev,
                     "within_both_sides": dev is not None and abs(dev) <= tol + 1e-9,
                     "within_late_rule": dev is not None and dev <= tol + 1e-9,
-                    "latency_sec": cf.get("t_alert", 0) - cf["t"], "status": s.get("status"), "grade": "PROXY"})
+                    "latency_sec": cf.get("t_alert", 0) - cf["t"], "status": s.get("status"), "grade": "PROXY",
+                    # the price was read this long BEFORE the send; the operator acts later still, so the deviation at
+                    # the action time is unmeasured and may be larger
+                    "read_before_send_sec": (cf.get("t_alert", 0) - now["t_px"]) if now.get("t_px") else None})
     return sorted(out, key=lambda r: r["id"])
 
 
-def engine_latency(notif_dir: str) -> list[float]:
-    """Signal close -> server acceptance for the engine's entry alerts (event keys OPEN / REPEAT:<tf>:<bar open>:<dir>)."""
+def engine_latency(notif_dir: str, kinds: tuple = ("OPEN", "REPEAT")) -> list[float]:
+    """Signal close -> server acceptance for the engine's signal alerts (event keys OPEN / REPEAT:<tf>:<bar open>:<dir>).
+    OPEN is a new idea; REPEAT is the same idea signalled again (one idea, one setup), so the two are also reported apart."""
     out = []
     for f in sorted(glob.glob(os.path.join(notif_dir, "*.jsonl"))):
         with open(f) as fh:
@@ -78,7 +82,7 @@ def engine_latency(notif_dir: str) -> list[float]:
                     continue
                 for k in r.get("event_keys") or []:
                     p = k.split(":")
-                    if p[0] in ("OPEN", "REPEAT") and len(p) > 2 and p[1] in TF_SEC:
+                    if p[0] in kinds and len(p) > 2 and p[1] in TF_SEC:
                         out.append(r["t_end"] / 1000 - (int(p[2]) + TF_SEC[p[1]]))
                         break
     return out
@@ -126,7 +130,9 @@ def main(argv=None) -> int:
     k2 = sum(r["within_both_sides"] for r in rows)
     k1 = sum(r["within_late_rule"] for r in rows)
     lat = engine_latency(a.notifications)
-    tol = rows[0]["tolerance"] if rows else LATE_FRAC * 13.0
+    lat_open, lat_rep = engine_latency(a.notifications, ("OPEN",)), engine_latency(a.notifications, ("REPEAT",))
+    tols = sorted({r["tolerance"] for r in rows}) or [round(LATE_FRAC * 13.0, 2)]
+    tol = tols[0]   # every C1 plan so far has the $13 stop; a second tolerance would be reported below
     res = {
         "tool": "audit/tools/entry_accuracy.py", "registration": "ENTRY-ACC-1", "grade": "PROXY (Twelve Data mid at alert time)",
         "c1_eligible": n, "c1_rows": rows,
@@ -134,6 +140,10 @@ def main(argv=None) -> int:
         "accuracy_late_rule_one_side": {"k": k1, "n": n, "rate": round(k1 / n, 3) if n else None, "wilson95": wilson(k1, n)},
         "sample_needed": 100,
         "latency_c1_sec": [r["latency_sec"] for r in rows],
+        "price_read_before_send_sec": [r["read_before_send_sec"] for r in rows],
+        "latency_engine_open_sec": {"n": len(lat_open), "p50": pct(lat_open, .5), "max": round(max(lat_open), 1) if lat_open else None},
+        "latency_engine_repeat_sec": {"n": len(lat_rep), "p50": pct(lat_rep, .5), "max": round(max(lat_rep), 1) if lat_rep else None},
+        "tolerances_seen": tols,
         "latency_engine_alerts_sec": {"n": len(lat), "p50": pct(lat, .5), "p90": pct(lat, .9), "p95": pct(lat, .95),
                                       "max": round(max(lat), 1) if lat else None},
         "delivery_states": delivery_counts(a.notifications),

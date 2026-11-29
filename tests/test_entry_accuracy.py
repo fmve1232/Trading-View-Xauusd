@@ -10,7 +10,7 @@ import entry_accuracy as E
 
 def _setup(i, d, entry, now_px, t=1_000_000, t_alert=1_000_420):
     sl = entry + 13 if d < 0 else entry - 13
-    return {"id": i, "dir": d, "status": "TP2", "conf": {"t": t, "t_alert": t_alert, "now": {"px": now_px}},
+    return {"id": i, "dir": d, "status": "TP2", "conf": {"t": t, "t_alert": t_alert, "now": {"px": now_px, "t_px": t_alert - 60}},
             "plan": {"entry": entry, "sl": sl}}
 
 
@@ -28,7 +28,7 @@ def test_tolerance_is_the_late_rule_on_both_sides():
     assert all(r["tolerance"] == 3.9 for r in rows)
     assert [r["within_both_sides"] for r in rows] == [True, False, False, True]
     assert [r["within_late_rule"] for r in rows] == [True, False, True, True]
-    assert rows[0]["latency_sec"] == 420 and rows[0]["grade"] == "PROXY"
+    assert rows[0]["latency_sec"] == 420 and rows[0]["grade"] == "PROXY" and rows[0]["read_before_send_sec"] == 60
 
 
 def test_wilson_interval_matches_the_hand_value():
@@ -57,4 +57,5 @@ def test_engine_latency_reads_signal_keys(tmp_path):
            {"state": "SERVER_ACCEPTED", "t_end": 5, "event_keys": ["SWP:1:HI:SWEEP"]}]
     (n / "2026-11-20.jsonl").write_text("\n".join(json.dumps(r) for r in rec) + "\n")
     assert E.engine_latency(str(n)) == [426.0]
+    assert E.engine_latency(str(n), ("REPEAT",)) == []
     assert E.delivery_counts(str(n)) == {"SERVER_ACCEPTED": 2, "SEND_FAILED": 1}

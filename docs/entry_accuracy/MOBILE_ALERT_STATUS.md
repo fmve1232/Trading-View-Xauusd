@@ -23,7 +23,8 @@ Source: the delivery log on `forward-ledger` (`notifications/`, since 15 Nov), r
 
 | Alert | n | Median | p90 | Max |
 |---|---|---|---|---|
-| Engine entry alerts | 20 | 7.1 min | 9.0 min | 9.4 min |
+| Engine signal alerts, new ideas | 9 | 7.1 min | — | 9.2 min |
+| Engine signal alerts, repeats of an open idea | 11 | 7.1 min | — | 9.4 min |
 | C1 confirmations | 4 | 6.9 min | — | 7.8 min |
 
 Against the mandate's targets (under 2 s processing, under 5 s end to end at p95), **NOT MET**. The send itself takes under 1 s; the time is spent waiting for the 15-minute scheduled job to start and compute.

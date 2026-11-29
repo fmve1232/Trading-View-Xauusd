@@ -16,7 +16,8 @@
    "within_late_rule": true,
    "latency_sec": 390,
    "status": "TP2",
-   "grade": "PROXY"
+   "grade": "PROXY",
+   "read_before_send_sec": 67
   },
   {
    "id": 2,
@@ -30,7 +31,8 @@
    "within_late_rule": false,
    "latency_sec": 372,
    "status": "TP2",
-   "grade": "PROXY"
+   "grade": "PROXY",
+   "read_before_send_sec": 56
   },
   {
    "id": 5,
@@ -44,7 +46,8 @@
    "within_late_rule": true,
    "latency_sec": 414,
    "status": "SL",
-   "grade": "PROXY"
+   "grade": "PROXY",
+   "read_before_send_sec": 55
   },
   {
    "id": 6,
@@ -58,7 +61,8 @@
    "within_late_rule": true,
    "latency_sec": 470,
    "status": "TP2",
-   "grade": "PROXY"
+   "grade": "PROXY",
+   "read_before_send_sec": 73
   }
  ],
  "accuracy_both_sides": {
@@ -85,6 +89,25 @@
   372,
   414,
   470
+ ],
+ "price_read_before_send_sec": [
+  67,
+  56,
+  55,
+  73
+ ],
+ "latency_engine_open_sec": {
+  "n": 9,
+  "p50": 427.13,
+  "max": 550.7
+ },
+ "latency_engine_repeat_sec": {
+  "n": 11,
+  "p50": 425.63,
+  "max": 562.0
+ },
+ "tolerances_seen": [
+  3.9
  ],
  "latency_engine_alerts_sec": {
   "n": 20,

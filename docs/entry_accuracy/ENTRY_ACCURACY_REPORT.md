@@ -33,7 +33,11 @@ acceptance. The sample is far below the registered 100.
 ## Why accuracy is low (measured)
 
 1. **The alert arrives about 7 minutes after the signal.**
-   - Engine entry alerts reach the server 7.1 min after the signal close (median; 90th percentile 9.0 min, max 9.4, n = 20).
+   - Engine signal alerts reach the server 7.1 min after the signal close (median):
+     - new ideas: n = 9, max 9.2 min;
+     - repeats of an open idea: n = 11, max 9.4 min.
+   - *Corrected 29 Nov:* the first version called all 20 "entry alerts".
+   - The C1 "price at alert" was read 55–73 s **before** each send, and you act later still. So the deviation at your action time is not measured and may be larger than shown.
    - C1 alerts take 6.2–7.8 min.
    - The cause is the architecture: the site is a GitHub Actions job started by a 15-minute schedule, and it fetches, computes and then sends.
 2. **Gold moves too far in that time.** Twelve Data 5-minute bars, 1–27 Nov, active bars only (n ≈ 5,400 per row):
