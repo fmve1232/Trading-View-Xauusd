@@ -241,3 +241,28 @@ test("text from the payload is escaped", () => {
   const html = B.render(B.model(payload(), I, ctx()));
   assert.ok(!html.includes("<img") && html.includes("&lt;img"));
 });
+
+test("the default band is one thin line without what the chart table already shows", () => {
+  const I = index(); I.alerts.c1.decision = { word: "NO TRADE", why: "no setup is open" };
+  const m = B.model(payload(), I, ctx());
+  const thin = B.render(m, { open: false });
+  assert.ok(!thin.includes("bbg-grid") && !thin.includes('id="bbg-detail"'), "the A-I grid is hidden by default");
+  assert.match(thin, /class="bbg-final [a-z]+"[^>]*>[^<]+</);
+  assert.match(thin, /<button type="button" class="bbg-more" aria-expanded="false"/);
+  assert.ok(!thin.includes("bbg-tag"), "no second XAUUSD label: the header already names the instrument");
+  assert.deepEqual(B.STRIP, ["H.phone", "I.sid", "I.sstatus", "I.outcome", "A.warn"]);
+  // cells the chart terminal's table already shows (price, bias, signal, structure, liquidity, EMAs, macro, risk) stay out
+  for (const id of ["A.instrument", "A.tf", "B.engine", "C.bos", "D.pdh", "E.price", "E.ema", "F.DXY", "G.rr", "H.engine"]) {
+    assert.ok(!B.strip(m).some((c) => c.id === id), id);
+  }
+  assert.ok(B.strip(m).some((c) => c.id === "H.phone" && c.v.startsWith("NO TRADE")));
+  const full = B.render(m, { open: true });
+  assert.ok(full.includes("bbg-grid") && full.includes('aria-expanded="true"'));
+  assert.equal((full.match(/class="bbg-final /g) || []).length, 1, "the final decision is shown once, not twice");
+});
+
+test("warnings appear in the strip only when there are any", () => {
+  const m = B.model(payload(), index(), ctx());
+  const w = Object.values(m.sections).flat().find((c) => c.id === "A.warn");
+  assert.equal(B.strip(m).some((c) => c.id === "A.warn"), w.v !== "none");
+});

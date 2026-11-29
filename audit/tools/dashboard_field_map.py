@@ -19,7 +19,7 @@ OUT = "docs/DASHBOARD_FIELD_MAP.md"
 
 def read_fields(root: str) -> dict:
     js = ("const B = require(process.argv[1]);"
-          "console.log(JSON.stringify({fields: B.FIELDS, gaps: B.GAPS, sections: B.SECTIONS, words: B.WORDS}));")
+          "console.log(JSON.stringify({fields: B.FIELDS, gaps: B.GAPS, sections: B.SECTIONS, words: B.WORDS, strip: B.STRIP}));")
     r = subprocess.run(["node", "-e", js, os.path.join(root, "site", "bbg.js")], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
@@ -40,7 +40,12 @@ def build(spec: dict) -> str:
           + "; also `INDICATIVE` (futures standing in for spot), `CLOSED` (market shut) and `SYNTHETIC` (simulated data)."), "",
          "Field paths are in `data/<tf>.json` unless they start with `alerts.` (that is `data/index.json`).", "",
          ("'Each engine run' = the pipeline's 15-minute schedule; the page picks a new run up within 20 s, re-renders the band "
-          "every 15 s, and at most once a second while live quotes arrive."), ""]
+          "every 15 s, and at most once a second while live quotes arrive."), "",
+         ("Default view (operator, 29 Nov): one thin line, holding the final decision (`H.final`) and then "
+          + ", ".join(f"`{i}` {F[i][1]}" for i in spec["strip"])
+          + " (`A.warn` only when there is a warning). The price, bias, signal, structure, liquidity, macro and risk "
+          "are left to the chart's own table, so nothing is shown twice. **Details** opens sections A-I below; the "
+          "choice is kept on that device."), ""]
     for sec, title in spec["sections"]:
         L += [f"## {sec}. {title.title()}", "", "| Cell | Source field(s) | How the cell is formed | Updates |", "|---|---|---|---|"]
         for fid, (s, label, src, calc, freq) in F.items():

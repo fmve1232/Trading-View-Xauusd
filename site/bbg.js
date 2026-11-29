@@ -307,16 +307,34 @@
     return { sections: S, final, stale };
   }
 
-  function render(m) {
+  // The one-line strip shown by default (operator 29 Nov: "make it thinner and avoid duplicate information at the top"):
+  // only what the chart terminal's own table below does not already show. Everything else is behind Details.
+  const STRIP = ["H.phone", "I.sid", "I.sstatus", "I.outcome", "A.warn"];
+
+  function strip(m) {
+    const all = Object.values(m.sections).flat();
+    return STRIP.map((id) => all.find((c) => c.id === id)).filter((c) => c && !(c.id === "A.warn" && c.v === "none"));
+  }
+
+  function render(m, opt) {
+    const open = !opt || opt.open !== false;
+    const item = (c) => `<span class="bbg-s" title="${esc((c.note ? c.note + " · " : "") + "source: " + c.src)}"><span class="k">${esc(c.k)}</span> ` +
+      `<span class="v ${esc(c.c)}">${esc(c.v)}${c.st ? `<span class="st ${esc(STCLS[c.st] || "")}">${esc(c.st)}</span>` : ""}</span></span>`;
+    const bar = `<div class="bbg-strip"><span class="bbg-final ${esc(m.final.c)}" title="${esc(m.final.note || "")}">${esc(m.final.v)}</span>` +
+      `${strip(m).map(item).join("")}${m.stale ? '<span class="st amb">STALE</span>' : ""}` +
+      `<button type="button" class="bbg-more" aria-expanded="${open}" aria-controls="bbg-detail" title="Every section A-I, each value with its source">${open ? "Hide details" : "Details"}</button></div>`;
+    return bar + (open ? `<div id="bbg-detail">${grid(m)}</div>` : "");
+  }
+
+  function grid(m) {
     const row = (c) => `<div class="r" title="${esc((c.note ? c.note + " · " : "") + "source: " + c.src)}"><span class="k">${esc(c.k)}</span>` +
       `<span class="v ${esc(c.c)}">${c.parts ? c.parts.map((p) => `<i class="${esc(p.c)}">${esc(p.t)}</i>`).join(" ") : esc(c.v)}${c.st ? `<span class="st ${esc(STCLS[c.st] || "")}">${esc(c.st)}</span>` : ""}</span></div>`;
-    return `<div class="bbg-hd"><b>XAUUSD</b><span>TERMINAL</span><span class="dim">display only · every value is published by the engine run; hover a row for its source</span>${m.stale ? '<span class="st amb">STALE</span>' : ""}</div>` +
+    return `<div class="bbg-hd"><span class="dim">display only · every value is published by the engine run; hover a row for its source</span></div>` +
       `<div class="bbg-grid">${SECTIONS.map(([s, title]) => `<section class="bbg-p sec-${s}" aria-label="${esc(title)}"><h4><b>${s}</b>${esc(title)}</h4>` +
-        (s === "H" ? `<div class="bbg-final ${esc(m.final.c)}" title="${esc(m.final.note || "")}">${esc(m.final.v)}</div>` : "") +
         `${(m.sections[s] || []).filter((c) => !(s === "H" && c.id === "H.final")).map(row).join("")}</section>`).join("")}</div>`;
   }
 
-  const api = { FIELDS, GAPS, SECTIONS, WORDS: W, model, render };
+  const api = { FIELDS, GAPS, SECTIONS, STRIP, WORDS: W, model, render, strip };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.QBbg = api;
 })(typeof window !== "undefined" ? window : globalThis);

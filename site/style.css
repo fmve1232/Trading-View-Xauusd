@@ -715,3 +715,15 @@ footer a { color: var(--muted); }
   .bbg .sec-H { order: -1; flex-basis: 92%; }
   .bbg .r { grid-template-columns: 88px minmax(0, 1fr); }
 }
+
+/* The terminal band as one thin line (operator 29 Nov): the decision and what the chart table does not show; Details opens A-I. */
+.bbg-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 3px 8px; font: 11px/1.5 var(--sans); }
+.bbg-strip .bbg-final { margin: 0; padding: 0 6px; font: 800 11.5px/1.5 var(--sans); }
+.bbg-strip .bbg-s { white-space: nowrap; }
+.bbg-strip .k { color: var(--t-key); }
+.bbg-strip .v { color: var(--t-text); }
+.bbg-more { margin-left: auto; background: transparent; color: var(--t-key); border: 1px solid var(--t-line); border-radius: 3px;
+  padding: 0 8px; font: 600 10.5px/1.6 var(--sans); cursor: pointer; }
+.bbg-more:hover { color: var(--t-text); border-color: var(--t-key); }
+#bbg-detail { border-top: 1px solid var(--t-line); }
+@media (max-width: 759px) { .bbg-strip .bbg-s { white-space: normal; } }

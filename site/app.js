@@ -2875,9 +2875,17 @@ function renderBbg() {
     verdict: recordVerdict, why: whyPlain, htfDir, px, tfmt, ago,
     news: window.QCosts && S.data && S.data.news ? QCosts.newsState(S.data.news, Date.now() / 1000) : null,
     mt5: S.mt5feed || null, spec: S.spec || null, specOk: !!(S.spec && window.QCosts && QCosts.specValidate(S.spec).ok), account: S.account, ledger: null };
-  el.innerHTML = QBbg.render(QBbg.model(S.data, S.index, x));
+  if (S.bbOpen === undefined) { try { S.bbOpen = localStorage.getItem("bbg-open") === "1"; } catch (e) { S.bbOpen = false; } }
+  el.innerHTML = QBbg.render(QBbg.model(S.data, S.index, x), { open: S.bbOpen });   // one thin line unless Details is open
   S.bbT = Date.now();
 }
+document.addEventListener("click", (e) => {
+  const b = e.target && e.target.closest ? e.target.closest("#bbg .bbg-more") : null;
+  if (!b) return;
+  S.bbOpen = !S.bbOpen;
+  try { localStorage.setItem("bbg-open", S.bbOpen ? "1" : "0"); } catch (e2) { /* private mode: the choice lasts this visit */ }
+  try { renderBbg(); } catch (e3) { console.error(e3); }
+});
 setInterval(() => { try { renderBbg(); } catch (e) { console.error(e); } }, 15000);   // ages, the market clock, a late MT5 file
 function renderAll() {
   renderHeader(); renderSide(); renderChart();
