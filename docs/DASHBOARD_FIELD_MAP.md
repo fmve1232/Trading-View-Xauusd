@@ -8,6 +8,8 @@ Field paths are in `data/<tf>.json` unless they start with `alerts.` (that is `d
 
 'Each engine run' = the pipeline's 15-minute schedule; the page picks a new run up within 20 s, re-renders the band every 15 s, and at most once a second while live quotes arrive.
 
+Default view (operator, 29 Nov): one thin line, holding the final decision (`H.final`) and then `H.phone` Phone, `I.sid` Latest signal, `I.sstatus` Signal status, `I.outcome` Latest outcome, `A.warn` Warnings (`A.warn` only when there is a warning). The price, bias, signal, structure, liquidity, macro and risk are left to the chart's own table, so nothing is shown twice. **Details** opens sections A-I below; the choice is kept on that device.
+
 ## A. Market
 
 | Cell | Source field(s) | How the cell is formed | Updates |
