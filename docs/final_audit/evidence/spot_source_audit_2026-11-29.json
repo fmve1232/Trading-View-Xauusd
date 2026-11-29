@@ -1,0 +1,104 @@
+{
+ "tool": "audit/tools/spot_source_audit.py",
+ "refs": {
+  "origin/forward-ledger": "411047cf589c9c1fc94b94f146dd555d45a92101",
+  "origin/market-data": "b02bb1dcdf0db388e0908aacb63dd3266d47c776"
+ },
+ "runs": 3683,
+ "first_run_utc": "2026-10-03T10:38:11Z",
+ "last_run_utc": "2026-11-29T14:29:37Z",
+ "freeze_keys": {
+  "5e4630924d663fc5:3252a9f0d312db75": 372,
+  "5e4630924d663fc5:92b67584f33cc1f0": 473,
+  "5e4630924d663fc5:6f3964ad97813cc9": 960,
+  "5e4630924d663fc5:60bb01794d03c9ac": 212,
+  "5e4630924d663fc5:a6f2be58c74887ed": 726,
+  "1f88aad357497da4:4440d52587f5cc6b": 940
+ },
+ "per_interval": {
+  "5m": {
+   "xau_usd_spot_written": 3683,
+   "yahoo_spot_written": 0,
+   "gc_futures_written": 3551
+  },
+  "15m": {
+   "xau_usd_spot_written": 3683,
+   "yahoo_spot_written": 0,
+   "gc_futures_written": 3552
+  },
+  "30m": {
+   "xau_usd_spot_written": 1666,
+   "yahoo_spot_written": 0,
+   "gc_futures_written": 1571
+  },
+  "60m": {
+   "xau_usd_spot_written": 3683,
+   "yahoo_spot_written": 0,
+   "gc_futures_written": 3555
+  },
+  "1d": {
+   "xau_usd_spot_written": 3683,
+   "yahoo_spot_written": 0,
+   "gc_futures_written": 3581
+  }
+ },
+ "store_dirs_ever_written": [
+  "DX-Y.NYB_60m",
+  "EURUSD_X_15m",
+  "EURUSD_X_30m",
+  "EURUSD_X_5m",
+  "EURUSD_X_60m",
+  "GC_F_15m",
+  "GC_F_1d",
+  "GC_F_30m",
+  "GC_F_5m",
+  "GC_F_60m",
+  "SI_F_15m",
+  "SI_F_30m",
+  "SI_F_5m",
+  "SI_F_60m",
+  "XAU_USD_15m",
+  "XAU_USD_1d",
+  "XAU_USD_30m",
+  "XAU_USD_5m",
+  "XAU_USD_60m",
+  "_GSPC_15m",
+  "_GSPC_30m",
+  "_GSPC_5m",
+  "_GSPC_60m",
+  "_TNX_60m",
+  "_VIX_1d",
+  "alerts_delivery.json",
+  "alerts_notify.json",
+  "alerts_state.json",
+  "holdout",
+  "holdout_manifest.json",
+  "notifications",
+  "outcomes",
+  "plan_validation.json",
+  "research_forward",
+  "trade_diag"
+ ],
+ "yahoo_spot_store_ever_written": false,
+ "c1_setup_sources": {
+  "twelvedata:XAU/USD": 7
+ },
+ "fallback_name_in_record_history": {
+  "yahoo:GC=F in origin/forward-ledger": 0,
+  "yahoo:GC=F in origin/market-data": 0,
+  "yahoo:XAUUSD=X in origin/forward-ledger": 0,
+  "yahoo:XAUUSD=X in origin/market-data": 0
+ },
+ "code": {
+  "price_source_order": [
+   "\"twelvedata:XAU/USD\"",
+   "f\"yahoo:{SYM['xau_spot']}\"",
+   "f\"yahoo:{SYM['gc']}\""
+  ],
+  "spot_has_no_volume_gc_volume_used": true,
+  "website_data_quality_blocks_futures_price": true,
+  "phone_zone_watch_label_hardcoded_twelve_data": true,
+  "c1_alert_prints_source": true
+ },
+ "verdict": "SPOT IN EVERY RUN"
+}

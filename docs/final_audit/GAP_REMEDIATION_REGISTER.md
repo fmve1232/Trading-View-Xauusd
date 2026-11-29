@@ -124,3 +124,12 @@ in production. Only the rows below change; the evidence files are in `docs/final
 | GA-35 *(new)* | P2 | Part 21's notification format differs from the C1 phone text. The Part 21 formatter exists (`manual_ledger.notification`) but is not wired to the phone | `quantum/manual_ledger.py` (manual-ledger PR) | OPEN (wiring needs approval) |
 | GA-36 *(new)* | P2 | Part 12 asks for higher-timeframe alignment on every actionable signal; the C1 record does not publish it, so the ledger and the band say UNAVAILABLE rather than infer it | `alerts.c1` in index.json; `docs/DASHBOARD_FIELD_MAP.md` | OPEN (needs a published field) |
 | GA-04 | P1 | FundingPips inputs received: commission "3.5-4.5, unit and basis to be confirmed"; bid / ask "02 pips, interpretation to be confirmed". Nothing verified yet | operator mandate 2026-11-28, Part 8 | BLOCKED (MT5 symbol specification, a statement with fills, spreads by session, commission basis, swap) |
+
+## Update, 29 Nov 2026 (operator: spot price and an installable app)
+
+Not part of the 28 Nov audit document, which stays the snapshot it was generated from.
+
+| ID | Priority | Change | Evidence | Status |
+|---|---|---|---|---|
+| GA-37 *(new)* | P1 | Production priced on Twelve Data XAU/USD spot in all 3,683 runs from 3 Oct to 29 Nov; no run fell back. The fallback path still exists in the frozen engine (`quantum/data/market.py`: Twelve Data spot, then Yahoo spot, then COMEX futures). On a futures fallback the website's data-quality layer blocks, but the phone path does not: C1 alerts would still be sent (their DATA line names the source), and the zone-watch price line says "Twelve Data mid" whatever the source. Blocking phone alerts on a non-spot source changes alert conditions, so it needs the operator's approval | `spot_source_audit_2026-11-29.json`; `docs/final_audit/SPOT_SOURCE_AUDIT_2026-11-29.md` | OPEN (latent; never occurred; fix needs approval) |
+| GA-38 *(new)* | P2 | The site saved to a phone as a browser shortcut: it had no web-app manifest, no app icons and no service worker. Added on branch `…-pwa`; Chromium reports it installable with no errors; market data is never answered by the service worker | `pwa_check_2026-11-29.json`, `pwa_mutation_2026-11-29.json` (10 of 10) on the PWA branch | VERIFIED (branch `…-pwa`; deploys only when merged) |
