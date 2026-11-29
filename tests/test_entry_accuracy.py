@@ -59,3 +59,27 @@ def test_engine_latency_reads_signal_keys(tmp_path):
     assert E.engine_latency(str(n)) == [426.0]
     assert E.engine_latency(str(n), ("REPEAT",)) == []
     assert E.delivery_counts(str(n)) == {"SERVER_ACCEPTED": 2, "SEND_FAILED": 1}
+
+
+def test_a_lost_confirmation_counts_as_a_failure_and_a_missing_alert_time_has_no_latency(tmp_path):
+    """ENTRY-ACC-1: lost alerts count as failures. Setup 1 was accepted on retry, setup 2's send failed, setup 3 is not in
+    the log; all three were priced within the tolerance."""
+    n = tmp_path / "n"
+    n.mkdir()
+    rec = [{"state": "SEND_FAILED", "t_end": 1, "event_keys": ["CONTENT:confirm_entry:1000420:aa"]},
+           {"state": "RETRY_SUCCEEDED", "t_end": 2, "event_keys": ["CONTENT:confirm_entry:1000420:aa"]},
+           {"state": "RETRY_FAILED", "t_end": 3, "event_keys": ["CONTENT:confirm_entry:2000420:bb"]},
+           {"state": "SERVER_ACCEPTED", "t_end": 4, "event_keys": ["CONTENT:confirm_entry:4000420:cc"]},
+           {"state": "SEND_FAILED", "t_end": 5, "event_keys": ["CONTENT:confirm_entry:4000420:cc"]}]   # a later failed copy
+    (n / "2026-11-20.jsonl").write_text("\n".join(json.dumps(r) for r in rec) + "\n")
+    d = E.c1_delivery(str(n))
+    assert d == {1000420: "RETRY_SUCCEEDED", 2000420: "RETRY_FAILED", 4000420: "SERVER_ACCEPTED"}   # accepted wins
+    state = {"c1": {"log": [_setup(1, -1, 100.0, 99.0), _setup(2, -1, 100.0, 99.0, 2_000_000, 2_000_420),
+                            _setup(3, -1, 100.0, 99.0, 3_000_000, 3_000_420)]}}
+    rows = E.c1_rows(state, d)
+    assert [r["within_both_sides"] for r in rows] == [True, False, False]
+    assert [r["delivery"] for r in rows] == ["RETRY_SUCCEEDED", "RETRY_FAILED", "NOT IN LOG"]
+    assert [r["lost"] for r in rows] == [False, True, True]
+    assert E.c1_rows(state)[1]["within_both_sides"] is True          # without the log: price only, as before
+    bare = {"c1": {"log": [{"id": 9, "dir": 1, "conf": {"t": 5, "now": {"px": 1.0}}, "plan": {"entry": 1.0, "sl": -12.0}}]}}
+    assert E.c1_rows(bare)[0]["latency_sec"] is None

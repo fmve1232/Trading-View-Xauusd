@@ -47,7 +47,32 @@ def pct(a: list, q: float):
     return round(s[round(q * (len(s) - 1))], 2)
 
 
-def c1_rows(state: dict) -> list[dict]:
+ACCEPTED = ("SERVER_ACCEPTED", "RETRY_SUCCEEDED")   # quantum/notify.py ACCEPTED
+
+
+def c1_delivery(notif_dir: str | None) -> dict:
+    """alert time -> delivery state of the C1 confirmation message (event key CONTENT:confirm_entry:<t_alert>:<hash>).
+    An accepted state wins over a failed attempt for the same alert."""
+    out: dict = {}
+    if not notif_dir:
+        return out
+    for f in sorted(glob.glob(os.path.join(notif_dir, "*.jsonl"))):
+        with open(f) as fh:
+            for line in fh:
+                r = json.loads(line)
+                for k in r.get("event_keys") or []:
+                    p = k.split(":")
+                    if len(p) > 2 and p[0] == "CONTENT" and p[1] == "confirm_entry" and p[2].isdigit():
+                        t = int(p[2])
+                        if out.get(t) not in ACCEPTED:
+                            out[t] = r.get("state")
+    return out
+
+
+def c1_rows(state: dict, delivery: dict | None = None) -> list[dict]:
+    """ENTRY-ACC-1: every C1 setup that reached CONFIRMED is eligible. When the delivery log is given, a confirmation whose
+    message the server did not accept (or that is not in the log) counts as a failure, as registered ("lost alerts count
+    as failures")."""
     c1 = state.get("c1") or {}
     out = []
     for s in list(c1.get("log") or []) + list(c1.get("open") or []):
@@ -59,14 +84,18 @@ def c1_rows(state: dict) -> list[dict]:
         tol = LATE_FRAC * stop
         sign = 1 if s["dir"] > 0 else -1
         dev = None if now.get("px") is None else round((now["px"] - pl["entry"]) * sign, 2)  # + = already moved its way
+        t_alert = cf.get("t_alert")
+        sent = None if delivery is None else delivery.get(t_alert, "NOT IN LOG")
+        lost = sent is not None and sent not in ACCEPTED
         out.append({"id": s["id"], "dir": "BUY" if sign > 0 else "SELL", "entry": pl["entry"], "stop": round(stop, 2),
                     "tolerance": round(tol, 2), "price_at_alert": now.get("px"), "deviation": dev,
-                    "within_both_sides": dev is not None and abs(dev) <= tol + 1e-9,
-                    "within_late_rule": dev is not None and dev <= tol + 1e-9,
-                    "latency_sec": cf.get("t_alert", 0) - cf["t"], "status": s.get("status"), "grade": "PROXY",
+                    "within_both_sides": not lost and dev is not None and abs(dev) <= tol + 1e-9,
+                    "within_late_rule": not lost and dev is not None and dev <= tol + 1e-9,
+                    "delivery": sent, "lost": lost,
+                    "latency_sec": (t_alert - cf["t"]) if t_alert else None, "status": s.get("status"), "grade": "PROXY",
                     # the price was read this long BEFORE the send; the operator acts later still, so the deviation at
                     # the action time is unmeasured and may be larger
-                    "read_before_send_sec": (cf.get("t_alert", 0) - now["t_px"]) if now.get("t_px") else None})
+                    "read_before_send_sec": (t_alert - now["t_px"]) if (t_alert and now.get("t_px")) else None})
     return sorted(out, key=lambda r: r["id"])
 
 
@@ -125,7 +154,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     with open(a.state) as fh:
-        rows = c1_rows(json.load(fh))
+        rows = c1_rows(json.load(fh), c1_delivery(a.notifications))
     n = len(rows)
     k2 = sum(r["within_both_sides"] for r in rows)
     k1 = sum(r["within_late_rule"] for r in rows)
@@ -139,6 +168,7 @@ def main(argv=None) -> int:
         "accuracy_both_sides": {"k": k2, "n": n, "rate": round(k2 / n, 3) if n else None, "wilson95": wilson(k2, n)},
         "accuracy_late_rule_one_side": {"k": k1, "n": n, "rate": round(k1 / n, 3) if n else None, "wilson95": wilson(k1, n)},
         "sample_needed": 100,
+        "c1_lost": sum(r["lost"] for r in rows),
         "latency_c1_sec": [r["latency_sec"] for r in rows],
         "price_read_before_send_sec": [r["read_before_send_sec"] for r in rows],
         "latency_engine_open_sec": {"n": len(lat_open), "p50": pct(lat_open, .5), "max": round(max(lat_open), 1) if lat_open else None},
