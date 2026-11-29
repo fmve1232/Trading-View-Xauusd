@@ -1,0 +1,23 @@
+{
+  "id": "ENTRY-ACC-1",
+  "title": "Entry-price accuracy of the phone entry alerts (operator's final mandate, 2026-11-29)",
+  "registered_utc": "2026-11-29",
+  "status": "REGISTERED before any forward observation of a changed alert path; the 7 C1 setups of 17-27 Nov are the baseline, not the test",
+  "question": "When an ENTRY alert reaches the operator, is the price he can execute on MT5 within the registered tolerance of the alert's entry price?",
+  "eligible_signal": "every C1 setup that reaches CONFIRMED / ENTRY ELIGIBLE (quantum/confirm_entry.py), whatever happened to its alert. A lost, failed, rate-limited, unsent or expired alert counts as a FAILURE in the denominator; nothing is excluded for market conditions",
+  "metric": {
+    "deviation": "d = executable price at the action time - alert entry price (signed); |d| is tested",
+    "executable_price": "MT5 ask for a BUY, MT5 bid for a SELL, at the action time",
+    "action_time": "the operator's phone receipt time when it is recorded; otherwise the server acceptance time of the alert (then labelled SERVER-TIME, not RECEIPT)",
+    "tolerance": "0.30 x stop distance, both sides. 0.30 is the existing production LATE rule (alerts.plans.late_frac, declared 2026-11-03), not a new threshold. Both sides, because the stop and the targets are anchored to the entry: a SELL whose market is already $4 above the entry has a stop $4 nearer than planned",
+    "also_reported": "the one-sided LATE rule exactly as production applies it; |d| at p50 / p90 / p95; alert latency (signal close -> server acceptance -> receipt); missed, expired and invalid counts"
+  },
+  "accuracy": "eligible signals with |d| <= tolerance / all eligible signals",
+  "evidence_grades": {
+    "MT5": "the executable price is the operator's MT5 bid/ask (statement, tick export, screenshot with time, or broker feed). Only this grade counts for acceptance",
+    "PROXY": "Twelve Data mid at the action time plus the broker offset measured by reconciliation. Reported for diagnosis, never counted for acceptance"
+  },
+  "sample": "initial assessment at 100 independent eligible signals (one per setup); Wilson 95% interval always reported; continued out-of-sample after that",
+  "acceptance": "point estimate >= 90% on MT5-grade evidence, with n >= 100 and the interval reported. 80% is reported as 80%",
+  "forbidden": ["changing the tolerance after seeing results", "dropping failed or lost alerts from the denominator", "selecting market conditions or sessions after the fact", "counting PROXY observations toward acceptance"]
+}

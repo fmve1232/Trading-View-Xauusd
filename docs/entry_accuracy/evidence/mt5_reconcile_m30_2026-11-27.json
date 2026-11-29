@@ -1,0 +1,23 @@
+{
+ "tool": "audit/tools/mt5_shot_reconcile.py",
+ "mt5_last_bar_open_utc": "2026-11-27T19:30:00+00:00",
+ "bars": 40,
+ "mt5_minus_td_close_median": -0.37,
+ "abs_close_p50": 0.8,
+ "abs_close_p90": 2.18,
+ "abs_close_p95": 2.64,
+ "within_1usd": 23,
+ "within_2usd": 35,
+ "axis_usd_per_px": 0.1132,
+ "axis_max_resid": 0,
+ "price_lines": [
+  {
+   "colour": "red",
+   "price": 3654.66
+  },
+  {
+   "colour": "green",
+   "price": 3654.1
+  }
+ ]
+}

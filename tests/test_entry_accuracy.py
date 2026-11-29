@@ -1,0 +1,60 @@
+"""audit/tools/entry_accuracy.py (ENTRY-ACC-1): the deviation sign, the two-sided tolerance from the existing LATE rule, the
+denominator (an unconfirmed setup is not eligible; a confirmed one always is) and the drift study, on hand-worked data."""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "audit", "tools"))
+import entry_accuracy as E
+
+
+def _setup(i, d, entry, now_px, t=1_000_000, t_alert=1_000_420):
+    sl = entry + 13 if d < 0 else entry - 13
+    return {"id": i, "dir": d, "status": "TP2", "conf": {"t": t, "t_alert": t_alert, "now": {"px": now_px}},
+            "plan": {"entry": entry, "sl": sl}}
+
+
+def test_tolerance_is_the_late_rule_on_both_sides():
+    state = {"c1": {"log": [
+        _setup(1, -1, 100.0, 98.0),      # SELL, price already $2 lower: moved its way, within 3.90
+        _setup(2, -1, 100.0, 95.0),      # SELL, $5 its way: LATE, outside both rules
+        _setup(3, -1, 100.0, 104.5),     # SELL, $4.50 against: within the one-sided LATE rule, outside both sides
+        _setup(4, 1, 100.0, 103.9),      # BUY, exactly at the tolerance: within
+        {"id": 5, "dir": 1, "status": "INVALIDATED"},   # never confirmed: not an eligible signal
+    ]}}
+    rows = E.c1_rows(state)
+    assert [r["id"] for r in rows] == [1, 2, 3, 4]
+    assert [r["deviation"] for r in rows] == [2.0, 5.0, -4.5, 3.9]
+    assert all(r["tolerance"] == 3.9 for r in rows)
+    assert [r["within_both_sides"] for r in rows] == [True, False, False, True]
+    assert [r["within_late_rule"] for r in rows] == [True, False, True, True]
+    assert rows[0]["latency_sec"] == 420 and rows[0]["grade"] == "PROXY"
+
+
+def test_wilson_interval_matches_the_hand_value():
+    assert E.wilson(1, 4) == [0.046, 0.699]
+    assert E.wilson(0, 0) == [None, None]
+
+
+def test_drift_counts_only_active_weekday_bars(tmp_path):
+    p = tmp_path / "b.csv"
+    p.write_text("datetime,open,high,low,close,volume\n"
+                 "2026-11-23 10:00:00+00:00,1,101,100,100,\n"
+                 "2026-11-23 10:05:00+00:00,1,106,100,105,\n"
+                 "2026-11-23 10:10:00+00:00,1,103,102,102,\n"
+                 "2026-11-23 10:15:00+00:00,1,102.1,102,102.05,\n"          # flat after-hours bar: dropped
+                 "2026-11-28 10:00:00+00:00,1,101,100,100,\n")              # Saturday: dropped
+    d = E.drift(str(p), 3.9)
+    assert d["5min"]["n"] == 2 and d["5min"]["share_within_tolerance"] == 0.5     # |105-100| = 5 out, |102-105| = 3 in
+    assert d["10min"]["n"] == 1 and d["10min"]["median"] == 2.0
+
+
+def test_engine_latency_reads_signal_keys(tmp_path):
+    n = tmp_path / "n"
+    n.mkdir()
+    rec = [{"state": "SERVER_ACCEPTED", "t_end": (1_000_000 + 900 + 426) * 1000, "event_keys": ["OPEN:15m:1000000:SELL"]},
+           {"state": "SEND_FAILED", "t_end": 0, "event_keys": ["OPEN:15m:1:BUY"]},
+           {"state": "SERVER_ACCEPTED", "t_end": 5, "event_keys": ["SWP:1:HI:SWEEP"]}]
+    (n / "2026-11-20.jsonl").write_text("\n".join(json.dumps(r) for r in rec) + "\n")
+    assert E.engine_latency(str(n)) == [426.0]
+    assert E.delivery_counts(str(n)) == {"SERVER_ACCEPTED": 2, "SEND_FAILED": 1}
