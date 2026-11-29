@@ -587,10 +587,17 @@ def _row(x: dict, off: float) -> dict:
     return out
 
 
-def snapshot(state: dict, t_now: int, off: float = 0.0) -> dict:
-    """index.json -> alerts.c1: the open setups, the last finished ones, the live record and the decision."""
+PLAN_KEYS = ("lot", "sl_px", "tp_px", "tp2_px", "size_cost_oz", "cost_usd", "account", "risk_pct", "budget", "over_budget",
+             "cost_parts")
+
+
+def snapshot(state: dict, t_now: int, off: float = 0.0, pl: dict | None = None) -> dict:
+    """index.json -> alerts.c1: the open setups, the last finished ones, the live record and the decision.
+    plan_cfg (the plan configuration plan_at() recalculates from) and cap_usd are published so that a reader outside
+    this run (the fast lane, ENTRY-ACC-1 A2) applies the same rule to the same numbers; None = no plan, no entry."""
     bk = book(state)
-    return {"on": on(), "min_usd": min_usd(), "inv_usd": INV_USD, "fresh_sec": FRESH_SEC, "t": int(t_now),
+    return {"on": on(), "min_usd": min_usd(), "cap_usd": cap_usd(), "inv_usd": INV_USD, "win_bars": WIN,
+            "plan_cfg": {k: pl.get(k) for k in PLAN_KEYS} if pl else None, "fresh_sec": FRESH_SEC, "t": int(t_now),
             "decision": decision(state, t_now), "open": [_row(x, off) for x in bk["open"]][::-1],
             "recent": [_row(x, off) for x in bk["log"][::-1][:SNAP_RECENT]], "record": record(state),
             "validation": {"ref": VALIDATION_REF, "break_even": VALIDATION_BE, "rows": {f"{k:g}": v for k, v in VALIDATION.items()}},
