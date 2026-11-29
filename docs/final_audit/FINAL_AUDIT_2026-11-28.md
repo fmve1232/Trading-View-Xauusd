@@ -44,7 +44,7 @@ Source: `docs/final_audit/evidence/weighted_score_2026-11-28.json`.
 
 ### 3. Remaining P0, P1 and P2 gaps
 
-31 gaps in the register, 21 not verified. Status: VERIFIED as a register (each row names its evidence); the statuses themselves are those in the register.
+35 gaps in the register, 25 not verified. Status: VERIFIED as a register (each row names its evidence); the statuses themselves are those in the register.
 
 | Priority | Gap | Status |
 |---|---|---|
@@ -58,6 +58,8 @@ Source: `docs/final_audit/evidence/weighted_score_2026-11-28.json`.
 | P1 | GA-28 | BLOCKED: needs account statements |
 | P1 | GA-29 | OPEN (amendment needed) |
 | P1 | GA-30 | BLOCKED (network hosts or official calendar files from the operator) |
+| P1 | GA-33 | BLOCKED (operator decision: where the ledger file is kept) |
+| P1 | GA-34 | OPEN (operator decision on the alert text) |
 | P2 | GA-11 | OPEN; B5c BLOCKED (operator's laptop) |
 | P2 | GA-12 | OPEN |
 | P2 | GA-14 / GA-18 | OPEN |
@@ -68,7 +70,9 @@ Source: `docs/final_audit/evidence/weighted_score_2026-11-28.json`.
 | P2 | GA-23 | OPEN |
 | P2 | GA-26 | OPEN |
 | P2 | GA-31 | OPEN (trace the 21; likely bar revisions or the reopen repair) |
-| P2 | GA-32 | OPEN (documented limitation) |
+| P2 | GA-32 | OPEN (documented limitation; needs historical external series) |
+| P2 | GA-35 | OPEN (wiring needs approval) |
+| P2 | GA-36 | OPEN (needs a published field) |
 
 Changes recorded on 28 Nov:
 
@@ -76,24 +80,214 @@ Changes recorded on 28 Nov:
 - **GA-29** (P1): The feed's first bar after the weekly reopen can carry a stale-quote extreme that `sources.repair_reopen` keeps (22 Nov: low 3521.75, check R2b SUSPECT). It decided one ledger exit (5m H4 LONG of 2026-11-20 21:45, stop 3522.478) and changes 2 of 19 G4 records. `data/sources.py` is an engine source, so a fix needs an amendment and the operator's approval *OPEN (amendment needed)*
 - **GA-30** (P1): G3 news study: the registered second timestamp source (the official BLS, Federal Reserve, BEA and Census calendars) is unreachable from the session; no date was taken from memory *BLOCKED (network hosts or official calendar files from the operator)*
 - **GA-31** (P2): Re-deriving every forward trade from the raw 5-minute bars under the fixed exit rules reproduces 815 of 836 recorded net R values; 21 differ (14 on 5m and 15m H4, 7 elsewhere; by exit: 10 FLIP, 5 BE_GAP, 2 SL_GAP, 2 SL, 2 BE) *OPEN (trace the 21; likely bar revisions or the reopen repair)*
-- **GA-32** (P2): Arm H5 cannot be evaluated on the development partition: its macro check votes on external series that the research market does not carry, so it produces 0 trades there. Control produces 0 trades on 5m development data under its own gates *OPEN (documented limitation)*
+- **GA-32** (P2): Arms control and H5 cannot be evaluated on the development partition: control's entry gate needs `macro_bull` / `macro_bear` and H5's checklist needs the same macro check, votes on external series the research market does not carry, so both produce 0 trades on every development timeframe. More generally, every development engine run has its macro terms inactive *OPEN (documented limitation; needs historical external series)*
+- **GA-33** (P1): The manual trade ledger (Part 14) must be durable, but the repository is public: a ledger committed to it (or to `forward-ledger`) would publish the operator's fills and P/L. The ledger code takes any file path and no workflow writes it to the repository *BLOCKED (operator decision: where the ledger file is kept)*
+- **GA-34** (P1): Part 9 / 17: "no lot size until the account and contract are verified". The existing phone plans (N1, C1) state a lot sized on an unverified 100 oz contract and the operator's $25,000 / 2.6%. The new terminal band shows no lot without a valid MT5 specification; the alerts are unchanged (alert changes need approval) *OPEN (operator decision on the alert text)*
+- **GA-35** (P2): Part 21's notification format differs from the C1 phone text. The Part 21 formatter exists (`manual_ledger.notification`) but is not wired to the phone *OPEN (wiring needs approval)*
+- **GA-36** (P2): Part 12 asks for higher-timeframe alignment on every actionable signal; the C1 record does not publish it, so the ledger and the band say UNAVAILABLE rather than infer it *OPEN (needs a published field)*
 - **GA-04** (P1): FundingPips inputs received: commission "3.5-4.5, unit and basis to be confirmed"; bid / ask "02 pips, interpretation to be confirmed". Nothing verified yet *BLOCKED (MT5 symbol specification, a statement with fills, spreads by session, commission basis, swap)*
 
 Source: `docs/final_audit/GAP_REMEDIATION_REGISTER.md`.
 
 ### 4. Exact files and functions changed
 
-**Status: PENDING.** change inventory not yet collected
+From git alone (`audit/tools/change_inventory.py`): production head `f53d83338`. Functions are compared by their source text. Status: VERIFIED (generated from git).
+
+**PR #147 (merged 2026-11-28, `f53d83338`)**: 12 files changed, 2686 insertions(+), 1 deletion(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/mutation_risk_analytics.py` (added: main)
+- `A` `audit/tools/risk_analytics.py` (added: _ci, analyse, day_boot_mean, group_seed, load, main, markdown, max_drawdown, mc_drawdown, run, session_day, stationary_days, tail, write_doc)
+- `A` `docs/final_audit/G5_RISK_ANALYTICS.md`
+- `A` `docs/final_audit/evidence/g5_mutation_2026-11-27.json`
+- `A` `docs/final_audit/evidence/g5_mutation_2026-11-27.txt`
+- `A` `docs/final_audit/evidence/g5_risk_analytics_2026-11-27.json`
+- `A` `docs/final_audit/evidence/g5_risk_analytics_2026-11-27.txt`
+- `A` `docs/final_audit/evidence/g5_test_suite_2026-11-27.txt`
+- `A` `research/registrations/G5-SENS.json`
+- `A` `tests/test_g5_sens_registration.py` (added: _reg, test_development_only_and_no_decision, test_the_declared_cell_count_matches_the_lists, test_the_middle_value_of_every_list_is_the_frozen_value)
+- `A` `tests/test_risk_analytics.py` (added: _store, _t, test_analyse_a_hand_made_ledger, test_day_bootstrap_of_the_mean, test_drawdown_is_taken_in_exit_order_not_ledger_order, test_freeze_keys_are_kept_apart_and_zero_stops_excluded, test_limitations_and_assumptions_are_written_into_the_output, test_max_drawdown_by_hand, test_monte_carlo_keeps_each_day_whole_and_in_order, test_monte_carlo_never_below_the_worst_single_day_and_never_above_the_total_loss, test_reproducible_and_groups_seeded_by_their_own_key, test_stationary_bootstrap_blocks, test_tail_by_hand, test_the_g5_document_is_what_the_evidence_gives, test_the_session_day_starts_at_17_new_york)
+
+**PR #146 (merged 2026-11-28, `3734b0919`)**: 18 files changed, 5609 insertions(+), 2 deletions(-)
+
+- `M` `.github/workflows/quantum-site.yml`
+- `M` `CLAUDE.md`
+- `A` `audit/tools/g4_doc.py` (added: _load, _sum, block, main)
+- `A` `audit/tools/mutation_trade_diag.py` (added: main)
+- `A` `audit/tools/trade_diag_check.py` (added: _excursion, _race_diffs, _sha, _window, check, ledger, load_diag, main)
+- `M` `docs/PLATFORM.md`
+- `A` `docs/final_audit/G4_TRADE_DIAGNOSTICS.md`
+- `M` `docs/final_audit/REPRODUCIBILITY_GUIDE.md`
+- `A` `docs/final_audit/evidence/g4_mutation_2026-11-27.json`
+- `A` `docs/final_audit/evidence/g4_mutation_2026-11-27.txt`
+- `A` `docs/final_audit/evidence/g4_test_suite_2026-11-27.txt`
+- `A` `docs/final_audit/evidence/g4_trade_diag_2026-11-27.txt`
+- `A` `docs/final_audit/evidence/g4_trade_diag_check_2026-11-27.json`
+- `A` `docs/final_audit/evidence/g4_trade_diag_check_raw_2026-11-27.json`
+- `A` `docs/final_audit/evidence/g4_trade_diag_summary_2026-11-27.json`
+- `M` `docs/inventory/PRODUCTION_CONSTANTS.md`
+- `A` `quantum/trade_diag.py` (added: _code_sha, _count, _first, _med, _r, _race, _rates, append, bars5, canonical, diagnose, ledger_trades, main, markdown, markdown.cell, merge_ledger, news, read_dir, sha, summary, ts, wilson)
+- `A` `tests/test_trade_diag.py` (added: _bars, _random_case, _read, _store, _trade, test_a_bar_that_opens_beyond_a_level_reaches_it_even_if_its_range_does_not, test_a_long_trade_by_hand, test_a_malformed_trade_is_reported_and_never_blocks_the_others, test_a_short_stopped_by_a_gap_and_the_shared_bar_rule, test_a_signal_at_the_friday_close_fills_next_at_the_sunday_reopen, test_agrees_with_the_independent_checker_on_random_paths, test_every_target_first_the_record_is_final_and_a_later_stop_does_not_change_it, test_news_classification_by_hand, test_next_bar_open_worse_than_the_fill, test_no_record_before_the_race_is_decided_and_future_bars_do_not_change_it, test_no_record_while_the_next_open_race_is_undecided, test_open_trades_archives_and_manifests_are_skipped, test_outside_the_engine_and_read_by_nothing_in_production, test_the_checker_catches_a_wrong_record_and_a_changed_trade, test_the_g4_document_is_what_the_evidence_gives, test_the_still_forming_bar_is_not_read, test_wilson_and_summary, test_wired_after_the_pipeline_before_the_store_is_saved_and_merged_into_the_ledger, test_written_once_never_rewritten_and_the_ledger_is_untouched)
+
+**PR #145 (merged 2026-11-28, `f474faef5`)**: 9 files changed, 592 insertions(+), 37 deletions(-)
+
+- `M` `docs/PLATFORM.md`
+- `M` `docs/inventory/PRODUCTION_CONSTANTS.md`
+- `M` `quantum/report.py` (added: _done_daily, daily_regime; changed: build)
+- `M` `site/app.js`
+- `M` `site/index.html`
+- `M` `site/style.css`
+- `A` `tests/test_daily_regime.py` (added: _daily, test_completed_bars_only_the_forming_session_and_month_are_ignored, test_long_when_the_year_is_up_and_price_is_above_its_200_day_average, test_no_label_without_thirteen_completed_months_or_200_days, test_short_when_both_are_down_and_flat_when_they_disagree, test_twenty_day_macro_context_from_the_real_yield_and_the_dollar)
+- `M` `tests/test_engine.py` (changed: test_report_is_strict_json)
+- `A` `tests/test_site_dashboard.py` (added: _run, _src, test_room_uses_the_nearest_tagged_level_on_each_side, test_the_dashboard_keeps_the_honesty_labels, test_the_record_verdict_follows_the_visuals_rule_by_hand, test_the_terminal_comes_first_on_the_page)
+
+**PR #144 (merged 2026-11-27, `8580006ff`)**: 13 files changed, 4079 insertions(+), 23 deletions(-)
+
+- `A` `audit/tools/registration_chronology.py` (added: _studies_at, _t, activities, code_firsts, defines, first_push, git, main, main.earliest, norm, registration_adds, result_files, study_firsts)
+- `M` `audit/tools/weighted_score.py` (changed: main)
+- `M` `docs/final_audit/BROKER_COST_VALIDATION.md`
+- `M` `docs/final_audit/CHANGELOG_AND_APPROVAL_REGISTER.md`
+- `A` `docs/final_audit/PHASE_REPORT_2026-11-26.md`
+- `A` `docs/final_audit/evidence/delivery_status_2026-11-26.json`
+- `A` `docs/final_audit/evidence/delivery_status_2026-11-26.txt`
+- `A` `docs/final_audit/evidence/forward_report_2026-11-26_phase.json`
+- `A` `docs/final_audit/evidence/forward_report_2026-11-26_phase.txt`
+- `A` `docs/final_audit/evidence/registration_chronology_2026-11-26.json`
+- `A` `docs/final_audit/evidence/registration_chronology_2026-11-26.txt`
+- `A` `docs/final_audit/evidence/weighted_score_2026-11-26_phase.json`
+- `A` `tests/test_registration_chronology.py` (added: _commit, _git, _repo, test_a_study_starts_with_its_first_trial_line_and_its_code_with_a_definition_not_a_mention, test_the_first_push_that_brought_each_commit, test_what_defines_a_study_in_code)
+
+**PR #143 (merged 2026-11-27, `25078168b`)**: 12 files changed, 11631 insertions(+), 1 deletion(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/h4_forward_diagnosis.py` (added: arrays, bars, bh, diagnose, first, holm, main, manage, manage.close, perm_p, races, summarise)
+- `A` `docs/final_audit/H4_FORWARD_DIAGNOSIS.md`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_all_arms_60d_pool.json`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_all_arms_60d_pool.txt`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_all_arms_forward_pool.json`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_all_arms_forward_pool.txt`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_h4_60d_pool.json`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_h4_60d_pool.txt`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_h4_forward_pool.json`
+- `A` `docs/final_audit/evidence/h4_forward_diagnosis_h4_forward_pool.txt`
+- `A` `tests/test_h4_forward_diagnosis.py` (added: _path, _res, test_a_degenerate_null_gives_no_p_value_rather_than_zero, test_holm_and_bh_match_their_definitions, test_races_stop_first_on_a_shared_bar_and_hours_to_the_target, test_the_matched_permutation_p_is_small_only_when_the_entries_differ_from_their_random_twins, test_the_replica_reproduces_backtest_simulate_on_random_paths_with_gaps)
+
+**Open branch PR #148 reopen-verify (`e5e465370`, not merged)**: 9 files changed, 934 insertions(+), 1 deletion(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/protected_check.py` (added: _manifest, _prereg, _sha, check, main)
+- `A` `audit/tools/reopen_check.py` (added: _epochs, _utc, _verdict, bars, find_reopen, main, markdown, price_checks, record_checks, run, suspect_impact, write_doc)
+- `A` `docs/final_audit/REOPEN_VERIFICATION.md`
+- `A` `docs/final_audit/evidence/protected_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/protected_check_2026-11-28.txt`
+- `A` `docs/final_audit/evidence/reopen_dryrun_2026-11-22.json`
+- `A` `docs/final_audit/evidence/reopen_dryrun_2026-11-22.txt`
+- `A` `tests/test_reopen_check.py` (added: _rows, _trade, _weekend, test_a_clean_reopening_passes, test_a_record_that_read_an_unclosed_bar_fails, test_a_suspect_low_on_the_reopening_bar_is_flagged_with_its_effect, test_duplicates_missing_and_conflicting_copies_fail, test_no_record_after_the_reopening_is_pending, test_protected_state_passes_here_and_fails_on_a_changed_pine_file, test_the_reopening_document_is_what_the_evidence_gives)
+
+**Open branch PR #149 g6-exposure (`9483ee6e7`, not merged)**: 21 files changed, 4433 insertions(+), 1 deletion(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/g6_check.py` (added: dev, epoch, forward, load_grid, load_positions, main, nyday, shut)
+- `A` `audit/tools/g6_doc.py` (added: _load, bh, build, exposure, f, family, main, pct, pfmt)
+- `A` `docs/final_audit/evidence/g6_dev_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_dev_check_a1_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_forward_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_forward_check_a1_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_forward_exposure_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_forward_exposure_a1_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_forward_provenance_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_mutation_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_primary_reproduction_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g6_protected_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/suite_g6_2026-11-28.txt`
+- `A` `quantum/research/g6_exposure.py` (added: _dist, bh, blocked, book, compare, concurrency, correlated, counts_at, day_sums, dev_trades, exact_max, grid5, holm, main, max_dd, out_of_scope, positions, replay, run_dev, run_forward, session_day, sessions, streak, study, ts)
+- `A` `research/G6_EXPOSURE_RESULTS.json`
+- `A` `research/G6_EXPOSURE_RESULTS.md`
+- `A` `research/G6_EXPOSURE_RESULTS_A1.json`
+- `A` `research/registrations/G6-EXPOSURE.json`
+- `M` `research/trials.jsonl`
+- `A` `tests/test_research_g6_exposure.py` (added: _brute_replay, iso, pos, test_a1_family_is_the_registered_one_and_keeps_the_primary_order, test_book_by_hand, test_concurrency_by_hand, test_correlated_by_hand, test_edges_the_first_tests_left_open, test_out_of_scope_records_are_counted_not_modelled, test_paired_comparison_and_corrections_by_hand, test_positions_fill_at_the_signal_close_and_end_at_the_exit_close, test_replay_and_counts_equal_brute_force_on_random_positions, test_replay_by_hand, test_study_without_policies_has_no_comparison, test_the_forward_grid_keeps_only_trading_bars, test_the_policies_and_tie_break_are_the_registered_ones, test_the_results_document_is_what_the_evidence_gives, tr)
+
+**Open branch PR #150 g5-sens (`f9fe066c2`, not merged)**: 11 files changed, 21279 insertions(+), 2 deletions(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/g5_sens_doc.py` (added: _read, build, ci, main, num, pct, pf)
+- `A` `docs/final_audit/evidence/g5_sens_protected_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/g5_sens_run_2026-11-28.log`
+- `A` `docs/final_audit/evidence/suite_g5_sens_2026-11-28.txt`
+- `A` `quantum/research/g5_sens.py` (added: _frozen_value, bh, cfg_for, day_boot, engine_key, fragility, h4_constants, holm, load, main, max_dd, metrics, plan, races, repriced, run, session_day, ts)
+- `A` `research/G5_SENS_RESULTS.json`
+- `A` `research/G5_SENS_RESULTS.md`
+- `M` `research/registrations/G5-SENS.json`
+- `M` `research/trials.jsonl`
+- `A` `tests/test_research_g5_sens.py` (added: _cell, _p5, test_configuration_copies_leave_the_frozen_defaults_alone, test_fragility_shapes_by_hand, test_h4_constants_are_restored_even_after_an_error, test_holm_and_bh_by_hand, test_metrics_by_hand, test_target_races_by_hand, test_the_plan_is_the_registered_one, test_the_results_document_is_what_the_run_file_gives)
+
+**Open branch PR #151 dashboard (`3d3b6d2fe`, not merged)**: 14 files changed, 1417 insertions(+), 2 deletions(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/bbg_mutation.py` (added: fresh)
+- `A` `audit/tools/dashboard_field_map.py` (added: build, cell, main, read_fields)
+- `A` `docs/DASHBOARD_FIELD_MAP.md`
+- `A` `docs/final_audit/evidence/dashboard_mutation_2026-11-28.json`
+- `A` `docs/final_audit/evidence/dashboard_protected_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/dashboard_render_2026-11-28.json`
+- `A` `docs/final_audit/evidence/suite_dashboard_2026-11-28.txt`
+- `M` `site/app.js`
+- `A` `site/bbg.js`
+- `M` `site/index.html`
+- `M` `site/style.css`
+- `A` `tests/bbg.test.mjs`
+- `A` `tests/test_site_bbg.py` (added: _read, test_app_js_hands_its_own_helpers_and_no_ledger, test_bbg_node_suite, test_end_to_end_on_a_pipeline_payload, test_field_map_document_matches_the_code, test_the_band_comes_first_and_loads_before_app_js)
+
+**Open branch PR #152 manual-ledger (`f1415ac16`, not merged)**: 10 files changed, 1869 insertions(+), 2 deletions(-)
+
+- `M` `CLAUDE.md`
+- `A` `audit/tools/ledger_mutation.py` (added: fresh)
+- `A` `docs/MANUAL_LEDGER.md`
+- `A` `docs/final_audit/evidence/ledger_dryrun_2026-11-28.json`
+- `A` `docs/final_audit/evidence/ledger_mutation_2026-11-28.json`
+- `A` `docs/final_audit/evidence/ledger_protected_check_2026-11-28.json`
+- `A` `docs/final_audit/evidence/suite_manual_ledger_2026-11-28.txt`
+- `M` `docs/inventory/PRODUCTION_CONSTANTS.md`
+- `A` `quantum/manual_ledger.py` (added: _actual, _actual.group, _canon, _check_new, _digest, _locked, _num, _rate, _side, _theory, append, c1_plan, chain_problems, expire_due, export_csv, export_rows, import_c1, iso, main, notification, outcome_from_bars, pkt, plan_gaps, read, read_bars, reconcile, record_outcomes, replay, replay.bad, snapshot, stats, utc, verify, view, wilson)
+- `A` `tests/test_manual_ledger.py` (added: L, _broker, _c1_index, closed, execd, gen, plan, sig, test_a_late_execution_is_recorded_and_flagged, test_a_non_actionable_signal_needs_its_reason, test_a_second_open_trade_is_refused, test_a_theoretical_stop_does_not_close_anything, test_an_incomplete_or_inconsistent_plan_cannot_be_actionable, test_bars_are_read_from_a_store_directory_whatever_the_time_column_is_called, test_command_line_record_and_verify, test_corrections_are_separate_lines, test_execution_and_closure_are_never_inferred, test_execution_needs_evidence_and_a_stop_on_the_right_side, test_expiry, test_export_is_reproducible_and_carries_the_part_14_fields, test_ids_sequence_and_chain, test_import_c1_records_each_setup_once_with_the_published_fields_only, test_nothing_in_production_imports_the_ledger_and_it_is_not_an_engine_source, test_one_trade_at_a_time_blocks_and_records_new_signals, test_outcome_from_bars_by_hand, test_phone_text_follows_part_21, test_reconcile_is_read_only_and_never_assumes_the_server_clock, test_tampering_is_detected_and_blocks_appends, test_the_five_events_stay_apart_and_the_lifecycle_closes_the_slot, test_the_five_populations_and_the_actual_statistics_by_hand, test_the_site_snapshot_shows_no_fill_no_profit_no_balance, text)
+
+**Open branch g3-news (BLOCKED, not proposed) (`3d0f7dea8`, not merged)**: 4 files changed, 624 insertions(+)
+
+- `A` `quantum/research/g3_news.py` (added: _in_dev, _p5, bh, blocks, boot_mean, by_window, clock_min, controls, holm, liquidity, main, market_ratio, ny_day, race, run, stop_behaviour, trades_for, utc, verify, volatility, window_of)
+- `A` `research/g3_calendar/STATUS.md`
+- `A` `research/registrations/G3-NEWS.json`
+- `A` `tests/test_research_g3_news.py` (added: _p5, _trade, test_an_event_enters_only_when_both_sources_agree, test_block_rules_and_stop_behaviour_by_hand, test_bootstrap_and_corrections_by_hand, test_market_ratio_by_hand, test_race_by_hand, test_windows_by_hand)
+
+Source: `docs/final_audit/evidence/change_inventory_2026-11-28.json`.
 
 ### 5. Commit hashes and pull requests
 
-**Status: PENDING.** change inventory not yet collected
+| Change | Commits |
+|---|---|
+| PR #147 (merged 2026-11-28, `f53d83338`) | `e485199f9 2026-11-27T22:35:09+00:00 Merge branch 'claude/audit-prompt-real-artefacts-nekqv6' of https://github.com/fmve1232/Trading-View-Xauusd into claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-g5-risk`<br>`4e2e85423 2026-11-27T22:30:46+00:00 G5: CVaR, day-block Monte Carlo drawdown, expectancy before / after cost; register G5-SENS` |
+| PR #146 (merged 2026-11-28, `3734b0919`) | `ff6bf6b06 2026-11-27T22:15:27+00:00 G4: per-trade diagnostics of the forward record (records only)` |
+| PR #145 (merged 2026-11-28, `f474faef5`) | `6ebef25b2 2026-11-27T12:23:30+00:00 Website: chart terminal laid out as the TradingView chart (display only)` |
+| PR #144 (merged 2026-11-27, `8580006ff`) | `d3ae59279 2026-11-26T15:01:05+00:00 Phase report for the next audit; registration chronology from GitHub push times; score updated` |
+| PR #143 (merged 2026-11-27, `25078168b`) | `97f33a860 2026-11-26T14:22:13+00:00 H4 forward diagnosis: exits, costs, targets before the stop, entries vs matched random twins` |
+| Open branch PR #148 reopen-verify (`e5e465370`, not merged) | `e5e465370 2026-11-28T06:36:24+00:00 Part 2 tooling: reopening verification and protected-state check (read-only)` |
+| Open branch PR #149 g6-exposure (`9483ee6e7`, not merged) | `9483ee6e7 2026-11-28T07:45:36+00:00 G6: full test suite on this branch (1262 passed, 2 skipped: optional hmmlearn / sklearn)`<br>`d773d886e 2026-11-28T07:39:31+00:00 G6-EXPOSURE results: primary family and amendment A1, forward exposure, checks`<br>`ba876cee4 2026-11-28T07:10:46+00:00 G6: amendment A1 code, independent checker, doc generator (before any A1 run)`<br>`5ca9a38db 2026-11-28T07:07:03+00:00 G6-EXPOSURE amendment A1: all live forward-test arms, 5m-4h (before A1 code)`<br>`ec45a1f8f 2026-11-28T06:58:56+00:00 G6-EXPOSURE code and hand-worked tests, before any run (research only)`<br>`2b4d03cd9 2026-11-28T06:50:29+00:00 Register G6-EXPOSURE before any code or run (shadow mode, development only)` |
+| Open branch PR #150 g5-sens (`f9fe066c2`, not merged) | `f9fe066c2 2026-11-29T17:37:27+00:00 G5-SENS registration: original text restored byte for byte, amendment A1 appended as text`<br>`1500049c6 2026-11-28T11:43:25+00:00 G5-SENS: full test suite on this branch (1256 passed, 2 skipped: optional hmmlearn / sklearn)`<br>`67b53cc8e 2026-11-28T07:43:28+00:00 G5-SENS results: 144 of 144 cells on the development partition (diagnostic only)`<br>`a01da1d9f 2026-11-28T06:41:22+00:00 G5-SENS code and tests (committed before any run on data)`<br>`45db1a594 2026-11-28T06:38:37+00:00 G5-SENS amendment A1 (before any code or run): target-hit, distribution, regimes, multiple testing` |
+| Open branch PR #151 dashboard (`3d3b6d2fe`, not merged) | `3d3b6d2fe 2026-11-28T12:15:29+00:00 Terminal band evidence: mutation 22/22, protected state PASS, local render measurements, full suite`<br>`467384010 2026-11-28T12:15:29+00:00 Terminal band at the top of the site (mandate Parts 18-19): sections A-I from published fields, display only` |
+| Open branch PR #152 manual-ledger (`f1415ac16`, not merged) | `f1415ac16 2026-11-28T12:28:03+00:00 Manual ledger evidence: mutation 22/22, dry run on the published C1 records (4 of 4 agree with C1), protected PASS, full suite`<br>`8c8269485 2026-11-28T12:23:43+00:00 Manual MT5 trade ledger (mandate Parts 9, 12-17, 21): append-only hash chain, one trade at a time, confirmed execution only` |
+| Open branch g3-news (BLOCKED, not proposed) (`3d0f7dea8`, not merged) | `3d0f7dea8 2026-11-28T06:49:39+00:00 G3-NEWS code and tests; run BLOCKED on the registered second date source`<br>`a5ef59e5b 2026-11-28T06:46:03+00:00 Register G3-NEWS before any code, calendar download or run` |
+
+Source: `docs/final_audit/evidence/change_inventory_2026-11-28.json`.
 
 ### 6. Test results and skipped-test explanations
 
 | Branch run | Result | Skipped (reason) |
 |---|---|---|
-| `suite_final_audit_2026-11-28.txt` | 1255 passed, 2 skipped, 2534 warnings in 308.81s (0:05:08) | tests/test_research_b22.py:19: could not import 'hmmlearn.hmm': No module named 'hmmlearn'; tests/test_research_b22.py:48: could not import 'sklearn': No module named 'sklearn' |
+| `suite_dashboard_2026-11-28.txt` | 1253 passed, 2 skipped, 2534 warnings in 397.08s (0:06:37) | 2 skipped; reasons not printed (this run was made without -rs) |
+| `suite_final_audit_2026-11-28.txt` | 1258 passed, 2 skipped, 2534 warnings in 320.33s (0:05:20) | tests/test_research_b22.py:19: could not import 'hmmlearn.hmm': No module named 'hmmlearn'; tests/test_research_b22.py:48: could not import 'sklearn': No module named 'sklearn' |
+| `suite_g5_sens_2026-11-28.txt` | 1256 passed, 2 skipped, 2534 warnings in 318.29s (0:05:18) | tests/test_research_b22.py:19: could not import 'hmmlearn.hmm': No module named 'hmmlearn'; tests/test_research_b22.py:48: could not import 'sklearn': No module named 'sklearn' |
+| `suite_g6_2026-11-28.txt` | 1262 passed, 2 skipped, 2535 warnings in 311.96s (0:05:11) | tests/test_research_b22.py:19: could not import 'hmmlearn.hmm': No module named 'hmmlearn'; tests/test_research_b22.py:48: could not import 'sklearn': No module named 'sklearn' |
+| `suite_manual_ledger_2026-11-28.txt` | 1283 passed, 2 skipped, 2534 warnings in 365.68s (0:06:05) | 2 skipped; reasons not printed (this run was made without -rs) |
 
 Status: VERIFIED (each line is the suite's own summary; logs in the evidence folder).
 
@@ -171,7 +365,8 @@ Source: `docs/final_audit/evidence/forward_matched_2026-11-28.json`, `docs/final
 
 - Forward matched comparison: 4 tests, Holm and BH across them (item 8); intervals resample whole New York trading days, because trades on one day share the day's move.
 - G6 exposure policies (development, primary family): 10 tests, 10 with Holm p < 0.05; paired day-block bootstrap (research/G6_EXPOSURE_RESULTS.md on the G6 branch).
-- G5-SENS parameter sensitivity: PENDING (the run is still computing).
+- G6 amendment A1 family (every live arm, 5m-4h, development): 10 tests, 9 with Holm p < 0.05.
+- G5-SENS parameter sensitivity (development): 144 of 144 cells; Holm p < 0.05 in 0, BH p < 0.05 in 0; a day-block 95% interval wholly above zero in 0. Decision: NONE: diagnostic only (registration 'decision').
 
 Status: VERIFIED for the corrections listed; a program-level correction over every trial ever run remains OPEN (GA-02).
 
@@ -234,7 +429,9 @@ Aggregate exposure (G6, amendment A1, all live arms 5m-4h, forward, descriptive)
 
 Development (G6 primary family), the five exposure policies: P0 mean -0.4172 R over 40,667 trades; P1 mean -0.3313 R over 6,572 trades; P2 mean -0.6780 R over 2,235 trades; P3 mean -0.3794 R over 26,330 trades; P4 mean -0.4681 R over 18,731 trades. Every mean is negative: a policy chooses how much of a losing stream is taken; none is an edge, and none is proposed.
 
-Source: `docs/final_audit/evidence/g6_forward_a1_2026-11-28.json`, `docs/final_audit/evidence/g6_dev_primary_2026-11-28.json`.
+Development, amendment A1 family (every live arm, 5m-4h): P0 mean -0.4106 R over 46,003 trades; P1 mean -0.3155 R over 2,643 trades; P2 mean -0.5150 R over 1,480 trades; P3 mean -0.3397 R over 14,823 trades; P4 mean -0.4725 R over 15,121 trades. Control and H5 are NOT EVALUABLE on development data (their gates need macro series the research market does not carry; GA-32).
+
+Source: `docs/final_audit/evidence/g6_forward_a1_2026-11-28.json`, `docs/final_audit/evidence/g6_dev_primary_2026-11-28.json`, `docs/final_audit/evidence/g6_dev_a1_2026-11-28.json`.
 
 ### 14. Alert reliability, delivery failures and recovery statistics
 
@@ -272,8 +469,9 @@ Source: `docs/final_audit/evidence/delivery_status_2026-11-28.json`, `docs/final
 
 - Ledger consistency (`ledger_check.py`): problems **0**. VERIFIED.
 - Raw-bar re-derivation of the forward record: 815 of 836 trades equal. VERIFIED (GA-31 open for the rest).
+- Protected state (`protected_check.py`): **PASS**; freeze key `1f88aad357497da4:4440d52587f5cc6b`. VERIFIED.
 - Sunday reopening (Part 2): dry run on 22 Nov verdict **SUSPECT**; the 29 Nov reopening is **PENDING** (records exist only after 2026-11-29 23:00 UTC).
-- G3 news timestamps: **BLOCKED** (GA-30). G5-SENS: **PENDING** (computing).
+- G3 news timestamps: **BLOCKED** (GA-30). G5-SENS: done.
 
 Source: `docs/final_audit/evidence/ledger_check_2026-11-28.txt`, `docs/final_audit/evidence/forward_matched_2026-11-28.json`, `docs/final_audit/evidence/protected_check_2026-11-28_final.json`, `docs/final_audit/evidence/reopen_dryrun_2026-11-22.json`.
 

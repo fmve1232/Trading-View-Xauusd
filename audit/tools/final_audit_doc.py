@@ -182,7 +182,10 @@ def item6(L, d):
     for name, txt in d["suites"].items():
         tail = [x for x in txt.splitlines() if re.search(r"\d+ (passed|failed)", x)]
         skips = re.findall(r"SKIPPED \[\d+\] ([^\n]+)", txt)
-        L.append(f"| `{name}` | {tail[-1].strip('= ') if tail else 'n/a'} | {'; '.join(skips) or 'none'} |")
+        n_skip = re.findall(r"(\d+) skipped", tail[-1]) if tail else []
+        why = ("; ".join(skips) if skips else "none" if not n_skip or n_skip[-1] == "0"
+               else f"{n_skip[-1]} skipped; reasons not printed (this run was made without -rs)")
+        L.append(f"| `{name}` | {tail[-1].strip('= ') if tail else 'n/a'} | {why} |")
     L += ["", "Status: VERIFIED (each line is the suite's own summary; logs in the evidence folder).", ""]
 
 
@@ -278,9 +281,21 @@ def item10(L, d):
         n = sum(1 for c in g6["comparisons"] for k in ("mean_net_r_per_trade", "net_r_per_day") if c[k]["p_holm"] < 0.05)
         lines.append(f"- G6 exposure policies (development, primary family): 10 tests, {n} with Holm p < 0.05; paired "
                      "day-block bootstrap (research/G6_EXPOSURE_RESULTS.md on the G6 branch).")
+    g6a = d["g6_dev_a1"]
+    if g6a:
+        n = sum(1 for c in g6a["comparisons"] for k in ("mean_net_r_per_trade", "net_r_per_day") if c[k]["p_holm"] < 0.05)
+        lines.append(f"- G6 amendment A1 family (every live arm, 5m-4h, development): 10 tests, {n} with Holm p < 0.05.")
     gs = d["g5sens"]
-    lines.append("- G5-SENS parameter sensitivity: " + (f"{gs.get('cells_run')} cells, Holm and BH across them."
-                                                         if gs else "PENDING (the run is still computing)."))
+    if gs:
+        ms = [c["m"] for c in gs["cells"] if c["m"].get("n")]
+        holm = sum(1 for m in ms if m.get("p_holm") is not None and m["p_holm"] < 0.05)
+        bh = sum(1 for m in ms if m.get("p_bh") is not None and m["p_bh"] < 0.05)
+        up = sum(1 for m in ms if m.get("mean_net_r_day_boot95") and m["mean_net_r_day_boot95"][0] is not None and m["mean_net_r_day_boot95"][0] > 0)
+        lines.append(f"- G5-SENS parameter sensitivity (development): {gs.get('cells_run')} of {gs.get('cells_planned')} cells; "
+                     f"Holm p < 0.05 in {holm}, BH p < 0.05 in {bh}; a day-block 95% interval wholly above zero in {up}. "
+                     f"Decision: {gs.get('decision')}.")
+    else:
+        lines.append("- G5-SENS parameter sensitivity: PENDING (the run is still computing).")
     L += lines + ["", ("Status: VERIFIED for the corrections listed; a program-level correction over every trial ever run "
                       "remains OPEN (GA-02)."), ""]
 
@@ -359,9 +374,15 @@ def item13(L, d):
             f"{k.split('_')[0]} mean {v['book']['mean_net_r']:+.4f} R over {v['book']['trades']:,} trades"
             for k, v in p.items()) + ". Every mean is negative: a policy chooses how much of a losing stream is taken; "
             "none is an edge, and none is proposed."]
+    ga = d["g6_dev_a1"]
+    if ga:
+        L += ["", "Development, amendment A1 family (every live arm, 5m-4h): " + "; ".join(
+            f"{k.split('_')[0]} mean {v['book']['mean_net_r']:+.4f} R over {v['book']['trades']:,} trades"
+            for k, v in ga["policies"].items()) + ". Control and H5 are NOT EVALUABLE on development data (their gates need "
+            "macro series the research market does not carry; GA-32)."]
     if not (r or f or g):
         pending(L, "risk and exposure evidence not yet collected")
-    L += ["", src("g6_fwd_a1", "g6_dev"), ""]
+    L += ["", src("g6_fwd_a1", "g6_dev", "g6_dev_a1"), ""]
 
 
 def item14(L, d):
