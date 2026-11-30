@@ -33,8 +33,8 @@ def _inverse_of_gold_1h(m, minutes=0):
 
 
 def test_on_the_hour_bars_pair_with_gold_and_bars_20_minutes_late_never_do():
-    """The defect G1 removes: ^TNX's hourly bars were stamped 20 minutes past the hour, so their returns landed one chart
-    bar after gold's hourly returns and the correlation read ~0 whatever the true link. The same series on the hour
+    """The defect G1 removes: ^TNX's hourly bars were stamped 20 minutes past the hour, so on 15m (and 5m) charts their
+    returns landed one chart bar after gold's hourly returns and the correlation read ~0 whatever the true link. The same series on the hour
     reads its true link (here r = -1 by construction, +1 after the inversion's sign)."""
     m = load_synthetic("15m", bars=3000, seed=11)
     tail = slice(-500, None)

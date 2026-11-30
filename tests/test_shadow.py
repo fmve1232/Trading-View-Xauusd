@@ -242,7 +242,7 @@ def test_report_publishes_the_rows_on_15m_only_and_the_freeze_key_is_unchanged(p
     for k in ("atr", "aatr", "vwap_lo2", "vwap_up2", "eqh", "eql", "regime"):
         assert len(ch[k]) == len(ch["t"])
     assert "regime" not in payloads["1h"]["chart"] and "eqh" not in payloads["4h"]["chart"]
-    assert holdout.freeze_key(DEFAULT) == "1f88aad357497da4:4440d52587f5cc6b"
+    assert holdout.freeze_key(DEFAULT) == "0302b60eab39b86c:944ec2fd008cdde7"
     assert SH.run(None, payloads, 0)["status"].startswith("no live 15m payload")   # synthetic data is never recorded
 
 

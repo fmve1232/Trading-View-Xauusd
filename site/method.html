@@ -5,7 +5,7 @@ The page itself makes no decisions. It shows what the engine concluded, and how 
 
 <h2>How it runs</h2>
 <ol>
-  <li><b>Download</b> (every 15 minutes while gold trades): XAU/USD price, COMEX gold futures (GC) volume, DXY, US 10-year, EURUSD, silver, S&amp;P 500, VIX (Yahoo Finance);
+  <li><b>Download</b> (every 15 minutes while gold trades): XAU/USD price, COMEX gold futures (GC) volume, DXY, US 10-year (the engine reads the 10-year T-note future ZN=F, inverted, which trades about 23 hours a day; the ^TNX yield is shown beside it), EURUSD, silver, S&amp;P 500, VIX (Yahoo Finance);
     US 2-year and 10-year real yield (FRED); weekly Commitments of Traders for gold (CFTC). Each download is merged into a store on the <code>market-data</code> branch,
     so the history grows beyond the 60 days Yahoo serves for 5- and 15-minute bars.</li>
   <li><b>Engine</b>: on every confirmed bar: trend, regime, sessions, structure (BOS / CHoCH / MSS), displacement, order blocks, fair value gaps, liquidity pools and sweeps,
