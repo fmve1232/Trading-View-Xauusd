@@ -1177,3 +1177,74 @@ on `forward-ledger` @ `07431676c17c8013c1f14fd9ed1dc2be41f36421`.
 - B9-GRAB-FWD continues: 12 trades, no verdict.
 - Run checks: 0 problems on 15m, 30m, 1h, 4h and 5m. 11 payloads were archived as `payloads-43710244436-1`, with their SHA-256 in
   the run manifest.
+
+## Amendment G (2026-11-30, operator approval "Fix all the issues … All approved from my side"; written and committed before any code below was changed): the 10-year yield input
+
+**Approval record.** On 2026-11-30 the operator compared the website (15m) with TradingView (30m) at 08:28 PKT: the
+website's macro read **+24 bull-ish**, TradingView's **−43 BEAR**. The reply traced the gap to the website's 10-year
+yield input, said that fixing it is an engine change that restarts the forward test, and asked whether to proceed. The
+operator answered: "Fix all the issues. And give me the valid information. All approved from my side."
+
+**Defects found (measured on the market-data store, 2026-11-30, before any change).**
+
+1. *Timestamps.* The engine's 10-year series is Yahoo `^TNX` 1-hour bars. 4,508 of its 4,543 stored bars are stamped
+   20 minutes past the hour (28 at :30, 7 at :00); gold's 1-hour bars are on the hour. The macro correlation (F-A64)
+   pairs each 1-hour asset's return with gold's 1-hour return on the same chart bar. On 15m in November (1,854 bars from
+   2 Nov), 119 bars carried a change of the 10-year series and 464 a change of gold's 1-hour series; **none fell on the
+   same bar**. The 10-year yield's correlation with gold was therefore ≈ 0 (median |r| 0.004, never above 0.25), and its
+   weight in the macro score ≈ 1%: the yield was effectively switched off at every hour.
+2. *Hours.* `^TNX` has bars only from 13:20 to 19:20 UTC. 65% of November's 15m bars used a 10-year value more than
+   2 hours old (54% more than 6 hours). On 2026-11-30 at 03:16 UTC the engine used Friday 27 Nov 19:00 UTC's 4.936%.
+   TradingView's `TVC:US10Y` quotes through Asia and London.
+3. *Inversion path* (Pine v32 and the website alike). With a futures price as the yield input, the Pine input
+   "Invert Yield Logic (enable for ZN1! futures price)" flips the trend votes and the correlation sign, but not the
+   10-year momentum term (`ratePressure = znROC`, ±5): a falling T-note price (rising yields) would score +5 for gold.
+
+**What changes (engine; changes the freeze key).**
+
+- **G1.** The engine's 10-year factor reads the 10-year Treasury note futures, Yahoo `ZN=F`, 1-hour bars (on the hour,
+  about 23 hours a day, as Yahoo's `GC=F` 1-hour bars already in the store are), with the engine's existing inversion
+  on (`invert_yield = True`). This is the Pine engine's own documented alternative input (`ZN1!` + "Invert Yield
+  Logic"); it is chosen for coverage and bar alignment, not for any result.
+- **G2.** Under inversion the momentum term uses the negated rate of change, so rising yields (a falling price) score
+  against gold, as the yield itself would. Thresholds unchanged (±0.1, ±5).
+- **G3.** `^TNX` is still downloaded and stored, but only for the yield *level* shown on the site and for the 2s10s
+  curve (display). It never enters a vote, a weight or a score.
+- `ENGINE_VERSION` becomes `Q7.2-web.9`. No threshold, weight, window or other input changes. The Pine artefacts stay
+  frozen; the differences are recorded as D-16 (G1, G3) and D-17 (G2) in `docs/PLATFORM.md`.
+
+**Known limits, stated in advance (reported, not adjusted).** `ZN=F` is a continuous futures series: at each quarterly
+contract roll its price steps by the calendar spread, which the trend votes, momentum and correlation see as a move.
+The ±0.1% momentum threshold applied to a price corresponds to about 1.5 basis points of yield, against about 0.5 basis
+points on a yield; the threshold is not re-scaled (no tuning). If `ZN=F` cannot be fetched and the store has no copy,
+the 10-year factor is shown as no data and takes no part; the engine never falls back to `^TNX` for the factor.
+
+**Also fixed (display only; outside the freeze key).**
+- The site's MACRO cell showed the S&P arrow only when its correlation exceeded 0.25. Pine v32 and the TradingView line
+  show the S&P by direction alone; the site now does the same.
+- The H2 strip showed a closed, week-old trade as "BUY ○" / "SELL ○", which reads as a current call; a closed trade is
+  now labelled as closed.
+- The 10-year row shows the `^TNX` yield (level, %) beside the factor's source (`ZN=F`, inverted).
+
+**Not changed, and why.** The Twelve Data reopen print of 3647.14 (29 Nov 23:00–23:05 UTC; OANDA's lowest since the
+reopen 3655.70) is kept: no independent source covers those minutes (Yahoo's `GC=F` starts at 23:10, Dukascopy refuses
+GitHub's servers), so there is no evidence that it is wrong.
+
+**Records.**
+
+| Record | At the first site run of the amended engine |
+|---|---|
+| Holdout, §7 arms, H2–H5 | Restart under the new key (`holdout.update_ledger`); old-key entries to `holdout/archive/`, the old key to each manifest's `history` |
+| B15b-ENGINE-FWD | **Ends.** Its stream is the engine with key `1f88aad357497da4:4440d52587f5cc6b`. It takes no signal decided at or after B15c's start, saved once as `ended_utc`. Record on 2026-11-30 04:18 UTC: 20 decided, 12 TP1 first, before its first check at 30. **No verdict** |
+| B15c-ENGINE-FWD (new, `research/registrations/B15c-ENGINE-FWD.json`) | **Starts**, with B15's rule, looks, break-even and deadline unchanged, on the Amendment G engine. Never pooled with B15 or B15b |
+| B9-GRAB-FWD, B31b-SHADOW-FWD, ENTRY-ACC-1, C1 | Continue (their rules do not read the macro factor); dated note here |
+| B24-CONFIRM-FWD | OFF, unchanged |
+
+**Impact replay (reported; selects nothing).** Before the merge, the old and the new engine run on the same store
+copy, with `ZN=F` fetched once from Yahoo, on 15m, 30m and 1h: the 10-year correlation, the macro score and label,
+and every signal, compared bar by bar. It is an impact report. Amendment G ships as written whatever it shows, unless it
+shows a malfunction (an error, missing data or look-ahead), in which case nothing ships.
+
+**Procedure.** 1. Commit this amendment and B15c's registration first. 2. Code, tests, replay, pull request. 3. Merge,
+dispatch `quantum-site.yml`, verify (new key with the old in `history`; archives grown, none shrunk; B15b `ended_utc` =
+B15c `started_utc`; `ZN=F_60m` and `^TNX_60m` in the store). 4. Record the start here.
