@@ -1,9 +1,9 @@
 {
-  "freeze_key": "1f88aad357497da4:4440d52587f5cc6b",
-  "config_hash": "1f88aad357497da4",
-  "engine_code_hash": "4440d52587f5cc6b",
-  "engine_version": "Q7.2-web.8",
-  "freeze_utc": "2026-11-15T11:46:48.501212+00:00",
+  "freeze_key": "0302b60eab39b86c:944ec2fd008cdde7",
+  "config_hash": "0302b60eab39b86c",
+  "engine_code_hash": "944ec2fd008cdde7",
+  "engine_version": "Q7.2-web.9",
+  "freeze_utc": "2026-11-30T08:23:29.328458+00:00",
   "status": "RESET",
   "history": [
     {
@@ -61,6 +61,14 @@
       "engine_version": "Q7.2-web.8",
       "freeze_utc": "2026-11-03T23:47:43.533901+00:00",
       "ended_utc": "2026-11-15T11:46:48.501212+00:00"
+    },
+    {
+      "freeze_key": "1f88aad357497da4:4440d52587f5cc6b",
+      "config_hash": "1f88aad357497da4",
+      "engine_code_hash": "4440d52587f5cc6b",
+      "engine_version": "Q7.2-web.8",
+      "freeze_utc": "2026-11-15T11:46:48.501212+00:00",
+      "ended_utc": "2026-11-30T08:23:29.328458+00:00"
     }
   ]
 }
