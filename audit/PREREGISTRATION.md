@@ -1248,3 +1248,61 @@ shows a malfunction (an error, missing data or look-ahead), in which case nothin
 **Procedure.** 1. Commit this amendment and B15c's registration first. 2. Code, tests, replay, pull request. 3. Merge,
 dispatch `quantum-site.yml`, verify (new key with the old in `history`; archives grown, none shrunk; B15b `ended_utc` =
 B15c `started_utc`; `ZN=F_60m` and `^TNX_60m` in the store). 4. Record the start here.
+
+**Amendment G start record (2026-11-30 UTC; facts only, nothing decided here).**
+
+The merge: PR #159 was merged as `49842a6ae1e860395e388aced98d30bda3a5cb99`. Its checks were green (the full suite, the Pine
+reference checkers and the frozen-file manifest, the replay), and the local suite passed 1,355 tests.
+
+The run: `quantum-site` #4299 (Actions run 46380338659, scheduler dispatch at 08:16:55, all steps green, live-site smoke
+test passed) recorded on `forward-ledger` @ `2c2389b703f4e6a3097ffe9514b3f852253512cf`:
+
+| Item | Value |
+|---|---|
+| Main key | `0302b60eab39b86c:944ec2fd008cdde7` |
+| Engine label | Q7.2-web.9 |
+| Freeze (start) | **2026-11-30 08:23:29.328458 UTC** |
+| Status | RESET |
+
+- The Amendment F key `1f88aad357497da4:4440d52587f5cc6b` (2026-11-15 11:46:48 → 2026-11-30 08:23:29) is in `history`.
+- H2, H3, H4 and H5 restarted at the same time under the new key and their unchanged arm hashes.
+
+**Records, checked against the `forward-ledger` snapshot after the last run of the old engine (`e7841aad…`, 08:04 UTC):**
+
+- Archive files went from 29 to 32 (1,095,547 → 1,606,120 bytes). None shrank or went missing. The 45 ledger files remain,
+  and no live ledger holds an old-key entry.
+- B15b-ENGINE-FWD has `ended_utc` 1796027102 (2026-11-30 08:25:02 UTC), equal to B15c-ENGINE-FWD's `started_utc`.
+  B15b's final record is 20 decided, 12 TP1 first, before its first check: **no verdict**. B15 is unchanged (ended
+  2026-11-15 11:48:09 UTC). B15c has no trade yet.
+- The store holds `ZN=F_60m`: 13,649 hourly bars from 2024-07-10 to 2026-11-30 08:00 UTC, 99.8% on the hour. `^TNX_60m`
+  is kept for the displayed level.
+
+**The impact replay** (PR #159, job 141704867476, replay time 2026-11-30 08:01 UTC; ZN=F fetched once from Yahoo):
+verdict RAN (no malfunction).
+
+| | 15m | 30m | 1h |
+|---|---|---|---|
+| Bars compared (from 2 Nov) | 1,873 | 937 | 469 |
+| 10-year median \|r\| with gold, old → new | 0.004 → 0.251 | 0.202 → 0.247 | 0.204 → 0.230 |
+| Share of bars with \|r\| > 0.25, old → new | 0% → 50.5% | 43.3% → 49.6% | 42.2% → 46.5% |
+| Macro label (±15) unchanged | 69.9% | 72.7% | 74.8% |
+| Bias label unchanged | 93.4% | 93.0% | 91.9% |
+| Treatment signals old / new / kept | 289 / 289 / 289 | 173 / 173 / 173 | 232 / 232 / 232 |
+| Look-ahead check: bars, differences | 7,544, 0 | 4,234, 0 | 4,469, 0 |
+
+ZN=F: 13,648 hourly bars, 13,624 on the hour, every UTC hour but 22:00 (CME's daily break), no missing close; the
+largest hourly move is 0.91% (2026-10-14 12:00 UTC).
+
+At the operator's moment (2026-11-30 03:16:55 UTC) the macro score reads:
+- 15m: +24 → **−32**;
+- 30m: +10 → **−32**.
+
+The 10-year vote now reads "rising yields, against gold" (correlation −0.30 / −0.31). TradingView read −43 BEAR. No signal
+was on either bar, and the bias stayed BULL-ISH.
+
+**Scope note.** The first defect paragraph above measures the 15m chart. The replay shows the 20-minute stamp zeroed the
+10-year pairing on 15m (and 5m) charts. On 30m, 1h and 4h both changes land on the same chart bar, and the old pairing
+read a median |r| of about 0.20 with a 20-minute offset. The hours defect applied to every chart.
+
+**Display follow-up (outside the key).** The 10-year level the site shows is `^TNX`'s close, which trades only in US hours.
+From this record on, a level more than 2 hours old is shown with the time it was last updated (`report._level_asof`).

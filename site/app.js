@@ -2339,7 +2339,7 @@ function renderMacro() {
   const D = S.data, m = D.macro;
   const rows = [["DXY", m.DXY, "inverse"], ["US10Y", m.US10Y, "inverse"], ["TIPS" + (m.tips_on === false ? " (off: same feed as 10Y)" : ""), m.TIPS, "inverse"],
     ["EURUSD", m.EURUSD, "direct"], ["XAG", m.XAG, "direct"], ["SPX", m.SPX, "direct", true]];
-  const val = (n, r) => n === "US10Y" && r.source ? `${isNum(r.yield) ? f(r.yield, 3) + "%" : '<span class="dim">yield n/a</span>'} <span class="dim">· ${esc(r.source)} ${f(r.value, 3)}</span>`
+  const val = (n, r) => n === "US10Y" && r.source ? `${isNum(r.yield) ? f(r.yield, 3) + "%" + (isNum(r.yield_t) && Date.now() / 1000 - r.yield_t > 7200 ? ` <span class="dim">(as of ${tfmt(r.yield_t)})</span>` : "") : '<span class="dim">yield n/a</span>'} <span class="dim">· ${esc(r.source)} ${f(r.value, 3)}</span>`
     : f(r.value, 3);
   const t = `<div class="scroll"><table class="t"><tr><th>Asset</th><th>Value</th><th>EMA10/20</th><th>For gold</th><th>ρ30</th><th>ρ60</th><th>ρ120</th><th>Health</th></tr>` +
     rows.map(([n, r, rel, dOnly]) => `<tr><td>${n} <span class="dim">${rel}</span></td><td>${r.valid ? val(n, r) : '<span class="dim">n/a</span>'}</td><td>${f(r.ema10, 3)} / ${f(r.ema20, 3)}</td><td>${arrow(r, !!dOnly)}</td>` +

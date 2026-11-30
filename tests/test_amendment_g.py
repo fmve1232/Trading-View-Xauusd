@@ -101,3 +101,20 @@ def test_the_level_series_never_changes_the_score():
     for k in ("macro_strength", "macro_bull_votes", "macro_bear_votes", "yld_momentum"):
         assert np.array_equal(np.nan_to_num(a[k]), np.nan_to_num(b[k])), k
     assert np.allclose(np.nan_to_num(a["avg_corr"]["Yld"]), np.nan_to_num(b["avg_corr"]["Yld"]))
+
+
+def test_the_shown_level_carries_the_time_it_was_last_updated():
+    """Display: ^TNX trades only in US hours, so report._level_asof gives the open of the last ^TNX bar that opened
+    before the chart bar's close (when the close it shows became final); none when it has no earlier bar."""
+    from quantum import report
+    m = load_synthetic("15m", bars=600, seed=5)
+    lv = m.ext_macro["us10y_level"]
+    i = len(m.base) - 1
+    close_t = int(m.base.index[i].timestamp()) + m.tf_sec
+    want = max(int(x.timestamp()) for x in lv.index if int(x.timestamp()) < close_t)
+    assert report._level_asof(m, i) == want
+    cut = lv[lv.index < lv.index[-1] - pd.Timedelta(days=3)]                 # the level stopped 3 days ago
+    m2 = dataclasses.replace(m, ext_macro={**m.ext_macro, "us10y_level": cut})
+    assert report._level_asof(m2, i) == int(cut.index[-1].timestamp()) and close_t - report._level_asof(m2, i) > 3 * 86400
+    m3 = dataclasses.replace(m, ext_macro={k: v for k, v in m.ext_macro.items() if k != "us10y_level"})
+    assert report._level_asof(m3, i) is None

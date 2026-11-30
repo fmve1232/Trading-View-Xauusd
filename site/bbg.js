@@ -234,7 +234,9 @@
       const viaStore = r && /store/.test(String(r.source || ""));
       const g = m.gold_bullish ? 1 : m.gold_bearish ? -1 : 0;
       // Amendment G: the 10Y factor is the T-note future (inverted); the cell shows the ^TNX yield level beside its read
-      const shown = key === "US10Y" && m.source ? (isNum(m.yield) ? `${m.yield.toFixed(dp)}%` : `${m.source} ${m.value.toFixed(2)}`) : `${m.value.toFixed(dp)}${unit}`;
+      // ^TNX trades only in US hours: a level more than 2 hours old shows the time it was last updated
+      const lvOld = key === "US10Y" && isNum(m.yield_t) && nowS - m.yield_t > 7200;
+      const shown = key === "US10Y" && m.source ? (isNum(m.yield) ? `${m.yield.toFixed(dp)}%${lvOld ? ` (as of ${t(m.yield_t)})` : ""}` : `${m.source} ${m.value.toFixed(2)}`) : `${m.value.toFixed(dp)}${unit}`;
       return cell(id, `${shown} · gold ${g > 0 ? "▲" : g < 0 ? "▼" : "◆"}`,
         { st: old ? W.ST : viaStore ? W.DL : "", c: old || viaStore ? "amb" : g > 0 ? "bull" : g < 0 ? "bear" : "",
           note: `${r ? r.name : "series"} as of ${isNum(asof) ? t(asof) : "—"}${viaStore ? " (the live fetch failed; the stored series was used)" : ""}; the engine's read for gold, not a tested forecast` });

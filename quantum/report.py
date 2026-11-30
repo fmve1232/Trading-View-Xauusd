@@ -558,6 +558,19 @@ def h2_section(market, res, cfg, man, now, store_dir, idx) -> dict:
             "forward_trades": post[-100:], "signals_per_bar": len(sig) / n if n else None}
 
 
+def _level_asof(market, i: int) -> int | None:
+    """When the shown 10-year yield level (^TNX close[1], display only) was last updated: the open of the last ^TNX bar
+    that opened before the chart bar's close, i.e. the moment the close it shows became final. ^TNX trades only in US
+    hours, so outside them the level is hours old; the site shows this time beside it (Amendment G, display)."""
+    lev = (market.ext_macro or {}).get("us10y_level")
+    if lev is None or not len(lev):
+        return None
+    close_t = int(ta.epoch_s(market.base.index[i:i + 1])[0]) + int(market.tf_sec)
+    opens = ta.epoch_s(lev.index)
+    k = int(np.searchsorted(opens, close_t, side="left")) - 1
+    return int(opens[k]) if k >= 1 else None
+
+
 def build(market, res, res_ctrl, cfg, man: dict, now: datetime | None = None, store_dir: str | None = None,
           res_chal=None) -> dict:
     now = now or datetime.now(timezone.utc)
@@ -650,7 +663,7 @@ def build(market, res, res_ctrl, cfg, man: dict, now: datetime | None = None, st
         "DXY": macro_row("DXY", "dxy", F["dxy_bear"], F["dxy_bull"]),
         "US10Y": {**macro_row("Yld", "yld", F["yld_falling"], F["yld_rising"]),   # Amendment G: the factor is ZN=F, inverted
                   "source": SYM["us10y"], "inverted": bool(cfg.invert_yield), "level_source": SYM["us10y_level"],
-                  "yield": _f(F["y10_level"][i], 3) if "y10_level" in F else None},
+                  "yield": _f(F["y10_level"][i], 3) if "y10_level" in F else None, "yield_t": _level_asof(market, i)},
         "XAG": macro_row("Slv", "slv", F["slv_bull"], F["slv_bear"]),
         "SPX": macro_row("SPX", "spx", F["spx_bull"], F["spx_bear"]),
         "EURUSD": macro_row("EUR", "eur", F["eur_bull"], F["eur_bear"]),
