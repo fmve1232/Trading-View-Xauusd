@@ -13694,6 +13694,34 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1793925900|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1793925900,
+   "t_close": 1793926800,
+   "dir": -1,
+   "p0": 4093.03,
+   "what": "breakout at TDL 4095.84",
+   "id": 375,
+   "seen": 1796023151,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4078.03,
+   "invalid_at": 4106.03,
+   "cap_at": 4073.03,
+   "confirm20_at": 4073.03,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 26.66,
+   "why": "the first 15m close $15 beyond was $26.66 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1793928600,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $26.66 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
