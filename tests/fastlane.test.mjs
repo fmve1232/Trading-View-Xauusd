@@ -1,0 +1,221 @@
+// node --test tests/fastlane.test.mjs  (run by tests/test_fastlane.py, which also checks rule.js against the Python rule)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { round2, tradingDay, planAt, evaluate, parseTwelveData, readyText, tier } from "../fastlane/rule.js";
+import worker, { Lane } from "../fastlane/worker.js";
+
+// The N1 plan at the defaults (tests/test_confirm_entry.py): lot 0.46, sized at $0.97/oz, $13 / $13 / $20.
+const PL = { lot: 0.46, sl_px: 13, tp_px: 13, tp2_px: 20, size_cost_oz: 0.97, cost_usd: 11.96, account: 25000, risk_pct: 2.6, budget: 650,
+             over_budget: false, cost_parts: { spread: 0.5, slippage: 0.4, commission: 0.07 } };
+const T0 = Date.parse("2026-11-24T02:00:00Z") / 1000;       // Mon 21:00 EST: trading day Tue 24 Nov
+const C1 = (o = {}) => ({ on: true, t: T0 + 360, min_usd: 10, cap_usd: 0, inv_usd: 13, win_bars: 96, rr_min: 1.0, fresh_sec: 1200,
+                          plan_cfg: PL, mt5_offset: 0, last_bar: { t: T0 - 900, pdh: null, pdl: null, pwh: null, pwl: null }, open: [], recent: [], ...o });
+const SETUP = (o = {}) => ({ id: 8, tf: "15m", dir: -1, p0: 4000, t_close: T0, status: "PENDING", x: 10, ...o });
+const bar = (k, o, h, l, c) => ({ t: T0 + 900 * k, o, h, l, c });
+
+test("round2 is Python's round(x, 2), ties to even on exact binary halves", () => {
+  assert.equal(round2(0.125), 0.12);
+  assert.equal(round2(0.375), 0.38);
+  assert.equal(round2(3849.42), 3849.42);
+  assert.equal(round2(-0.125), -0.12);
+  assert.equal(round2(2.675), 2.67);          // 2.675 is 2.67499999... in binary, as in Python
+});
+
+test("the trading day rolls at 17:00 New York (sessions.py), in winter and summer", () => {
+  assert.equal(tradingDay(Date.parse("2026-11-23T21:45:00Z") / 1000), "2026-11-23");   // Mon 16:45 EST
+  assert.equal(tradingDay(Date.parse("2026-11-23T23:00:00Z") / 1000), "2026-11-24");   // Mon 18:00 EST: Tuesday's day
+  assert.equal(tradingDay(Date.parse("2026-10-06T20:45:00Z") / 1000), "2026-10-06");   // Tue 16:45 EDT
+  assert.equal(tradingDay(Date.parse("2026-10-06T22:00:00Z") / 1000), "2026-10-07");   // Tue 18:00 EDT
+});
+
+test("plan and tiers by hand (the N1 defaults of test_confirm_entry.py)", () => {
+  const p = planAt(3849.42, -1, PL);
+  assert.deepEqual([p.entry, p.sl, p.tp1, p.tp2], [3849.42, 3862.42, 3836.42, 3829.42]);
+  assert.ok(Math.abs(p.risk_usd - 642.62) < 1e-9 && Math.abs(p.reward_both_usd - 714.38) < 1e-9);
+  assert.equal(p.rr_net.toFixed(2), "1.11");
+  assert.deepEqual([tier(10), tier(14.99), tier(15), tier(25)], ["MINIMUM", "MINIMUM", "PREFERRED", "IDEAL"]);
+});
+
+test("evaluate: confirm, invalidate first on a bar that does both, cap, stale, room, window", () => {
+  const tNow = T0 + 900 * 3 + 10;
+  // SELL from 4000: bar 1 drifts, bar 2 closes 3988.5 ($11.50 beyond): READY on bar 2, the latest closed bar
+  let ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5), bar(3, 3988, 3989, 3985, 3986)], C1(), tNow);
+  assert.equal(ev.event, "READY");
+  assert.equal(ev.bar_t, T0 + 1800);
+  assert.equal(ev.tier, "MINIMUM");
+  assert.equal(ev.plan.entry, 3988.5);
+  // the same bar also traded $13 against (high 4013): INVALIDATED is checked first
+  ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 4013, 3987, 3988.5)], C1(), tNow);
+  assert.equal(ev.event, "INVALIDATED");
+  // a cap of $11: $11.50 is past it
+  ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5)], C1({ cap_usd: 11 }), tNow);
+  assert.equal(ev.event, "EXPIRED");
+  // confirmed on bar 1, but bar 2 has closed since: not the latest closed bar -> REJECTED (stale)
+  ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3987, 3988.5), bar(2, 3988, 3990, 3986, 3987)], C1(), tNow);
+  assert.equal(ev.event, "REJECTED");
+  assert.match(ev.why[0], /^stale/);
+  // a PDL between the entry and TP1 (3975.5): REJECTED for room
+  ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5)],
+    C1({ last_bar: { t: T0 - 900, pdh: null, pdl: 3980, pwh: null, pwl: null } }), T0 + 2700 + 10);
+  assert.equal(ev.event, "REJECTED");
+  assert.match(ev.why[0], /^PDL 3980.00 lies between the entry and TP1, \$8.50 away/);
+  // nothing yet
+  assert.equal(evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996)], C1(), T0 + 910).event, "NONE");
+  // bars the engine already scanned (closed before its run time) are not read again
+  assert.equal(evaluate(SETUP(), [bar(0, 3994, 3995, 3987, 3988.5)], C1({ t: T0 + 960 }), T0 + 970).event, "NONE");
+});
+
+test("evaluate skips what it cannot decide safely: a new trading day, no plan", () => {
+  const lateT0 = Date.parse("2026-11-23T21:30:00Z") / 1000;   // 16:30 EST; the bar at 23:00 is the next trading day
+  const s = SETUP({ t_close: lateT0 });
+  const bars = [{ t: lateT0, o: 4000, h: 4001, l: 3999, c: 4000 }, { t: lateT0 + 5400, o: 3994, h: 3995, l: 3987, c: 3988.5 }];
+  const ev = evaluate(s, bars, C1({ t: lateT0 + 360, last_bar: { t: lateT0 - 900, pdh: null, pdl: null, pwh: null, pwl: null } }), lateT0 + 6300 + 10);
+  assert.equal(ev.event, "SKIP");
+  assert.match(ev.why, /new trading day/);
+  assert.equal(evaluate(SETUP(), [bar(0, 3994, 3995, 3987, 3988.5)], C1({ plan_cfg: null }), T0 + 910).event, "SKIP");
+});
+
+test("Twelve Data bars parse to epoch seconds in UTC", () => {
+  const b = parseTwelveData({ status: "ok", values: [{ datetime: "2026-11-24 02:15:00", open: "1", high: "2", low: "0.5", close: "1.5" },
+                                                     { datetime: "2026-11-24 02:00:00", open: "1", high: "2", low: "0.5", close: "1" }] });
+  assert.deepEqual(b.map((x) => x.t), [T0, T0 + 900]);
+  assert.equal(parseTwelveData({ status: "error", code: 429 }), null);
+});
+
+test("the READY text: entry, plan, deviation against the tolerance, LATE, and what is not yet checked", () => {
+  const ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5)], C1(), T0 + 2700 + 10);
+  let m = readyText(SETUP(), ev, C1(), { px: 3987.9, age_sec: 14 });
+  assert.equal(m.title, "FAST SELL XAUUSD #8 entry 3988.50");
+  assert.match(m.body, /entry 3988\.50 = the 15m close at 02:45 UTC, \+\$11\.50 \(MINIMUM\) beyond the trigger 4000\.00/);
+  assert.match(m.body, /SL 4001\.50 \| TP1 3975\.50 \(close half\) \| TP2 3968\.50 \| lot 0\.46/);
+  assert.match(m.body, /PRICE NOW 3987\.90 \(Twelve Data, 14s after the close\): \+0\.60 from the entry; tolerance 3\.90$/m);
+  assert.match(m.body, /NOT YET CHECKED/);
+  m = readyText(SETUP(), ev, C1(), { px: 3993.0, age_sec: 20 });
+  assert.match(m.body, /-4\.50 from the entry; tolerance 3\.90 -> LATE/);
+  m = readyText(SETUP(), ev, C1({ mt5_offset: -0.5 }), null);
+  assert.match(m.title, /entry 3988\.00$/);
+  assert.match(m.body, /PRICE NOW: unavailable/);
+});
+
+// ---------------- the Worker, end to end, with a fake site, Twelve Data and ntfy ----------------
+function memStorage() {
+  const m = new Map();
+  return { m, get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), put: async (k, v) => { m.set(k, structuredClone(v)); } };
+}
+
+function world() {
+  const w = { c1: C1({ open: [SETUP()] }), bars: [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5), bar(3, 3988.5, 3989, 3988, 3988.6)],
+              price: 3987.9, ntfy: [], ntfyStatus: [], tdCalls: 0, siteCalls: 0 };
+  w.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://site.example/data/index.json")) { w.siteCalls++; return { ok: true, json: async () => ({ alerts: { c1: structuredClone(w.c1) } }) }; }
+    if (u.startsWith("https://api.twelvedata.com/time_series")) {
+      w.tdCalls++;
+      return { json: async () => ({ status: "ok", values: w.bars.map((b) => ({ datetime: new Date(b.t * 1000).toISOString().slice(0, 19).replace("T", " "), open: String(b.o), high: String(b.h), low: String(b.l), close: String(b.c) })) }) };
+    }
+    if (u.startsWith("https://api.twelvedata.com/price")) return { json: async () => ({ price: String(w.price) }) };
+    if (u.startsWith("https://ntfy.sh/")) { w.ntfy.push({ url: u, init }); return { status: w.ntfyStatus.length ? w.ntfyStatus.shift() : 200 }; }
+    throw new Error(`unexpected fetch ${u}`);
+  };
+  w.env = { SITE_URL: "https://site.example/", TD_SYMBOL: "XAU/USD", FAST_ENABLED: "true", TWELVEDATA_API_KEY: "k", FAST_NTFY_TOPIC: "fast-topic",
+            EXPORT_TOKEN: "tok", SELF_URL: "https://lane.example/", fetchImpl: w.fetch, sleepImpl: async () => {} };
+  w.storage = memStorage();
+  w.lane = new Lane({ storage: w.storage }, w.env);
+  return w;
+}
+const req = (path, h = {}) => new Request(`https://lane.example${path}`, { headers: h });
+
+test("one READY alert at the close, with the Received button; never twice", async () => {
+  const w = world();
+  const tClose = T0 + 2700;                                       // bar 2 (02:30-02:45) has closed; bar 3 is forming
+  await w.lane.tick(tClose + 5);
+  assert.equal(w.ntfy.length, 1);
+  const n = w.ntfy[0];
+  assert.equal(n.url, "https://ntfy.sh/fast-topic");
+  assert.equal(n.init.headers.Title, "FAST SELL XAUUSD #8 entry 3988.50");
+  assert.match(n.init.headers.Actions, /^http, Received, https:\/\/lane\.example\/ack\?r=[0-9a-f]{16}&k=[0-9a-f]{16}, method=POST, clear=true$/);
+  assert.match(n.init.body, /PRICE NOW 3987\.90/);
+  await w.lane.tick(tClose + 65);                                 // the next minute: nothing new
+  await w.lane.tick(tClose + 905);                                // the next close: the setup was seen, no second READY
+  assert.equal(w.ntfy.length, 1);
+  const recs = await w.storage.get("recs");
+  assert.equal(recs.length, 1);
+  assert.equal(recs[0].event, "READY");
+  assert.equal(recs[0].ready.state, "SERVER_ACCEPTED");
+  assert.equal(recs[0].dev, 0.6);
+  assert.equal(recs[0].tol, 3.9);
+  assert.equal(recs[0].t_bar_close, tClose);
+});
+
+test("the engine agrees: AGREED, no CANCEL; the engine disagrees: one CANCEL at once", async () => {
+  for (const [engineRow, verdict, cancels] of [
+    [{ ...SETUP(), status: "ACTIVE", conf: { t: T0 + 2700, px: 3988.5 } }, "AGREED", 0],
+    [{ ...SETUP(), status: "INVALIDATED", why: "a 15m structure break the other way came first" }, "DISAGREED", 1],
+    [{ ...SETUP(), status: "PENDING" }, "DISAGREED", 1],                          // it read the bar and did not confirm
+  ]) {
+    const w = world();
+    await w.lane.tick(T0 + 2705);
+    w.c1 = C1({ t: T0 + 2700 + 400, open: engineRow.status === "PENDING" || engineRow.status === "ACTIVE" ? [engineRow] : [], recent: [engineRow] });
+    await w.lane.tick(T0 + 2700 + 420);
+    await w.lane.tick(T0 + 2700 + 480);
+    const recs = await w.storage.get("recs");
+    assert.equal(recs[0].engine.verdict, verdict);
+    assert.equal(w.ntfy.length, 1 + cancels);
+    if (cancels) assert.match(w.ntfy[1].init.body, /^CANCEL the fast ENTRY READY of setup #8 \(SELL, entry 3988\.50\)/);
+  }
+});
+
+test("a refused send (429) is retried the next minute; a stale one is never resent", async () => {
+  let w = world();
+  w.ntfyStatus = [429, 200];
+  await w.lane.tick(T0 + 2705);
+  let recs = await w.storage.get("recs");
+  assert.equal(recs[0].ready.state, "RETRY_PENDING");
+  await w.lane.tick(T0 + 2765);
+  recs = await w.storage.get("recs");
+  assert.equal(recs[0].ready.state, "SERVER_ACCEPTED");
+  assert.equal(recs[0].ready.attempts, 2);
+  w = world();
+  w.ntfyStatus = [503];
+  await w.lane.tick(T0 + 2705);
+  await w.lane.tick(T0 + 2700 + 1300);                            // more than 20 minutes after the close
+  recs = await w.storage.get("recs");
+  assert.equal(recs[0].ready.state, "SEND_FAILED_STALE");
+  assert.equal(w.ntfy.length, 1);
+});
+
+test("the Received tap is recorded once and exported without the ack secret; export needs the token", async () => {
+  const w = world();
+  await w.lane.tick(T0 + 2705);
+  const ack = new URL(w.ntfy[0].init.headers.Actions.split(", ")[2]);
+  assert.equal((await w.lane.fetch(req(`/ack?r=${ack.searchParams.get("r")}&k=wrong`))).status, 404);
+  assert.equal((await w.lane.fetch(req(`/ack${ack.search}`))).status, 200);
+  assert.equal((await w.lane.fetch(req("/export"))).status, 401);
+  const lines = (await (await w.lane.fetch(req("/export", { authorization: "Bearer tok" }))).text()).trim().split("\n").map((x) => JSON.parse(x));
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0].t_phone_ack > 0);
+  assert.equal(lines[0].nonce, undefined);
+  assert.equal(lines[0].msg, undefined);
+});
+
+test("no pending setup: the site is read once a close and Twelve Data never", async () => {
+  const w = world();
+  w.c1 = C1({ open: [] });
+  await w.lane.tick(T0 + 2705);
+  await w.lane.tick(T0 + 2765);
+  assert.equal(w.tdCalls, 0);
+  assert.equal(w.siteCalls, 1);
+  assert.equal(w.ntfy.length, 0);
+});
+
+test("the kill switch and the closed market stop the cron before anything runs", async () => {
+  let called = 0;
+  const env = { FAST_ENABLED: "false", LANE: { idFromName: () => "id", get: () => ({ fetch: async () => { called++; } }) } };
+  const ctx = { waitUntil: (p) => p };
+  await worker.scheduled({ scheduledTime: Date.parse("2026-11-24T14:00:00Z") }, env, ctx);
+  env.FAST_ENABLED = "true";
+  await worker.scheduled({ scheduledTime: Date.parse("2026-11-28T12:00:00Z") }, env, ctx);    // Saturday
+  assert.equal(called, 0);
+  await worker.scheduled({ scheduledTime: Date.parse("2026-11-24T14:00:00Z") }, env, ctx);    // Tuesday, open
+  assert.equal(called, 1);
+});

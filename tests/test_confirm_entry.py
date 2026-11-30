@@ -601,3 +601,24 @@ def test_the_confirmation_keeps_only_news_inside_the_next_four_hours():
     news = {"events": [{"name": "CPI", "t": t_conf + 3600}, {"name": "FOMC", "t": t_conf + 6 * 3600}, {"name": "old", "t": t_conf - 60}]}
     C1.advance_all(st, {"meta": {"tf": "15m"}, "chart": ch, "markers": [SIG], "news": news}, ch["t"][-1] + 960, N.plan_cfg())
     assert C1.book(st)["open"][0]["conf"]["news"] == [{"name": "CPI", "t": t_conf + 3600}]
+
+
+def test_the_snapshot_publishes_the_plan_config_and_cap_that_reproduce_the_plan(monkeypatch):
+    """ENTRY-ACC-1 A2: a reader outside the run (the fast lane) recalculates the plan from alerts.c1.plan_cfg with plan_at
+    and gets the run's own plan, to the cent; cap_usd and the 96-bar window are published with it; no plan -> None."""
+    pl = N.plan_cfg()
+    snap = json.loads(json.dumps(C1.snapshot({}, T0, 0.0, pl)))          # as index.json carries it
+    assert snap["cap_usd"] == 0.0 and snap["win_bars"] == 96 and snap["min_usd"] == 10.0
+    assert set(snap["plan_cfg"]) == set(C1.PLAN_KEYS)
+    for entry, d in ((3849.42, -1), (4012.37, 1)):
+        assert C1.plan_at(entry, d, snap["plan_cfg"]) == C1.plan_at(entry, d, pl)
+    assert C1.plan_at(3849.42, -1, snap["plan_cfg"])["risk_usd"] == pytest.approx(642.62)     # the hand value above
+    assert C1.snapshot({}, T0)["plan_cfg"] is None
+    ch = _chart(3)
+    ch["pdh"], ch["pdl"], ch["pwh"], ch["pwl"] = [None, 1.0, 4012.5], [None, 1.0, 3990.25], [None, 1.0, float("nan")], [1, 2, 3]
+    lb = json.loads(json.dumps(C1.snapshot({}, T0, 1.5, pl, {"chart": ch})))
+    assert lb["last_bar"] == {"t": T0 + 1800, "pdh": 4012.5, "pdl": 3990.25, "pwh": None, "pwl": 3.0}
+    assert lb["mt5_offset"] == 1.5 and lb["rr_min"] == 1.0
+    assert C1.snapshot({}, T0, 0.0, pl, {"chart": {"t": []}})["last_bar"] is None
+    monkeypatch.setenv("CONFIRM_CAP_USD", "20")
+    assert C1.snapshot({}, T0, 0.0, pl)["cap_usd"] == 20.0

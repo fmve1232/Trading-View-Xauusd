@@ -3175,7 +3175,7 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
                            "repeats": state.get("plan_repeats", [])[::-1][:10], "repeat_rule": {"sec": REPEAT_SEC, "usd": REPEAT_USD},
                            "mode": alert_mode(), "phone_tfs": [x for x in tfs if x in PHONE_TFS_SIXTY] if sixty() else list(tfs)}
     if C1.on():                                            # index.json -> alerts.c1: the website shows the phone's decision
-        report["c1"] = C1.snapshot(state, t_send, off)
+        report["c1"] = C1.snapshot(state, t_send, off, pl_cfg, payloads.get("15m"))
         try:   # W5 Entry Price Intelligence: arithmetic and records for C1's setups; sends nothing, never breaks this run
             report["entry_intel"] = entry_intel.run(state, payloads.get("15m"), pl_cfg, price_now(payloads, "15m"), t_send)
         except Exception as e:  # noqa: BLE001 - a display record must never stop the alerts
