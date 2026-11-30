@@ -1,0 +1,68 @@
+{
+  "id": "B32",
+  "title": "B32: high-precision entry identification on the operator's fixed geometry (stop $13, first target +$10, preferred +$15 / +$20)",
+  "created_utc": "2026-11-30",
+  "approved_by_operator": true,
+  "approval": "Operator, 2026-11-30 (MISSION: DEVELOP A HIGH-PRECISION ENTRY IDENTIFICATION SYSTEM): \"Use chronological training, validation and untouched out-of-sample testing.\" \"Conduct new research in isolated branches and separate datasets.\" \"Research first. Prove the edge. Only then propose implementation.\"",
+  "partitions": ["development", "validation", "holdout"],
+  "partition_bounds_utc": {
+    "development": "2020-03-16 (first stored 5m bar) to 2023-01-24 02:00 (harness.DEV), first 30 days warm-up only",
+    "validation": "2023-01-24 02:00 to 2024-07-01 00:00 (harness.VAL)",
+    "holdout": "2024-07-01 00:00 to 2026-01-01 00:00 (harness.HOLD)",
+    "recent": "2026-01-01 00:00 to the last stored bar (2026-11-18); reported with the holdout as out-of-sample (OOS = holdout + recent)"
+  },
+  "honesty_note": "No historical partition is untouched by the research programme: the holdout was opened by B19-B22, B30, B31 and B31b, and 2026 by B19-month, B25, CF-VALIDATION and PR90-audit. B32's rules and every threshold are fixed here, before B32 reads any outcome, and the precision-ladder thresholds are set on development only. Validation and out-of-sample are therefore unseen by B32, but not by the programme; the only data no study has seen is the future (a forward shadow test, proposed only if something passes).",
+  "production": "Research only: nothing here is imported by the engine, the arms, notify or the site; no production file, freeze key (0302b60eab39b86c:944ec2fd008cdde7), forward test (B15c) or ledger is touched. Code: quantum/research/b32.py; branch claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4.",
+  "data": {
+    "source": "research-data branch daae39c (2026-11-25), series TD_XAU_USD_5min (Twelve Data XAU/USD, 5-minute bars, open-time index, UTC), 2020-03-16 .. 2026-11-18; no volume is used (the series has none that is meaningful).",
+    "derived": "15m and 1h bars are resampled from the 5m bars (open first, high max, low min, close last); a 15m / 1h bar is known only after its last 5m bar closes.",
+    "scale": "every dollar distance d is applied as d x s, s = close / 3600 at the decision bar (gold is about $3,600 today, so the operator's $13 is $13 today; at $1,800 in 2020 it is $6.50). Costs are $ per oz and are NOT scaled."
+  },
+  "geometry": {
+    "stop": "13 x s below (BUY) / above (SELL) the entry fill",
+    "targets": "+10 x s (TP1, primary), +15 x s, +20 x s; each raced separately against the same stop from the same fill",
+    "horizon": "288 five-minute bars (24 h) after the fill; then a time exit at that bar's close (TIMEOUT, not counted in the TP-first rate, counted in R)",
+    "path": "5-minute bars. A bar that opens beyond a level fills at its open. A bar touching both the stop and a target is a loss (ambiguous, conservative).",
+    "R": "1 R = the stop distance (13 x s)."
+  },
+  "execution": {
+    "decision": "at the close of 5m bar i, using only bars <= i (15m / 1h values: last COMPLETED bar)",
+    "market_mode_M": "fill at the open of bar i+1",
+    "limit_mode_L": "limit price set at decision; active bars i+1 .. i+V (V = 6 for F1, F2, F5, F6; 24 for F3, F4). A BUY fills on the first bar whose low <= limit - 0.10 x s (a trade-through), at min(limit, open); SELL mirrored. On the fill bar the stop counts if touched, the target does not (conservative). An order whose fill bar opens beyond the stop is cancelled. Unfilled = NOT FILLED, no trade.",
+    "one_position": "per family and mode, one position at a time; a setup in the same family and direction within 12 bars (1 h) of the previous decision is a repeat and is skipped",
+    "structure_check": "the stop must sit at least $1 x s beyond the setup's invalidation X: (E - X) x d <= 12 x s, E = the fill (M) or the limit (L). Otherwise NO TRADE (reason recorded)."
+  },
+  "pools": "Known at the decision bar: PDH / PDL (previous trading day, 17:00 New York roll, sessions.calendar), PWH / PWL (previous trading week), ASH / ASL (00:00-07:00 UTC of the trading day, valid from 07:00 UTC), LOH / LOL (07:00-12:00 UTC, valid from 12:00 UTC). A pool is swept or broken at most once per trading day (the first time).",
+  "swings_and_volatility": "5m pivots: 3 bars each side, confirmed 3 bars later; 15m and 1h pivots: 2 bars each side. ATR = Wilder ATR(14) on 5m (atr5), 15m (atr15) and 1h (atr1h). Trend (1h, last completed bar): UP if close > EMA50 > EMA200, DOWN if close < EMA50 < EMA200. Displacement at bar i (BUY): close - open >= 1.0 x atr5 and close - low >= 0.7 x (high - low); SELL mirrored.",
+  "families": {
+    "F1_SWEEP_REVERSAL": "BUY: a 5m bar a with low <= P - 0.30 x s and close > P, P in {PDL, PWL, ASL, LOL} not yet swept today; then the first bar i in (a, a+6] that closes above the latest 5m pivot high confirmed by bar a, with displacement. X = lowest low a..i. L limit = midpoint of bar i's body. SELL mirrored on {PDH, PWH, ASH, LOH}.",
+    "F2_TREND_GRAB": "As F1, but P = the latest confirmed 15m pivot low (internal liquidity) and only in a 1h UP trend (BUY); SELL mirrored on the latest confirmed 15m pivot high in a 1h DOWN trend.",
+    "F3_BREAKOUT_RETEST": "BUY: the first 15m close today >= P + 0.30 x s with open < P and body >= 0.8 x atr15, P in {PDH, PWH, ASH, LOH}. Decision at that 15m close. L limit = P + 0.20 x s (the retest). X = P. SELL mirrored on the lows.",
+    "F4_COMPRESSION_EXPANSION": "The 8 completed 15m bars before bar b span <= 1.0 x atr1h (the box). BUY: bar b closes >= box high + 0.30 x s with range >= 1.5 x atr15. Decision at b's close. L limit = box high + 0.20 x s. X = box midpoint. SELL mirrored.",
+    "F5_DISCOUNT_CHOCH": "1h UP trend; dealing range = high / low of the last 24 completed 1h bars; close <= range low + 0.5 x range (discount); the latest confirmed 5m pivot low is below the one before it (a pullback leg); bar i closes above the latest confirmed 5m pivot high with displacement. X = that latest pivot low. L limit = midpoint of bar i's body. SELL mirrored (DOWN trend, premium).",
+    "F6_EXHAUSTION_FADE": "Session mean m = mean typical price (h+l+c)/3 of today's bars so far. BUY: close_i <= m - 2.5 x atr1h; bar i-1 is a climax (open - close >= 2.0 x atr5); bar i rejects (close > open and close > midpoint of bar i-1); m - close_i >= 10 x s (room to the mean). X = min(low i-1, low i). L limit = midpoint of bar i's body. SELL mirrored."
+  },
+  "combined": "ANY: all six families, one position at a time across them (the first decision wins), per mode.",
+  "primary_trials": "6 families x 2 modes x 3 targets = 36, plus ANY x 2 modes x 3 targets = 6; 42 trials appended to research/trials.jsonl. Holm across the 36 family trials per partition.",
+  "costs": {
+    "base": "quantum.research.harness.cost_pts at the fill bar (session spread 0.18-0.50 + 2 x 0.20 slippage + 0.07 commission per oz), charged once per round trip",
+    "news_stress": "spread and slippage x 3 (production news_calendar.COST_MULT) when the fill or the exit falls within 30 min of 08:30 New York on a weekday or 14:00 New York on a Wednesday (the release time slots; dated calendars exist only for 2020-22 and from 2026-10, so the slot rule is used everywhere and over-applies, which is conservative)",
+    "stop_slippage": "+$0.20 per oz on every stop exit",
+    "reported": "gross R; net R at base + news + stop slippage (the headline); net R at the operator's $0.26 round trip (comparison only); net R at 2 x the headline cost (stress)"
+  },
+  "matched_random": "Per executed trade, K = 30 candidates in the same partition: a different trading day, decision-bar New York minute within +-60, the same atr5 tercile (terciles per partition), the same direction, the same mode (M: next-open fill; L: a limit at the same scaled offset from the candidate's close, the same validity and fill rule; only filled candidates count), the same targets, stop, horizon and cost model. Seeded (32). Compared: TP-first rate (decided) and net R; difference per trade with a trading-day block bootstrap (4,000 resamples) and a one-sided p.",
+  "precision_ladder": {
+    "levels": [0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90],
+    "features": "family (one-hot), mode, trend_align (1h EMA50 vs EMA200 x direction), day_align (close vs previous day's close x direction), pd_pos (position in the 24 h range, 0 = discount for a BUY), room (distance to the nearest opposing pool beyond the entry / (10 x s), capped at 5), inval ((E - X) x d / (13 x s)), disp (trigger body / atr5), kz (London or New York kill zone), vol (atr5 percentile over the last 20 trading days), news (decision within 60 min of a release slot), asia (decision in 00:00-07:00 UTC)",
+    "model_P": "L2 logistic regression (numpy Newton, ridge 1.0 on standardised features), one per target, pooled over all families and modes on development trades; out-of-fold probabilities from 5 chronological folds with a one-day purge. Threshold per level = the lowest OOF probability whose selected set has OOF precision >= the level and n >= 30; none = UNREACHABLE ON DEVELOPMENT. The final model is fitted on all development trades and applied unchanged to validation and out-of-sample.",
+    "checklist_C": "No fitting: count of trend_align > 0, day_align > 0, pd_pos < 0.5, room >= 1, kz, inval <= 0.6, disp >= 1.5, news = 0 (0-8). Levels: count >= k, k = 3..8. Reported on every partition.",
+    "reported_per_level": "n, trades per month, TP-first rate (decided) with Wilson 95%, matched random rate of the same trades, difference with day-block 95% CI, net R with day-block 95% CI, max drawdown (R), median minutes to target, on development (OOF for P), validation and out-of-sample"
+  },
+  "verdicts": {
+    "family_SUPPORTED": "development net R > 0 and TP-first above its matched random; validation n >= 30 and TP-first minus random > 0 with one-sided p < 0.05; out-of-sample n >= 30, Holm-adjusted p < 0.05 for TP-first minus random, and the net R day-block 95% lower bound > 0. Anything else: NOT SUPPORTED, or INSUFFICIENT (n < 30).",
+    "level_DEMONSTRATED": "out-of-sample n >= 30, TP-first rate >= the level, Wilson 95% lower bound above both the matched random rate and the net break-even rate, and the net R day-block 95% lower bound > 0. 90% counts as demonstrated only under this rule.",
+    "no_rescue": "No rule, threshold, level, pool, window or cost is changed after any outcome is read. A failed family is not re-run with changes under B32."
+  },
+  "manual_entries": "The operator's own entries are a benchmark only if the operator supplies them (time, direction, entry, reason). None are in the repository; none will be invented. b32.score_manual(csv) scores any supplied list on the same simulator and matched random, privately (never committed: the repository is public).",
+  "tests_before_run": "No look-ahead (decisions, features and fills at bar i unchanged when bars after i are altered), the fill and race rules, the structure check, the matched-random reproducibility (seeded) and the partition seal."
+}
