@@ -34,7 +34,8 @@ def unit_row(name, p, x, T):
 
 
 def main(path):
-    r = json.load(open(path))
+    with open(path) as f:
+        r = json.load(f)
     print(f"data hash {r['data_hash']}, {r['bars']} bars {r['first']} .. {r['last']}\n")
     for T in (10, 15, 20):
         print(f"\n### Units, +${T} before −$13\n")
