@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v108  (H2 VP where it is read)       ║
+// ║  BUILD STAMP — this file last CHANGED in v109  (web.9 records; PWH; 10Y inv)  ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -585,6 +585,11 @@ else if crossedNYDay
         prevNyWeeklyLow := nyWeeklyLow
         nyWeeklyHigh := high
         nyWeeklyLow := low
+    else
+        // v109 (F-A88 = the website's D-14 / IA-05, Amendment F1): a new day that is not a new week belongs to the
+        // week too; its first bar was left out of the week's high / low (PWH / PWL understated, up to $30 on 4h)
+        nyWeeklyHigh := math.max(nz(nyWeeklyHigh, high), high)
+        nyWeeklyLow := math.min(nz(nyWeeklyLow, low), low)
 else
     nyDailyHigh := math.max(nz(nyDailyHigh, high), high)
     nyDailyLow := math.min(nz(nyDailyLow, low), low)
@@ -1707,7 +1712,9 @@ dxyMomBull = dxyROC > 0.15
 dxyMomBear = dxyROC < -0.15
 znROC = yieldValid ? nz(_rawYieldRoc, 0.0) : 0.0
 eurusdROC = eurusdValid ? nz(_rawEURRoc, 0.0) : 0.0
-ratePressure = znROC
+// v109 (the website's D-17, Amendment G2): a futures price (Invert Yield Logic on) falls when yields rise, so the
+// momentum term is negated with it; off (TVC:US10Y, the default) this is znROC, unchanged
+ratePressure = invertYield ? -znROC : znROC
 ratePressureUp = ratePressure > 0.1
 ratePressureDown = ratePressure < -0.1
 silverRet = silverValid and not na(silverClose[1]) ? safeDiv(silverClose, silverClose[1]) - 1 : na
@@ -1882,13 +1889,13 @@ lgArm = input.string("H4 · 15m (deciding)", "Record: arm / timeframe", group = 
 // N < 50; v86_check.py 7 recomputes them from the ledger with both manifest keys.
 // v102: the website restarted again at web.8 (Amendment 15, 2026-11-03 23:47 UTC). Record 1 = H4 15m and record 2 =
 // H3 1H under web.8 (live), as of the ledger at 2026-11-14 00:55 UTC; H3 has no 1H trade under web.7 or web.8 (N 0).
-lgAsof = input.string("web.8 live, to 2026-11-14 00:55 UTC", "Record: as of", group = grpCk)
-lgN = input.int(95, "Record: closed trades (N)", minval = 0, maxval = 100000, group = grpCk)
-lgW = input.int(40, "Record: wins (R > 0)", minval = 0, maxval = 100000, group = grpCk)
-lgMean = input.float(-0.0153, "Record: mean R", minval = -10.0, maxval = 10.0, step = 0.0001, group = grpCk)
-lgSd = input.float(0.9362, "Record: standard deviation of R", minval = 0.0, maxval = 20.0, step = 0.0001, group = grpCk)
-lgPF = input.float(0.9549, "Record: profit factor", minval = 0.0, maxval = 100.0, step = 0.0001, group = grpCk)
-lgNote = input.string("5m: N 334, mean -0.17R, interval below 0 · the Brief's H4 playbook: not for live money", "Record: note", group = grpCk)
+lgAsof = input.string("web.8 F archived, 2026-11-15 to 2026-11-30 08:23 UTC", "Record: as of", group = grpCk)
+lgN = input.int(171, "Record: closed trades (N)", minval = 0, maxval = 100000, group = grpCk)
+lgW = input.int(70, "Record: wins (R > 0)", minval = 0, maxval = 100000, group = grpCk)
+lgMean = input.float(-0.0698, "Record: mean R", minval = -10.0, maxval = 10.0, step = 0.0001, group = grpCk)
+lgSd = input.float(0.8104, "Record: standard deviation of R", minval = 0.0, maxval = 20.0, step = 0.0001, group = grpCk)
+lgPF = input.float(0.8084, "Record: profit factor", minval = 0.0, maxval = 100.0, step = 0.0001, group = grpCk)
+lgNote = input.string("5m: N 471, mean -0.14R, interval below 0 · the Brief's H4 playbook: not for live money", "Record: note", group = grpCk)
 lg2Show = input.bool(true, "Banner: a second record (H3 = the H2 card's rule)", group = grpCk)
 lg2Arm = input.string("H3 · 1H (deciding) = the H2 card's rule", "Record 2: arm / timeframe", group = grpCk)
 lg2N = input.int(0, "Record 2: closed trades (N)", minval = 0, maxval = 100000, group = grpCk)
@@ -1896,7 +1903,7 @@ lg2W = input.int(0, "Record 2: wins (R > 0)", minval = 0, maxval = 100000, group
 lg2Mean = input.float(0.0, "Record 2: mean R", minval = -10.0, maxval = 10.0, step = 0.0001, group = grpCk)
 lg2Sd = input.float(0.0, "Record 2: standard deviation of R", minval = 0.0, maxval = 20.0, step = 0.0001, group = grpCk)
 lg2PF = input.float(0.0, "Record 2: profit factor", minval = 0.0, maxval = 100.0, step = 0.0001, group = grpCk)
-lg2Note = input.string("no 1H trade yet · 5m reported: N 12, mean -0.41R (-0.99 … +0.16): not enough trades yet", "Record 2: note", group = grpCk)
+lg2Note = input.string("web.9 since 2026-11-30: no 1H trade yet · F key: 1H N 1, 5m N 9 (mean +0.62R): not enough trades yet", "Record 2: note", group = grpCk)
 
 // Student-t 97.5% quantile, Cornish-Fisher series in 1/df (Abramowitz & Stegun 26.7.5): within 2e-4 for df >= 10
 f_tq(int df) =>

@@ -3867,3 +3867,30 @@ one value, Visuals may be higher; `v107_check` 3: >= 5 passes, < 20% residual at
 
 **Not run:** TradingView's run time. Expect more bars to fit than v107's 950; the operator raises "Calculated bars"
 step by step (1000 -> 1200 -> 1500) and keeps the largest that loads.
+
+# v109 — the Pine follows the website's engine fixes D-14 / D-15 / D-17; records retyped for web.9 (F-A96) (2026-11-30)
+
+**Operator:** "We have updated our site. Do we need to update the pine files?" The website changed its engine on
+2026-11-15 (Amendment F) and 2026-11-30 (Amendment G, restart at web.9 08:23:29 UTC) and listed the differences from the
+Pine as docs/PLATFORM.md D-14 .. D-17. Asked which to follow, the operator chose **all three rule fixes**.
+
+| Website | Pine before | v109 (`fix_v109.py`) |
+|---|---|---|
+| D-14 (F1, IA-05 = F-A88): the week's high / low include the first bar of each new day | left out: PWH / PWL understated (4h replay up to $30.29) | included, in all 7 level copies (Master, 3 twins, Brief, Diagnostics, Visuals) |
+| D-15 (F2 / F3 / F3b): the calibration and negative-EV vetoes are shadow flags; the EV is not in trade quality | both blocked BUY / SELL; EV was 10% of TQ | `tqVeto` = the TQ floor (risk lock folded in as before); P✗ still shown; EV term kept as a comment; no "-F" tag |
+| D-17 (G2): under inversion the 10-year momentum is negated | a ZN1! price rise (falling yields) scored -5 | `ratePressure = invertYield ? -znROC : znROC` (inert with the default TVC:US10Y) |
+| D-16 (G1): the website reads ZN=F (no free TVC:US10Y) | TVC:US10Y | **not followed**: TradingView has TVC:US10Y |
+
+**Records:** the website's current key is empty after the restart, so its H4 verdict reads the archived Amendment F key
+(2026-11-15 11:46 -> 2026-11-30 08:23). Brief: H4 5m N 471 (t -3.85, losing), 15m N 171, 1h N 42, 4h N 9. Visuals: H4
+15m N 171 (70 wins, mean -0.0698 R, PF 0.81 -> NO EDGE SHOWN), H3 1H = the current N 0; notes updated.
+
+**Visible on the chart:** BUY / SELL can now appear where the Master showed NO TRADE only because of the P or EV veto
+(as on the website); trade-quality numbers can move slightly (no EV term); PWH / PWL can be wider on days after the first
+of a week; the record banner and the Brief's H4 lines show the new records.
+
+**Checks:** `v109_check.py` (new): D-17 executed in 7 copies (70 cases) + control; D-15 / D-14 present in every copy;
+D-16 not followed. `decision_check` veto reference = the website's rule + control (the old rule is caught);
+`formula_trace` test_tanh -> the EV term is no longer live; `level_check` gate = the calendar-true week, the pre-F1
+block a positive control; `v108_check` control made data-independent; `refactor_check` chain + `fix_v109.master`, arms
+through `fix_v109.unengine` (exact inverse). Every checker passes; A/B hunks unchanged.

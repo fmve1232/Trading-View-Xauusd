@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v108  (quantiles native; 1000 bars)  ║
+// ║  BUILD STAMP — this file last CHANGED in v109  (website F + G rules)          ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -722,6 +722,11 @@ else if crossedNYDay
         prevNyWeeklyLow := nyWeeklyLow
         nyWeeklyHigh := high
         nyWeeklyLow := low
+    else
+        // v109 (F-A88 = the website's D-14 / IA-05, Amendment F1): a new day that is not a new week belongs to the
+        // week too; its first bar was left out of the week's high / low (PWH / PWL understated, up to $30 on 4h)
+        nyWeeklyHigh := math.max(nz(nyWeeklyHigh, high), high)
+        nyWeeklyLow := math.min(nz(nyWeeklyLow, low), low)
 else
     // FIX (PDH/PDL): nz(x) with NO second argument returns 0.0 for an na float.
     // If nyDailyLow/nyWeeklyLow were ever na when this branch ran, math.min(0.0, low)
@@ -1294,7 +1299,9 @@ eurusdROC = eurusdValid ? nz(_rawEURRoc, 0.0) : 0.0
 // R5.1: ratePressure redefined as yield momentum only — the old znROC+eurusdROC sum mixed two
 // series with OPPOSITE gold implications (yields up = bearish, EURUSD up = bullish), making the
 // composite uninterpretable. Renamed Up/Down; wired into macro momentum (msRate) below.
-ratePressure = znROC
+// v109 (the website's D-17, Amendment G2): a futures price (Invert Yield Logic on) falls when yields rise, so the
+// momentum term is negated with it; off (TVC:US10Y, the default) this is znROC, unchanged
+ratePressure = invertYield ? -znROC : znROC
 ratePressureUp = ratePressure > 0.1
 ratePressureDown = ratePressure < -0.1
 goldBarDir = close > close[1] ? 1 : close < close[1] ? -1 : 0
@@ -4684,7 +4691,6 @@ f_tqEngine() =>
     _tqSum += _tqRegime * 0.09
     _tqW += 0.09
     bool _tqHasHist = oOosNeff >= 10
-    bool _tqHasFc = not na(planExpectancy)
     if _tqHasHist
         // F-A16: 100 - oOosWr is "bear OR timeout"; the bear rate itself is published now.
         float _tqHist = tpIsLong ? oOosWr : nz(array.get(gOosBearWr, 0), 100.0 - oOosWr)
@@ -4694,24 +4700,27 @@ f_tqEngine() =>
     float _tqTiming = inKillzone ? 100.0 : inLondon or inNY ? 60.0 : 25.0
     _tqSum += _tqTiming * 0.05
     _tqW += 0.05
-    // Q5.2-F4: forecast alignment — analog 1R expectancy in the plan's direction.
-    if not na(planExpectancy)
-        // Q6.9 (plan item 13a): tanh squash replaces hard clipping. The old form
-        // saturated at +/-0.2R, so every expectancy beyond that scored identically.
-        // Scale 0.75R sets the near-linear band; output stays within (0,100).
-        // Q7.3 FIX: Pine v6 has NO math.tanh (verified against the whole math.*
-        // namespace: abs/ceil/exp/floor/log/max/min/pow/round/sqrt/sum only).
-        // Implemented directly: tanh(x) = (e^2x - 1) / (e^2x + 1), with the argument
-        // clamped to +/-10 so math.exp cannot overflow. Same graceful saturation as
-        // intended — near-linear near zero, asymptotic to +/-1.
-        float _tqTx = math.min(math.max(planExpectancy / 0.75, -10.0), 10.0)
-        float _tqE2 = math.exp(2.0 * _tqTx)
-        float _tqFc = 50.0 + 50.0 * ((_tqE2 - 1.0) / (_tqE2 + 1.0))
-        _tqSum += _tqFc * 0.10
-        _tqW += 0.10
+    // v109 (the website's D-15, Amendment F3b): the race-grid EV no longer enters trade quality (it fed the TQ floor);
+    // the term below is kept as the record, commented out. planExpectancy is still computed and shown.
+    // // Q5.2-F4: forecast alignment — analog 1R expectancy in the plan's direction.
+    // if not na(planExpectancy)
+    //     // Q6.9 (plan item 13a): tanh squash replaces hard clipping. The old form
+    //     // saturated at +/-0.2R, so every expectancy beyond that scored identically.
+    //     // Scale 0.75R sets the near-linear band; output stays within (0,100).
+    //     // Q7.3 FIX: Pine v6 has NO math.tanh (verified against the whole math.*
+    //     // namespace: abs/ceil/exp/floor/log/max/min/pow/round/sqrt/sum only).
+    //     // Implemented directly: tanh(x) = (e^2x - 1) / (e^2x + 1), with the argument
+    //     // clamped to +/-10 so math.exp cannot overflow. Same graceful saturation as
+    //     // intended — near-linear near zero, asymptotic to +/-1.
+    //     float _tqTx = math.min(math.max(planExpectancy / 0.75, -10.0), 10.0)
+    //     float _tqE2 = math.exp(2.0 * _tqTx)
+    //     float _tqFc = 50.0 + 50.0 * ((_tqE2 - 1.0) / (_tqE2 + 1.0))
+    //     _tqSum += _tqFc * 0.10
+    //     _tqW += 0.10
     int tradeQuality = _tqW > 0 ? int(math.round(math.min(math.max(_tqSum / _tqW, 0.0), 100.0))) : 50
     // "-H" = no OOS history component (oOosN < 10), "-F" = no analog expectancy.
-    string tqBasis = (_tqHasHist ? "" : "-H") + (_tqHasFc ? "" : "-F")
+    // v109 (D-15, Amendment F3b): no "-F" tag -- the EV is not part of trade quality any more
+    string tqBasis = _tqHasHist ? "" : "-H"
     [tradeQuality, tqBasis]
 [tradeQuality, tqBasis] = f_tqEngine()
 f_auctionIntel() =>
@@ -4843,7 +4852,11 @@ float _calPShort = _calBoth ? _calibratedProbBear / (_calibratedProb + _calibrat
 bool _calGateReady = useCalGate and not na(array.get(gCalFit, 0)) and oOosNeff >= 10 and not na(_calibratedProb)
 bool _calVeto = _calGateReady and ((shouldBuy and _calPLong < calGateMinP) or (shouldSell and _calPShort < calGateMinP))
 int effTqMinCot = math.min(effTqMin + _cotDamp, 95)
-bool tqVeto = (effTqMinCot > 0 and tradeQuality < effTqMinCot) or (not na(planExpectancy) and planExpectancy < 0.0) or _calVeto
+// v109 (the website's D-15, Amendment F2 / F3): the calibration veto and the negative-EV veto no longer block -- the
+// p is uncalibrated (34.9% won vs 62.5% predicted on 43 forward trades, F-A78) and the EV rests on the same race
+// grid. Both stay computed and shown (the cross-check's P✗, the plan's EV); only the TQ floor (and the risk lock,
+// folded in below) blocks. OLD: ... or (not na(planExpectancy) and planExpectancy < 0.0) or _calVeto
+bool tqVeto = (effTqMinCot > 0 and tradeQuality < effTqMinCot)
 // ═══════════════ Q5.6 ACCOUNT-STATE RISK CONTROLS ═══════════════
 // Closes the audit's risk gap (daily loss / trade cap / consecutive-loss halt).
 // Virtual tracking: each accepted signal is followed until SL or TP1 resolves it in

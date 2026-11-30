@@ -80,10 +80,14 @@ for i in range(n):
     atr.append(tr if i == 0 else (atr[-1] * 13 + tr) / 14)
 
 
-def run(gate):
+TRACE = {}
+
+
+def run(gate, name=None):
     swH = swL = None
     poc = vah = val = None
     out = []
+    tr = TRACE.setdefault(name, []) if name else []
     for i in range(n):
         sL = swL is not None and L_[i] < swL and C[i] > swL
         sH = swH is not None and H[i] > swH and C[i] < swH
@@ -114,12 +118,15 @@ def run(gate):
             out.append((0,))
         if i >= n - 2:
             out[-1] = out[-1] + ((poc, vah, val),)
+        tr.append(poc)
     return out
 
 
-old = run(lambda sL, sH, i: True)
+old = run(lambda sL, sH, i: True, "every")
 new = run(lambda sL, sH, i: sL or sH or i >= n - 2)
-ctl = run(lambda sL, sH, i: sL or sH)
+ctl = run(lambda sL, sH, i: sL or sH, "sweeps")
+# a chart could end on any bar: without the last-bar rebuild the display would show the last sweep bar's profile
+stale = sum(a != b for a, b in zip(TRACE["every"][-500:], TRACE["sweeps"][-500:]))
 sig = sum(1 for o in old if o[0])
 report(n > 1000 and old == new, f"1 real XAU/USD 15m, {n} bars, {sig} sweep signals (trend both ways): signals, SL, TP1, TP2 on every "
        f"bar and the last two bars' POC / VAH / VAL identical with the profile rebuilt only where read")
@@ -180,8 +187,8 @@ report(static and okx, f"3 quantile pass: the native copy in all {len(eng)} engi
 # ---------- 4 controls ----------
 mut_files = {"Master": open(FILES["Master"], encoding="utf-8").read().replace("float h2Tp2 = ", "float h2PocX = h2Poc\nfloat h2Tp2 = ", 1)}
 cbad = [i for i, l in enumerate(mut_files["Master"].split("\n")) if l.startswith("float h2PocX = h2Poc")]
-report(ctl != old and bool(cbad), f"4 controls: profile without the last-bar rebuild differs ({ctl != old}); a read outside a "
-       f"display function is found at L{cbad[0] + 1 if cbad else '?'}")
+report(stale > 0 and bool(cbad), f"4 controls: without the last-bar rebuild, the displayed POC would be stale on {stale} of the last "
+       f"500 possible chart ends; a read outside a display function is found at L{cbad[0] + 1 if cbad else '?'}")
 print(f"RESULT: {'PASS' if not fails else 'FAIL'} -- the H2 rule executed in Python on real bars, reads located in the Pine; "
       "TradingView run time NOT measured")
 sys.exit(1 if fails else 0)

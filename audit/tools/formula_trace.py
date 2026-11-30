@@ -14,6 +14,7 @@ tanh squash in trade quality | inverse Cornish-Fisher (Newton) | race expectancy
 Usage: python3 audit/tools/formula_trace.py [artefacts/XAUUSD_Quantum_5_0_Master.pine ...]
 """
 import math
+import re
 import os
 import random
 import sys
@@ -176,15 +177,14 @@ def test_brier(path):
 
 
 def test_tanh(path):
-    blk, ln = P.extract(path, r'float _tqTx = ', r'float _tqFc = ')
-    worst = 0.0
-    for _ in range(2000):
-        x = rng.uniform(-12, 12)
-        env = P.Env(planExpectancy=x)
-        P.run(blk, env)
-        ref = 50 + 50 * math.tanh(max(min(x / 0.75, 10), -10))
-        worst = max(worst, abs(env['_tqFc'] - ref))
-    ok("trade-quality expectancy squash = 50 + 50 tanh(EV/0.75)", worst < 1e-9, f"L{ln}, max |diff| {worst:.1e}")
+    """v109 (the website's D-15, Amendment F3b): the race-grid EV no longer enters trade quality. The squash is kept in
+    the file as a commented record; this test now checks that no live line computes or adds it (executed text read)."""
+    L = open(path, encoding="utf-8").read().split("\n")
+    live = [i + 1 for i, l in enumerate(L) if not l.lstrip().startswith("//")
+            and re.search(r"\b(_tqTx|_tqFc|_tqE2)\b", l.split("//")[0])]
+    rec = any(l.strip().startswith("//") and "_tqFc * 0.10" in l for l in L)
+    ok("trade quality without the EV term (v109, D-15 / F3b): no live _tqTx / _tqFc line, the old term kept as a comment",
+       not live and rec, f"live lines {live[:3]}, record kept {rec}")
 
 
 def test_cf(path):

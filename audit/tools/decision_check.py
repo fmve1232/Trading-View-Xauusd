@@ -5,7 +5,8 @@ AS WRITTEN (pine_exec) on random inputs and asserts:
     input's minimum) bullTrend and bearTrend are never both true -> BUY and SELL can never fire on the same bar;
   * the entry rule: shouldBuy = trend AND HTF not against AND recent bar AND session >= 30 AND no news AND no
     drawdown breach AND (structure OR displacement) -- every condition is necessary (removing any one blocks);
-  * the veto: tqVeto = (TQ < floor) OR (EV < 0) OR calibrated-P veto OR (risk limits ON and risk lock);
+  * the veto: tqVeto = (TQ < floor) OR (risk limits ON and risk lock); since v109 (the website's D-15, Amendment F2 / F3)
+    the calibrated-P veto and EV < 0 are shadow flags that block nothing (a veto rule that still blocks on them FAILS);
   * the DECISION precedence: RISK LOCK > NO TRADE > BUY > SELL > WARMUP > WAIT, and BUY/SELL never shown while vetoed.
 Applies to the Master and the Treatment twin (Diagnostics too); Control and Challenger have different entry gates BY DESIGN
 (the A/B difference), so their gate lines are not this rule.
@@ -71,11 +72,20 @@ for _ in range(5000):
     ev = rng.choice([P.NA, -0.3, -0.0001, 0.0, 0.4])
     env = P.Env(effTqMinCot=float(rng.choice([0, 40, 55])), tradeQuality=float(rng.randint(0, 100)), planExpectancy=ev,
                 _calVeto=rng.random() < .2, useRiskLimits=rng.random() < .8, riskLock=rng.random() < .2)
-    want = ((env["effTqMinCot"] > 0 and env["tradeQuality"] < env["effTqMinCot"]) or (not P.isna(ev) and ev < 0)
-            or env["_calVeto"] or (env["useRiskLimits"] and env["riskLock"]))
+    want = ((env["effTqMinCot"] > 0 and env["tradeQuality"] < env["effTqMinCot"])
+            or (env["useRiskLimits"] and env["riskLock"]))           # v109 (D-15): P and EV are shadow flags
     P.run(veto, env)
     bad += bool(env["tqVeto"]) != want
-check(bad == 0, f"veto = TQ<floor | EV<0 | calibrated-P veto | (risk limits & lock); EV na does not veto: 5000 cases, mismatches {bad}")
+check(bad == 0, f"veto = TQ<floor | (risk limits & lock); the calibrated-P and EV<0 flags block nothing (v109, the website's "
+      f"D-15): 5000 cases, mismatches {bad}")
+_old_rule = ["bool tqVeto = (effTqMinCot > 0 and tradeQuality < effTqMinCot) or (not na(planExpectancy) and planExpectancy < 0.0) or _calVeto",
+             veto[1]]
+_hit = 0
+for _ in range(2000):
+    env = P.Env(effTqMinCot=0.0, tradeQuality=80.0, planExpectancy=-0.3, _calVeto=True, useRiskLimits=False, riskLock=False)
+    P.run(_old_rule, env)
+    _hit += bool(env["tqVeto"])
+check(_hit > 0, f"control: the pre-v109 rule (EV / P blocking) is detected by the reference ({_hit} of 2000)")
 
 dec = [line("bool _rkBlockedConf = "), line("bool _tqBlockedConf = "), line("_confDirLabel := _rkBlockedConf")]
 bad = shown_vetoed = 0

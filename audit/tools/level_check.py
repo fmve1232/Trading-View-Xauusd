@@ -11,10 +11,10 @@ and compared on EVERY bar with a reference built from the calendar alone:
     PWH / PWL    = the same for the previous trading week
     CDH / CDL    = the extreme of the current trading day's bars so far
 
-TWO references. The GATE is the system of record's semantics (quantum/engine.py lines ~294-306, read on the website's
-default branch): there, a bar that starts a new trading day but not a new week is NOT added to the week's high / low
-(F-A88, open, found by this tool: the same structure as the Pine). The calendar-true values (every bar counted) are
-reported beside it as F-A88's measured size; they become the gate once the website fixes its engine.
+TWO references. Since v109 the GATE is the calendar-true week (every bar counted): the website fixed F-A88 in its engine
+(Amendment F1, IA-05, docs/PLATFORM.md D-14, 2026-11-15) and the Pine follows (fix_v109). The pre-F1 semantics (a bar that
+starts a new trading day but not a new week left out of the week's high / low) is kept as a positive control: the
+v108 block must FAIL against the gate.
 
 Data: (1) the real XAU/USD 5m, 15m and 1h bars on the market-data branch, with the website's closure mask applied
 (no bars Friday 17:00 -> Sunday 18:00 New York or in the Monday-Thursday 17:00-18:00 break: what the TradingView feed
@@ -231,6 +231,8 @@ MUT = {
     "m17 CDH / CDL never reset": (["cdh := high"], ["cdh := math.max(nz(cdh, high), high)"]),
     "F-A87 regression: the v98 time-of-day rollover": (V99, V98),
     "F-004 regression: v98 rollover with <= in the wrap branch": (V99, V98[:-1] + [V98[-1].replace("t1Mod <", "t1Mod <=")]),
+    "F-A88 regression: the first bar of a new day left out of the week (v108)": (
+        ["    else", "        nyWeeklyHigh := math.max(nz(nyWeeklyHigh, high), high)", "        nyWeeklyLow := math.min(nz(nyWeeklyLow, low), low)"], []),
 }
 
 if __name__ == "__main__":
@@ -249,7 +251,8 @@ if __name__ == "__main__":
         for st in (17, 18):
             cases.append((f"gen {name} start {st}:00", sec, gen_bars(gen_opens(sec, st), rng)))
     results, f88, done = {}, [], {}
-    wants = {name: (reference(bars), reference(bars, web=False)) for name, sec, bars in cases}
+    # v109 (F-A88 fixed on the website, Amendment F1): the gate is the calendar-true week; the pre-F1 semantics is reported
+    wants = {name: (reference(bars, web=False), reference(bars, web=True)) for name, sec, bars in cases}
     for path in FILES:
         blk = block_of(open(path, encoding="utf-8").read().split("\n"))
         fname = path.split("/")[-1]
@@ -268,7 +271,7 @@ if __name__ == "__main__":
                 results[name] = (bars, sec, want)
                 tb, _ = compare(got, true_)
                 f88.append((name, tb[2], tb[3], len(bars)))
-    print("== F-A88 (open, website engine first): bars where PWH / PWL differ from the calendar-true week extremes")
+    print("== F-A88 (fixed v109): bars where the pre-F1 semantics (first bar of a new day left out) differs from the gate")
     for name, a_, b_, n_ in f88:
         print(f"  INFO  {name}: PWH {a_}, PWL {b_} of {n_} bars")
     print("== D / W / M bars: the day rolls on every bar (the old test did there; P1-LVL-002), weekly branch untouched")
