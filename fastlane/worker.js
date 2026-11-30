@@ -1,0 +1,233 @@
+// XAU/USD fast lane (ENTRY-ACC-1 amendment A2): the C1 ENTRY READY check within seconds of each 15m close, in the cloud.
+// No PC, no MT5 terminal. Separate from the relay (xau-stream), the scheduler (xau-scheduler) and the pipeline.
+//
+// Every minute while gold trades, one Durable Object ("Lane"):
+//   1. at each new 15m close: reads alerts.c1 from the published site (data/index.json, read-only) and, only when a
+//      setup is PENDING, the just-closed Twelve Data 15m bar (the engine's own source and call); applies the C1 price
+//      rule (rule.js); on READY reads the Twelve Data price and sends one ntfy message with a "Received" button;
+//   2. after the pipeline's next run publishes its own C1 result: AGREED, or one CANCEL message when it disagrees;
+//   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute.
+// Every step is recorded with its time (GET /export, token). It never trades and never touches the engine or the
+// production topic: it sends to FAST_NTFY_TOPIC, its own topic, until the operator approves otherwise (A2).
+//
+// Secrets (Worker): TWELVEDATA_API_KEY, FAST_NTFY_TOPIC, EXPORT_TOKEN, SELF_URL (this Worker's address, for the
+// Received button). Kill switch: FAST_ENABLED = "false" (wrangler.toml var).
+
+import { BAR, evaluate, parseTwelveData, readyText, cancelText, round2 } from "./rule.js";
+import { runSlot } from "../scheduler/worker.js";
+
+const ENGINE_DONE = new Set(["ACTIVE", "TP1", "TP2", "BE", "SL", "AMBIGUOUS", "TIMEOUT"]);
+const MAX_RECS = 1000, MAX_ATTEMPTS = 5, ENGINE_WAIT_SEC = 45 * 60, BAR_WAIT_SEC = 240;
+const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+export class Lane {
+  constructor(state, env) {
+    this.storage = state.storage;
+    this.env = env;
+    this.fetch_ = env.fetchImpl || ((...a) => fetch(...a));
+    this.sleep = env.sleepImpl || ((ms) => new Promise((r) => setTimeout(r, ms)));
+  }
+
+  async get(k, dflt) { const v = await this.storage.get(k); return v === undefined ? dflt : v; }
+
+  async site() {
+    const u = new URL("data/index.json", this.env.SITE_URL);
+    u.searchParams.set("fl", String(Date.now()));                       // past the Pages cache
+    const r = await this.fetch_(u.toString(), { headers: { "cache-control": "no-cache" } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return (j && j.alerts && j.alerts.c1) || null;
+  }
+
+  async bars(n) {
+    const u = new URL("https://api.twelvedata.com/time_series");
+    for (const [k, v] of Object.entries({ symbol: this.env.TD_SYMBOL || "XAU/USD", interval: "15min", outputsize: String(n), timezone: "UTC", order: "ASC", apikey: this.env.TWELVEDATA_API_KEY })) u.searchParams.set(k, v);
+    const r = await this.fetch_(u.toString());
+    return parseTwelveData(await r.json().catch(() => null));
+  }
+
+  async price() {
+    const u = new URL("https://api.twelvedata.com/price");
+    u.searchParams.set("symbol", this.env.TD_SYMBOL || "XAU/USD");
+    u.searchParams.set("apikey", this.env.TWELVEDATA_API_KEY);
+    const r = await this.fetch_(u.toString());
+    const j = await r.json().catch(() => null);
+    const p = j && Number(j.price);
+    return Number.isFinite(p) ? p : null;
+  }
+
+  async send(msg, rid, nonce, tag) {
+    const headers = { Title: msg.title, Priority: "high", Tags: tag };
+    if (this.env.SELF_URL && rid) headers.Actions = `http, Received, ${new URL(`ack?r=${rid}&k=${nonce}`, this.env.SELF_URL)}, method=POST, clear=true`;
+    try {
+      const r = await this.fetch_(`https://ntfy.sh/${this.env.FAST_NTFY_TOPIC}`, { method: "POST", headers, body: msg.body });
+      return r.status;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  async record(rec) {
+    const recs = await this.get("recs", []);
+    const i = recs.findIndex((r) => r.key === rec.key);
+    if (i >= 0) recs[i] = rec; else recs.push(rec);
+    await this.storage.put("recs", recs.slice(-MAX_RECS));
+  }
+
+  // tick: the minute this attempt belongs to (a refused message is retried on a LATER minute, never at once after a 429)
+  async deliver(rec, which, msg, tick) {
+    const o = rec[which];
+    o.attempts = (o.attempts || 0) + 1;
+    o.last_tick = tick;
+    const st = await this.send(msg, which === "ready" ? rec.rid : null, rec.nonce, which === "ready" ? "zap" : "x");
+    const now = Math.floor(Date.now() / 1000);
+    o.http = st;
+    o.tries = [...(o.tries || []), [now, st]];
+    if (st >= 200 && st < 300) { o.state = "SERVER_ACCEPTED"; o.t_server_ack = now; }
+    else o.state = o.attempts >= MAX_ATTEMPTS ? "SEND_FAILED" : "RETRY_PENDING";
+  }
+
+  // One minute. tNow in epoch seconds. One tick at a time: a slow tick makes the next one stand down.
+  async tick(tNow) {
+    if (this.busy) return { t: tNow, did: [], note: "previous tick still running" };
+    this.busy = true;
+    try { return await this.tick_(tNow); } finally { this.busy = false; }
+  }
+
+  async tick_(tNow) {
+    const out = { t: tNow, did: [] };
+    const boundary = Math.floor(tNow / BAR) * BAR;                     // the latest 15m close
+    const done = await this.get("boundary", 0);
+    if (done < boundary && tNow - boundary <= BAR_WAIT_SEC) out.did.push(await this.atClose(tNow, boundary));
+    else if (done < boundary) await this.storage.put("boundary", boundary);   // too late for this close: the engine has it
+    out.did.push(await this.followUp(tNow));
+    return out;
+  }
+
+  async atClose(tNow, boundary) {
+    const c1 = await this.site();
+    if (!c1 || !c1.on) return { step: "close", note: "no alerts.c1 on the site" };
+    const seen = await this.get("seen", {});
+    const pend = (c1.open || []).filter((s) => s.status === "PENDING" && !seen[s.id]);
+    if (!pend.length) { await this.storage.put("boundary", boundary); return { step: "close", note: "no pending setup" }; }
+    const since = Math.min(...pend.map((s) => Math.max(s.t_close, c1.t - BAR)));
+    const n = Math.min(16, Math.ceil((boundary - since) / BAR) + 2);
+    let bars = null;
+    // The closed bar is final once the vendor has started the next one; at most 2 reads a close, so the fast lane adds
+    // at most 192 Twelve Data credits a day to the pipeline's 384 (free plan: 800).
+    for (let k = 0; k < 2; k++) {
+      bars = await this.bars(n);
+      const has = (t) => Boolean(bars && bars.some((b) => b.t === t));
+      if (has(boundary - BAR) && (has(boundary) || k === 1)) break;
+      bars = null;
+      if (k === 0) await this.sleep(12000);
+    }
+    const tFetch = Math.floor(Date.now() / 1000);
+    if (!bars) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
+    const evs = [];
+    for (const s of pend) {
+      const ev = evaluate(s, bars, c1, Math.max(tNow, boundary));
+      if (ev.event === "NONE") continue;
+      seen[s.id] = ev.event;
+      const rec = { key: `${s.id}:${ev.bar_t}`, id: s.id, side: s.dir === 1 ? "BUY" : "SELL", p0: s.p0, event: ev.event, why: ev.why || [],
+                    bar_t: ev.bar_t, t_bar_close: ev.bar_t !== undefined ? ev.bar_t + BAR : null, td_close: ev.px, t_fetch: tFetch,
+                    t_decide: Math.floor(Date.now() / 1000), snapshot_t: c1.t, engine: null };
+      if (ev.event === "READY") {
+        const p = ev.plan, off = c1.mt5_offset || 0;
+        const nowPx = await this.price(), tPx = Math.floor(Date.now() / 1000);
+        const now = nowPx === null ? null : { px: nowPx, age_sec: tPx - (ev.bar_t + BAR) };
+        Object.assign(rec, { entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2, lot: p.lot, move: ev.move, tier: ev.tier,
+          now_px: nowPx, now_t: tPx, dev: now ? round2((nowPx - p.entry) * s.dir) : null, tol: round2(0.30 * Math.abs(p.entry - p.sl)),
+          entry_txt: (p.entry + off).toFixed(2), rid: hex(8), nonce: hex(8), ready: {}, cancel: null, fresh_sec: c1.fresh_sec });
+        rec.msg = readyText(s, ev, c1, now);
+        await this.deliver(rec, "ready", rec.msg, tNow);
+      }
+      await this.record(rec);
+      evs.push([s.id, ev.event]);
+    }
+    await this.storage.put("seen", seen);
+    await this.storage.put("boundary", boundary);
+    return { step: "close", events: evs };
+  }
+
+  // The engine's own result for every READY, resends, and the CANCEL when the engine disagrees.
+  async followUp(tNow) {
+    const recs = await this.get("recs", []);
+    const later = (o) => o && o.state === "RETRY_PENDING" && o.last_tick < tNow;
+    const open = recs.filter((r) => r.event === "READY" && (!r.engine || later(r.cancel)) || later(r.ready));
+    if (!open.length) return { step: "follow", note: "nothing open" };
+    let c1 = null;
+    for (const r of open) {
+      if (later(r.ready)) {
+        if (tNow - r.t_bar_close > (r.fresh_sec || 1200)) r.ready.state = "SEND_FAILED_STALE";   // never a stale entry
+        else await this.deliver(r, "ready", r.msg, tNow);
+        await this.record(r);
+        continue;
+      }
+      if (r.engine && later(r.cancel)) { await this.deliver(r, "cancel", r.cancel_msg, tNow); await this.record(r); continue; }
+      if (r.engine || (r.ready && r.ready.state === "RETRY_PENDING")) continue;          // waiting for a later minute
+      c1 = c1 || await this.site();
+      if (!c1) break;
+      const all = [...(c1.open || []), ...(c1.recent || [])];
+      const s = all.find((x) => x.id === r.id);
+      const conf = s && s.conf ? s.conf.t : null;
+      let verdict = null;
+      if (s && conf === r.t_bar_close && ENGINE_DONE.has(s.status)) verdict = "AGREED";
+      else if (s && (["INVALIDATED", "REJECTED", "EXPIRED"].includes(s.status) || (conf !== null && conf !== r.t_bar_close))) verdict = "DISAGREED";
+      else if (s && s.status === "PENDING" && c1.t >= r.t_bar_close) verdict = "DISAGREED";   // the engine has read that bar (closed before its run) and did not confirm
+      else if (tNow - r.t_bar_close > ENGINE_WAIT_SEC) verdict = "ENGINE_SILENT";
+      if (!verdict) continue;
+      r.engine = { verdict, status: s ? s.status : null, conf_t: conf, conf_px: s && s.conf ? s.conf.px : null, why: s ? s.why : null, t_seen: tNow, snapshot_t: c1.t };
+      if (verdict === "DISAGREED" && r.ready && r.ready.state === "SERVER_ACCEPTED") {
+        r.cancel = {};
+        r.cancel_msg = cancelText({ id: r.id }, r, r.engine);
+        await this.deliver(r, "cancel", r.cancel_msg, tNow);
+      }
+      await this.record(r);
+    }
+    return { step: "follow", n: open.length };
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/tick") return json(await this.tick(Number(url.searchParams.get("t")) || Math.floor(Date.now() / 1000)));
+    if (url.pathname === "/ack") {
+      const recs = await this.get("recs", []);
+      const r = recs.find((x) => x.rid && x.rid === url.searchParams.get("r") && x.nonce === url.searchParams.get("k"));
+      if (!r) return json({ ok: false }, 404);
+      const k = `ack:${r.rid}`;
+      if (!(await this.storage.get(k))) await this.storage.put(k, Math.floor(Date.now() / 1000));
+      return json({ ok: true, id: r.id });
+    }
+    if (url.pathname === "/export") {
+      if (!this.env.EXPORT_TOKEN || req.headers.get("authorization") !== `Bearer ${this.env.EXPORT_TOKEN}`) return json({ ok: false }, 401);
+      const recs = [];
+      for (const { nonce, msg, cancel_msg, ...r } of await this.get("recs", [])) {     // no ack secrets in the export
+        recs.push(r.rid ? { ...r, t_phone_ack: (await this.storage.get(`ack:${r.rid}`)) || null } : r);
+      }
+      return new Response(recs.map((r) => JSON.stringify(r)).join("\n") + (recs.length ? "\n" : ""), { headers: { "content-type": "application/x-ndjson" } });
+    }
+    const recs = await this.get("recs", []);
+    return json({ service: "xau-fast-lane", enabled: this.env.FAST_ENABLED === "true", boundary: await this.get("boundary", 0),
+                  records: recs.length, last: recs.length ? recs[recs.length - 1].key : null,
+                  secrets: { twelvedata: Boolean(this.env.TWELVEDATA_API_KEY), topic: Boolean(this.env.FAST_NTFY_TOPIC),
+                             export: Boolean(this.env.EXPORT_TOKEN), self_url: Boolean(this.env.SELF_URL) } });
+  }
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    if (env.FAST_ENABLED !== "true") return;                             // the kill switch
+    const when = new Date(event.scheduledTime);
+    if (!runSlot(when)) return;                                          // gold shut (same rule as the scheduler)
+    const stub = env.LANE.get(env.LANE.idFromName("lane"));
+    ctx.waitUntil(stub.fetch(`https://lane/tick?t=${Math.floor(event.scheduledTime / 1000)}`));
+  },
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (!["/", "/health", "/ack", "/export"].includes(url.pathname)) return json({ ok: false }, 404);
+    const stub = env.LANE.get(env.LANE.idFromName("lane"));
+    return stub.fetch(req);
+  },
+};

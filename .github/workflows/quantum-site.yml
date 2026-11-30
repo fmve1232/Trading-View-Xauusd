@@ -24,13 +24,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths: ["quantum/**", "site/**", ".github/workflows/quantum-site.yml", "requirements.txt"]
+    paths: ["quantum/**", "site/**", ".github/workflows/quantum-site.yml", "requirements.txt", "requirements.lock"]
 
 permissions:
   contents: write     # push the market-data branch
   pages: write
   id-token: write
-  actions: read       # the outage notice reads this workflow's recent runs (read only)
+  actions: read       # read only (the gate job reads this workflow's runs; nothing here writes to Actions)
 
 concurrency:
   group: quantum-site
@@ -38,9 +38,16 @@ concurrency:
 
 jobs:
   gate:
-    # A scheduled (backup) run stands down if a dispatched run started in the last 10 minutes, so
-    # one 15-minute slot never spends Twelve Data's free 800 calls a day twice. Without the
-    # scheduler there are no dispatched runs and every scheduled run proceeds, as before.
+    # A scheduled (backup) run stands down if a dispatched run started in the last 15 minutes: the
+    # dispatcher (scheduler/) starts one every 15 minutes, so a backup run is needed only when it has
+    # missed its slot. One 15-minute slot then never spends Twelve Data's free 800 calls a day twice,
+    # and the site is never deployed twice a few minutes apart. Until 2026-11-18 the window was 10
+    # minutes: GitHub's cron fires late, and runs 3442 (11:26, 17 Nov, last dispatch 11:16) and 3477
+    # (19:57, last dispatch 19:46) passed it and were deployed 9 and 6 minutes before the next
+    # dispatched run; both times the following smoke test found one data file still served from the
+    # earlier deployment (3442: data/mt5.json; 3478: data/events.json), and those were the only two
+    # smoke-test failures in 191 runs. Without the scheduler there are no dispatched runs and every
+    # scheduled run proceeds, as before.
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -61,7 +68,7 @@ jobs:
               | python3 -c "import json,sys; r=json.load(sys.stdin).get('workflow_runs') or []; print(r[0]['created_at'] if r else '')" || true)
             if [ -n "$last" ]; then
               age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
-              if [ "$age" -lt 600 ]; then
+              if [ "$age" -lt 900 ]; then
                 run=false
                 echo "A dispatched run started ${age}s ago, so this scheduled backup run stands down." >> "$GITHUB_STEP_SUMMARY"
               fi
@@ -81,15 +88,54 @@ jobs:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6
+        id: py
         with:
           python-version: "3.11"
           cache: pip
 
-      - name: Install
-        run: pip install -r requirements.txt
+      - name: "Install (requirements.lock: the exact versions, audit IA-21)"
+        run: pip install -r requirements.lock
+
+      # The suite takes about 5 minutes and every phone alert waited for it. It still gates every run, but a run
+      # whose commit, lock file, Python, runner image and UTC day all match a run that already PASSED it (the key
+      # below) reuses that pass instead of repeating the same tests on the same code: the first run of each day and
+      # of each new commit or runner image runs the whole suite. A failure saves nothing, so every later run re-runs
+      # the suite and fails again until it is fixed; a cache outage only means the suite runs.
+      - name: Unit-test key (commit, lock file, Python, runner image, UTC day)
+        id: tkey
+        env:
+          PYV: ${{ steps.py.outputs.python-version }}
+          LOCK: ${{ hashFiles('requirements.lock') }}
+        run: echo "key=unit-tests-passed-${GITHUB_SHA}-${LOCK:0:16}-py${PYV}-${ImageOS}-${ImageVersion}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Has an earlier run passed the unit tests with this exact key?
+        id: tested
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/unit-tests-passed
+          key: ${{ steps.tkey.outputs.key }}
 
       - name: Unit tests (engine, no-look-ahead, execution model)
+        if: steps.tested.outputs.cache-hit != 'true'
         run: python -m pytest -q tests
+
+      - name: Note the pass for later runs with the same key (only reached when the tests above passed)
+        if: steps.tested.outputs.cache-hit != 'true'
+        run: echo "run ${{ github.run_id }} passed the unit tests at $(date -u +%FT%TZ)" > "${{ runner.temp }}/unit-tests-passed"
+
+      - name: Save the pass (a failed save only means the next run repeats the suite)
+        if: steps.tested.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/unit-tests-passed
+          key: ${{ steps.tkey.outputs.key }}
+
+      - name: Unit tests not repeated (an earlier run passed them with this exact key)
+        if: steps.tested.outputs.cache-hit == 'true'
+        run: |
+          echo "::notice title=Unit tests::not repeated: $(cat "${{ runner.temp }}/unit-tests-passed") (key ${{ steps.tkey.outputs.key }})"
+          echo "Unit tests not repeated: $(cat "${{ runner.temp }}/unit-tests-passed") with the same commit, lock, Python, runner image and day." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Load the market-data store
         run: |
@@ -135,8 +181,18 @@ jobs:
           PLAN_TP2_USD: ${{ vars.PLAN_TP2_USD }}         # two targets: the second half's TP in $ (default $20 of price; 0 = one TP)
           ALERT_SETUPS: ${{ vars.ALERT_SETUPS }}         # SETUP alerts from the operator's level rules (B16); 0 = off
           SETUP_LEVELS: ${{ vars.SETUP_LEVELS }}         # all (default) or major = previous day / week / month levels only
-          ALERT_MODE: ${{ vars.ALERT_MODE }}             # quality (default): engine signals + setups with all 4 confirmations; all = every alert
+          ALERT_MODE: ${{ vars.ALERT_MODE }}             # sixty (default since 2026-11-06): 15m engine signals + plans only; quality; all = every alert
           PLAN_COST_PER_LOT: ${{ vars.PLAN_COST_PER_LOT }}
+          PLAN: ${{ vars.PLAN }}                         # the plan block in alerts; 0 = off (unset = on)
+          PLAN_SIZING: ${{ vars.PLAN_SIZING }}           # fixed = the fixed PLAN_LOT; unset = risk-based sizing (N1)
+          PLAN_RISK_PCT: ${{ vars.PLAN_RISK_PCT }}       # risk per trade, % of ACCOUNT_USD (2.6)
+          PLAN_LOT_MAX: ${{ vars.PLAN_LOT_MAX }}         # sizing cap in lots
+          ACCOUNT_USD: ${{ vars.ACCOUNT_USD }}           # account size for sizing and the daily-limit check (25000)
+          DAILY_LIMIT_PCT: ${{ vars.DAILY_LIMIT_PCT }}   # daily loss limit, % of ACCOUNT_USD (5)
+          ALERT_NEWS: ${{ vars.ALERT_NEWS }}             # news warnings; 0 = off (unset = on)
+          ALERT_STRUCTURE: ${{ vars.ALERT_STRUCTURE }}   # structure / H-setup lines (website unless ALERT_MODE=all); 0 = off
+          CONFIRM_MIN_USD: ${{ vars.CONFIRM_MIN_USD }}   # the confirmation close's minimum distance, $ (10)
+          CONFIRM_CAP_USD: ${{ vars.CONFIRM_CAP_USD }}   # the confirmation close's maximum distance, $ (0 = no cap)
           PLAN_LATE_FRAC: ${{ vars.PLAN_LATE_FRAC }}   # alert marked LATE when price moved this share of the stop (0.30)
           MT5_SERVER_UTC_OFFSET: ${{ vars.MT5_SERVER_UTC_OFFSET }}   # empty = New York + 7 h (UTC+2 winter / UTC+3 summer)
           ALERT_LOCAL_TZ: ${{ vars.ALERT_LOCAL_TZ }}   # local clock in alerts (Asia/Karachi)
@@ -144,7 +200,18 @@ jobs:
           LIQ_NEAR_USD: ${{ vars.LIQ_NEAR_USD }}   # NEAR = price within this many $ of a pool (5)
           CONFIRM_PANEL: ${{ vars.CONFIRM_PANEL }}   # the website's two-stage confirmation panel + its event log; 0 = off (no code revert)
           FWD_B24: ${{ vars.FWD_B24 }}               # the B24-CONFIRM-FWD recorder (records only); ON ONLY when 1; unset = off
+          DELIVERY_RETRY: ${{ vars.DELIVERY_RETRY }}   # P-0 phone-alert retry + ntfy cache checks; 0 = off (no code revert); unset = on
+          ALERT_ZONES: ${{ vars.ALERT_ZONES }}         # W4 key-zone watch (non-directional): unset = phone (max 4 a day); site = website only; 0 = off
+          ENTRY_INTEL: ${{ vars.ENTRY_INTEL }}         # W5 entry price check + path record (website and records only); 0 = off; unset = on
+          ALERT_BREAKOUTS: ${{ vars.ALERT_BREAKOUTS }} # W7 M15 / M30 / H1 / H4 breakout monitor (non-directional): unset = phone; site = website only; 0 = off
+          BREAKOUT_TFS: ${{ vars.BREAKOUT_TFS }}       # W7 A2: which breakout timeframes (15m,30m,1h,4h); unset = all four
+          ALERT_SWEEPS: ${{ vars.ALERT_SWEEPS }}       # W7 A3 every 15m sweep (non-directional): unset = phone; site = website only; 0 = off
         run: python -m quantum.pipeline --store store --out site/data --tfs 15m,30m,1h,4h,5m
+
+      - name: Pipeline completeness (a warning per failed timeframe or download error, audit IA-19; never fails the run)
+        if: always() && hashFiles('store-loaded.flag') != ''
+        continue-on-error: true
+        run: python -m quantum.run_check --index site/data/index.json --tfs 15m,30m,1h,4h,5m
 
       - name: Upcoming events (display only; outside the freeze key; never fails the run)
         continue-on-error: true
@@ -180,10 +247,36 @@ jobs:
           MT5_SYMBOL: ${{ vars.MT5_SYMBOL }}
         run: python -m quantum.mt5 --out site/data/mt5.json --store store --data site/data
 
+      - name: Archive this run's payloads (decision traceability, audit IA-12; never fails the run)
+        if: always() && hashFiles('site/data/index.json') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: payloads-${{ github.run_id }}-${{ github.run_attempt }}
+          path: site/data/*.json
+          retention-days: ${{ vars.PAYLOAD_RETENTION_DAYS || 90 }}
+          compression-level: 9
+          if-no-files-found: warn
+
       - name: Data-versioning manifest (bookkeeping only; before the store's orphan commit)
         if: always() && hashFiles('store-loaded.flag') != '' && hashFiles('ledger-loaded.flag') != ''
         continue-on-error: true
-        run: python -m quantum.manifest --store store --ledger ledger
+        run: python -m quantum.manifest --store store --ledger ledger --payloads site/data --artifact "payloads-${{ github.run_id }}-${{ github.run_attempt }}"
+
+      - name: Durable outcome log (every sweep and breakout record version, append-only; audit GA-03; records only)
+        # The monitors keep at most 300 records each in alerts_state.json, which the store's orphan commit replaces every
+        # run. This appends each new version of every record to store/outcomes/<day>.jsonl; the ledger step below merges
+        # it into forward-ledger, which is never force-pushed. A failure here shows on the run; the saves below still run.
+        if: always() && hashFiles('store-loaded.flag') != '' && hashFiles('store/alerts_state.json') != ''
+        run: python -m quantum.outcomes --append store
+
+      - name: Per-trade diagnostics (G4; every closed forward trade, written once; records only)
+        # MAE / MFE, time to +$10 / +$15 / +$20, target or stop first (engine fill and next-bar open), exit, modelled
+        # cost, NFP / CPI / FOMC tag: appended to store/trade_diag/<day>.jsonl from the stored 5-minute bars that have
+        # closed, merged into forward-ledger below. Nothing in the engine, the arms, the alerts or the ledgers reads it,
+        # so a failure is a warning on the run and never stops the saves or the site.
+        if: always() && hashFiles('store-loaded.flag') != '' && hashFiles('store/holdout_manifest.json') != ''
+        run: python -m quantum.trade_diag --append store || echo "::warning title=trade diagnostics::append failed; no trade record was changed"
 
       - name: Save the market-data store (one orphan commit; only changed month files are uploaded)
         id: savestore
@@ -206,6 +299,12 @@ jobs:
           mkdir -p ledger/holdout && cp -r store/holdout/. ledger/holdout/ 2>/dev/null || true
           # registered alert-layer tests (B9-GRAB-FWD): the same git history as the engine's ledgers
           if [ -d store/research_forward ]; then mkdir -p ledger/research_forward && cp -r store/research_forward/. ledger/research_forward/; fi
+          # P-0: every phone-message attempt with its full text, merged (a union by record id, so a store that went back never removes one)
+          if [ -d store/notifications ]; then python -m quantum.notify --merge-ledger store/notifications ledger/notifications || echo "::warning title=notification ledger::merge failed; the records stay in the store"; fi
+          # GA-03: the outcome log, a union by (record, version): a line already in the ledger is never removed or changed
+          if [ -d store/outcomes ]; then python -m quantum.outcomes --merge-ledger store/outcomes ledger/outcomes || echo "::warning title=outcome log::merge failed; the records stay in the store"; fi
+          # G4: per-trade diagnostics, a union by trade key: a record already in the ledger is never removed or changed
+          if [ -d store/trade_diag ]; then python -m quantum.trade_diag --merge-ledger store/trade_diag ledger/trade_diag || echo "::warning title=trade diagnostics::merge failed; the records stay in the store"; fi
           cd ledger
           git config user.name "quantum-pipeline"
           git config user.email "quantum-pipeline@users.noreply.github.com"
@@ -217,41 +316,57 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
+      # Publishing is tried twice. 9 of the 300 runs before 2026-11-16 (3038, 3094, 3101, 3192, 3206, 3212, 3254, 3273,
+      # 3328) failed in actions/deploy-pages and nowhere else: within a second of the upload the action lists the run's
+      # artifacts and "github-pages" is not in GitHub's list yet ("No artifacts named github-pages were found"). The
+      # site then stayed one run (15 min) behind. The first attempt is the only step here that may fail without failing
+      # the run, and only because the second attempt must then publish: if it fails too the run fails, and the smoke
+      # test below reads the live page in every case, so a page that was not published is never reported as success.
+      - id: deploy_first
+        name: Publish the site (first attempt; a failure is retried by the next two steps, never ignored)
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+      - name: First publish attempt failed (warning on the run; wait for GitHub to list the uploaded page)
+        if: steps.deploy_first.outcome == 'failure'
+        run: |
+          echo "::warning title=site publish::The first publish attempt failed. Publishing again after 20 s; a second failure fails this run."
+          echo "- the first publish attempt failed; publishing again after 20 s" >> "$GITHUB_STEP_SUMMARY"
+          sleep 20
+      - id: deploy_retry
+        name: Publish the site (second attempt, only after a failed first attempt; a failure here fails the run)
+        if: steps.deploy_first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - id: deploy
+        name: The published address (from the attempt that published)
+        run: echo "page_url=${{ steps.deploy_first.outputs.page_url || steps.deploy_retry.outputs.page_url }}" >> "$GITHUB_OUTPUT"
 
-      - name: Outage notice (one phone message when alerts may be missing; never fails the run)
+      - name: "Smoke test: the live site answers and serves this run's files (a failure fails the run; alerts were already sent)"
+        # quantum/smoke.py: every built file is fetched from the live URL and must be byte-identical, and the data fresh.
+        # A failure here is allowed to fail the run: a site that does not serve the run's data is a real failure. The
+        # outage notice below is not triggered by it (the pipeline and the store save succeeded, so no alert is missing).
+        timeout-minutes: 6
+        run: python -m quantum.smoke --url "${{ steps.deploy.outputs.page_url }}" --site site
+
+      - name: Outage notice (one phone message when alerts may be missing or repeated; never fails the run)
         # Added after the 2026-11-10 outage: 37 runs failed their test gate over 9 hours and nothing told the operator.
-        # Sends ONE ntfy message on the first failed run (no other failed run of this workflow in the last 60 min), and only
-        # when the alerts themselves may be affected: the pipeline (which sends them) did not succeed, or the store that
-        # holds the alert state was not saved. A failed Pages deploy alone sends nothing: that run's alerts went out and the
-        # next run republishes the site. OUTAGE_NOTICE=0 turns it off. The topic is a secret: masked, never printed.
+        # Runs after a failed step or a cancellation (a job timeout: a hung pipeline must not stay silent) and only when
+        # the alerts themselves may be affected: the pipeline (which sends them) did not succeed, or the store that holds
+        # the alert state was not saved. A failed Pages deploy or ledger save alone sends nothing: that run's alerts went
+        # out and the next run republishes the site. De-duplication and the message are in quantum/outage_notice.py
+        # (stdlib only; one notice per outage plus at most one reminder every 3 h, using ntfy's own record of delivered
+        # notices). OUTAGE_NOTICE=0 turns it off. The topic is a secret: masked, never printed.
         # format() is deliberate: an unset variable is null in an expression, and null != '0' is FALSE (null is coerced to
-        # 0), so the first version (`vars.OUTAGE_NOTICE != '0'`) never ran while the variable was unset (runs 3038 and 3078
-        # on 2026-11-11; probe run 43125115555).
+        # 0), so the first version (`vars.OUTAGE_NOTICE != '0'`) never ran while the variable was unset (runs 3038, 3078,
+        # 3094; probe runs 43125115555 and 43172558297, whose truth table tests/test_outage_notice.py pins).
         if: >-
-          failure() && format('x{0}', vars.OUTAGE_NOTICE) != 'x0'
+          (failure() || cancelled()) && format('x{0}', vars.OUTAGE_NOTICE) != 'x0'
           && (steps.pipeline.outcome != 'success' || steps.savestore.outcome != 'success')
         continue-on-error: true
+        timeout-minutes: 2
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
           PIPELINE: ${{ steps.pipeline.outcome }}
+          SAVESTORE: ${{ steps.savestore.outcome }}
         run: |
-          [ -n "$NTFY_TOPIC" ] || { echo "no NTFY_TOPIC: no notice"; exit 0; }
-          prev=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPO/actions/workflows/quantum-site.yml/runs?status=failure&per_page=20" \
-            | python3 -c 'import datetime as d, json, os, sys; r = json.load(sys.stdin).get("workflow_runs") or []; now = d.datetime.now(d.timezone.utc); print(sum(1 for x in r if str(x["id"]) != os.environ["RUN_ID"] and (now - d.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))).total_seconds() < 3600))' \
-            || echo "?")
-          echo "other failed runs in the last 60 min: $prev; pipeline: $PIPELINE"
-          if [ "$prev" = "0" ]; then
-            if [ "$PIPELINE" = "success" ]; then
-              msg="XAUUSD ALERT STATE NOT SAVED: the site run of $(date -u +%H:%M) UTC sent its alerts but could not save their state. The next run may show them again (marked DELAYED or NOT ACTIONABLE). Do not open a second trade for the same signal."
-            else
-              msg="XAUUSD SITE DOWN: the site run of $(date -u +%H:%M) UTC failed, so alerts are paused until it is fixed. Signals from the gap will be marked NOT ACTIONABLE when it is back. Do not act on old alerts."
-            fi
-            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Title: XAUUSD Quantum (site down)" --data-binary "$msg" "https://ntfy.sh/$NTFY_TOPIC")
-            echo "ntfy.sh answered HTTP $code"
-          fi
+          if [ -f quantum/outage_notice.py ]; then python3 quantum/outage_notice.py
+          else echo "::warning::no checkout, so this run cannot send an outage notice"; fi

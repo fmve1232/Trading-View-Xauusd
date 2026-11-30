@@ -1095,3 +1095,214 @@ challenger, H2–H6). The other timeframes ran on the same bar counts as the run
   19:00 UTC, stopped at 23:00, −1.105 R.
 - No web.7 trade remains in a live ledger.
 - Archive files went from 21 to 24, and none shrank.
+
+## Amendment F (2026-11-15, operator approval "All 13, including #114"; written and committed before PR #114 is merged): engine defect fixes F1–F4
+
+**Approval record.**
+
+1. 2026-11-14, the operator: "build F1–F4 unmerged". PR #114 was opened as a draft marked DO NOT MERGE, with the
+   proposal `docs/audit/AMENDMENT_F_PROPOSAL.md` (what changes, why, impact on every record, impact replay).
+2. 2026-11-15, the operator: "Merge all PRS before starting".
+3. The reply listed the 13 open pull requests, stated that only #114 changes the freeze key, that it "would restart B15
+   and the forward arms from zero (old records are kept)", and that the operator's own message also listed the key as
+   protected; it asked which to merge. The operator chose **"All 13, including #114"**.
+
+**What changes:** exactly the proposal's section 1:
+- F1, the weekly high / low (IA-05);
+- F3 / F2, the calibration and EV vetoes become shadow flags (IA-02, IA-04);
+- F3b, EV out of trade quality;
+- F4, two dead definitions.
+
+No threshold or weight changes. The Pine artefacts are unchanged; the differences are D-14 and D-15 in `docs/PLATFORM.md`.
+
+**Freeze key:** `5e4630924d663fc5:a6f2be58c74887ed` → `1f88aad357497da4:4440d52587f5cc6b`.
+- `ENGINE_VERSION` keeps its label `Q7.2-web.8`. Renaming it would change `config.py`, and with it the key that was
+  approved. The freeze key is what tells the two engines apart in every record.
+
+**Records.** Nothing is deleted or rewritten.
+
+| Record | At the first site run of the amended engine |
+|---|---|
+| Holdout, §7 arms (treatment / control / challenger), H2–H5 | Restart under the new key. Entries under the old key move to `holdout/archive/` (`holdout.update_ledger`), and the old key goes to each manifest's `history` |
+| H6 "No score veto" (Amendment 12) | **Closed.** `quantum/report.py` reads its manifest and ledgers and writes nothing, so they stay as they were at the change. Record to 2026-11-15 04:28 UTC: 5m 3 trades, 15m 4, 30m 3, 1h 2, 4h 1. **No verdict**: it closed before its 50-trade decision point on 1h |
+| B15-ENGINE-FWD | **Ends.** It takes no signal decided at or after B15b's start, which is saved once as `ended_utc` and never moved. Signals decided before it that resolve later still count. Record to 2026-11-15 04:28 UTC: 13 decided, 5 TP1 first (38%), started 2026-11-06 12:56 UTC, no check reached. **No verdict**: it ended before its first check at 30. The registered deadline gives an ended test no verdict |
+| B15b-ENGINE-FWD (new, `research/registrations/B15b-ENGINE-FWD.json`) | **Starts**, with B15's rule, looks, break-even and deadline unchanged, on the amended engine. Never pooled with B15. On the phone's RECORD line and on the site, B15's final record is shown apart |
+| B9-GRAB-FWD | **Continues**, as the operator listed ("B9 Continue running"). Dated note: from the amended engine's first run, B9's SWEEP events use the corrected weekly range (F1). In the replay F1 removed 3 and added 1 of 285 4h sweeps; other timeframes were unchanged. B9's record is not split |
+| B24-CONFIRM-FWD | OFF, unchanged |
+| Research registrations B4–B31 | Unchanged |
+
+**Procedure.**
+1. Commit this amendment and the B15b registration before the merge.
+2. Merge the other 12 pull requests first, then #114 last.
+3. Before market open on 2026-11-15 (22:00 UTC), dispatch `quantum-site.yml`.
+4. Verify:
+   - the new key is published, with the old key in `history`;
+   - old-key entries are in `holdout/archive/`, and no file is shrunk or deleted;
+   - B15 has `ended_utc` equal to B15b's `started_utc`;
+   - the H6 files are byte-identical to before the run.
+5. Record the start here (key, time, run ID), as for Amendments 9, 14 and 15.
+
+**Amendment F start record (2026-11-15 UTC; facts only, nothing decided here).**
+
+Merges:
+- PR #114 was merged as `5e336040564d9984ef3a76f6261ffae9b7a85a66`, last of the 13 open pull requests (#105–#117). The production tree
+  after it equals the tree tested locally (`e3d34b33…`).
+- The first site run then failed to start. PR #112's workflow change had made `quantum-site.yml` invalid YAML (an unquoted
+  `: ` in a step name), so every run had failed when it was created since 09:38 UTC. The market was closed and no run
+  was lost while it was open.
+- The operator approved the one-line fix: PR #118, merged as `7717c7de9b3d6ea9756626d349c9934e38032013`. It also adds actionlint to the
+  pull-request checks.
+
+The run: `quantum-site` #3290 (Actions run 43710244436, workflow_dispatch, all steps green). It recorded the following
+on `forward-ledger` @ `07431676c17c8013c1f14fd9ed1dc2be41f36421`.
+
+| Item | Value |
+|---|---|
+| Main key | `1f88aad357497da4:4440d52587f5cc6b` |
+| Engine label | Q7.2-web.8 (unchanged; the key distinguishes the engines) |
+| Freeze (start) | **2026-11-15 11:46:48.501212 UTC** |
+| Status | RESET |
+
+- The web.8 key `5e4630924d663fc5:a6f2be58c74887ed` (2026-11-03 23:47:43 → 2026-11-15 11:46:48) is in `history`.
+- H2, H3, H4 and H5 restarted at the same time, under the new key and their unchanged arm hashes. Each keeps its old key in
+  its manifest's `history`.
+
+**Records, checked against the `forward-ledger` snapshot before the run (`d7f39d43…`, 04:28 UTC):**
+
+- 1,876 ledger entries before and 1,876 after, none lost. Every old-key entry is now in `holdout/archive/`. Archive
+  files went from 24 to 29, and none shrank. Every live ledger except H6's holds only new-key entries.
+- H6's manifest and its five ledgers are byte-identical to before (closed, read only).
+- B15-ENGINE-FWD has `ended_utc` 1794743289 (2026-11-15 11:48:09 UTC), equal to B15b-ENGINE-FWD's `started_utc`.
+  B15's final record is 13 decided, 5 TP1 first, no verdict. B15b has no trade yet.
+- B9-GRAB-FWD continues: 12 trades, no verdict.
+- Run checks: 0 problems on 15m, 30m, 1h, 4h and 5m. 11 payloads were archived as `payloads-43710244436-1`, with their SHA-256 in
+  the run manifest.
+
+## Amendment G (2026-11-30, operator approval "Fix all the issues … All approved from my side"; written and committed before any code below was changed): the 10-year yield input
+
+**Approval record.** On 2026-11-30 the operator compared the website (15m) with TradingView (30m) at 08:28 PKT: the
+website's macro read **+24 bull-ish**, TradingView's **−43 BEAR**. The reply traced the gap to the website's 10-year
+yield input, said that fixing it is an engine change that restarts the forward test, and asked whether to proceed. The
+operator answered: "Fix all the issues. And give me the valid information. All approved from my side."
+
+**Defects found (measured on the market-data store, 2026-11-30, before any change).**
+
+1. *Timestamps.* The engine's 10-year series is Yahoo `^TNX` 1-hour bars. 4,508 of its 4,543 stored bars are stamped
+   20 minutes past the hour (28 at :30, 7 at :00); gold's 1-hour bars are on the hour. The macro correlation (F-A64)
+   pairs each 1-hour asset's return with gold's 1-hour return on the same chart bar. On 15m in November (1,854 bars from
+   2 Nov), 119 bars carried a change of the 10-year series and 464 a change of gold's 1-hour series; **none fell on the
+   same bar**. The 10-year yield's correlation with gold was therefore ≈ 0 (median |r| 0.004, never above 0.25), and its
+   weight in the macro score ≈ 1%: the yield was effectively switched off at every hour.
+2. *Hours.* `^TNX` has bars only from 13:20 to 19:20 UTC. 65% of November's 15m bars used a 10-year value more than
+   2 hours old (54% more than 6 hours). On 2026-11-30 at 03:16 UTC the engine used Friday 27 Nov 19:00 UTC's 4.936%.
+   TradingView's `TVC:US10Y` quotes through Asia and London.
+3. *Inversion path* (Pine v32 and the website alike). With a futures price as the yield input, the Pine input
+   "Invert Yield Logic (enable for ZN1! futures price)" flips the trend votes and the correlation sign, but not the
+   10-year momentum term (`ratePressure = znROC`, ±5): a falling T-note price (rising yields) would score +5 for gold.
+
+**What changes (engine; changes the freeze key).**
+
+- **G1.** The engine's 10-year factor reads the 10-year Treasury note futures, Yahoo `ZN=F`, 1-hour bars (on the hour,
+  about 23 hours a day, as Yahoo's `GC=F` 1-hour bars already in the store are), with the engine's existing inversion
+  on (`invert_yield = True`). This is the Pine engine's own documented alternative input (`ZN1!` + "Invert Yield
+  Logic"); it is chosen for coverage and bar alignment, not for any result.
+- **G2.** Under inversion the momentum term uses the negated rate of change, so rising yields (a falling price) score
+  against gold, as the yield itself would. Thresholds unchanged (±0.1, ±5).
+- **G3.** `^TNX` is still downloaded and stored, but only for the yield *level* shown on the site and for the 2s10s
+  curve (display). It never enters a vote, a weight or a score.
+- `ENGINE_VERSION` becomes `Q7.2-web.9`. No threshold, weight, window or other input changes. The Pine artefacts stay
+  frozen; the differences are recorded as D-16 (G1, G3) and D-17 (G2) in `docs/PLATFORM.md`.
+
+**Known limits, stated in advance (reported, not adjusted).** `ZN=F` is a continuous futures series: at each quarterly
+contract roll its price steps by the calendar spread, which the trend votes, momentum and correlation see as a move.
+The ±0.1% momentum threshold applied to a price corresponds to about 1.5 basis points of yield, against about 0.5 basis
+points on a yield; the threshold is not re-scaled (no tuning). If `ZN=F` cannot be fetched and the store has no copy,
+the 10-year factor is shown as no data and takes no part; the engine never falls back to `^TNX` for the factor.
+
+**Also fixed (display only; outside the freeze key).**
+- The site's MACRO cell showed the S&P arrow only when its correlation exceeded 0.25. Pine v32 and the TradingView line
+  show the S&P by direction alone; the site now does the same.
+- The H2 strip showed a closed, week-old trade as "BUY ○" / "SELL ○", which reads as a current call; a closed trade is
+  now labelled as closed.
+- The 10-year row shows the `^TNX` yield (level, %) beside the factor's source (`ZN=F`, inverted).
+
+**Not changed, and why.** The Twelve Data reopen print of 3647.14 (29 Nov 23:00–23:05 UTC; OANDA's lowest since the
+reopen 3655.70) is kept: no independent source covers those minutes (Yahoo's `GC=F` starts at 23:10, Dukascopy refuses
+GitHub's servers), so there is no evidence that it is wrong.
+
+**Records.**
+
+| Record | At the first site run of the amended engine |
+|---|---|
+| Holdout, §7 arms, H2–H5 | Restart under the new key (`holdout.update_ledger`); old-key entries to `holdout/archive/`, the old key to each manifest's `history` |
+| B15b-ENGINE-FWD | **Ends.** Its stream is the engine with key `1f88aad357497da4:4440d52587f5cc6b`. It takes no signal decided at or after B15c's start, saved once as `ended_utc`. Record on 2026-11-30 04:18 UTC: 20 decided, 12 TP1 first, before its first check at 30. **No verdict** |
+| B15c-ENGINE-FWD (new, `research/registrations/B15c-ENGINE-FWD.json`) | **Starts**, with B15's rule, looks, break-even and deadline unchanged, on the Amendment G engine. Never pooled with B15 or B15b |
+| B9-GRAB-FWD, B31b-SHADOW-FWD, ENTRY-ACC-1, C1 | Continue (their rules do not read the macro factor); dated note here |
+| B24-CONFIRM-FWD | OFF, unchanged |
+
+**Impact replay (reported; selects nothing).** Before the merge, the old and the new engine run on the same store
+copy, with `ZN=F` fetched once from Yahoo, on 15m, 30m and 1h: the 10-year correlation, the macro score and label,
+and every signal, compared bar by bar. It is an impact report. Amendment G ships as written whatever it shows, unless it
+shows a malfunction (an error, missing data or look-ahead), in which case nothing ships.
+
+**Procedure.** 1. Commit this amendment and B15c's registration first. 2. Code, tests, replay, pull request. 3. Merge,
+dispatch `quantum-site.yml`, verify (new key with the old in `history`; archives grown, none shrunk; B15b `ended_utc` =
+B15c `started_utc`; `ZN=F_60m` and `^TNX_60m` in the store). 4. Record the start here.
+
+**Amendment G start record (2026-11-30 UTC; facts only, nothing decided here).**
+
+The merge: PR #159 was merged as `49842a6ae1e860395e388aced98d30bda3a5cb99`. Its checks were green (the full suite, the Pine
+reference checkers and the frozen-file manifest, the replay), and the local suite passed 1,355 tests.
+
+The run: `quantum-site` #4299 (Actions run 46380338659, scheduler dispatch at 08:16:55, all steps green, live-site smoke
+test passed) recorded on `forward-ledger` @ `2c2389b703f4e6a3097ffe9514b3f852253512cf`:
+
+| Item | Value |
+|---|---|
+| Main key | `0302b60eab39b86c:944ec2fd008cdde7` |
+| Engine label | Q7.2-web.9 |
+| Freeze (start) | **2026-11-30 08:23:29.328458 UTC** |
+| Status | RESET |
+
+- The Amendment F key `1f88aad357497da4:4440d52587f5cc6b` (2026-11-15 11:46:48 → 2026-11-30 08:23:29) is in `history`.
+- H2, H3, H4 and H5 restarted at the same time under the new key and their unchanged arm hashes.
+
+**Records, checked against the `forward-ledger` snapshot after the last run of the old engine (`e7841aad…`, 08:04 UTC):**
+
+- Archive files went from 29 to 32 (1,095,547 → 1,606,120 bytes). None shrank or went missing. The 45 ledger files remain,
+  and no live ledger holds an old-key entry.
+- B15b-ENGINE-FWD has `ended_utc` 1796027102 (2026-11-30 08:25:02 UTC), equal to B15c-ENGINE-FWD's `started_utc`.
+  B15b's final record is 20 decided, 12 TP1 first, before its first check: **no verdict**. B15 is unchanged (ended
+  2026-11-15 11:48:09 UTC). B15c has no trade yet.
+- The store holds `ZN=F_60m`: 13,649 hourly bars from 2024-07-10 to 2026-11-30 08:00 UTC, 99.8% on the hour. `^TNX_60m`
+  is kept for the displayed level.
+
+**The impact replay** (PR #159, job 141704867476, replay time 2026-11-30 08:01 UTC; ZN=F fetched once from Yahoo):
+verdict RAN (no malfunction).
+
+| | 15m | 30m | 1h |
+|---|---|---|---|
+| Bars compared (from 2 Nov) | 1,873 | 937 | 469 |
+| 10-year median \|r\| with gold, old → new | 0.004 → 0.251 | 0.202 → 0.247 | 0.204 → 0.230 |
+| Share of bars with \|r\| > 0.25, old → new | 0% → 50.5% | 43.3% → 49.6% | 42.2% → 46.5% |
+| Macro label (±15) unchanged | 69.9% | 72.7% | 74.8% |
+| Bias label unchanged | 93.4% | 93.0% | 91.9% |
+| Treatment signals old / new / kept | 289 / 289 / 289 | 173 / 173 / 173 | 232 / 232 / 232 |
+| Look-ahead check: bars, differences | 7,544, 0 | 4,234, 0 | 4,469, 0 |
+
+ZN=F: 13,648 hourly bars, 13,624 on the hour, every UTC hour but 22:00 (CME's daily break), no missing close; the
+largest hourly move is 0.91% (2026-10-14 12:00 UTC).
+
+At the operator's moment (2026-11-30 03:16:55 UTC) the macro score reads:
+- 15m: +24 → **−32**;
+- 30m: +10 → **−32**.
+
+The 10-year vote now reads "rising yields, against gold" (correlation −0.30 / −0.31). TradingView read −43 BEAR. No signal
+was on either bar, and the bias stayed BULL-ISH.
+
+**Scope note.** The first defect paragraph above measures the 15m chart. The replay shows the 20-minute stamp zeroed the
+10-year pairing on 15m (and 5m) charts. On 30m, 1h and 4h both changes land on the same chart bar, and the old pairing
+read a median |r| of about 0.20 with a 20-minute offset. The hours defect applied to every chart.
+
+**Display follow-up (outside the key).** The 10-year level the site shows is `^TNX`'s close, which trades only in US hours.
+From this record on, a level more than 2 hours old is shown with the time it was last updated (`report._level_asof`).

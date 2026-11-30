@@ -1,0 +1,108 @@
+# The fast lane (fastlane/, ENTRY-ACC-1 amendment A2): a Cloudflare Worker that sends the C1 ENTRY READY alert seconds
+# after each 15m close, with no PC. MANUAL ONLY: it never deploys on push. Run it from Actions -> fast-lane.
+#   deploy   create or update the Worker, store its secrets, check /health
+#   disable  keep the Worker but stop every tick (FAST_ENABLED=false): the kill switch
+#   delete   remove the Worker and its records completely
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   as for relay/ and scheduler/
+#   TWELVEDATA_API_KEY                            the pipeline's key (the fast lane adds at most 192 calls a day)
+#   FAST_NTFY_TOPIC                               the fast lane's OWN ntfy topic; deploy refuses the production topic
+#   FAST_EXPORT_TOKEN                             any long random string; protects GET /export
+name: fast-lane
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy, disable or delete"
+        required: true
+        default: deploy
+        type: choice
+        options: [deploy, disable, delete]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-lane
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the secrets (names only; values are never printed)
+        id: cfg
+        env:
+          ACTION: ${{ inputs.action }}
+          S_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          S_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          S_TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          S_FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
+          S_FAST_EXPORT_TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+          PRODUCTION_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          ready=true
+          need="CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID"
+          if [ "$ACTION" = deploy ]; then need="$need TWELVEDATA_API_KEY FAST_NTFY_TOPIC FAST_EXPORT_TOKEN"; fi
+          for n in $need; do
+            s="S_$n"
+            if [ -n "${!s}" ]; then msg="$n: found"; else ready=false; msg="$n: missing (add it under Secrets -> Actions -> New repository secret)"; fi
+            echo "- $msg" >> "$GITHUB_STEP_SUMMARY"; echo "::notice title=secret check::$msg"
+          done
+          # the fast lane must never post to the production topic until the operator approves that separately (A2)
+          if [ "$ACTION" = deploy ] && [ -n "$PRODUCTION_TOPIC" ] && [ "$S_FAST_NTFY_TOPIC" = "$PRODUCTION_TOPIC" ]; then
+            ready=false
+            echo "::error title=topic::FAST_NTFY_TOPIC is the production NTFY_TOPIC. Choose a different topic for the fast lane."
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy and store the secrets
+        if: inputs.action == 'deploy' && steps.cfg.outputs.ready == 'true'
+        working-directory: fastlane
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
+          FAST_EXPORT_TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+        run: |
+          fail() { echo "::error title=$1::$(echo "$2" | tail -8 | tr '\n' ' ' | cut -c1-900)"; exit 1; }
+          out=$(npx --yes wrangler@4 deploy 2>&1) || fail "wrangler deploy" "$out"
+          url=$(echo "$out" | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
+          [ -n "$url" ] || fail "no address" "$out"
+          put() { out=$(printf '%s' "$2" | npx --yes wrangler@4 secret put "$1" 2>&1) || fail "secret put $1" "$out"; }
+          put TWELVEDATA_API_KEY "$TWELVEDATA_API_KEY"
+          put FAST_NTFY_TOPIC "$FAST_NTFY_TOPIC"
+          put EXPORT_TOKEN "$FAST_EXPORT_TOKEN"
+          put SELF_URL "$url/"
+          sleep 5
+          h=$(curl -fsS "$url/health") || fail "health" "no answer from $url/health"
+          echo "$h" | python3 -c "import json,sys; h=json.load(sys.stdin); assert h['enabled'] and all(h['secrets'].values()), h" \
+            || fail "health" "$h"
+          echo "### Fast lane deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Health: \`$h\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Set the repository variable FAST_LANE_URL to $url so fast-lane-export can archive the records." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Disable (kill switch)
+        if: inputs.action == 'disable' && steps.cfg.outputs.ready == 'true'
+        working-directory: fastlane
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 deploy --var FAST_ENABLED:false
+          echo "### Fast lane disabled: it stays deployed and does nothing until the next deploy" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete
+        if: inputs.action == 'delete' && steps.cfg.outputs.ready == 'true'
+        working-directory: fastlane
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 delete --name xau-fast-lane --force
+          echo "### Fast lane deleted" >> "$GITHUB_STEP_SUMMARY"

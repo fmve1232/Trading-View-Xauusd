@@ -1,5 +1,24 @@
 # Working conventions for this repo
 
+## The operator's target and working rule (operator instruction, 2026-11-15)
+
+**Target.** Phone alerts that give the best XAUUSD entry price: from the alert, price moves at least **$10**, preferably
+**$15–$20**, in the alert's direction before the stop. The entry weighs market bias and trend, macro and micro
+indicators, volume, order blocks, liquidity sweeps, reversals, pullbacks and breakouts, with historical probability and
+the major liquidity areas. Maximum planned loss per trade: $650 including costs. Alerts must be accurate, validated and
+calibrated.
+
+**Working rule** (the operator, 2026-11-15: "do not deviate from the instructions which I have given to you, and do not
+suggest an alternative ... put your best effort to achieve my target"):
+
+- Work to this target and to the operator's instructions as given. Do not propose a different objective, a substitute
+  rule or a list of options.
+- When an instructed step is finished, go on to the next instructed step.
+- Report what was measured, as measured. The non-negotiables below still apply: nothing is called accurate, validated,
+  calibrated or PASS unless it was executed and the evidence supports it.
+- The operator's own limits stay in force: no signal without sufficient evidence, no artificial signals to raise the
+  frequency, no stop or target moved to improve a hit rate, B24 OFF.
+
 ## Production vs reference (operator decision, 2026-09-27)
 
 **The Python website (`quantum/`, `site/`) is the production system and the primary forward
@@ -89,7 +108,8 @@ sha256sum -c audit/MANIFEST.sha256
 | `audit/MANIFEST.sha256` | Hashes; the audit's stop rule depends on these. |
 | `research/` | The research programme (operator brief 2026-11-01): audits, root cause (`03`), literature (`01`), validation framework (`09`), roadmap (`14`), Phase B results; `trials.jsonl` = the append-only trial log. Harness: `quantum/research/harness.py` (development partition open; validation / holdout sealed without an approved registration). Research code is never imported by production (test_integrity). |
 | `relay/` | Cloudflare Worker tick relay for the site's live chip (display only; `relay/README.md`). |
-| `audit/tools/` | `trace.py`, `precheck.py`, `undeclared.py`, `order.py`; `race_model_check.py` / `formula_check.py` (test the maths on synthetic data, not the Pine); `deadcode.py` (unread / self-only / write-only / uncalled symbols; `retained.txt` lists code kept on operator instruction); `diag_parity.py`; `build_diag.py` (regenerates `Diagnostics.pine` from the Treatment twin — edit DIAG blocks there, not in the artefact); `sequence.py` (reads that run before a same-bar write, i.e. an earlier stage or last bar; triage by hand); `pinelimits.py` (compile-error classes the others miss, incl. "no output call").; `gap_impact.py` / `gapsim.py` (Amendment 14 proposal's impact study: fill rules compared on a store copy, offline; not the engine); `ledger_check.py` (forward-ledger attribution / duplicate / arithmetic check), `forward_stats.py` (recorded forward statistics with Wilson and bootstrap intervals), `exec_sensitivity.py` (hypothetical execution scenarios per arm; never writes a ledger), `mutation_gaps.py` (mutation test of the web.7 fill rule on a scratch copy); `h4_outcome_audit.py` (decomposition of the H4 record: triggers vs trades, exits, realised R:R, MFE / MAE, direction at horizons; research/03); `xcheck_dukascopy.py` (Twelve Data vs Dukascopy price cross-check for the website's data; runs on GitHub via the `xcheck-dukascopy` workflow). |
+| `fastlane/` | Cloudflare Worker: the C1 ENTRY READY check seconds after each 15m close, no PC (ENTRY-ACC-1 A2; `fastlane/README.md`). Its own topic; deployed only by hand (`fast-lane` workflow). `tests/test_fastlane.py` keeps `rule.js` equal to `quantum/confirm_entry.py`. |
+| `audit/tools/` | `trace.py`, `precheck.py`, `undeclared.py`, `order.py`; `race_model_check.py` / `formula_check.py` (test the maths on synthetic data, not the Pine); `deadcode.py` (unread / self-only / write-only / uncalled symbols; `retained.txt` lists code kept on operator instruction); `diag_parity.py`; `build_diag.py` (regenerates `Diagnostics.pine` from the Treatment twin — edit DIAG blocks there, not in the artefact); `sequence.py` (reads that run before a same-bar write, i.e. an earlier stage or last bar; triage by hand); `pinelimits.py` (compile-error classes the others miss, incl. "no output call").; `gap_impact.py` / `gapsim.py` (Amendment 14 proposal's impact study: fill rules compared on a store copy, offline; not the engine); `ledger_check.py` (forward-ledger attribution / duplicate / arithmetic check), `forward_stats.py` (recorded forward statistics with Wilson and bootstrap intervals), `exec_sensitivity.py` (hypothetical execution scenarios per arm; never writes a ledger), `mutation_gaps.py` (mutation test of the web.7 fill rule on a scratch copy); `h4_outcome_audit.py` (decomposition of the H4 record: triggers vs trades, exits, realised R:R, MFE / MAE, direction at horizons; research/03); `trade_diag_check.py` / `mutation_trade_diag.py` / `g4_doc.py` (G4: independent recomputation and mutation test of `quantum/trade_diag.py`, the per-trade diagnostic records; the G4 document from its evidence); `risk_analytics.py` / `mutation_risk_analytics.py` (G5: expectancy before / after modelled cost, CVaR 5%, observed and day-block Monte Carlo drawdown of the forward ledgers; read-only; its document from its evidence); `g5_sens_doc.py` (G5-SENS: the parameter-sensitivity results document from its run file); `g6_check.py` / `g6_doc.py` (G6 exposure: brute-force forward recomputation and development invariants; the results document from its files); `protected_check.py` (freeze key, the seven Pine hashes against MANIFEST and PREREGISTRATION section 2, the store's freeze key; run before and after every change); `reopen_check.py` (weekend-reopening verification of the data and the G4 records: first valid bar, stale quote, suspect first-bar extremes, shut window, futures consistency, forming bars, conventions, independent recomputation, duplicates / missing; `docs/final_audit/REOPEN_VERIFICATION.md`); `xcheck_dukascopy.py` (Twelve Data vs Dukascopy price cross-check for the website's data; runs on GitHub via the `xcheck-dukascopy` workflow); `inventory.py` (production Python inventory and wiring check: every switch the code reads is passed by quantum-site.yml, no unused definition without a stated reason; generates `docs/inventory/PRODUCTION_CONSTANTS.md`; enforced by `tests/test_inventory.py`); `delivery_status.py` (the five delivery statuses recomputed from the phone delivery log, decision B); `h4_forward_diagnosis.py` (forward-record diagnosis per arm: the `backtest.simulate` exit model without the flip, targets before the stop, matched random twins, Holm / BH; `docs/final_audit/H4_FORWARD_DIAGNOSIS.md`; diagnosis only, never a rule); `dashboard_field_map.py` (generates `docs/DASHBOARD_FIELD_MAP.md` from `site/bbg.js`'s FIELDS / GAPS; `--check`), `bbg_mutation.py` (mutation test of `site/bbg.js` on a scratch copy); `ledger_mutation.py` (mutation test of `quantum/manual_ledger.py` on a scratch copy). |
 
 ## Web platform (`quantum/`, `site/`)
 
@@ -99,7 +119,19 @@ sha256sum -c audit/MANIFEST.sha256
 - The same non-negotiables apply: defaults in `quantum/config.py` are the Pine input defaults and are
   **not tuned**. Changing any of them changes the config hash, which restarts the frozen forward
   holdout — by design.
-- Deliberate differences from Pine are listed in `docs/PLATFORM.md` (D-01 … D-07 and D-09 … D-13; D-08 is now shared with Pine v32; D-11 = the Pine line's v33–v43 fixes, Amendment 7; D-12 = its v64 / v65 macro fixes, Amendment 9; D-13 = lot sizing includes the round-trip cost, display only). Any other
+- Deliberate differences from Pine are listed in `docs/PLATFORM.md` (D-01 … D-07 and D-09 … D-13; D-08 is now shared with Pine v32; D-11 = the Pine line's v33–v43 fixes, Amendment 7; D-12 = its v64 / v65 macro fixes, Amendment 9; D-13 = lot sizing includes the round-trip cost, display only; D-14 / D-15 = Amendment F (2026-11-15), the weekly range and the vetoes as shadow flags; D-16 / D-17 = Amendment G (2026-11-30), the 10-year factor from ZN=F futures with the inversion, and the momentum sign under it). Any other
   difference is a bug.
 - The artefact delivery rule above applies to the `.pine` files only; the site deploys itself.
+- The site installs as an app (operator 2026-11-29): `site/manifest.webmanifest`, `site/icons/`, `site/pwa.js` (registers- The terminal band at the top of the page (`site/bbg.js`, mandate 2026-11-28 Parts 18-19) is display only: it lays out- `quantum/manual_ledger.py` (mandate 2026-11-28 Parts 9, 12-17, 21; guide `docs/MANUAL_LEDGER.md`) is the append-only,
+  the worker, Install button) and `site/sw.js`. The service worker must never answer `data/` or another site, so the app
+  never shows a cached price or signal; the shell is network-first. Tests: `tests/pwa.test.mjs` (runs the worker),
+  `tests/test_site_pwa.py`; mutation `audit/tools/pwa_mutation.py`; installability in Chromium `audit/tools/pwa_check.mjs`.
+
+  published fields and app.js's own helpers, computes no signal, score or probability, and says N/A / UNAVAILABLE /
+  DELAYED / UNTESTED / STALE instead of filling a gap. Every cell is in its FIELDS map; regenerate
+  `docs/DASHBOARD_FIELD_MAP.md` with `audit/tools/dashboard_field_map.py` after changing it (`tests/test_site_bbg.py`).
+
+  hash-chained record of signals and of the operator's own MT5 executions. It is not an engine source and nothing in
+  production imports it; execution and closure come only from the operator or a broker record, never from price. The
+  repository is public, so the ledger file is not kept in it; wiring it into the run, the site or the phone needs approval.
 

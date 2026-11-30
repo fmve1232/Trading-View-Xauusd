@@ -3,8 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0e13">
+  <meta name="theme-color" content="#0e1117">
   <title>XAUUSD Quantum</title>
+  <!-- Installable as an app (site/pwa.js, site/sw.js; operator 2026-11-29). The service worker never caches data/. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="XAU Quantum">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script src="pwa.js" defer></script>
   <meta name="description" content="XAUUSD Quantum 5.0 engine, running on free market data: decision, trade plan, analog statistics, three-arm backtest and a frozen forward holdout.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d4a846'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='15' text-anchor='middle' fill='%231a1305'%3EAu%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,19 +40,30 @@
     <label class="ctrl" title="MT5 minus this feed, in price points. Shifts DISPLAYED entry/SL/TP only; nothing is recalculated.">MT5 offset <input id="mt5" type="number" step="0.01" value="0"></label>
     <label class="ctrl">Time <select id="tz"><option value="local">Local</option><option value="UTC">UTC</option><option value="America/New_York">New York</option><option value="Europe/London">London</option><option value="MT5" title="MT5 server clock: New York + 7 h (UTC+2 in winter, UTC+3 in summer), as most prop-firm brokers use">MT5 server</option></select></label>
     <button class="icon-btn" id="theme" title="Theme">◐</button>
+    <button class="icon-btn install-btn" id="install-app" type="button" aria-controls="install-help" aria-expanded="false" title="Install this site as an app on this phone or computer">Install app</button>
+    <div class="install-help" id="install-help" role="note" hidden></div>
   </div>
 </header>
 <div id="banners"></div>
 <main>
+  <!-- The terminal band (mandate 2026-11-28, Parts 18-19; site/bbg.js): sections A-I from the published payloads, each
+       row naming its source field (docs/DASHBOARD_FIELD_MAP.md). Display only: it decides nothing. -->
+  <section class="bbg" id="bbg" aria-label="Market terminal"></section>
+  <!-- The chart terminal (TradingView layout, operator 27 Nov 2026): the Master's dashboard table and the developed
+       line's strip over the chart, the plan strip at its foot. Every other panel follows below it. Display only. -->
+  <section class="terminal" id="terminal" aria-label="Chart and engine dashboard">
+    <div class="toolbar" id="toolbar"></div>
+    <div class="tv-pane" id="tv-pane">
+      <div class="legend" id="legend" aria-live="off"></div>
+      <div class="tvdash" id="tvdash" aria-label="Engine dashboard"></div>
+      <div id="chart"></div>
+      <div class="tvplan" id="tvplan" aria-label="Engine plan strip"></div>
+    </div>
+    <div id="subchart"><div class="legend sublegend"><div class="lrow keys"><span class="lt">Scores</span><span class="lk"><i class="sw solid" style="--c:var(--bull)"></i>Long score</span><span class="lk"><i class="sw solid" style="--c:var(--neutral)"></i>Range</span><span class="lk"><i class="sw solid" style="--c:var(--bear)"></i>Short score</span><span class="lk"><i class="sw bar" style="--c:var(--accent)"></i>Trade quality (bars)</span></div></div></div>
+  </section>
   <section class="card brief" id="brief" aria-label="Market brief"><span class="spinner"></span></section>
   <div class="layout">
     <div class="main-col">
-    <section class="card chart-card">
-      <div class="toolbar" id="toolbar"></div>
-      <div class="legend" id="legend" aria-live="off"></div>
-      <div id="chart"></div>
-      <div id="subchart"><div class="legend sublegend"><div class="lrow keys"><span class="lt">Scores</span><span class="lk"><i class="sw solid" style="--c:var(--bull)"></i>Long score</span><span class="lk"><i class="sw solid" style="--c:var(--neutral)"></i>Range</span><span class="lk"><i class="sw solid" style="--c:var(--bear)"></i>Short score</span><span class="lk"><i class="sw bar" style="--c:var(--accent)"></i>Trade quality (bars)</span></div></div></div>
-    </section>
       <section class="card macro-card" aria-label="Macro drivers"><div class="hd"><h3>Macro drivers <span class="dim">· correlation with gold</span></h3><span class="pill">display only</span></div><div class="mgrid" id="macro-panel"><span class="spinner"></span></div></section>
       <section class="card ga-card" aria-label="Gold sentiment"><div class="hd"><h3>Gold sentiment <span class="dim">· what the indicators say for gold</span></h3><span class="pill">display only</span></div><div class="gs" id="gold-arrows"></div></section>
       <div class="card" id="cal-card"><div class="hd"><h3>Calendar &amp; news <span class="dim">(USD)</span></h3><span class="pill" id="ev-state">—</span></div><div class="bd" id="events"><span class="muted">loading…</span></div></div>
@@ -92,6 +111,7 @@
   Charts: TradingView Lightweight Charts™, Copyright (c) 2025 TradingView, Inc. <a href="https://www.tradingview.com/">https://www.tradingview.com/</a> (Apache-2.0, <a href="vendor/LIGHTWEIGHT-CHARTS-LICENSE.txt">licence</a>).
 </footer>
 <script src="costs.js"></script>
+<script src="bbg.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

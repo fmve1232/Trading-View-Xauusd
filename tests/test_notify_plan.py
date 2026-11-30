@@ -13,10 +13,18 @@ from quantum import holdout, notify
 def _env(monkeypatch):
     for k in ("PLAN", "PLAN_LOT", "PLAN_SL_USD", "PLAN_TP_USD", "PLAN_COST_PER_LOT", "MT5_PRICE_OFFSET", "ALERT_STRUCTURE",
               "PLAN_LATE_FRAC", "MT5_SERVER_UTC_OFFSET", "ALERT_LOCAL_TZ", "ALERT_LIQUIDITY", "LIQ_NEAR_USD",
-              "ACCOUNT_USD", "DAILY_LIMIT_PCT", "PLAN_TP2_USD"):
+              "ACCOUNT_USD", "DAILY_LIMIT_PCT", "PLAN_TP2_USD", "PLAN_RISK_PCT", "PLAN_LOT_MAX"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("ALERT_STRUCTURE", "0")
+    monkeypatch.setenv("PLAN_SIZING", "fixed")    # this module tests the plan's text and levels at the fixed reference lot;
+    #                                               the default risk sizing (N1, 2026-11-14) is tested in test_risk_sizing.py
 
+
+
+def plan_result(plan: dict, chart: dict):
+    """('TP' | 'SL' | 'BOTH', bar open t) of notify.plan_path, or None (was notify.plan_result, used only here)."""
+    r = notify.plan_path(plan, chart)
+    return (r["result"], r["t_res"]) if r["result"] else None
 
 def test_defaults_are_the_operators_650_plan_and_levels_follow_the_direction(monkeypatch):
     pl = notify.plan_cfg()                                   # default: two targets, TP2 $20 = $1,000 at 0.5 lot
@@ -53,12 +61,12 @@ def _chart(rows):
 
 def test_first_touch_after_the_signal_bar():
     pl = {"tf": "15m", "t": 100, "dir": 1, "entry": 4000.0, "sl": 3987.0, "tp": 4013.0, "sl_usd": 650, "tp_usd": 650}
-    assert notify.plan_result(pl, _chart([(100, 4020, 3980), (200, 4005, 3995)])) is None       # the signal bar itself is ignored
-    assert notify.plan_result(pl, _chart([(100, 4020, 3980), (200, 4005, 3995), (300, 4013.5, 3999)])) == ("TP", 300)
-    assert notify.plan_result(pl, _chart([(200, 4001, 3986.9), (300, 4020, 3999)])) == ("SL", 200)
-    assert notify.plan_result(pl, _chart([(200, 4014, 3986)])) == ("BOTH", 200)
+    assert plan_result(pl, _chart([(100, 4020, 3980), (200, 4005, 3995)])) is None       # the signal bar itself is ignored
+    assert plan_result(pl, _chart([(100, 4020, 3980), (200, 4005, 3995), (300, 4013.5, 3999)])) == ("TP", 300)
+    assert plan_result(pl, _chart([(200, 4001, 3986.9), (300, 4020, 3999)])) == ("SL", 200)
+    assert plan_result(pl, _chart([(200, 4014, 3986)])) == ("BOTH", 200)
     short = {**pl, "dir": -1, "sl": 4013.0, "tp": 3987.0}
-    assert notify.plan_result(short, _chart([(200, 4001, 3986.5)])) == ("TP", 200)
+    assert plan_result(short, _chart([(200, 4001, 3986.5)])) == ("TP", 200)
 
 
 def test_updates_send_once_and_expire():
@@ -83,7 +91,7 @@ def test_run_end_to_end(tmp_path, monkeypatch):
     # sent_t: each run 5 minutes after its newest bar, as in production (the stale-signal gate reads the delay)
     monkeypatch.setenv("PLAN_TP2_USD", "0")                  # the one-TP plan (two targets: test_two_targets_end_to_end)
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     notify.run(store, {"15m": _payload(1000, [], [])}, ["15m"])                      # first run: position only
     assert sent == []
@@ -164,7 +172,7 @@ def test_summary_counts_money_and_flags_only_clear_evidence():
 def test_daily_and_weekly_reports_are_sent_once_at_the_close(tmp_path, monkeypatch):
     monkeypatch.setenv("PLAN_TP2_USD", "0")
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
 
     def pay(t_last, now, markers=(), bars=()):
@@ -243,11 +251,12 @@ def test_signal_alert_has_fill_based_levels_timing_and_a_late_warning(monkeypatc
     pay = {"meta": {"tf": "15m"}, "markers": [_sig(-1, t=1800)], "decisions": []}
     t_sent = 1800 + 900 + 380                                                    # 6.3 min after the bar close
     on_time = notify.messages(pay, 1000, {"t": t_sent, "px": 4001.17, "t_px": t_sent - 50, "live": True})
-    assert [x.split(":")[0].split(" ")[0] for x in on_time] == ["XAUUSD", "YOUR", "ON", "LADDER", "TIMING"]
-    assert on_time[2] == ("ON MT5: SELL at market, then SL = your fill + 13.00, TP = your fill - 13.00 "
+    assert [x.split(":")[0].split(" ")[0] for x in on_time] == ["XAUUSD", "YOUR", "SIZE", "ON", "LADDER", "TIMING"]
+    assert on_time[2].startswith("SIZE: fixed 0.5 lot (PLAN_SIZING=fixed)")                       # N1: how the lot was set
+    assert on_time[3] == ("ON MT5, ONLY IF YOU TAKE IT ANYWAY (not a validated signal): SELL at market, then SL = your fill + 13.00, TP = your fill - 13.00 "
                           "(= -$650 / +$650 at 0.5 lot, at any broker price)")
-    assert on_time[3].startswith("LADDER before -$13.00")
-    assert "alert 6 min after the close" in on_time[4] and "$1.17 toward SL since the signal" in on_time[4]
+    assert on_time[4].startswith("LADDER before -$13.00")
+    assert "alert 6 min after the close" in on_time[5] and "$1.17 toward SL since the signal" in on_time[5]
     late = notify.messages(pay, 1000, {"t": t_sent, "px": 4003.90, "t_px": t_sent - 50, "live": True})
     assert late[1].startswith("LATE: price already moved $3.90 toward SL") and "limit $3.90 = 30% of the stop" in late[1]
     toward_tp = notify.messages(pay, 1000, {"t": t_sent, "px": 3995.0, "t_px": t_sent - 50, "live": True})
@@ -255,10 +264,10 @@ def test_signal_alert_has_fill_based_levels_timing_and_a_late_warning(monkeypatc
     monkeypatch.setenv("PLAN_LATE_FRAC", "0.5")                                 # the limit is a variable
     assert not notify.messages(pay, 1000, {"t": t_sent, "px": 3995.0, "t_px": t_sent - 50, "live": True})[1].startswith("LATE")
     buy = notify.messages({**pay, "markers": [_sig(1)]}, 1000, {"t": t_sent})    # no price known: no move, no LATE
-    assert "BUY at market, then SL = your fill - 13.00, TP = your fill + 13.00" in buy[2] and buy[4].endswith("after the close")
+    assert "BUY at market, then SL = your fill - 13.00, TP = your fill + 13.00" in buy[3] and buy[5].endswith("after the close")
     monkeypatch.setenv("MT5_PRICE_OFFSET", "-2.61")                             # offsets move prices, never the distances
     off = notify.messages(pay, 1000, {"t": t_sent, "px": 4001.17, "t_px": t_sent - 50, "live": True})
-    assert "SL = your fill + 13.00" in off[2] and "price 3998.56" in off[4] and "$1.17 toward SL" in off[4]
+    assert "SL = your fill + 13.00" in off[3] and "price 3998.56" in off[5] and "$1.17 toward SL" in off[5]
 
 
 def test_follow_ups_decided_by_cents_say_confirm_in_mt5():
@@ -275,7 +284,7 @@ def test_follow_ups_decided_by_cents_say_confirm_in_mt5():
 
 def test_run_records_when_each_alert_went_out_and_the_move_by_then(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     notify.run(store, {"15m": _payload(1000, [], [])}, ["15m"])
     sig = {"t": 1900, "type": "SIGNAL", "dir": -1, "px": 4000.0, "tq": 70, "sl": 4010.0, "tp1": 3990.0, "tp2": 3980.0, "tp3": 3970.0}
@@ -358,7 +367,7 @@ def test_near_is_the_untaken_side_on_a_live_price_once_per_day(monkeypatch):
 def test_run_sends_liquidity_alerts_publishes_them_and_can_be_turned_off(tmp_path, monkeypatch):
     monkeypatch.setenv("ALERT_MODE", "all")                     # liquidity lines reach the phone only in the 'all' mode
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     notify.run(store, {"15m": _liq_payload(bars=[(T0 - 900, 3990, 3980, 3985, 4069.89, 3975.83)])}, ["15m"], sent_t=T0)
     sw = {"t": T0, "type": "SWEEP", "dir": 1, "px": 3971.5, "lvl": [{"name": "PDL", "px": 3975.83}]}
@@ -393,7 +402,7 @@ def test_a_4h_plan_is_resolved_on_the_5m_path_from_its_close():
     assert (r["result"], r["t_res"], r["path"]) == ("TP", 14700, "5m")
     # the whole next 4h bar spans both levels: on 4h bars that is BOTH (a loss); the 5m path finds the TP first
     four = _chart([(0, 4001, 3999), (14400, 4020, 3980)])
-    assert notify.plan_result(pl, four) == ("BOTH", 14400)
+    assert plan_result(pl, four) == ("BOTH", 14400)
     lines, _keep, done = notify.plan_updates([pl], "4h", four, 14700, 0.0, p5)
     assert done[0]["result"] == "TP" and done[0]["t_res"] == 14700 and "5m bar" in lines[0]
     # one 5m bar touching both is a loss unless it opened beyond the TP (trade_race / B9 rule)
@@ -462,7 +471,7 @@ def test_engine_status_counts_the_first_blocking_gate_once_per_bar():
 
 def test_a_silent_weekday_still_gets_the_engine_line_in_the_daily_report(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
 
     def pay(t_last, now):
@@ -484,7 +493,7 @@ def test_a_silent_weekday_still_gets_the_engine_line_in_the_daily_report(tmp_pat
 # ---------------- two targets (operator, 2026-11-06: "TP1 +$13, TP2 +$20") ----------------
 def test_two_targets_mt5_line_and_the_stage_after_tp1():
     pl = notify.plan_cfg()
-    assert notify.mt5_line(1, pl) == ("ON MT5: BUY 2 x 0.25 lot at market; SL on both = your fill - 13.00; TP = your fill + 13.00 "
+    assert notify.mt5_line(1, pl) == ("ON MT5, ONLY IF YOU TAKE IT ANYWAY (not a validated signal): BUY 2 x 0.25 lot at market; SL on both = your fill - 13.00; TP = your fill + 13.00 "
                                       "on one and + 20.00 on the other; when the first closes at TP, move the other's SL to your fill "
                                       "(= -$650 total / +$325 then +$500, at any broker price)")
     plan = {"dir": 1, "entry": 4000.0, "tp2": 4020.0}
@@ -499,7 +508,7 @@ def test_two_targets_mt5_line_and_the_stage_after_tp1():
 
 def test_two_targets_end_to_end(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     notify.run(store, {"15m": _payload(1000, [], [])}, ["15m"], sent_t=1300)
     sig = {"t": 1900, "type": "SIGNAL", "dir": 1, "px": 4000.0, "tq": 70, "sl": 3990.0, "tp1": 4010.0, "tp2": 4020.0, "tp3": 4030.0}
@@ -521,3 +530,18 @@ def test_two_targets_end_to_end(tmp_path, monkeypatch):
     be = {**st["plan_log"][0], "tp2_result": "BE"}
     assert notify.summarize([be], 26.0)["net_usd"] == pytest.approx(325.0 - 13.0)
     assert notify.summarize([{**be, "result": "SL"}], 26.0)["net_usd"] == pytest.approx(-650.0 - 13.0)
+
+
+def test_decision_d_the_no_edge_odds_are_labelled_as_odds_not_measurements(monkeypatch):
+    """The LADDER and plan odds come from the stop and target sizes alone (stop / (stop + target)); before decision D
+    the one-target plan line called them "measured"."""
+    for k in ("PLAN", "PLAN_LOT", "PLAN_SL_USD", "PLAN_TP_USD", "PLAN_TP2_USD", "PLAN_SIZING"):
+        monkeypatch.delenv(k, raising=False)
+    pl = notify.plan_cfg()
+    two = notify.plan_line(4000.0, 1, pl)
+    monkeypatch.setenv("PLAN_TP2_USD", "0")
+    one = notify.plan_line(4000.0, 1, notify.plan_cfg())
+    lad = notify.ladder_line(notify.plan_cfg())
+    for line in (two, one, lad):
+        assert notify.NO_EDGE_NOTE in line and "measured" not in line and "no signal beats" not in line
+    assert "TP first ~50%" in one                                    # 13 / (13 + 13): the sizes, not a record

@@ -37,7 +37,7 @@ def _p5(bars):
 
 def test_setup_alert_is_sent_alone_then_scored_once(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     base = [(T0, 4066.0, 4061.0, 4062.0)]
     notify.run(store, {"15m": _p15(base)}, ["15m"], sent_t=T0 + 1000)                   # first run: position only
@@ -46,8 +46,8 @@ def test_setup_alert_is_sent_alone_then_scored_once(tmp_path, monkeypatch):
     alert = [b for b in sent if b and b[0].startswith("XAUUSD 15m SETUP #1 BUY (your rules)")]
     assert len(alert) == 1
     a = alert[0]
-    assert "liquidity sweep: previous day low 4058.44 swept (low 4055.22), closed back above at 4060.10 | at POC 4059.00" in a[0]
-    assert any(x.startswith("ENTRY 4060.10 | SL 4047.10 (-$650) | TP1 4073.10 (close half, SL to entry) | +$15 at 4075.10 | TP2 4080.10")
+    assert "liquidity sweep: previous day low 4058.44 swept (low 4055.22), closed back above at 4060.10 | at POC 4059.00 (15m engine profile, last 100 bars, GC futures volume)" in a[0]
+    assert any(x.startswith("ENTRY 4060.10 | SL 4047.10 (-$598) | TP1 4073.10 (close half, SL to entry) | +$15 at 4075.10 | TP2 4080.10")
                for x in a)
     assert any("information, not a confirmed signal" in x for x in a)
     st = json.loads((tmp_path / notify.STATE).read_text())
@@ -65,7 +65,7 @@ def test_setup_alert_is_sent_alone_then_scored_once(tmp_path, monkeypatch):
 
 def test_setups_can_be_turned_off(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     monkeypatch.setenv("ALERT_SETUPS", "0")
     store = str(tmp_path)
     base = [(T0, 4066.0, 4061.0, 4062.0)]
@@ -76,7 +76,7 @@ def test_setups_can_be_turned_off(tmp_path, monkeypatch):
 
 def test_record_line_and_major_levels_switch(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     store = str(tmp_path)
     base = [(T0, 4066.0, 4061.0, 4062.0)]
     notify.run(store, {"15m": _p15(base)}, ["15m"], sent_t=T0 + 1000)
@@ -110,7 +110,7 @@ def _trend_up_payloads(bars, bull=60.0, bear=30.0):
 
 def _quality_15m_run(store, monkeypatch, bull=60.0, bear=30.0, mode="quality"):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     monkeypatch.setenv("ALERT_MODE", mode)
     base = [(T0, 4147.0, 4140.0, 4146.0)]
     pay = _trend_up_payloads(base, bull, bear)
@@ -149,7 +149,7 @@ def _p4(n, last_close=None, bull=60.0, bear=30.0):
 
 def test_4h_breakout_with_all_four_is_sent(tmp_path, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "send", lambda lines: sent.append(list(lines)) or ["test"])
+    monkeypatch.setattr(notify, "send", lambda lines: sent.append(notify.without_disclaimer(lines)) or ["test"])
     monkeypatch.setenv("ALERT_MODE", "quality")
     store = str(tmp_path)
     up = _trend_up_payloads([(T0, 4147.0, 4140.0, 4146.0)])
