@@ -1,0 +1,50 @@
+# Amendment G impact replay (audit/PREREGISTRATION.md): the old and the new engine on the same market-data store copy,
+# with the 10-year T-note future ZN=F fetched once from Yahoo. Read-only: no secrets, contents read, nothing pushed,
+# deployed or sent. It runs only on a pull request that changes the replay tool or this file.
+name: amendment-g-replay
+
+on:
+  pull_request:
+    paths:
+      - audit/tools/amendment_g_replay.py
+      - .github/workflows/amendment-g-replay.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amendment-g-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install (requirements.lock, the production gate's exact set)
+        run: pip install -r requirements.lock
+
+      - name: The base engine beside the new one
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git worktree add -q base "$BASE_SHA"
+
+      - name: Load the market-data store (read-only copy)
+        run: git clone -q --depth 1 --branch market-data --single-branch "https://github.com/${{ github.repository }}.git" store
+
+      - name: Replay (impact reported; selects nothing)
+        run: |
+          set +e
+          python audit/tools/amendment_g_replay.py --old base --new . --store store --out replay
+          rc=$?
+          cat replay/REPLAY.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc

@@ -67,7 +67,7 @@ VALIDATION = {10.0: {"model": "A", "n": 48, "tp1": 27, "net_r": 0.00, "boot95": 
               20.0: {"model": "C", "n": 34, "tp1": 21, "net_r": 0.17, "boot95": (-0.17, 0.46), "holm_p": 0.52}}
 VALIDATION_REF = "B30, engine signals out of sample 2023-25, the engine before Amendment F"
 VALIDATION_BE = 0.527                  # B30's break-even TP1-first rate for this plan at the model cost
-B15_PREFIX = "ENGINE RECORD, NOT YOUR TRADE (the engine test B15b measures the signal from its close; act only on ENTRY ELIGIBLE alerts): "
+B15_PREFIX = "ENGINE RECORD, NOT YOUR TRADE (the engine test B15c measures the signal from its close; act only on ENTRY ELIGIBLE alerts): "
 
 
 def b15_line(x: str) -> str:

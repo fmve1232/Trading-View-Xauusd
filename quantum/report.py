@@ -14,6 +14,7 @@ import pandas as pd
 
 from . import arm_h2, arm_h3, arm_h4, arm_h5, backtest, confirm, cost_profiles, holdout, news_calendar, ta, trade_race
 from .config import ENGINE_VERSION, SCHEMA_BUILD
+from .data.market import SYM
 
 CHART_BARS = 1500
 
@@ -647,7 +648,9 @@ def build(market, res, res_ctrl, cfg, man: dict, now: datetime | None = None, st
                 "health": _f(F["corr_health"][key][i], 1)}
     macro = {
         "DXY": macro_row("DXY", "dxy", F["dxy_bear"], F["dxy_bull"]),
-        "US10Y": macro_row("Yld", "yld", F["yld_falling"], F["yld_rising"]),
+        "US10Y": {**macro_row("Yld", "yld", F["yld_falling"], F["yld_rising"]),   # Amendment G: the factor is ZN=F, inverted
+                  "source": SYM["us10y"], "inverted": bool(cfg.invert_yield), "level_source": SYM["us10y_level"],
+                  "yield": _f(F["y10_level"][i], 3) if "y10_level" in F else None},
         "XAG": macro_row("Slv", "slv", F["slv_bull"], F["slv_bear"]),
         "SPX": macro_row("SPX", "spx", F["spx_bull"], F["spx_bear"]),
         "EURUSD": macro_row("EUR", "eur", F["eur_bull"], F["eur_bear"]),

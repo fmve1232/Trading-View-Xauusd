@@ -119,7 +119,7 @@ sha256sum -c audit/MANIFEST.sha256
 - The same non-negotiables apply: defaults in `quantum/config.py` are the Pine input defaults and are
   **not tuned**. Changing any of them changes the config hash, which restarts the frozen forward
   holdout — by design.
-- Deliberate differences from Pine are listed in `docs/PLATFORM.md` (D-01 … D-07 and D-09 … D-13; D-08 is now shared with Pine v32; D-11 = the Pine line's v33–v43 fixes, Amendment 7; D-12 = its v64 / v65 macro fixes, Amendment 9; D-13 = lot sizing includes the round-trip cost, display only; D-14 / D-15 = Amendment F (2026-11-15), the weekly range and the vetoes as shadow flags). Any other
+- Deliberate differences from Pine are listed in `docs/PLATFORM.md` (D-01 … D-07 and D-09 … D-13; D-08 is now shared with Pine v32; D-11 = the Pine line's v33–v43 fixes, Amendment 7; D-12 = its v64 / v65 macro fixes, Amendment 9; D-13 = lot sizing includes the round-trip cost, display only; D-14 / D-15 = Amendment F (2026-11-15), the weekly range and the vetoes as shadow flags; D-16 / D-17 = Amendment G (2026-11-30), the 10-year factor from ZN=F futures with the inversion, and the momentum sign under it). Any other
   difference is a bug.
 - The artefact delivery rule above applies to the `.pine` files only; the site deploys itself.
 - The site installs as an app (operator 2026-11-29): `site/manifest.webmanifest`, `site/icons/`, `site/pwa.js` (registers- The terminal band at the top of the page (`site/bbg.js`, mandate 2026-11-28 Parts 18-19) is display only: it lays out- `quantum/manual_ledger.py` (mandate 2026-11-28 Parts 9, 12-17, 21; guide `docs/MANUAL_LEDGER.md`) is the append-only,

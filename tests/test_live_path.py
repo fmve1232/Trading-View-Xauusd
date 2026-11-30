@@ -28,7 +28,7 @@ def fake_net(monkeypatch):
             raise sources.FetchError("yahoo XAUUSD=X: no bars")      # spot unavailable -> futures fallback
         key = (symbol, interval)
         if key not in cache:
-            base = {"GC=F": 2650.0, "SI=F": 31.0, "DX-Y.NYB": 104.0, "^TNX": 4.3, "EURUSD=X": 1.08, "^GSPC": 5900.0, "^VIX": 16.0}[symbol]
+            base = {"GC=F": 2650.0, "SI=F": 31.0, "DX-Y.NYB": 104.0, "^TNX": 4.3, "ZN=F": 110.0, "EURUSD=X": 1.08, "^GSPC": 5900.0, "^VIX": 16.0}[symbol]
             seed = abs(hash(key)) % 1000
             if interval == "1d":
                 d = _bars("2023-01-02", 1400, "1D", base, seed)
