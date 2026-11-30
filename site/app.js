@@ -1761,7 +1761,7 @@ function renderDash() {
   const dow = (() => { const nm = ["", "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], b = d.dow_bull || [], r = d.dow_bear || [];
     return [2, 3, 4, 5, 6].map((k) => { const tot = (b[k] || 0) + (r[k] || 0); return tot > 5 ? nm[k] + Math.trunc((b[k] / tot) * 100) : ""; }).filter(Boolean).join(" "); })();
   const cr = mac.avg_corr_health;
-  const ma2 = `Corr EUR${arrow(mac.EURUSD)} XAG${arrow(mac.XAG)} SPX${arrow(mac.SPX)} CR${isNum(cr) ? Math.trunc(cr) : "—"}%\n` +
+  const ma2 = `Corr EUR${arrow(mac.EURUSD)} XAG${arrow(mac.XAG)} SPX${arrow(mac.SPX, true)} CR${isNum(cr) ? Math.trunc(cr) : "—"}%\n` +
     `${sp(cls(isNum(ms) ? (ms >= 15 ? 1 : ms <= -15 ? -1 : 0) : 0), `Macro ${esc((mm.label || "—").toLowerCase())} ${fs(ms, 0)}`)}${dow ? `\n${sp("", dow, "Day-of-week bull share, % (the engine's decayed counts; a heuristic, not tested)")}` : ""}`;
   const mtint1 = m1d > 0 ? "tint-bull" : m1d < 0 ? "tint-bear" : "tint-amb", mtint2 = isNum(cr) ? (cr >= 60 ? "tint-bull" : cr <= 40 ? "tint-bear" : "tint-amb") : "";
   // ---- RISK (fixed risk % of the account only, IA-13; nothing is sized without a signal)
@@ -1798,8 +1798,10 @@ function renderDash() {
   const s1 = mtf["60"], s4 = mtf["240"], sD = mtf.D, votes = [s1, s4, sD].map(hv);
   const tUp = votes.filter((x) => x > 0).length >= 2, tDn = votes.filter((x) => x < 0).length >= 2;
   const trTip = `1H ${f(s1, 0)} · 4H ${f(s4, 0)} · 1D ${f(sD, 0)} (>=60 up, <=40 down; 2 of 3 decide)${isNum(e200) ? ` · price ${close > e200 ? "above" : "below"} EMA200` : ""}. Trend scores, not calibrated odds.`;
-  const h2v = hs ? `${hs.dir === "LONG" ? "BUY" : "SELL"} ${hs.status && hs.status.stale ? "○" : "●"}` : "none yet";
-  const h2c = !hs ? "" : hs.status && hs.status.stale ? "dimx" : hs.dir === "LONG" ? "bull" : "bear";
+  // a closed H2 trade is history, not a call: say so (operator, 30 Nov: a week-old "SELL ○" read as a current sell)
+  const h2v = hs ? (hs.status && hs.status.closed ? `last ${hs.dir === "LONG" ? "BUY" : "SELL"} · closed`
+    : `${hs.dir === "LONG" ? "BUY" : "SELL"} ${hs.status && hs.status.stale ? "○" : "●"}`) : "none yet";
+  const h2c = !hs ? "" : hs.status && (hs.status.stale || hs.status.closed) ? "dimx" : hs.dir === "LONG" ? "bull" : "bear";
   const h2Tip = hs ? `Research arm H2 (Sweep & Value), last signal ${tfmt(hs.t)}: ${hs.status ? `${hs.status.stale ? "stale" : "live"} · ${hs.status.outcome}${hs.status.why && hs.status.why.length ? " · " + hs.status.why.join(", ") : ""}` : ""}. A research test, not a trade instruction.` : "Research arm H2: no signal in this chart's history.";
   const sw = lastSweep(D), swLvl = sw ? (isNum(sw.lvl) ? sw.lvl : sw.px) : null;
   const swTip = sw ? `${sw.dir < 0 ? "Buy-side (a high)" : "Sell-side (a low)"} taken: ${lvl(sw.pool)}${isNum(sw.lvl) ? " " + px(sw.lvl) : ""}, wick ${px(sw.px)} · ${tfmt(sw.t)}${isNum(sw.barsAgo) ? ` · ${sw.barsAgo} bars ago` : ""}` : "No sweep in the chart window";
@@ -2309,7 +2311,7 @@ function renderOverview() {
       ...Object.entries(mtf.scores).filter(([k]) => ({ 5: 300, 15: 900, 60: 3600, 240: 14400, D: 86400 }[k] || 0) > M.tf_sec)
         .map(([k, v]) => [`HTF ${k === "60" ? "1h" : k === "240" ? "4h" : k === "D" ? "1D" : k + "m"}`, `<span class="${v >= 60 ? "bull" : v <= 40 ? "bear" : ""}" title="0-100: price vs EMA200 (40) + EMA20 vs EMA100 (40) + price vs EMA20 (20)">${f(v, 0)}</span>`])])),
     card("Macro", kv([["Macro", `${esc(mac.label)} (${fs(mac.strength, 0)})`], ["Votes bull / bear", `${mac.bull_votes} / ${mac.bear_votes}`], ["Confidence", mac.conf],
-      ["DXY / US10Y", `${arrow(D.macro.DXY)} / ${arrow(D.macro.US10Y)}`], ["EUR / XAG / SPX / TIPS", `${arrow(D.macro.EURUSD)} ${arrow(D.macro.XAG)} ${arrow(D.macro.SPX)} ${arrow(D.macro.TIPS)}`],
+      ["DXY / US10Y", `${arrow(D.macro.DXY)} / ${arrow(D.macro.US10Y)}`], ["EUR / XAG / SPX / TIPS", `${arrow(D.macro.EURUSD)} ${arrow(D.macro.XAG)} ${arrow(D.macro.SPX, true)} ${arrow(D.macro.TIPS)}`],
       ["VIX", f(D.macro.vix, 1)]])),
     card("Auction", kv([["State", `${esc(au.state)} ${au.prob}% ${esc(au.cycle)}`], ["Bias", esc(au.bias)], ["Discovery", esc(au.disc)], ["Acceptance", `${au.accept} ${esc(au.accept_grade)}`],
       ["Value migration", esc(au.value_mig)], ["Last sweep", au.sweep_q ? `${esc(au.sweep_grade)} ${au.sweep_q}` : "—"]])),
@@ -2324,21 +2326,25 @@ function renderOverview() {
 }
 // Impact on gold (F-A54, Pine _arrowStr): ▲▲ / ▼▼ when |avg corr| > 0.5, ▲ / ▼ when > 0.25, ≈ when flat or weakly
 // correlated, — without data. The colour is the direction for gold.
-function arrow(m) {
+function arrow(m, dirOnly = false) {
   if (!m || !m.valid) return '<span class="dim" title="no data">—</span>';
   const r = Math.abs(isNum(m.avg_corr) ? m.avg_corr : 0), up = m.gold_bullish, dn = m.gold_bearish;
   const t = `title="avg r ${isNum(m.avg_corr) ? m.avg_corr.toFixed(2) : "—"}"`;
+  // The S&P by direction alone, as Pine v32 (`_spxArrow`) and the TradingView line print it: no correlation gate
+  if (dirOnly) return up ? `<span class="bull" ${t}>▲</span>` : dn ? `<span class="bear" ${t}>▼</span>` : `<span class="dim" ${t}>≈</span>`;
   if (!(up || dn) || r <= 0.25) return `<span class="dim" ${t}>≈</span>`;
   return `<span class="${up ? "bull" : "bear"}" ${t}>${(up ? "▲" : "▼").repeat(r > 0.5 ? 2 : 1)}</span>`;
 }
 function renderMacro() {
   const D = S.data, m = D.macro;
   const rows = [["DXY", m.DXY, "inverse"], ["US10Y", m.US10Y, "inverse"], ["TIPS" + (m.tips_on === false ? " (off: same feed as 10Y)" : ""), m.TIPS, "inverse"],
-    ["EURUSD", m.EURUSD, "direct"], ["XAG", m.XAG, "direct"], ["SPX", m.SPX, "direct"]];
+    ["EURUSD", m.EURUSD, "direct"], ["XAG", m.XAG, "direct"], ["SPX", m.SPX, "direct", true]];
+  const val = (n, r) => n === "US10Y" && r.source ? `${isNum(r.yield) ? f(r.yield, 3) + "%" : '<span class="dim">yield n/a</span>'} <span class="dim">· ${esc(r.source)} ${f(r.value, 3)}</span>`
+    : f(r.value, 3);
   const t = `<div class="scroll"><table class="t"><tr><th>Asset</th><th>Value</th><th>EMA10/20</th><th>For gold</th><th>ρ30</th><th>ρ60</th><th>ρ120</th><th>Health</th></tr>` +
-    rows.map(([n, r, rel]) => `<tr><td>${n} <span class="dim">${rel}</span></td><td>${r.valid ? f(r.value, 3) : '<span class="dim">n/a</span>'}</td><td>${f(r.ema10, 3)} / ${f(r.ema20, 3)}</td><td>${arrow(r)}</td>` +
+    rows.map(([n, r, rel, dOnly]) => `<tr><td>${n} <span class="dim">${rel}</span></td><td>${r.valid ? val(n, r) : '<span class="dim">n/a</span>'}</td><td>${f(r.ema10, 3)} / ${f(r.ema20, 3)}</td><td>${arrow(r, !!dOnly)}</td>` +
       r.corr.map((x) => `<td class="${x > 0 ? "bull" : x < 0 ? "bear" : ""}">${f(x, 2)}</td>`).join("") + `<td>${f(r.health, 0)}</td></tr>`).join("") + `</table></div>` +
-    `<p class="note">Correlations of returns over the same period (Amendment 9 / F-A64): silver, EURUSD and SPX with gold's previous chart bar, DXY / 10Y / TIPS with gold's own 1H bars. The dollar votes once: EURUSD stands in only when DXY has no data (F-A65). The significance band is the Bonferroni-corrected t critical value (|ρ| ≥ ${Object.values(m.corr_sig).map((x) => f(x, 2)).join(" / ")} for 30/60/120). Health 50 = no evidence either way.</p>`;
+    `<p class="note">${m.US10Y && m.US10Y.source ? `The 10-year factor is the T-note future ${esc(m.US10Y.source)}, read inverted (a falling price is a rising yield; Amendment G); its EMAs are the future's, and the % shown is the ${esc(m.US10Y.level_source || "")} yield level (display only). ` : ""}Correlations of returns over the same period (Amendment 9 / F-A64): silver, EURUSD and SPX with gold's previous chart bar, DXY / 10Y / TIPS with gold's own 1H bars. The dollar votes once: EURUSD stands in only when DXY has no data (F-A65). The significance band is the Bonferroni-corrected t critical value (|ρ| ≥ ${Object.values(m.corr_sig).map((x) => f(x, 2)).join(" / ")} for 30/60/120). Health 50 = no evidence either way.</p>`;
   $("#tab-macro").innerHTML = card("Cross-asset drivers", t) +
     card("Rates, volatility, positioning", kv([["2s10s curve", `${f(m.curve_2s10s, 2)} ${m.curve_steepening ? "steepening" : "flattening"}`], ["VIX (prior close)", f(m.vix, 2)],
       ["CFTC COT percentile", m.cot.valid ? `${f(m.cot.pct, 0)} ${m.cot.crowded_long ? '<span class="warn">LONG-CROWDED</span>' : m.cot.crowded_short ? '<span class="warn">SHORT-CROWDED</span>' : ""}` : "—"],
@@ -2722,8 +2728,8 @@ function renderPlanAlerts() {
         from the bar's close, +$13 / −$13 on 5-minute bars for one trading day. Rules fixed before any data
         (research/registrations/B9-GRAB-FWD.json). It is not a proven signal until the verdict says PROVEN; NOT PROVEN means not confirmed.</p>`;
   })();
-  // B15b-ENGINE-FWD (Amendment F, research/registrations/B15b-ENGINE-FWD.json): the amended engine's signal alerts, TP1 +$13
-  // before SL -$13; B15-ENGINE-FWD (the engine before Amendment F) ended at the change, its record final, shown apart
+  // B15c-ENGINE-FWD (Amendment G, research/registrations/B15c-ENGINE-FWD.json): the engine's signal alerts, TP1 +$13 before
+  // SL -$13; B15b (ended at Amendment G) and B15 (ended at Amendment F) keep their final records, shown apart
   const engCard = (E) => {
     if (!E) return "";
     const ended = isNum(E.ended_utc);
@@ -2733,7 +2739,8 @@ function renderPlanAlerts() {
     const chk = (E.checks || []).map((c) => `${c.n}: ${c.tp}/${c.n} ${c.proven ? "✓" : "✗"}`).join(" · ") || "none yet";
     const t2 = E.tp2 && E.tp2.of_tp1 ? `${E.tp2.hit} of ${E.tp2.of_tp1} TP1 winners went on to TP2` : "—";
     const reg = esc(E.registration || "research/registrations/B15-ENGINE-FWD.json");
-    return `<h4>${ended ? "Engine signal test before Amendment F, ended" : "Engine signal test"} (registered ${esc(E.id)})</h4>
+    const by = esc(E.ended_by || "Amendment F"), nxt = esc(E.next_id || "B15b");
+    return `<h4>${ended ? `Engine signal test before ${by}, ended` : "Engine signal test"} (registered ${esc(E.id)})</h4>
       <div class="kv"><div>Status</div><div><span class="pill ${pill}">${esc(v || (ended ? "ENDED" : "COLLECTING"))}</span> ${esc(String(E.status || "").replace(/^(COLLECTING|ENDED[^:]*): /, ""))}</div>
         <div>TP1 +$13 before SL −$13</div><div>${rate}</div>
         <div>Break-even</div><div>${pct(100 * E.break_even, 1)}</div>
@@ -2742,14 +2749,14 @@ function renderPlanAlerts() {
         <div>Counted</div><div>${E.tp || 0} TP1 · ${E.sl || 0} SL · open ${E.open || 0} · not counted: ${E.expired || 0} expired, ${E.excluded || 0} other sizes</div>
         <div>Verdict checks</div><div>${esc(chk)} <span class="dim">(only at ${esc((E.looks || []).join(", "))} results; deadline ${esc(E.deadline)})</span></div>
         <div>Started</div><div>${isNum(E.started_utc) ? tfmt(E.started_utc) : "—"}</div>${ended ? `
-        <div>Ended</div><div>${tfmt(E.ended_utc)} <span class="dim">(the amended engine's first run; signals from then on are B15b's)</span></div>` : ""}</div>
+        <div>Ended</div><div>${tfmt(E.ended_utc)} <span class="dim">(the amended engine's first run; signals from then on are ${nxt}'s)</span></div>` : ""}</div>
       <p class="muted pa-note">${ended
-        ? `This test measured the engine before Amendment F. It stopped taking signals when the amended engine started; signals sent before then still resolve here. It ended before its first check, so it has no verdict, and it is never pooled with B15b.`
+        ? `This test measured the engine before ${by}. It stopped taking signals when the amended engine started; signals sent before then still resolve here. ${(E.checks || []).length ? "It is" : "It ended before its first check, so it has no verdict, and it is"} never pooled with ${nxt}.`
         : `Every engine signal alert that opens a plan (15m / 30m / 1h / 4h; repeats excluded), scored from the signal's close:
         did price reach +$13 before −$13? Rules fixed before any result (${reg}). PROVEN needs the 95% range above
         break-even at a check; until then the signals are unproven, however the running rate looks.`}</p>`;
   };
-  const engHtml = engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
+  const engHtml = engCard(A.engine_test_c) + engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
   // SETUP alerts (operator's level rules, research/registrations/B16.json): sweeps / breakouts of PD/PW/PM/today/4h/1h levels
   const SU = A.setups;
   const setHtml = (() => {

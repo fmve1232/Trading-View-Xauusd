@@ -12,7 +12,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 
-ENGINE_VERSION = "Q7.2-web.8"   # Pine QVERSION this engine ports, plus the web build
+ENGINE_VERSION = "Q7.2-web.9"   # Pine QVERSION this engine ports, plus the web build
 SCHEMA_BUILD = 6                 # same schema build as Pine v32 (F-A38 Cornish-Fisher guard)
 
 
@@ -76,7 +76,7 @@ class Config:
     dxy_roc_len: int = 10
     use_rsi_div_filter: bool = False
     zn_roc_len: int = 10
-    invert_yield: bool = False
+    invert_yield: bool = True         # Amendment G: the 10-year factor is the ZN=F futures price (data/market.py SYM)
     gc_min_tf_sec: int = 900
     gc_vol_mult: float = 1.2
     cot_enable: bool = False          # Pine default OFF; COT is always DISPLAYED, gated only if on

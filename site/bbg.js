@@ -50,7 +50,7 @@
     "E.sr": ["E", "Res / Sup", "dashboard.struct.active_res / active_sup", "the engine's active levels; N/A when none", RUN],
     "E.plan": ["E", "Entry·SL·TP1·TP2", "alerts.c1.open[].plan (when ENTRY ELIGIBLE); dashboard.plan (when the engine says BUY / SELL)", "the phone's plan while an entry is eligible, else the engine's plan on a signal bar, else N/A (no signal)", RUN],
     "F.DXY": ["F", "DXY", "macro.DXY.value / .valid / .gold_bullish / .gold_bearish; data_status[DX-Y.NYB_60m]", "value, as-of time and the engine's read for gold; UNAVAILABLE if not valid or the feed failed; STALE if 2+ bars old while the market is open; DELAYED if the run fell back to the store", RUN],
-    "F.US10Y": ["F", "US10Y", "macro.US10Y; data_status[^TNX_60m]", "as F.DXY (yield, %)", RUN],
+    "F.US10Y": ["F", "US10Y", "macro.US10Y (factor ZN=F, inverted; % = macro.US10Y.yield, ^TNX level); data_status[ZN=F_60m]", "the 10Y yield level (%) and the factor's read for gold (Amendment G)", RUN],
     "F.EURUSD": ["F", "EURUSD", "macro.EURUSD; data_status[EURUSD=X_<tf>]", "as F.DXY", RUN],
     "F.XAG": ["F", "XAGUSD", "macro.XAG; data_status[SI=F_<tf>]", "as F.DXY (COMEX silver futures stand in for spot silver)", RUN],
     "F.SPX": ["F", "SPX", "macro.SPX; data_status[^GSPC_<tf>]", "as F.DXY", RUN],
@@ -109,7 +109,7 @@
   const srcName = (s) => String(s || "").replace("twelvedata:", "Twelve Data ").replace("yahoo:", "Yahoo ");
   const last = (a) => (Array.isArray(a) && a.length ? a[a.length - 1] : null);
   const FINAL_RES = ["TP2", "BE", "SL", "AMBIGUOUS", "TIMEOUT"];
-  const MACRO_DS = { DXY: () => "DX-Y.NYB_60m", US10Y: () => "^TNX_60m", EURUSD: (yi) => `EURUSD=X_${yi}`, XAG: (yi) => `SI=F_${yi}`, SPX: (yi) => `^GSPC_${yi}` };
+  const MACRO_DS = { DXY: () => "DX-Y.NYB_60m", US10Y: () => "ZN=F_60m", EURUSD: (yi) => `EURUSD=X_${yi}`, XAG: (yi) => `SI=F_${yi}`, SPX: (yi) => `^GSPC_${yi}` };
   const YINT = { "5m": "5m", "15m": "15m", "30m": "30m", "1h": "60m", "4h": "60m" };
   const DS_SEC = { "5m": 300, "15m": 900, "30m": 1800, "60m": 3600, "1d": 86400 };
 
@@ -233,7 +233,9 @@
       const old = !x.closed && isNum(asof) && isNum(sec) && nowS - (asof + sec) >= 2 * sec;
       const viaStore = r && /store/.test(String(r.source || ""));
       const g = m.gold_bullish ? 1 : m.gold_bearish ? -1 : 0;
-      return cell(id, `${m.value.toFixed(dp)}${unit} · gold ${g > 0 ? "▲" : g < 0 ? "▼" : "◆"}`,
+      // Amendment G: the 10Y factor is the T-note future (inverted); the cell shows the ^TNX yield level beside its read
+      const shown = key === "US10Y" && m.source ? (isNum(m.yield) ? `${m.yield.toFixed(dp)}%` : `${m.source} ${m.value.toFixed(2)}`) : `${m.value.toFixed(dp)}${unit}`;
+      return cell(id, `${shown} · gold ${g > 0 ? "▲" : g < 0 ? "▼" : "◆"}`,
         { st: old ? W.ST : viaStore ? W.DL : "", c: old || viaStore ? "amb" : g > 0 ? "bull" : g < 0 ? "bear" : "",
           note: `${r ? r.name : "series"} as of ${isNum(asof) ? t(asof) : "—"}${viaStore ? " (the live fetch failed; the stored series was used)" : ""}; the engine's read for gold, not a tested forecast` });
     };

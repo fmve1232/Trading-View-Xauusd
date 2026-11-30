@@ -38,10 +38,10 @@ function payload() {
     chart: { t: [T0 - 2700, T0 - 1800, T0 - 900], ema20: series(4001), ema100: series(3999), ema200: series(3990), vwap: series(3998),
       wvwap: series(3970), mvwap: series(3950), bb_up: series(4012), bb_mid: series(4000), bb_lo: series(3988) },
     markers: [],
-    macro: { DXY: { valid: true, value: 104.014, gold_bearish: true }, US10Y: { valid: true, value: 4.2 }, EURUSD: { valid: true, value: 1.09 },
+    macro: { DXY: { valid: true, value: 104.014, gold_bearish: true }, US10Y: { valid: true, value: 110.5, yield: 4.2, source: "ZN=F", level_source: "^TNX", inverted: true }, EURUSD: { valid: true, value: 1.09 },
       XAG: { valid: true, value: 50.1, gold_bullish: true }, SPX: { valid: true, value: 7000 }, gc: { enabled: false }, oi: { valid: false }, cot: { valid: false } },
     data_status: [
-      { name: "DX-Y.NYB_60m", ok: true, last: "2026-11-30T09:00:00+00:00", source: "yahoo" }, { name: "^TNX_60m", ok: true, last: "2026-11-30T09:00:00+00:00", source: "yahoo" },
+      { name: "DX-Y.NYB_60m", ok: true, last: "2026-11-30T09:00:00+00:00", source: "yahoo" }, { name: "ZN=F_60m", ok: true, last: "2026-11-30T09:00:00+00:00", source: "yahoo" },
       { name: "EURUSD=X_15m", ok: true, last: "2026-11-30T10:00:00+00:00", source: "yahoo" }, { name: "SI=F_15m", ok: true, last: "2026-11-30T10:00:00+00:00", source: "yahoo" },
       { name: "^GSPC_15m", ok: true, last: "2026-11-30T10:00:00+00:00", source: "yahoo" }],
     backtest: { treatment: { holdout: { n: 9, avg_r: 0.1056, t_stat: 0.2142, profit_factor: 1.0687 } } },
@@ -265,4 +265,16 @@ test("warnings appear in the strip only when there are any", () => {
   const m = B.model(payload(), index(), ctx());
   const w = Object.values(m.sections).flat().find((c) => c.id === "A.warn");
   assert.equal(B.strip(m).some((c) => c.id === "A.warn"), w.v !== "none");
+});
+
+test("the 10Y cell shows the ^TNX yield level beside the ZN=F factor's read (Amendment G)", () => {
+  let c = byId(B.model(payload(), index(), ctx()))["F.US10Y"];
+  assert.match(c.v, /^4\.200% · gold/);
+  assert.match(c.note, /ZN=F_60m as of/);                   // freshness is the factor's, the series the engine reads
+  const D = payload(); D.macro.US10Y.yield = null;          // no level: the factor's own price, never a made-up yield
+  c = byId(B.model(D, index(), ctx()))["F.US10Y"];
+  assert.match(c.v, /^ZN=F 110\.50 · gold/);
+  const L = payload(); L.macro.US10Y = { valid: true, value: 4.2 };   // a payload from before Amendment G
+  L.data_status[1].name = "^TNX_60m";
+  assert.match(byId(B.model(L, index(), ctx()))["F.US10Y"].v, /^4\.200% · gold/);
 });

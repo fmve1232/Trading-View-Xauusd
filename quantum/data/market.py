@@ -31,7 +31,11 @@ SYM = {
     "gc": "GC=F",             # COMEX:GC1!
     "silver": "SI=F",         # OANDA:XAGUSD (futures proxy)
     "dxy": "DX-Y.NYB",        # TVC:DXY
-    "us10y": "^TNX",          # TVC:US10Y
+    # Amendment G (2026-11-30): the 10-year factor is the T-note future, Pine's own alternative input (ZN1! with "Invert
+    # Yield Logic", config.invert_yield). ^TNX was stamped 20 minutes past the hour (its returns never paired with gold's
+    # hourly returns) and had bars only 13:20-19:20 UTC. ^TNX stays for the yield LEVEL (display, 2s10s curve) only.
+    "us10y": "ZN=F",          # CBOT:ZN1! (TVC:US10Y inverted; read with config.invert_yield = True)
+    "us10y_level": "^TNX",    # TVC:US10Y level: display and the 2s10s curve, never a vote, weight or score
     "eurusd": "EURUSD=X",     # OANDA:EURUSD
     "spx": "^GSPC",           # SP:SPX
     "vix": "^VIX",            # TVC:VIX
@@ -197,7 +201,7 @@ def download_all(store_dir: str | None = None, intervals=("5m", "15m", "60m")) -
             chart_ext[(nm, i)] = _fetch_merge(store_dir, f"{SYM[nm]}_{i}",
                                               lambda s=SYM[nm], i=i: sources.yahoo(s, i, rng[i]), status)
     macro = {nm: _fetch_merge(store_dir, f"{SYM[nm]}_60m", lambda s=SYM[nm]: sources.yahoo(s, "60m", "730d"), status)
-             for nm in ("dxy", "us10y")}
+             for nm in ("dxy", "us10y", "us10y_level")}
     daily = {"vix": _fetch_merge(store_dir, f"{SYM['vix']}_1d", lambda: sources.yahoo(SYM["vix"], "1d", "10y"), status)}
     for sid in ("DGS2", "DFII10"):
         try:
@@ -336,7 +340,10 @@ def load_synthetic(tf: str = "15m", bars: int = 6000, seed: int = 7) -> Market:
     daily = sources.daily_ny_session(h1)
     macro_idx = h1.index
     dxy = _gbm(macro_idx, 104.0, 0.0012, np.random.default_rng(seed + 2))
-    us10y = _gbm(macro_idx, 4.3, 0.004, np.random.default_rng(seed + 3))
+    us10y_level = _gbm(macro_idx, 4.3, 0.004, np.random.default_rng(seed + 3))
+    us10y = us10y_level.copy()                       # the T-note future moves opposite to the yield (Amendment G)
+    us10y[["open", "high", "low", "close"]] = 110.0 - (us10y_level[["open", "high", "low", "close"]] - 4.3) * 6.5
+    us10y["high"], us10y["low"] = us10y[["open", "close"]].max(axis=1) + 0.01, us10y[["open", "close"]].min(axis=1) - 0.01
     vix = _gbm(daily.index, 16.0, 0.05, np.random.default_rng(seed + 4))
     us2y = _gbm(daily.index, 4.0, 0.006, np.random.default_rng(seed + 5))[["close"]]
     weeks = pd.date_range(daily.index[0], daily.index[-1], freq="W-FRI", tz="UTC") + pd.Timedelta(hours=20, minutes=30)
@@ -349,9 +356,9 @@ def load_synthetic(tf: str = "15m", bars: int = 6000, seed: int = 7) -> Market:
     if tf_sec < 900:
         htf["15"] = sources.resample_ohlc(gold, "15min")
     status = {k: SeriesStatus(k, "SYNTHETIC", True, 0, "", "synthetic test data") for k in
-              ("price", "silver", "eurusd", "spx", "gc", "dxy", "us10y", "vix", "DGS2", "COT")}
+              ("price", "silver", "eurusd", "spx", "gc", "dxy", "us10y", "us10y_level", "vix", "DGS2", "COT")}
     return Market(tf=tf, tf_sec=tf_sec, base=base, forming=None, htf=htf,
                   ext_chart={"silver": silver, "eurusd": eur, "spx": spx, "gc": gc},
-                  ext_macro={"dxy": dxy, "us10y": us10y},
+                  ext_macro={"dxy": dxy, "us10y": us10y, "us10y_level": us10y_level},
                   ext_daily={"vix": vix, "DGS2": us2y}, cot=cot, status=status,
                   price_source="SYNTHETIC", volume_source="SYNTHETIC", synthetic=True)

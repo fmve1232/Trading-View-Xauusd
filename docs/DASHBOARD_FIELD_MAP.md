@@ -74,7 +74,7 @@ Default view (operator, 29 Nov): one thin line, holding the final decision (`H.f
 | Cell | Source field(s) | How the cell is formed | Updates |
 |---|---|---|---|
 | `F.DXY` DXY | macro.DXY.value / .valid / .gold_bullish / .gold_bearish; data_status[DX-Y.NYB_60m] | value, as-of time and the engine's read for gold; UNAVAILABLE if not valid or the feed failed; STALE if 2+ bars old while the market is open; DELAYED if the run fell back to the store | each engine run |
-| `F.US10Y` US10Y | macro.US10Y; data_status[^TNX_60m] | as F.DXY (yield, %) | each engine run |
+| `F.US10Y` US10Y | macro.US10Y (factor ZN=F, inverted; % = macro.US10Y.yield, ^TNX level); data_status[ZN=F_60m] | the 10Y yield level (%) and the factor's read for gold (Amendment G) | each engine run |
 | `F.EURUSD` EURUSD | macro.EURUSD; data_status[EURUSD=X_<tf>] | as F.DXY | each engine run |
 | `F.XAG` XAGUSD | macro.XAG; data_status[SI=F_<tf>] | as F.DXY (COMEX silver futures stand in for spot silver) | each engine run |
 | `F.SPX` SPX | macro.SPX; data_status[^GSPC_<tf>] | as F.DXY | each engine run |

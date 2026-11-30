@@ -339,11 +339,21 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
              tips_rising=tips_rising, tips_falling=tips_falling, slv_bull=slv_bull, slv_bear=slv_bear)
 
     # US2Y (daily FRED) and the 2s10s curve
+    # Amendment G: the curve needs the 10-year yield LEVEL (^TNX), never the factor (a futures price when inverted).
+    lev = m.ext_macro.get("us10y_level")
+    if lev is None and not cfg.invert_yield:
+        lev = m.ext_macro.get("us10y")                    # a yield factor is its own level
+    if lev is not None and len(lev):
+        la = align(close_t, pd.DataFrame({"c1": ta.shift(lev["close"].to_numpy(float), 1)}, index=lev.index), ["c1"])
+        ylev = np.where(_valid_age(la["_open"], close_epoch), la["c1"], np.nan)
+    else:
+        ylev = np.full(n, np.nan)
+    F["y10_level"] = ylev
     y2 = m.ext_daily.get("DGS2")
     y2a = align(close_t, y2, ["close"]) if y2 is not None else {"close": np.full(n, np.nan), "_open": np.full(n, np.nan)}
     y2v = y2a["close"]
-    y2_valid = ~np.isnan(y2v) & ~np.isnan(yc) & _valid_age(y2a["_open"], close_epoch)
-    curve = np.where(y2_valid, yc - y2v, np.nan)
+    y2_valid = ~np.isnan(y2v) & ~np.isnan(ylev) & _valid_age(y2a["_open"], close_epoch)
+    curve = np.where(y2_valid, ylev - y2v, np.nan)
     F["y2_valid"] = y2_valid
     F["curve_2s10s"] = curve
     F["curve_steep"] = y2_valid & (curve > ta.shift(curve, 1))
@@ -457,6 +467,10 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
     F["macro_bear"] = mbr >= need
     dxy_roc = np.where(dxy_valid, np.nan_to_num(F["dxy_roc"], nan=0.0), 0.0)
     zn_roc = np.where(yld_valid, np.nan_to_num(F["yld_roc"], nan=0.0), 0.0)
+    if cfg.invert_yield:                                  # Amendment G2 (D-17): a futures price falls when yields rise
+        zn_roc = -zn_roc
+    ymom = np.where(yld_valid, np.where(zn_roc < -0.1, 5.0, np.where(zn_roc > 0.1, -5.0, 0.0)), 0.0)
+    F["yld_momentum"] = ymom                              # the 10-year momentum term of the macro score (+5 / -5 / 0)
     eur_roc = np.where(eur_valid, np.nan_to_num(F["eur_roc"], nan=0.0), 0.0)
 
     # ---- correlations (chart-bar returns of the aligned macro closes) ----
@@ -538,7 +552,7 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
           + np.where(slv_valid, np.where(sc_ > F["slv_e20"], wS, np.where(sc_ < F["slv_e20"], -wS, 0.0)), 0.0)
           + np.where(tips_valid, np.where(tips_falling, wT, np.where(tips_rising, -wT, 0.0)), 0.0)
           + np.where(dxy_valid, np.where(dxy_roc < -0.15, 10.0, np.where(dxy_roc > 0.15, -10.0, 0.0)), 0.0)
-          + np.where(yld_valid, np.where(zn_roc < -0.1, 5.0, np.where(zn_roc > 0.1, -5.0, 0.0)), 0.0)
+          + ymom
           + np.where(eur_usd, np.where(eur_roc > 0.15, 5.0, np.where(eur_roc < -0.15, -5.0, 0.0)), 0.0))
     mss = np.trunc(np.clip(ms, -100, 100))
     F["macro_strength"] = mss

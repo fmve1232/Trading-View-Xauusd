@@ -1094,26 +1094,28 @@ def eng_snapshot(store_dir: str | None, tid: str = "B15-ENGINE-FWD") -> dict | N
     st = book.get("started_utc")
     d0 = datetime.fromtimestamp(int(st), timezone.utc) if st else None
     return {"n": len(dec), "tp": sum(1 for x in dec if x["status"] == "TP"), "verdict": book.get("verdict"),
-            "since": f"{d0.day} {d0:%b}" if d0 else None, "label": tid.split("-")[0], "ended": book.get("ended_utc") is not None}
+            "since": f"{d0.day} {d0:%b}" if d0 else None, "label": tid.split("-")[0], "ended": book.get("ended_utc") is not None,
+            "ended_by": ENG_ENDED_BY.get(tid) if book.get("ended_utc") is not None else None}
 
 
 def signal_record_line(eng: dict | None, old: dict | None = None) -> str:
     """The RECORD line under each 15m engine signal (sixty mode): history counted once per trade idea, the live test,
-    each with its Wilson 95% interval, against no edge (50%) and break-even. `eng` is the live test (B15b since
-    Amendment F); `old`, when given and ended, is B15's final record of the engine before the change, shown apart and
-    never pooled with the live one."""
+    each with its Wilson 95% interval, against no edge (50%) and break-even. `eng` is the live test (B15c since
+    Amendment G); `old`, when given and ended, is the previous test's final record of the engine before the change (B15b,
+    ended at Amendment G), shown apart and never pooled with the live one."""
     def part(label: str, k: int, n: int) -> str:
         lo, hi = _wilson(k, n)
         return f"{label} {k} of {n} = {k / n:.0%} (95% {lo:.0%}-{hi:.0%})"
     hist = " | ".join(part(*h) for h in SIGNAL_RECORD_HIST)
-    lab = (eng or {}).get("label") or "B15b"                 # the live test since Amendment F
+    lab = (eng or {}).get("label") or "B15c"                 # the live test since Amendment G
     v = (eng or {}).get("verdict")
     if eng and eng.get("n"):
         live = part(f"live {lab}{' since ' + eng['since'] if eng.get('since') else ''}, 15m-4h", int(eng["tp"]), int(eng["n"]))
     else:
         live = f"live {lab}: no result yet"
     if old and old.get("ended") and old.get("n"):
-        live += " | " + part(f"{old.get('label') or 'B15'}, engine before Amendment F (ended)", int(old["tp"]), int(old["n"]))
+        live += " | " + part(f"{old.get('label') or 'B15b'}, engine before {old.get('ended_by') or 'Amendment G'} (ended)",
+                             int(old["tp"]), int(old["n"]))
     status = (f"{lab} {v['verdict']} at {v['at_n']} results" if v else f"{lab} collecting, no verdict") + \
         ("" if v and v.get("verdict") == "PROVEN" else "; no edge shown")
     return (f"RECORD of engine signals, one count per trade idea, TP1 +$13 before SL -$13 (no edge 50%, break-even "
@@ -1330,8 +1332,14 @@ ENG_ID, ENG_FILE = "B15-ENGINE-FWD", "B15-ENGINE-FWD.json"   # in <store>/resear
 # engine starts; B15b applies B15's rule unchanged to the amended engine. The switch is B15b's start: the first site run
 # carrying this code, which is also the first run of the amended engine (both ship in the same merge).
 ENG_B_ID, ENG_B_FILE = "B15b-ENGINE-FWD", "B15b-ENGINE-FWD.json"
+# Amendment G (2026-11-30): the 10-year yield input changed, so B15b (the engine with key 1f88aad357497da4:4440d52587f5cc6b)
+# ends where the Amendment G engine starts; B15c applies B15's rule unchanged to it. The switch is B15c's start.
+ENG_C_ID, ENG_C_FILE = "B15c-ENGINE-FWD", "B15c-ENGINE-FWD.json"
 ENG_TESTS = {ENG_ID: (ENG_FILE, "research/registrations/B15-ENGINE-FWD.json"),
-             ENG_B_ID: (ENG_B_FILE, "research/registrations/B15b-ENGINE-FWD.json")}
+             ENG_B_ID: (ENG_B_FILE, "research/registrations/B15b-ENGINE-FWD.json"),
+             ENG_C_ID: (ENG_C_FILE, "research/registrations/B15c-ENGINE-FWD.json")}
+ENG_ENDED_BY = {ENG_ID: "Amendment F", ENG_B_ID: "Amendment G"}     # the amendment that ended each test
+ENG_NEXT = {ENG_ID: "B15b", ENG_B_ID: "B15c"}                     # the test that took over at that change
 ENG_LOOKS = (30, 40, 50, 60, 70, 80, 90, 100)
 ENG_PX = 13.0                            # TP1 and SL in price $ (registered)
 ENG_BE = (13.0 + 0.26) / 26.0            # 51.0%
@@ -1358,7 +1366,7 @@ def eng_trades(vlog: list[dict], started: int, ended: int | None = None) -> tupl
     return out, excluded
 
 
-def eng_verdict(trades: list[dict], book: dict, now_t: int, ended: int | None = None) -> dict:
+def eng_verdict(trades: list[dict], book: dict, now_t: int, ended: int | None = None, ended_by: str = "Amendment F") -> dict:
     """The registered rule (that of B9-GRAB-FWD): checks only at 30, 40 ... 100 decided results in the order they
     resolved; PROVEN when the Wilson 95% lower bound is above 51.0% at a check; NOT PROVEN at 100 or after the
     deadline. A verdict is final. A test ended by an amendment (B15 at Amendment F) still applies its checks to the
@@ -1383,8 +1391,8 @@ def eng_verdict(trades: list[dict], book: dict, now_t: int, ended: int | None = 
     lo, hi = _wilson(k, n)
     nxt = next((x for x in ENG_LOOKS if x > n), None)
     status = (f"{verdict['verdict']} at {verdict['at_n']} results" if verdict else
-              f"ENDED at the engine change (Amendment F): {n} results, {k}/{n} TP1 first; no verdict" if ended is not None and n else
-              "ENDED at the engine change (Amendment F): no result; no verdict" if ended is not None else
+              f"ENDED at the engine change ({ended_by}): {n} results, {k}/{n} TP1 first; no verdict" if ended is not None and n else
+              f"ENDED at the engine change ({ended_by}): no result; no verdict" if ended is not None else
               f"COLLECTING: {n} results, {k / n:.0%} TP1 first; {'first' if n < ENG_LOOKS[0] else 'next'} check at {nxt}" if n else
               f"COLLECTING: no result yet; first check at {ENG_LOOKS[0]}")
     return {"checks": checks, "verdict": verdict, "n": n, "tp": k, "sl": n - k, "rate": k / n if n else None,
@@ -1407,7 +1415,7 @@ def eng_run(store_dir: str | None, vlog: list[dict], plans: list[dict], now_t: i
     end = book.get("ended_utc")
     end = int(end) if end is not None else (None if ended is None else int(ended))
     trades, excluded = eng_trades(vlog, started, end)
-    v = eng_verdict(trades, book, now_t, end)
+    v = eng_verdict(trades, book, now_t, end, ENG_ENDED_BY.get(tid, "the engine change"))
     old = {c["n"] for c in book.get("checks") or []}
     lines = []
     for c in v["checks"]:
@@ -1433,6 +1441,7 @@ def eng_run(store_dir: str | None, vlog: list[dict], plans: list[dict], now_t: i
             g[1] += x["status"] == "TP"
     tp1 = [x for x in trades if x["status"] == "TP" and x.get("tp2_result")]
     block = {"id": tid, "registration": reg, "started_utc": started, "ended_utc": end, "break_even": ENG_BE,
+             "ended_by": ENG_ENDED_BY.get(tid) if end is not None else None, "next_id": ENG_NEXT.get(tid) if end is not None else None,
              "looks": list(ENG_LOOKS), "deadline": ENG_DEADLINE,
              **{k: v[k] for k in ("n", "tp", "sl", "rate", "wilson", "status", "next_check", "verdict", "checks")},
              "open": sum(1 for p in plans if _decision_t(p) >= started and (end is None or _decision_t(p) < end)),
@@ -2987,8 +2996,8 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
     if vpath and os.path.exists(vpath):
         with open(vpath) as f:
             vlog = json.load(f)
-    eng_snap = eng_snapshot(store_dir, ENG_B_ID)           # IA-01: the RECORD line's live part (last saved B15b record)
-    eng_old = eng_snapshot(store_dir, ENG_ID)              # B15, ended at Amendment F: shown apart, never pooled
+    eng_snap = eng_snapshot(store_dir, ENG_C_ID)           # IA-01: the RECORD line's live part (last saved B15c record)
+    eng_old = eng_snapshot(store_dir, ENG_B_ID)            # B15b, ended at Amendment G: shown apart, never pooled
     for tf in tfs:
         p = payloads.get(tf)
         if not p or p["meta"]["synthetic"]:
@@ -3217,11 +3226,13 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
                             "started_utc": srec["started_utc"], "live": srec["live"], "open": state.get("setups", []),
                             "recent": state.get("setup_log", [])[::-1][:12], "hist": {k: list(v) for k, v in SETUP_HIST.items()},
                             "rule": "research/registrations/B16.json", "tp_px": SETUP_TP_PX, "sl_px": SETUP_SL_PX}
-    if pl_cfg:                                             # B15b and B15 (ended at Amendment F), every run (reads the plans' results)
-        blines, report["engine_test_b"] = eng_run(store_dir, vlog, plans, t_send, ENG_B_ID)
+    if pl_cfg:                                             # B15c; B15b (ended at Amendment G); B15 (ended at Amendment F)
+        clines, report["engine_test_c"] = eng_run(store_dir, vlog, plans, t_send, ENG_C_ID)
+        blines, report["engine_test_b"] = eng_run(store_dir, vlog, plans, t_send, ENG_B_ID,
+                                                  ended=report["engine_test_c"]["started_utc"])
         elines, report["engine_test"] = eng_run(store_dir, vlog, plans, t_send, ENG_ID,
                                                 ended=report["engine_test_b"]["started_utc"])
-        elines = blines + elines
+        elines = clines + blines + elines
         if elines:
             report["engine_test_alert"] = {"lines": elines, "sent": _say("engine_test", elines, desc="engine test check")}
     if liq_on() and alerted:                               # price near a pool: once per run, not per timeframe
@@ -3293,7 +3304,7 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
             won = sum(v[1] for v in su["live"].values())
             lines.append(f"SETUPS (your rules) {date.fromisoformat(prev_d):%a %d %b}: {len(dd_)} decided, "
                          f"{sum(r['result'] == 'TP' for r in dd_)} reached +$15 first | since start {won}/{tot}")
-        for key in ("engine_test_b", "engine_test"):        # and the engine tests' (B15b; B15, ended at Amendment F)
+        for key in ("engine_test_c", "engine_test_b", "engine_test"):   # the engine tests' (B15c; B15b and B15, ended)
             et = report.get(key)
             if lines and et:
                 lines.append(f"ENGINE TEST ({et['id']}): {et['status']} | open {et['open']} | break-even {ENG_BE:.0%}")
