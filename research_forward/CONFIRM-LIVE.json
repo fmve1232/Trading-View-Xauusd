@@ -14109,6 +14109,33 @@
    "scan_t": null,
    "why": "an opposite 15m structure break came first",
    "t_done": 1796067000
+  },
+  {
+   "key": "BREAK|15m|1793986200|-1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1793986200,
+   "t_close": 1793987100,
+   "dir": -1,
+   "p0": 4054.0,
+   "what": "PDL 4058.44 broken",
+   "id": 390,
+   "seen": 1796070813,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4039.0,
+   "invalid_at": 4067.0,
+   "cap_at": 4034.0,
+   "confirm20_at": 4034.0,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1793990700,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
