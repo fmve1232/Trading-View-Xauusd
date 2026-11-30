@@ -13613,6 +13613,33 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1796001300
+  },
+  {
+   "key": "SWEEP|15m|1793903400|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1793903400,
+   "t_close": 1793904300,
+   "dir": -1,
+   "p0": 4102.48,
+   "what": "sweep at TDH 4104.33",
+   "id": 372,
+   "seen": 1796005129,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4087.48,
+   "invalid_at": 4115.48,
+   "cap_at": 4082.48,
+   "confirm20_at": 4082.48,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1793908800,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
