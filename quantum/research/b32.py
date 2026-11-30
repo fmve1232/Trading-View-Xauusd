@@ -527,7 +527,7 @@ def random_for(X: Ctx, C: dict, tr: dict, seed_key: int) -> dict:
     dm = np.abs(C["nymin"] - X.f["nymin"][i])
     dm = np.minimum(dm, 1440 - dm)
     pool = np.nonzero((C["part"] == p) & (C["terc"] == terc) & (dm <= 60) & (C["tdate"] != X.f["tdate"][i]))[0]
-    rng = np.random.default_rng([SEED, seed_key])
+    rng = H.seeded_rng([SEED, seed_key])
     pick = rng.choice(pool, size=min(K_RND, len(pool)), replace=False) if len(pool) else []
     off = (tr["lim"] - X.c[i]) / X.s[i]
     hits = {T: [] for T in (10, 15, 20)}
@@ -554,7 +554,7 @@ def day_boot(vals: np.ndarray, days: np.ndarray, seed: int) -> dict:
     groups = [vals[days == u] for u in ud]
     sums = np.array([g.sum() for g in groups])
     cnts = np.array([len(g) for g in groups])
-    rng = np.random.default_rng(seed)
+    rng = H.seeded_rng(seed)
     bs = np.empty(BOOT)
     for b in range(BOOT):
         pick = rng.integers(0, len(ud), len(ud))
