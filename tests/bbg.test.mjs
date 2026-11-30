@@ -277,4 +277,8 @@ test("the 10Y cell shows the ^TNX yield level beside the ZN=F factor's read (Ame
   const L = payload(); L.macro.US10Y = { valid: true, value: 4.2 };   // a payload from before Amendment G
   L.data_status[1].name = "^TNX_60m";
   assert.match(byId(B.model(L, index(), ctx()))["F.US10Y"].v, /^4\.200% · gold/);
+  const O = payload(); O.macro.US10Y.yield_t = T0 - 3 * 86400;   // ^TNX closed since Friday: the level says how old it is
+  assert.match(byId(B.model(O, index(), ctx()))["F.US10Y"].v, /^4\.200% \(as of .+\) · gold/);
+  const F = payload(); F.macro.US10Y.yield_t = T0 - 1800;          // a fresh level carries no time
+  assert.match(byId(B.model(F, index(), ctx()))["F.US10Y"].v, /^4\.200% · gold/);
 });
