@@ -13586,6 +13586,33 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1795999500
+  },
+  {
+   "key": "GRAB|15m|1795997700|-1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1795997700,
+   "t_close": 1795998600,
+   "dir": -1,
+   "p0": 3680.7,
+   "what": "PDH 3684.87 swept and rejected",
+   "id": 371,
+   "seen": 1795998827,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3665.7,
+   "invalid_at": 3693.7,
+   "cap_at": 3660.7,
+   "confirm20_at": 3660.7,
+   "status": "INVALIDATED",
+   "bars": 3,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796001300
   }
  ]
 }
