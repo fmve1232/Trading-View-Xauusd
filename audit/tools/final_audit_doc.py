@@ -38,6 +38,7 @@ FILES = {
     "protected": f"{EV}/protected_check_{DAY}_final.json", "g6_dev": f"{EV}/g6_dev_primary_{DAY}.json",
     "g6_dev_a1": f"{EV}/g6_dev_a1_{DAY}.json", "g6_fwd_a1": f"{EV}/g6_forward_a1_{DAY}.json",
     "g5sens": f"{EV}/g5_sens_results_{DAY}.json", "reopen": f"{EV}/reopen_dryrun_2026-11-22.json",
+    "reopen29": f"{EV}/reopen_check_2026-11-29.json",
 }
 TEXT = {"ledger_check": f"{EV}/ledger_check_{DAY}.txt", "register": "docs/final_audit/GAP_REMEDIATION_REGISTER.md"}
 SUITES = f"{EV}/suite_*_{DAY}.txt"
@@ -431,11 +432,25 @@ def item15(L, d):
     if p:
         L.append(f"- Protected state (`protected_check.py`): **{p.get('verdict')}**; freeze key "
                  f"`{p['checks']['freeze_key']['found']}`. VERIFIED.")
-    rp = d["reopen"]
-    L.append("- Sunday reopening (Part 2): dry run on 22 Nov " + (f"verdict **{rp.get('verdict')}**" if rp else "n/a") +
-             "; the 29 Nov reopening is **PENDING** (records exist only after 2026-11-29 23:00 UTC).")
+    rp, r29 = d["reopen"], d["reopen29"]
+    if r29:
+        c = r29["checks"]
+        other = [k for k, v in c.items() if v["verdict"] != "PASS" and k != "R2b"]
+        L.append(f"- Sunday reopening (Part 2), 29 Nov, production records: verdict **{r29['verdict']}**. First valid price "
+                 f"{c['R2']['first_valid_price']} at {c['R1']['first_bar_open_utc']} (Friday close {c['R2']['friday_last_close']}). "
+                 f"R2b {c['R2b']['verdict']}: the reopening bar's extreme {c['R2b']['extreme_opposite_to_the_gap']} against the "
+                 f"{c['R2b']['gap']} gap (GA-29); ledger exits inside it "
+                 f"{len(c['R2b']['ledger_exits_decided_inside_the_suspect_range'])}, G4 records changed without it "
+                 f"{len(c['R2b']['g4_records_changed_without_the_extreme']['changed'])} of "
+                 f"{c['R2b']['g4_records_changed_without_the_extreme']['records_spanning_the_bar']}. "
+                 f"{'Every other check PASS' if not other else 'Not PASS: ' + ', '.join(other)}; "
+                 f"{c['R8']['all']['agree']} of {c['R8']['all']['records']} records re-derived independently; "
+                 f"expected {c['R9']['expected_records_by_last_run']}, actual {c['R9']['actual_records']}, missing {c['R9']['missing']}, "
+                 f"duplicates {c['R9']['duplicates']}. VERIFIED.")
+    L.append("- Sunday reopening dry run on 22 Nov: " + (f"verdict **{rp.get('verdict')}**" if rp else "n/a") +
+             ("." if r29 else "; the 29 Nov reopening is **PENDING** (records exist only after 2026-11-29 23:00 UTC)."))
     L.append("- G3 news timestamps: **BLOCKED** (GA-30). G5-SENS: " + ("done" if d["g5sens"] else "**PENDING** (computing)") + ".")
-    L += ["", src("ledger_check", "matched", "protected", "reopen"), ""]
+    L += ["", src("ledger_check", "matched", "protected", "reopen29", "reopen"), ""]
 
 
 def build(d: dict) -> str:

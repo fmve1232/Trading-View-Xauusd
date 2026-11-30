@@ -1,0 +1,115 @@
+{
+ "verdict": "SUSPECT",
+ "reopen": "2026-11-29T23:00:00+00:00",
+ "records": 847,
+ "post_reopen_records": 10,
+ "runs_logged": [
+  "2026-11-28T02:46:20Z",
+  "2026-11-29T23:19:22Z",
+  "2026-11-29T23:33:32Z"
+ ],
+ "checks": {
+  "R1": {
+   "verdict": "PASS",
+   "first_bar_open_utc": "2026-11-29T23:00:00+00:00",
+   "new_york": "2026-11-29T18:00:00-05:00",
+   "bars_after_reopen": 7
+  },
+  "R2": {
+   "verdict": "PASS",
+   "friday_last_bar_utc": "2026-11-27T21:55:00+00:00",
+   "friday_last_close": 3654.414,
+   "last_shut_window_print": 3654.407,
+   "raw_first_print_open": 3654.426,
+   "raw_first_print_is_the_carried_quote": true,
+   "engine_first_bar": {
+    "open": 3657.083,
+    "high": 3657.377,
+    "low": 3647.141,
+    "close": 3657.083
+   },
+   "first_valid_price": 3657.083,
+   "first_valid_price_definition": "the first bar's close (its open is the carried quote; sources.repair_reopen)",
+   "gap_from_friday_close": 2.669
+  },
+  "R2b": {
+   "verdict": "SUSPECT",
+   "gap": "up",
+   "extreme_opposite_to_the_gap": 3647.141,
+   "friday_last_close": 3654.414,
+   "note": "the first bar's low lies beyond Friday's close against the gap: probably not a trade; unverifiable without a tick source",
+   "ledger_exits_decided_inside_the_suspect_range": [],
+   "g4_records_changed_without_the_extreme": {
+    "records_spanning_the_bar": 10,
+    "changed": []
+   }
+  },
+  "R3": {
+   "verdict": "PASS",
+   "raw_bars_in_shut_window": 588,
+   "engine_bars_in_shut_window": 0
+  },
+  "R4": {
+   "verdict": "PASS",
+   "bars": 15818,
+   "duplicates": 0,
+   "off_grid": 0
+  },
+  "R5": {
+   "verdict": "PASS",
+   "reference": "COMEX GC=F futures (Yahoo), premium removed; not a spot price",
+   "first_common_bar_utc": "2026-11-29T23:10:00+00:00",
+   "premium_usd": 25.779,
+   "first_common_open_spot_vs_futures_minus_premium": [
+    3666.554,
+    3667.021
+   ],
+   "first_hour_bars": 3,
+   "first_hour_median_abs_close_diff_usd": 0.28,
+   "first_hour_max_abs_close_diff_usd": 3.082,
+   "tolerance_usd": 2.744,
+   "tolerance_rule": "p95 of |futures - premium - spot| over the last session before the break",
+   "baseline_bars": 43
+  },
+  "R6": {
+   "verdict": "PASS",
+   "records_reading_unclosed_bars": 0,
+   "examples": []
+  },
+  "R7": {
+   "verdict": "PASS",
+   "discrepancies": 0,
+   "examples": [],
+   "post_reopen_fills_at_a_session_close": 0
+  },
+  "R8": {
+   "verdict": "PASS",
+   "all": {
+    "records": 847,
+    "agree": 847,
+    "disagree": 0,
+    "ledger_changed": 0,
+    "trade_not_in_ledger": 0
+   },
+   "post_reopen": {
+    "records": 10,
+    "agree": 10,
+    "disagree": 0,
+    "ledger_changed": 0
+   },
+   "details": []
+  },
+  "R9": {
+   "verdict": "PASS",
+   "expected_records_by_last_run": 847,
+   "actual_records": 847,
+   "duplicates": 0,
+   "conflicting_copies": 0,
+   "missing": 0,
+   "missing_examples": [],
+   "modified_ledger_trades": 0,
+   "second_copy": "fl/trade_diag"
+  }
+ },
+ "pending_rule": "PENDING until the snapshot holds G4 records written after the reopening bar"
+}

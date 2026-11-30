@@ -1,0 +1,12 @@
+reopen 2026-11-29T23:00:00+00:00  records 847  post-reopen 10
+PASS        R1
+PASS        R2
+SUSPECT     R2b
+PASS        R3
+PASS        R4
+PASS        R5
+PASS        R6
+PASS        R7
+PASS        R8
+PASS        R9
+SUSPECT
