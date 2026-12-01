@@ -1,6 +1,8 @@
 # XAU/USD tick relay (display only)
 
-Streams XAU/USD ticks to the website's live chip and forming candle, at most 4 updates a second.
+Streams XAU/USD ticks to the website's live chip and forming candle, at most 4 updates a second. Each new page also
+gets the last 4 hours of per-minute OHLC (`bars` in the hello, recorded while anyone is watching), so a page opened or
+reloaded mid-bar rebuilds every candle the engine has not closed yet, a spike included (operator 2026-12-01).
 The engine never reads them: signals come from closed bars, and the forward test is unaffected.
 
 ```

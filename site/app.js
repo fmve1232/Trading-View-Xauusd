@@ -218,7 +218,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) poll
 /* ---------- streaming ticks via the relay (DISPLAY ONLY; never read by the engine) ---------- */
 // data/stream.json carries the relay address (repository variable STREAM_URL). Without it, or
 // while the stream is down, the chip falls back to the 60 s gold-api poll above.
-const STREAM = { url: "", ws: null, status: "", rx: 0, retry: 2000, bar: null };
+const STREAM = { url: "", ws: null, status: "", rx: 0, retry: 2000, bar: null, mbars: [] };
 async function startStream() {
   let cfg = null;
   try { cfg = await getJSON("data/stream.json"); } catch (e) { return; }
@@ -233,7 +233,7 @@ function connectStream() {
   ws.onopen = () => { STREAM.retry = 2000; };
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m.type === "hello" || m.type === "status") { STREAM.status = String(m.status || "").slice(0, 80); if (m.last) onTick(m.last, true); if (m.mhist) addHist(m.mhist); if (m.macro) onMacro(m.macro); renderLive(); }
+    if (m.type === "hello" || m.type === "status") { STREAM.status = String(m.status || "").slice(0, 80); if (m.last) onTick(m.last, true); if (m.mhist) addHist(m.mhist); if (m.macro) onMacro(m.macro); if (Array.isArray(m.bars)) { STREAM.mbars = m.bars.map((x) => x.slice()); replayBars(); } renderLive(); }
     else if (m.type === "macro") onMacro(m.q);
     else if (m.type === "tick") onTick(m, false);
   };
@@ -250,8 +250,44 @@ function onTick(k, replay) {
   if (isNum(ref) && Math.abs(p / ref - 1) > 0.05) { STREAM.status = `rejected ${p.toFixed(2)} (>5% from the engine close)`; renderLive(); return; }
   if (!replay) STREAM.rx = Date.now();
   Object.assign(LIVE, { px: p, t, err: "", src: "stream", rx: Date.now() });
-  if (!replay) updateLiveBar({ p, t, h: Number(k.h), l: Number(k.l) });
+  if (!replay) { foldTick(STREAM.mbars, t, p, Number(k.h), Number(k.l)); updateLiveBar({ p, t, h: Number(k.h), l: Number(k.l) }); }
   renderLive();
+}
+// Per-minute OHLC of the relay's gold feed (OANDA:XAU_USD, TradingView's own symbol): the relay's 4-hour history from its
+// hello, then every tick. A page opened or reloaded mid-bar rebuilds from it every candle the engine has not closed yet,
+// a spike included, instead of the last run's partial bar (operator 2026-12-01). Same fold as relay/worker.js foldMinute.
+function foldTick(a, t, p, h, l) {
+  const m = Math.floor(t / 60000) * 60000, last = a[a.length - 1];
+  const hi = Math.max(p, isNum(h) ? h : p), lo = Math.min(p, isNum(l) ? l : p);
+  if (last && last[0] === m) { last[2] = Math.max(last[2], hi); last[3] = Math.min(last[3], lo); last[4] = p; }
+  else if (!last || m > last[0]) a.push([m, p, hi, lo, p]);
+  while (a.length && a[0][0] < a[a.length - 1][0] - 4 * 3600e3) a.shift();
+}
+// The provisional candles from the minute bars: only periods after the engine's last closed bar (closed bars are never
+// touched); the run's own forming bar keeps its open and widens to both feeds' extremes. Display only.
+function replayBars() {
+  const mb = STREAM.mbars; if (!C || !S.data || !mb || !mb.length) return;
+  const D = S.data, tf = D.meta.tf_sec, ts = D.chart.t, lastClosed = ts[ts.length - 1];
+  const ref = D.dashboard ? D.dashboard.close : null, agg = new Map();
+  for (const [m, o, h, l, c] of mb) {
+    if (![o, h, l, c].every(isNum) || (isNum(ref) && [o, h, l, c].some((x) => Math.abs(x / ref - 1) > 0.05))) continue;   // the tick rule
+    const t = Math.floor(m / 1000 / tf) * tf;
+    if (t <= lastClosed) continue;
+    const b = agg.get(t);
+    if (!b) agg.set(t, { time: t, open: o, high: h, low: l, close: c });
+    else { b.high = Math.max(b.high, h); b.low = Math.min(b.low, l); b.close = c; }
+  }
+  if (!agg.size) return;
+  const fb = D.meta.forming, fbar = fb && agg.get(fb.t);
+  if (fbar) { fbar.open = fb.o; fbar.high = Math.max(fbar.high, fb.h); fbar.low = Math.min(fbar.low, fb.l); }
+  const list = [...agg.values()].sort((x, y) => x.time - y.time);
+  for (const b of list) {
+    try { C.candles.update({ ...b, ...provColors(b) }); } catch (e) { continue; }   // older than the series end
+    liveIndicators(b);
+  }
+  const cur = list[list.length - 1];
+  if (!STREAM.bar || STREAM.bar.time % tf !== 0 || STREAM.bar.time <= cur.time) STREAM.bar = { ...cur };   // a timeframe switch included
+  if (C.labels && (C.labels.lastT === null || cur.time > C.labels.lastT)) C.labels.set({ lastT: cur.time });
 }
 // Per tick, on the FORMING candle only (closed bars are never touched), the values that are exact
 // arithmetic on the live price: EMA_t = EMA_{t-1} + 2/(N+1) (price - EMA_{t-1}) from the last closed EMA,
@@ -272,11 +308,19 @@ function liveIndicators(b) {
   const day = (x) => new Date((x + 7 * 3600) * 1000).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   if (C.labels && day(b.time) === day(last)) {
     for (const g of C.labels.segs) {
-      if (g.name === "CDH" && b.high > g.price) g.price = b.high;
-      if (g.name === "CDL" && b.low < g.price) g.price = b.low;
+      // the label may carry a merged tag ("▲ BUY · CDH"): match the level's own name at its end
+      if (/(^|\s)CDH$/.test(g.name) && b.high > g.price) g.price = b.high;
+      if (/(^|\s)CDL$/.test(g.name) && b.low < g.price) g.price = b.low;
     }
   }
   C.labels.req && C.labels.req();
+}
+// Bars the engine has not closed yet (the run's forming bar, the live stream's bars) in the chart's own up / down colours,
+// as on TradingView (operator 2026-12-01: "last few candles are grey ... please fix it"); a little translucent, so they
+// still read as provisional. Signals, scores and the decision stay on closed bars only.
+function provColors(b) {
+  const c = css(b.close >= b.open ? "--candle-up" : "--candle-dn");
+  return { color: c + "cc", wickColor: c, borderColor: c };
 }
 // The forming candle only: bars the engine has closed are never touched.
 function updateLiveBar(k) {
@@ -296,7 +340,7 @@ function updateLiveBar(k) {
 function applyLiveBar(lastTime) {
   const b = STREAM.bar; if (!C || !b) return;
   if (isNum(lastTime) && b.time < lastTime) return;           // an engine update has moved past it
-  try { C.candles.update({ ...b, color: css("--neutral") + "88", wickColor: css("--neutral"), borderColor: css("--neutral") }); } catch (e) { /* older than the series end */ }
+  try { C.candles.update({ ...b, ...provColors(b) }); } catch (e) { /* older than the series end */ }
   if (C.labels && (C.labels.lastT === null || b.time > C.labels.lastT)) C.labels.set({ lastT: b.time });   // levels reach the live candle
   liveIndicators(b);
 }
@@ -881,6 +925,11 @@ function entryIntelCard(EI) {
     ${kv(info)}
     <p class="muted pa-note">${esc(EI.rules || "")} ${esc(EI.evidence || "")}</p>`;
 }
+// W7 level names (quantum/breakouts.py NAMES, short), shared by the breakout / sweep cards and the chart's sweep marks
+const SWEEP_NAMES = { PWH: "prev week high", PWL: "prev week low", PDH: "prev day high", PDL: "prev day low", ASH: "Asia high", ASL: "Asia low",
+  LOH: "London high", LOL: "London low", NYH: "New York high", NYL: "New York low", EQH: "equal highs", EQL: "equal lows",
+  RGH: "range high", RGL: "range low", SWH: "swing high", SWL: "swing low" };
+const SWEEP_TF = { "15m": "M15", "30m": "M30", "1h": "H1", "4h": "H4" };
 /* ---------- Workstream 7: M15 / M30 / H1 / H4 breakout monitor (quantum/breakouts.py; index.json -> alerts.breakouts) ----------
    Monitoring, not an entry: every M15 / M30 / H1 / H4 close beyond a level (amendment A2 added H1 / H4), its stages and what reached the phone. ENTRY READY is
    SHADOW (computed, recorded, shown here, never sent): no breakout entry has been validated. */
@@ -891,9 +940,7 @@ function breakoutsCard(BK) {
   if (BK.ok === false) return `<h4>Breakouts ${esc(title)}</h4><p class="muted pa-note">Not available in this run${BK.error ? ": " + esc(BK.error) : ""}.</p>`;
   const C = BK.counts || {};
   const sd = (d) => `<b class="${d === 1 ? "bull" : "bear"}">${d === 1 ? "BUY" : "SELL"}</b>`;
-  const NM = { PWH: "prev week high", PWL: "prev week low", PDH: "prev day high", PDL: "prev day low", ASH: "Asia high", ASL: "Asia low",
-    LOH: "London high", LOL: "London low", NYH: "New York high", NYL: "New York low", EQH: "equal highs", EQL: "equal lows",
-    RGH: "range high", RGL: "range low", SWH: "swing high", SWL: "swing low" };
+  const NM = SWEEP_NAMES;
   const PH = { SENT: "sent to server (accepted)", LATE: "late, not sent", SITE: "website only", SEND_FAILED: "send failed", DUE: "due" };
   const kvs = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "none";
   const stg = (e) => ["DETECTED", "CONFIRMED", "RETEST", "MOVE10", "MOVE15", "MOVE20", "FAILED", "CLOSED"].filter((k) => e.stages[k]).map((k) => {
@@ -932,9 +979,7 @@ function sweepsCard(SW) {
   if (!SW || !SW.on) return "";
   if (SW.ok === false) return `<h4>Sweeps (15m)</h4><p class="muted pa-note">Not available in this run${SW.error ? ": " + esc(SW.error) : ""}.</p>`;
   const TFL = { "15m": "M15", "30m": "M30", "1h": "H1", "4h": "H4" };
-  const NM = { PWH: "prev week high", PWL: "prev week low", PDH: "prev day high", PDL: "prev day low", ASH: "Asia high", ASL: "Asia low",
-    LOH: "London high", LOL: "London low", NYH: "New York high", NYL: "New York low", EQH: "equal highs", EQL: "equal lows",
-    RGH: "range high", RGL: "range low", SWH: "swing high", SWL: "swing low" };
+  const NM = SWEEP_NAMES;
   const PH = { SENT: "sent to server (accepted)", LATE: "late, not sent", SITE: "website only", SEND_FAILED: "send failed", DUE: "due" };
   const SS = { ASIAN: "Asia", LONDON: "London", "LONDON+NY": "London+NY", "NEW YORK": "New York", OFF: "other" };
   const sd = (d) => `<b class="${d === 1 ? "bull" : "bear"}">${d === 1 ? "BUY" : "SELL"}</b>`;
@@ -2090,16 +2135,38 @@ function series(t, arr, breaks) {
   }
   return out;
 }
+// The chart bars that hold the W7 sweeps (alerts.sweeps.events): [{time, dir, text, tag}], one per chart bar and side,
+// skipping a bar and side the engine already marks as a SWEEP. `times` are the chart's bar opens, ascending.
+function sweepMarks(SW, times, tfSec, markers) {
+  const evs = SW && Array.isArray(SW.events) ? SW.events : [];
+  if (!evs.length || !times.length || !(tfSec > 0)) return [];
+  const own = new Set((markers || []).filter((m) => m.type === "SWEEP").map((m) => `${m.t}:${m.dir}`)), seen = new Set(), out = [];
+  for (const e of [...evs].sort((a, b) => a.t - b.t)) {
+    if (!isNum(e.t) || (e.dir !== 1 && e.dir !== -1)) continue;
+    let lo = 0, hi = times.length - 1, k = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (times[mid] <= e.t) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+    if (k < 0 || e.t >= times[k] + tfSec) continue;                    // before the chart's first bar, or in a gap
+    const time = times[k], key = `${time}:${e.dir}`;
+    if (own.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    const lvl = `${SWEEP_TF[e.ref_tf] || e.ref_tf || ""} ${SWEEP_NAMES[e.ref_kind] || e.ref_kind || ""}`.trim();
+    const more = Array.isArray(e.levels) && e.levels.length > 1 ? ` (+${e.levels.length - 1} more)` : "";
+    out.push({ time, dir: e.dir, text: `${e.dir > 0 ? "Sweep SSL" : "Sweep BSL"} · ${lvl}`,
+      tag: `sweep ${e.dir > 0 ? "▲" : "▼"} ${lvl} ${px(e.ref)}${more} · wick ${px(e.wick)} · close ${px(e.close)} (${e.dir > 0 ? "BUY" : "SELL"} side)` });
+  }
+  return out;
+}
 function renderChart() {
   const D = S.data; if (!D) return;
   if (!C) buildCharts();
   const ch = D.chart, t = ch.t, T = S.toggles;
   const bars = t.map((x, i) => ({ time: x, open: ch.o[i], high: ch.h[i], low: ch.l[i], close: ch.c[i] })).filter((b) => isNum(b.open));
   if (D.meta.forming && D.meta.forming.t > t[t.length - 1]) {
-    const fb = D.meta.forming; bars.push({ time: fb.t, open: fb.o, high: fb.h, low: fb.l, close: fb.c, color: css("--neutral") + "88", wickColor: css("--neutral"), borderColor: css("--neutral") });
+    const fb = D.meta.forming, pb = { time: fb.t, open: fb.o, high: fb.h, low: fb.l, close: fb.c }; bars.push({ ...pb, ...provColors(pb) });
   }
   C.candles.setData(bars);
   C.main.applyOptions({ watermark: { text: `XAUUSD · ${S.tf}` } });
+  replayBars();                                   // the relay's minute bars after the engine's last closed bar
   if (bars.length) applyLiveBar(bars[bars.length - 1].time);
   const set = (k, on) => C.L[k].setData(on ? series(t, ch[k], ch.anchor && ch.anchor[k]) : []);
   ["ema20", "ema100", "ema200"].forEach((k) => set(k, T.ema));
@@ -2147,6 +2214,15 @@ function renderChart() {
       ev.push({ t: m.t, dir: m.dir, text: `${m.type} ${m.dir > 0 ? "▲" : "▼"}`, color: m.dir > 0 ? css("--bull") : css("--bear") }); }
     else if (m.type === "SWEEP" && T.sweeps) { mk.push({ time: m.t, position: m.dir > 0 ? "belowBar" : "aboveBar", color: "#e040fb", shape: "circle", size: 0.4 }); tag(m.t, `sweep ${m.dir > 0 ? "▲" : "▼"}`);
       ev.push({ t: m.t, dir: m.dir, text: m.dir > 0 ? "Sweep SSL" : "Sweep BSL", color: "#d55181" }); }
+  }
+  // W7 A3 sweeps (index.json -> alerts.sweeps, quantum/sweeps.py): a 15m bar that traded beyond ANY live M15 / M30 / H1 /
+  // H4 level (today's sessions, swings, equal and range levels too) and closed back inside; the ones the phone gets. The
+  // engine's SWEEP above counts only the previous day / week / month pools, so the 12:30 UTC sweep of 2026-12-01 (its wick
+  // over an M30 swing high) had no mark on the chart (operator 2026-12-01). Display only: each is drawn on the chart bar that
+  // holds its 15m bar, and an engine SWEEP on the same bar and side is not drawn twice.
+  for (const x of sweepMarks(T.sweeps && S.index && S.index.alerts && S.index.alerts.sweeps, bars.map((b) => b.time), D.meta.tf_sec, D.markers)) {
+    mk.push({ time: x.time, position: x.dir > 0 ? "belowBar" : "aboveBar", color: "#e040fb", shape: "circle", size: 0.4 });
+    tag(x.time, x.tag); ev.push({ t: x.time, dir: x.dir, text: x.text, color: "#d55181" });
   }
   mk.sort((a, b) => a.time - b.time);
   if (T.h2 && D.h2 && Array.isArray(D.h2.signals)) {                     // arm H2 (toggle on by default)
@@ -2218,13 +2294,17 @@ function renderChart() {
     if (T[tg]) for (const k of keys) if (isNum(ch[k][n - 1])) ends.push({ key: k, price: ch[k][n - 1], label: NAME[k][0], color: css(NAME[k][1]) });
   }
   const hl = new Map(); for (let k = 0; k < n; k++) hl.set(t[k], [ch.h[k], ch.l[k]]);
+  const lb = bars[bars.length - 1]; if (lb && !hl.has(lb.time)) hl.set(lb.time, [lb.high, lb.low]);   // the forming bar
   ev.sort((a, b) => a.t - b.t);
-  const tfS = D.meta.tf_sec, lastSw = {};
-  const evs = ev.filter((e) => {
-    if (!/^Sweep/.test(e.text)) return true;
-    const k = e.dir, keep = !(lastSw[k] && e.t - lastSw[k] <= 6 * tfS);
-    lastSw[k] = e.t; return keep;                                       // the rest of a sweep cluster keeps its dot
-  });
+  // a run of sweeps on one side (each within 6 bars of the next) gets one label, on its NEWEST sweep: the one an entry
+  // would follow (operator 2026-12-01; it was the first, so the live sweep had only a dot). The rest keep their dots.
+  const tfS = D.meta.tf_sec, nextSw = {}, drop = new Set();
+  for (let j = ev.length - 1; j >= 0; j--) {
+    const e = ev[j]; if (!/^Sweep/.test(e.text)) continue;
+    if (nextSw[e.dir] && nextSw[e.dir] - e.t <= 6 * tfS) drop.add(e);
+    nextSw[e.dir] = e.t;
+  }
+  const evs = ev.filter((e) => !drop.has(e));
   // the price axis: current price (the candle series) and only CDH / CDL / PDH / PDL / POC
   // a level whose line is drawn shows its name on the line and its value here; an undrawn one keeps its name here
   const ax = (price, color, title) => {

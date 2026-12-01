@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { round2, tradingDay, planAt, evaluate, parseTwelveData, readyText, tier } from "../fastlane/rule.js";
 import worker, { Lane } from "../fastlane/worker.js";
+import { sweepCheck, sweepText, sweepCancelText } from "../fastlane/sweep.js";
 
 // The N1 plan at the defaults (tests/test_confirm_entry.py): lot 0.46, sized at $0.97/oz, $13 / $13 / $20.
 const PL = { lot: 0.46, sl_px: 13, tp_px: 13, tp2_px: 20, size_cost_oz: 0.97, cost_usd: 11.96, account: 25000, risk_pct: 2.6, budget: 650,
@@ -108,7 +109,7 @@ function world() {
               price: 3987.9, ntfy: [], ntfyStatus: [], tdCalls: 0, siteCalls: 0 };
   w.fetch = async (url, init = {}) => {
     const u = String(url);
-    if (u.startsWith("https://site.example/data/index.json")) { w.siteCalls++; return { ok: true, json: async () => ({ alerts: { c1: structuredClone(w.c1) } }) }; }
+    if (u.startsWith("https://site.example/data/index.json")) { w.siteCalls++; return { ok: true, json: async () => ({ alerts: { c1: structuredClone(w.c1), ...(w.sweeps ? { sweeps: structuredClone(w.sweeps) } : {}) } }) }; }
     if (u.startsWith("https://api.twelvedata.com/time_series")) {
       w.tdCalls++;
       return { json: async () => ({ status: "ok", values: w.bars.map((b) => ({ datetime: new Date(b.t * 1000).toISOString().slice(0, 19).replace("T", " "), open: String(b.o), high: String(b.h), low: String(b.l), close: String(b.c) })) }) };
@@ -218,4 +219,106 @@ test("the kill switch and the closed market stop the cron before anything runs",
   assert.equal(called, 0);
   await worker.scheduled({ scheduledTime: Date.parse("2026-11-24T14:00:00Z") }, env, ctx);    // Tuesday, open
   assert.equal(called, 1);
+});
+
+// ---------------- sweeps (operator 2026-12-01: a real-time phone alert for a liquidity sweep) ----------------
+const WATCH = (o = {}) => ({ bar_t: T0 + 1800, t_close: T0 + 2700, prev_c: 3994, mt5_offset: 0, t: T0 + 1800 + 400,
+  time_line: "Time: 04:45 MT5 / 07:45 PKT", evidence: "Session sweep after a run (2020-23): +$10 first 26%, needs 33%: no edge",
+  levels: { "1": [{ tf: "15m", kind: "SWH", price: 3994.6, rank: 2, tf_rank: 0, name: "M15 swing high" },
+                  { tf: "1h", kind: "SWH", price: 3994.8, rank: 2, tf_rank: 2, name: "H1 swing high" },
+                  { tf: "15m", kind: "PDH", price: 3999, rank: 6, tf_rank: 0, name: "M15 prev day high" }],
+            "-1": [{ tf: "15m", kind: "SWL", price: 3986, rank: 2, tf_rank: 0, name: "M15 swing low" }] }, ...o });
+
+test("sweepCheck: detect()'s rule on one bar (beyond, close back inside, previous close inside); ref and order", () => {
+  const b2 = bar(2, 3994, 3995, 3987, 3988.5);
+  let ev = sweepCheck(WATCH(), b2);
+  assert.equal(ev.length, 1);
+  assert.deepEqual([ev[0].id, ev[0].side, ev[0].dir, ev[0].ref, ev[0].ref_name, ev[0].wick, ev[0].close],
+                   [`SWP:${T0 + 1800}:HI`, 1, -1, 3994.8, "H1 swing high", 3995, 3988.5]);
+  assert.deepEqual(ev[0].levels.map((x) => x.tf), ["1h", "15m"]);                  // rank tie: the higher timeframe first
+  assert.equal(sweepCheck(WATCH(), bar(2, 3994, 3995, 3987, 3994.7)).length, 1);     // closes beyond 3994.6 but inside 3994.8
+  assert.equal(sweepCheck(WATCH(), bar(2, 3994, 3995, 3987, 3995)).length, 0);       // closes beyond both: a breakout, not a sweep
+  assert.equal(sweepCheck(WATCH({ prev_c: 3994.7 }), b2)[0].levels.length, 1);        // the bar before closed beyond 3994.6
+  ev = sweepCheck(WATCH(), bar(2, 3990, 3993, 3985.5, 3989));                         // the low side only
+  assert.deepEqual(ev.map((x) => [x.id.slice(-2), x.dir, x.ref]), [["LO", 1, 3986]]);
+  assert.equal(sweepCheck(WATCH(), bar(1, 3994, 3995, 3987, 3988.5)).length, 0);      // not the bar the watch is for
+  assert.equal(sweepCheck(null, b2).length, 0);
+});
+
+test("the FAST GOLD SWEEP text: the website's lines, MT5 prices, ASCII title, what follows", () => {
+  const ev = sweepCheck(WATCH({ mt5_offset: 0.5 }), bar(2, 3994, 3995, 3987, 3988.5))[0];
+  const m = sweepText(ev, WATCH({ mt5_offset: 0.5 }));
+  assert.equal(m.title, "FAST GOLD SWEEP buy-side: SELL side, wick 3995.50");
+  assert.ok(/^[\x20-\x7e]+$/.test(m.title));
+  const L = m.body.split("\n");
+  assert.equal(L[0], "🔴 GOLD SWEEP · buy-side liquidity (fast lane)");
+  assert.equal(L[1], "Swept: 3995.30 H1 swing high (+1 more)");
+  assert.equal(L[2], "Wick: 3995.50 · Close: 3989.00 (back below)");
+  assert.equal(L[3], "Reversal side: SELL");
+  assert.equal(L[4], "+$10 / +$15 / +$20 at: 3979.00 / 3974.00 / 3969.00");
+  assert.equal(L[5], "Invalid if price trades above 3995.50");
+  assert.match(m.body, /no edge\nEntry: Not validated\nFast lane: Twelve Data's 15m bar, seconds after the close\./);
+  assert.equal(L.at(-1), "Time: 04:45 MT5 / 07:45 PKT");
+  assert.match(sweepCancelText({ side: "SELL", wick: 3995 }, { mt5_offset: 0.5 }).body, /^CANCEL the fast GOLD SWEEP \(SELL side, wick 3995\.50\)/);
+});
+
+test("the Worker: a sweep at the close goes out at once, one bar read shared with C1, never twice", async () => {
+  const w = world();
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.tdCalls, 1, "C1 and the sweep share one Twelve Data read");
+  assert.equal(w.ntfy.length, 2);
+  const sw = w.ntfy.find((n) => /SWEEP/.test(n.init.headers.Title));
+  assert.equal(sw.url, "https://ntfy.sh/fast-topic");
+  assert.equal(sw.init.headers.Title, "FAST GOLD SWEEP buy-side: SELL side, wick 3995.00");
+  assert.match(sw.init.headers.Actions, /Received/);
+  await w.lane.tick(T0 + 2765);
+  await w.lane.tick(T0 + 2825);
+  assert.equal(w.ntfy.length, 2, "no repeat");
+  const r = (await w.storage.get("recs")).find((x) => x.kind === "SWEEP");
+  assert.deepEqual([r.id, r.side, r.ref, r.wick, r.close, r.t_bar_close, r.ready.state], [`SWP:${T0 + 1800}:HI`, "SELL", 3994.8, 3995, 3988.5, T0 + 2700, "SERVER_ACCEPTED"]);
+});
+
+test("the Worker: a sweep alone (no C1 setup), and nothing for a watch of an older bar", async () => {
+  let w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.tdCalls, 1);
+  assert.equal(w.ntfy.length, 1);
+  w = world();
+  w.c1 = C1({ open: [] });
+  w.sweeps = { on: true, t: T0 + 1300, events: [], watch: WATCH({ bar_t: T0 + 900 }) };   // the website's run is late
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.tdCalls, 0);
+  assert.equal(w.ntfy.length, 0);
+});
+
+test("the Worker: the website agrees (AGREED, no CANCEL) or reads the bar and finds no sweep (one CANCEL)", async () => {
+  for (const [events, verdict, cancels] of [[[{ id: `SWP:${T0 + 1800}:HI`, ref: 3994.8, wick: 3995, close: 3988.5 }], "AGREED", 0], [[], "DISAGREED", 1]]) {
+    const w = world();
+    w.c1 = C1({ on: false });
+    w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+    await w.lane.tick(T0 + 2705);
+    await w.lane.tick(T0 + 2765);                                     // the website has not run yet: still waiting
+    let r = (await w.storage.get("recs")).find((x) => x.kind === "SWEEP");
+    assert.equal(r.engine, null);
+    w.sweeps = { on: true, t: T0 + 2700 + 240, events, watch: WATCH({ bar_t: T0 + 2700 }) };
+    await w.lane.tick(T0 + 2700 + 300);
+    await w.lane.tick(T0 + 2700 + 360);
+    r = (await w.storage.get("recs")).find((x) => x.kind === "SWEEP");
+    assert.equal(r.engine.verdict, verdict);
+    assert.equal(w.ntfy.length, 1 + cancels);
+    if (cancels) assert.match(w.ntfy[1].init.body, /^CANCEL the fast GOLD SWEEP \(SELL side, wick 3995\.00\)/);
+  }
+});
+
+test("the Worker: a sweep is never sent twice, even when the same close is processed again (a retry after a failure)", async () => {
+  const w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  await w.lane.atClose(T0 + 2705, T0 + 2700);
+  await w.lane.atClose(T0 + 2710, T0 + 2700);
+  assert.equal(w.ntfy.length, 1);
+  assert.equal((await w.storage.get("recs")).filter((x) => x.kind === "SWEEP").length, 1);
 });
