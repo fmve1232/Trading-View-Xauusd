@@ -2961,10 +2961,14 @@ def sweeps_run(state: dict, payloads: dict, t_send: int, off: float, store_dir: 
         return {"id": sweeps.ID, "on": False}, []
     due = sweeps.scan(state, payloads, t_send, sweeps.macro_from_store(store_dir))
     recs = state["brk"]["sw"] if due else {}
+    try:   # the fast lane's next-bar levels (fastlane/sweep.js); a failure here never stops the sweep alerts
+        wt = sweeps.watch(payloads, t_send, off, short_clock)
+    except Exception as e:  # noqa: BLE001
+        wt = {"error": type(e).__name__}
     if m == "site":
         for d in due:
             recs[d["id"]]["phone"][d["stage"]] = "SITE"
-        return {**sweeps.snapshot(state, t_send), "ok": True}, []
+        return {**sweeps.snapshot(state, t_send), "watch": wt, "ok": True}, []
     msgs = [sweeps.message(d["ev"], d["stage"], d["t_close"], lambda x: _fmt(x, off), short_clock) for d in due]
     keys = [f"{d['id']}:{d['stage']}" for d in due]
     sent = []
@@ -2975,7 +2979,7 @@ def sweeps_run(state: dict, payloads: dict, t_send: int, off: float, store_dir: 
         for k in part:
             recs[due[k]["id"]]["phone"][due[k]["stage"]] = "SENT" if ok else "SEND_FAILED"
         sent.append({"lines": lines, "sent": ok, "events": [keys[k] for k in part]})
-    return {**sweeps.snapshot(state, t_send), "ok": True}, sent
+    return {**sweeps.snapshot(state, t_send), "watch": wt, "ok": True}, sent
 
 
 def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | None = None) -> dict:

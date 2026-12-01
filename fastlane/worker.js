@@ -7,6 +7,9 @@
 //      rule (rule.js); on READY reads the Twelve Data price and sends one ntfy message with a "Received" button;
 //   2. after the pipeline's next run publishes its own C1 result: AGREED, or one CANCEL message when it disagrees;
 //   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute.
+// Sweeps (operator 2026-12-01): at each 15m close the same bar also goes through quantum/sweeps.py detect()'s rule on
+// the levels the website published for it (alerts.sweeps.watch; sweep.js); a sweep goes out at once as FAST GOLD SWEEP,
+// and when the website's next run reads that bar and finds no sweep, one CANCEL follows. One bar read serves both.
 // Every step is recorded with its time (GET /export, token). It never trades and never touches the engine or the
 // production topic: it sends to FAST_NTFY_TOPIC, its own topic, until the operator approves otherwise (A2).
 //
@@ -14,6 +17,7 @@
 // Received button). Kill switch: FAST_ENABLED = "false" (wrangler.toml var).
 
 import { BAR, evaluate, parseTwelveData, readyText, cancelText, round2 } from "./rule.js";
+import { sweepCheck, sweepText, sweepCancelText } from "./sweep.js";
 import { runSlot } from "../scheduler/worker.js";
 
 const ENGINE_DONE = new Set(["ACTIVE", "TP1", "TP2", "BE", "SL", "AMBIGUOUS", "TIMEOUT"]);
@@ -31,14 +35,16 @@ export class Lane {
 
   async get(k, dflt) { const v = await this.storage.get(k); return v === undefined ? dflt : v; }
 
-  async site() {
+  async alerts() {
     const u = new URL("data/index.json", this.env.SITE_URL);
     u.searchParams.set("fl", String(Date.now()));                       // past the Pages cache
     const r = await this.fetch_(u.toString(), { headers: { "cache-control": "no-cache" } });
     if (!r.ok) return null;
     const j = await r.json();
-    return (j && j.alerts && j.alerts.c1) || null;
+    return (j && j.alerts) || null;
   }
+
+  async site() { const a = await this.alerts(); return (a && a.c1) || null; }
 
   async bars(n) {
     const u = new URL("https://api.twelvedata.com/time_series");
@@ -102,29 +108,44 @@ export class Lane {
     if (done < boundary && tNow - boundary <= BAR_WAIT_SEC) out.did.push(await this.atClose(tNow, boundary));
     else if (done < boundary) await this.storage.put("boundary", boundary);   // too late for this close: the engine has it
     out.did.push(await this.followUp(tNow));
+    out.did.push(await this.followSweeps(tNow));
     return out;
   }
 
   async atClose(tNow, boundary) {
-    const c1 = await this.site();
-    if (!c1 || !c1.on) return { step: "close", note: "no alerts.c1 on the site" };
+    const al = await this.alerts();
+    const c1 = al && al.c1 && al.c1.on ? al.c1 : null;
+    const wt = al && al.sweeps && al.sweeps.watch;
+    const sweepDue = Boolean(wt && wt.levels && wt.bar_t === boundary - BAR);      // the watch is for the bar that just closed
+    if (!c1 && !sweepDue) return { step: "close", note: "no alerts.c1 on the site" };
     const seen = await this.get("seen", {});
-    const pend = (c1.open || []).filter((s) => s.status === "PENDING" && !seen[s.id]);
-    if (!pend.length) { await this.storage.put("boundary", boundary); return { step: "close", note: "no pending setup" }; }
-    const since = Math.min(...pend.map((s) => Math.max(s.t_close, c1.t - BAR)));
+    const pend = c1 ? (c1.open || []).filter((s) => s.status === "PENDING" && !seen[s.id]) : [];
+    if (!pend.length && !sweepDue) { await this.storage.put("boundary", boundary); return { step: "close", note: "no pending setup" }; }
+    const since = pend.length ? Math.min(...pend.map((s) => Math.max(s.t_close, c1.t - BAR))) : boundary - BAR;
     const n = Math.min(16, Math.ceil((boundary - since) / BAR) + 2);
+    // At most 2 Twelve Data reads a close IN TOTAL, across this minute's tick and the next ones (the counter is stored), so
+    // the fast lane adds at most 192 credits a day to the pipeline's 384 on the shared free key (800 a day): it now reads at
+    // every close, for the sweeps. The closed bar is final once the vendor has started the next one: if the next bar has not
+    // started, one more look 12 s later; if the closed bar is not published yet, the next minute's tick has the second read.
+    const rd = await this.get("reads", { b: 0, n: 0 });
+    if (rd.b !== boundary) { rd.b = boundary; rd.n = 0; }
     let bars = null;
-    // The closed bar is final once the vendor has started the next one; at most 2 reads a close, so the fast lane adds
-    // at most 192 Twelve Data credits a day to the pipeline's 384 (free plan: 800).
-    for (let k = 0; k < 2; k++) {
-      bars = await this.bars(n);
+    while (rd.n < 2) {
+      bars = await this.bars(n); rd.n++;
+      await this.storage.put("reads", rd);
       const has = (t) => Boolean(bars && bars.some((b) => b.t === t));
-      if (has(boundary - BAR) && (has(boundary) || k === 1)) break;
+      if (has(boundary - BAR) && (has(boundary) || rd.n === 2)) break;
+      const published = has(boundary - BAR);
       bars = null;
-      if (k === 0) await this.sleep(12000);
+      if (!published) break;                                          // the next minute reads again
+      await this.sleep(12000);
     }
     const tFetch = Math.floor(Date.now() / 1000);
-    if (!bars) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
+    if (!bars) {
+      if (rd.n < 2) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
+      await this.storage.put("boundary", boundary);                   // read budget spent: the website's run has this close
+      return { step: "close", note: "the closed bar is not on Twelve Data after 2 reads; the website's run has this close" };
+    }
     const evs = [];
     for (const s of pend) {
       const ev = evaluate(s, bars, c1, Math.max(tNow, boundary));
@@ -147,8 +168,54 @@ export class Lane {
       evs.push([s.id, ev.event]);
     }
     await this.storage.put("seen", seen);
+    if (sweepDue) {
+      const sw = await this.get("sw_seen", {});
+      for (const ev of sweepCheck(wt, bars.find((b) => b.t === wt.bar_t))) {
+        if (sw[ev.id]) continue;
+        sw[ev.id] = tNow;
+        const rec = { key: ev.id, kind: "SWEEP", id: ev.id, event: "SWEEP", side: ev.dir === 1 ? "BUY" : "SELL", bar_t: ev.t,
+                      t_bar_close: ev.t_close, ref: ev.ref, ref_tf: ev.ref_tf, ref_kind: ev.ref_kind, wick: ev.wick, close: ev.close,
+                      levels: ev.levels, t_fetch: tFetch, t_decide: Math.floor(Date.now() / 1000), watch_t: wt.t, mt5_offset: wt.mt5_offset || 0,
+                      rid: hex(8), nonce: hex(8), ready: {}, cancel: null, fresh_sec: 1200, engine: null };
+        rec.msg = sweepText(ev, wt);
+        await this.deliver(rec, "ready", rec.msg, tNow);
+        await this.record(rec);
+        evs.push([ev.id, "SWEEP"]);
+      }
+      const keep = Object.entries(sw).sort((a, b) => b[1] - a[1]).slice(0, 500);
+      await this.storage.put("sw_seen", Object.fromEntries(keep));
+    }
     await this.storage.put("boundary", boundary);
     return { step: "close", events: evs };
+  }
+
+  // A fast sweep against the website's own run: AGREED when its sweep list has the same id; DISAGREED (one CANCEL)
+  // when its run has read that bar (its watch has moved past it) and found none; ENGINE_SILENT after 45 minutes.
+  async followSweeps(tNow) {
+    const recs = await this.get("recs", []);
+    const later = (o) => o && o.state === "RETRY_PENDING" && o.last_tick < tNow;
+    const open = recs.filter((r) => r.kind === "SWEEP" && ((!r.engine && r.ready && r.ready.state === "SERVER_ACCEPTED") || (r.engine && later(r.cancel))));
+    if (!open.length) return { step: "follow-sweeps", note: "nothing open" };
+    let sw = null;
+    for (const r of open) {
+      if (r.engine) { await this.deliver(r, "cancel", r.cancel_msg, tNow); await this.record(r); continue; }
+      if (sw === null) { const al = await this.alerts(); sw = (al && al.sweeps) || false; }
+      if (!sw) break;
+      const ev = (sw.events || []).find((e) => e.id === r.id);
+      let verdict = null;
+      if (ev) verdict = "AGREED";
+      else if (sw.watch && sw.watch.bar_t > r.bar_t) verdict = "DISAGREED";
+      else if (tNow - r.t_bar_close > ENGINE_WAIT_SEC) verdict = "ENGINE_SILENT";
+      if (!verdict) continue;
+      r.engine = { verdict, t_seen: tNow, snapshot_t: sw.t, ref: ev ? ev.ref : null, wick: ev ? ev.wick : null, close: ev ? ev.close : null };
+      if (verdict === "DISAGREED") {
+        r.cancel = {};
+        r.cancel_msg = sweepCancelText(r, { mt5_offset: r.mt5_offset });
+        await this.deliver(r, "cancel", r.cancel_msg, tNow);
+      }
+      await this.record(r);
+    }
+    return { step: "follow-sweeps", n: open.length };
   }
 
   // The engine's own result for every READY, resends, and the CANCEL when the engine disagrees.
@@ -210,7 +277,7 @@ export class Lane {
     }
     const recs = await this.get("recs", []);
     return json({ service: "xau-fast-lane", enabled: this.env.FAST_ENABLED === "true", boundary: await this.get("boundary", 0),
-                  records: recs.length, last: recs.length ? recs[recs.length - 1].key : null,
+                  records: recs.length, sweeps: recs.filter((r) => r.kind === "SWEEP").length, last: recs.length ? recs[recs.length - 1].key : null,
                   secrets: { twelvedata: Boolean(this.env.TWELVEDATA_API_KEY), topic: Boolean(this.env.FAST_NTFY_TOPIC),
                              export: Boolean(this.env.EXPORT_TOKEN), self_url: Boolean(this.env.SELF_URL) } });
   }

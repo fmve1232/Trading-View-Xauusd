@@ -384,3 +384,21 @@ def test_decision_d_no_sweep_line_calls_the_dollar_or_yield_tested_and_the_poc_i
     assert "POC 4100.00 above (prior-day time-at-price, no volume)" in lines[1]
     assert not any("DXY" in x or "US10Y" in x for x in lines[:2])            # never outside the untested line
     assert W.context_lines({"boundary": None, "min_to_boundary": 95}, fmt)[1] == "Context: H1 trend n/a · POC n/a"
+
+
+def test_the_fast_lane_watch_rides_with_the_website_block(monkeypatch, only_swings):
+    """alerts.sweeps.watch (operator 2026-12-01): the next bar's levels for fastlane/sweep.js, in phone and site modes;
+    a failure in it never stops the sweep alerts (tests/test_fastlane_sweeps.py checks the levels against detect())."""
+    for value in (None, "site"):
+        _st, rep, _sent, _calls = _run_case(monkeypatch, value)
+        w = rep["watch"]
+        assert w["bar_t"] == T0 + 56 * 900 and w["t_close"] == T0 + 57 * 900
+        assert w["prev_c"] == 4002.0 and w["mt5_offset"] == 0.0
+        assert w["time_line"].startswith("Time: ") and w["evidence"] == W.PATTERN_LINE
+        assert set(w["levels"]) == {"1", "-1"}
+        for x in w["levels"]["1"] + w["levels"]["-1"]:
+            assert set(x) == {"tf", "kind", "price", "rank", "tf_rank", "name"}
+    monkeypatch.setattr(W, "watch", lambda *a, **k: 1 / 0)
+    monkeypatch.delenv("ALERT_SWEEPS", raising=False)                  # phone mode again
+    _st, rep, sent, _calls = _run_case(monkeypatch, None)
+    assert rep["watch"] == {"error": "ZeroDivisionError"} and rep["ok"] is True and sent    # the alerts still go out

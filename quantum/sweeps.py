@@ -86,12 +86,17 @@ def _live_on_15m(t15: np.ndarray, b: dict, sec: int) -> list:
 def detect(b15: dict, higher: dict) -> list[dict]:
     """Every sweep on these closed 15m bars, each from the bars closed by its own close. higher: {tf: bars} for 30m / 1h
     / 4h (any may be missing)."""
+    return _scan(b15, higher)[0]
+
+
+def _scan(b15: dict, higher: dict) -> tuple[list[dict], dict, set]:
+    """detect()'s body: (events, the live levels per timeframe and bar, the level keys swept so far)."""
     t, o, h, l, c = (b15[k] for k in ("t", "o", "h", "l", "c"))
     n = len(c)
     live15: dict = {}
     _, ctx = B.detect(t, o, h, l, c, BAR, live15)
     if n < 2 or "sess" not in ctx:
-        return []
+        return [], {}, set()
     src = {"15m": [live15.get(k) for k in range(n)]}
     for tf, b in higher.items():
         if b is not None and tf in LEVEL_TFS and tf != "15m":
@@ -122,7 +127,35 @@ def detect(b15: dict, higher: dict) -> list[dict]:
                            "levels": sorted(({"tf": x[0], "kind": x[1], "price": round(x[2], 2)} for x in hits),
                                             key=lambda z: (-B._rank(z["kind"]), -TF_RANK[z["tf"]], z["price"])),
                            "atr": None if not np.isfinite(a) else round(float(a), 2), "sess": str(ctx["sess"][k])})
-    return events
+    return events, src, swept
+
+
+def watch(payloads: dict, t_now: int, off: float = 0.0, clock=None) -> dict | None:
+    """The fast lane's input (fastlane/sweep.js; operator 2026-12-01: a real-time phone alert for a sweep): every level
+    detect() will test on the NEXT 15m bar, not yet swept, with the last closed bar's close. Only that bar's own prices
+    are missing; the fast lane reads them from Twelve Data seconds after the close and applies detect()'s rule. The
+    levels come from detect() itself, run on the closed bars plus a flat placeholder bar at the next bar's time (a bar
+    that cannot sweep: its range is the last close), so the day / week / session levels of the next bar are included
+    and nothing reads a bar that has not closed. Alert transport only: no rule, level or alert changes."""
+    b15 = B._bars(payloads.get("15m"))
+    if b15 is None or len(b15["t"]) < 2:
+        return None
+    t_next, c_last = int(b15["t"][-1]) + BAR, float(b15["c"][-1])
+    bx = {"t": np.append(b15["t"], t_next), **{k: np.append(b15[k], c_last) for k in ("o", "h", "l", "c")}}
+    _, src, swept = _scan(bx, {tf: B._bars(payloads.get(tf)) for tf in ("30m", "1h", "4h")})
+    if not src:
+        return None
+    k = len(bx["t"]) - 1
+    levels: dict = {"1": [], "-1": []}
+    for s in (1, -1):
+        for tf in LEVEL_TFS:
+            for kind, v, key in ((src.get(tf) or [None] * (k + 1))[k] or {}).get(s, []):
+                if (tf, key) in swept:
+                    continue
+                levels[str(s)].append({"tf": tf, "kind": kind, "price": float(v), "rank": B._rank(kind), "tf_rank": TF_RANK[tf],
+                                       "name": f"{B.TF_LABEL[tf]} {B.NAMES[kind]}"})
+    return {"bar_t": t_next, "t_close": t_next + BAR, "prev_c": c_last, "levels": levels, "mt5_offset": off, "t": int(t_now),
+            "time_line": f"Time: {clock(t_next + BAR)}" if clock else None, "evidence": PATTERN_LINE}
 
 
 def follow(ev: dict, b15: dict) -> tuple[dict, bool]:

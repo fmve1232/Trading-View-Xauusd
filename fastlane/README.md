@@ -40,6 +40,32 @@ pipeline publishes (≈ 6 min later) ─► Worker compares: AGREED, or one CANC
 - no plan configured;
 - incomplete data.
 
+## Sweeps in seconds (operator 2026-12-01)
+
+*"liquidity sweep done but no indication ... I need real-time alert on phone as well as this can be one of potential
+entry point."* On 1 December the 12:30 UTC bar swept the day's high (wick 3677.28, close 3666.35). The website found
+it and the phone had it at 12:49:11, four minutes after the close: the run starts one minute after the close and takes
+about three. The fast lane now sends the same sweep **seconds after the close**:
+
+```
+website run (every 15 min) ─► alerts.sweeps.watch: the NEXT bar's live levels, from sweeps.detect() itself
+15m bar closes ─► Worker reads that bar from Twelve Data (the same read as C1: one read serves both)
+                 ├─ sweep.js: detect()'s rule (beyond the level, close back inside, the bar before inside)
+                 └─ SWEEP ─► ntfy: FAST GOLD SWEEP (the website's text without its context lines), "Received" button
+website's next run ─► the same id in its sweep list: AGREED; it read the bar and found none: one CANCEL at once
+```
+
+- **Same rule, same levels:** the website publishes the levels with `quantum/sweeps.py watch()`, which runs
+  `detect()` on the closed bars plus a flat placeholder for the next bar, so the levels are detect()'s own (day / week /
+  session, swings, equal highs / lows, ranges on 15m, 30m, 1h and 4h) and nothing reads an open bar.
+  `tests/test_fastlane_sweeps.py`: on 162 generated bars (20 sweeps) the fast lane and detect() agree on every id,
+  side, level, wick and close.
+- **What it is not:** the same monitoring alert as the website's, not an entry. Sweep reversals tested no better than
+  matched random entries (B31b-W3); each message says so.
+- **Twelve Data:** one read per close (two if the bar is not final or not published yet), shared with C1. The two-read cap
+  holds across minutes (the counter is stored; `tests/fastlane.test.mjs`): at most 192 a day, with the pipeline's 384
+  still under the free 800.
+
 ## Evidence it applies the production rule
 
 `tests/test_fastlane.py` and `tests/fastlane.test.mjs`:
@@ -75,8 +101,8 @@ These are the fields ENTRY-ACC-1 A2 scores. The grade is PROXY, because Twelve D
 | Item | Use |
 |---|---|
 | Cloudflare Workers free plan | 1,440 cron ticks a day; one Durable Object (SQLite, free) |
-| Twelve Data (the pipeline's key) | at most 2 reads per close, and only while a setup is pending: ≤ 192 a day plus one price read per READY. The pipeline uses 384 of the free 800 |
-| ntfy.sh | one message per READY and per CANCEL, on the fast lane's own topic |
+| Twelve Data (the pipeline's key) | at most 2 reads per close in total, across minutes, and only when a setup is pending or the website published a sweep watch for that bar (every close while gold trades; none at the weekend): ≤ 192 a day plus one price read per READY. The pipeline uses 384 of the free 800 |
+| ntfy.sh | one message per READY, per SWEEP and per CANCEL, on the fast lane's own topic |
 
 ## Deploy, stop, remove (each needs the operator's approval)
 

@@ -1,7 +1,7 @@
 // node --test tests/relay.test.mjs  (run by tests/test_relay.py)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, Hub } from "../relay/worker.js";
+import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, foldMinute, tradesOf, Hub } from "../relay/worker.js";
 
 const SYM = "OANDA:XAU_USD";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -103,4 +103,32 @@ test("per-minute history for HIST_SYMBOLS: last price per minute, 3 hours", asyn
   assert.deepEqual(hub.mhist, { [T]: [[m0, 112.2], [m0 + 60000, 112.3]] });
   hub.record({ [T]: { p: 112.4, t: m0 + 4 * 3600e3 } });      // older than 3 h: trimmed
   assert.deepEqual(hub.mhist[T], [[m0 + 4 * 3600e3, 112.4]]);
+});
+
+test("per-minute gold bars: OHLC per minute, 4 hours, sent in every hello (operator 2026-12-01)", async () => {
+  const m0 = 1_800_000_000_000 - (1_800_000_000_000 % 60000);
+  const a = [];
+  for (const [t, p] of [[m0 + 1000, 3664.2], [m0 + 20000, 3677.3], [m0 + 40000, 3663.7], [m0 + 59000, 3666.3], [m0 + 61000, 3668.0]]) foldMinute(a, t, p);
+  assert.deepEqual(a, [[m0, 3664.2, 3677.3, 3663.7, 3666.3], [m0 + 60000, 3668.0, 3668.0, 3668.0, 3668.0]]);
+  foldMinute(a, m0 + 30000, 3680.1);                         // a late trade widens its own minute, close unchanged
+  assert.deepEqual(a[0], [m0, 3664.2, 3680.1, 3663.7, 3666.3]);
+  foldMinute(a, m0 + 5 * 3600e3, 3700);                      // older than 4 h behind the newest: trimmed
+  assert.deepEqual(a, [[m0 + 5 * 3600e3, 3700, 3700, 3700, 3700]]);
+  assert.deepEqual(tradesOf({ type: "trade", data: [{ s: SYM, p: 1, t: 2 }, { s: "X", p: 1, t: 2 }, { s: SYM, p: 0, t: 3 }] }, SYM), [{ s: SYM, p: 1, t: 2 }]);
+  const saved = {};
+  const hub = new Hub({ storage: { put: async (k, v) => { saved[k] = v; } } }, { SYMBOL: SYM });
+  hub.onUpstream(JSON.stringify({ type: "trade", data: [{ s: SYM, p: 3664.2, t: m0 + 1000 }, { s: SYM, p: 3677.3, t: m0 + 2000 }, { s: "OANDA:EUR_USD", p: 1.1, t: m0 + 3000 }] }));
+  assert.deepEqual(hub.gbars, [[m0, 3664.2, 3677.3, 3664.2, 3677.3]]);
+  assert.deepEqual(saved.gbars, hub.gbars, "saved for the next hub instance");
+  globalThis.WebSocketPair = function () { const mk = () => ({ sent: [], accept() {}, send(s) { this.sent.push(JSON.parse(s)); }, addEventListener() {} }); return [mk(), mk()]; };
+  const OrigResp = globalThis.Response;
+  globalThis.Response = function (body, init) { return { status: (init && init.status) || 200, webSocket: init && init.webSocket }; };
+  hub.up = {};                                                 // an upstream already open: hello only
+  const r = await hub.fetch();
+  globalThis.Response = OrigResp;
+  const server = [...hub.clients][0];
+  assert.equal(server.sent[0].type, "hello");
+  assert.deepEqual(server.sent[0].bars, [[m0, 3664.2, 3677.3, 3664.2, 3677.3]]);
+  assert.equal(r.status, 101);
+  hub.clients.clear(); hub.up = null;
 });
