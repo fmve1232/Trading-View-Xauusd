@@ -62,8 +62,9 @@ website's next run ─► the same id in its sweep list: AGREED; it read the bar
   side, level, wick and close.
 - **What it is not:** the same monitoring alert as the website's, not an entry. Sweep reversals tested no better than
   matched random entries (B31b-W3); each message says so.
-- **Twelve Data:** one read per close (two if the bar is not published yet), shared with C1: at most 192 a day, with the
-  pipeline's 384 still under the free 800.
+- **Twelve Data:** one read per close (two if the bar is not final or not published yet), shared with C1. The two-read cap
+  holds across minutes (the counter is stored; `tests/fastlane.test.mjs`): at most 192 a day, with the pipeline's 384
+  still under the free 800.
 
 ## Evidence it applies the production rule
 
@@ -100,7 +101,7 @@ These are the fields ENTRY-ACC-1 A2 scores. The grade is PROXY, because Twelve D
 | Item | Use |
 |---|---|
 | Cloudflare Workers free plan | 1,440 cron ticks a day; one Durable Object (SQLite, free) |
-| Twelve Data (the pipeline's key) | at most 2 reads per close, and only while a setup is pending: ≤ 192 a day plus one price read per READY. The pipeline uses 384 of the free 800 |
+| Twelve Data (the pipeline's key) | at most 2 reads per close in total, across minutes, and only when a setup is pending or the website published a sweep watch for that bar (every close while gold trades; none at the weekend): ≤ 192 a day plus one price read per READY. The pipeline uses 384 of the free 800 |
 | ntfy.sh | one message per READY, per SWEEP and per CANCEL, on the fast lane's own topic |
 
 ## Deploy, stop, remove (each needs the operator's approval)

@@ -322,3 +322,41 @@ test("the Worker: a sweep is never sent twice, even when the same close is proce
   assert.equal(w.ntfy.length, 1);
   assert.equal((await w.storage.get("recs")).filter((x) => x.kind === "SWEEP").length, 1);
 });
+
+test("at most 2 Twelve Data reads a close, across minutes (shared free key: 800 a day)", async () => {
+  // the closed bar (bar 2) is late: absent at the close, published the next minute -> READY then, 2 reads in all
+  const w = world(), tClose = T0 + 2700, full = w.bars;
+  w.bars = full.slice(0, 2);
+  await w.lane.tick(tClose + 5);
+  assert.equal(w.tdCalls, 1, "not published: no 12 s wait, the next minute reads again");
+  assert.equal(w.ntfy.length, 0);
+  w.bars = full.slice(0, 3);
+  await w.lane.tick(tClose + 65);
+  assert.equal(w.tdCalls, 2);
+  assert.equal(w.ntfy.length, 1, "READY on the second read, the closed bar accepted on the last read");
+  for (const s of [125, 185, 245]) await w.lane.tick(tClose + s);
+  assert.equal(w.tdCalls, 2, "nothing more for this close");
+  // never published within the window: 2 reads, then the close is left to the website's run
+  const v = world();
+  v.bars = full.slice(0, 2);
+  for (const s of [5, 65]) await v.lane.tick(tClose + s);
+  assert.equal(await v.storage.get("boundary"), tClose, "the close is closed for the fast lane at once");
+  const site = v.siteCalls;
+  for (const s of [125, 185, 245]) await v.lane.tick(tClose + s);
+  assert.equal(v.tdCalls, 2);
+  assert.equal(v.siteCalls, site, "and not looked at again");
+  assert.equal(v.ntfy.length, 0);
+  // published but the next bar not started: one more look in the same minute, then accepted
+  const u = world();
+  u.bars = full.slice(0, 3);
+  await u.lane.tick(tClose + 5);
+  assert.equal(u.tdCalls, 2);
+  assert.equal(u.ntfy.length, 1);
+  await u.lane.tick(tClose + 65);
+  assert.equal(u.tdCalls, 2);
+  // the next close starts a new budget: a sweep watch for bar 3 is due, its next bar has not started -> 2 more reads
+  u.bars = full;
+  u.sweeps = { watch: WATCH({ bar_t: tClose, t_close: tClose + 900 }) };
+  await u.lane.tick(tClose + 905);
+  assert.equal(u.tdCalls, 4);
+});

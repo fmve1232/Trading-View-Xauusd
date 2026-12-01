@@ -123,18 +123,29 @@ export class Lane {
     if (!pend.length && !sweepDue) { await this.storage.put("boundary", boundary); return { step: "close", note: "no pending setup" }; }
     const since = pend.length ? Math.min(...pend.map((s) => Math.max(s.t_close, c1.t - BAR))) : boundary - BAR;
     const n = Math.min(16, Math.ceil((boundary - since) / BAR) + 2);
+    // At most 2 Twelve Data reads a close IN TOTAL, across this minute's tick and the next ones (the counter is stored), so
+    // the fast lane adds at most 192 credits a day to the pipeline's 384 on the shared free key (800 a day): it now reads at
+    // every close, for the sweeps. The closed bar is final once the vendor has started the next one: if the next bar has not
+    // started, one more look 12 s later; if the closed bar is not published yet, the next minute's tick has the second read.
+    const rd = await this.get("reads", { b: 0, n: 0 });
+    if (rd.b !== boundary) { rd.b = boundary; rd.n = 0; }
     let bars = null;
-    // The closed bar is final once the vendor has started the next one; at most 2 reads a close, so the fast lane adds
-    // at most 192 Twelve Data credits a day to the pipeline's 384 (free plan: 800).
-    for (let k = 0; k < 2; k++) {
-      bars = await this.bars(n);
+    while (rd.n < 2) {
+      bars = await this.bars(n); rd.n++;
+      await this.storage.put("reads", rd);
       const has = (t) => Boolean(bars && bars.some((b) => b.t === t));
-      if (has(boundary - BAR) && (has(boundary) || k === 1)) break;
+      if (has(boundary - BAR) && (has(boundary) || rd.n === 2)) break;
+      const published = has(boundary - BAR);
       bars = null;
-      if (k === 0) await this.sleep(12000);
+      if (!published) break;                                          // the next minute reads again
+      await this.sleep(12000);
     }
     const tFetch = Math.floor(Date.now() / 1000);
-    if (!bars) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
+    if (!bars) {
+      if (rd.n < 2) return { step: "close", note: "the closed bar is not on Twelve Data yet; next minute" };
+      await this.storage.put("boundary", boundary);                   // read budget spent: the website's run has this close
+      return { step: "close", note: "the closed bar is not on Twelve Data after 2 reads; the website's run has this close" };
+    }
     const evs = [];
     for (const s of pend) {
       const ev = evaluate(s, bars, c1, Math.max(tNow, boundary));
