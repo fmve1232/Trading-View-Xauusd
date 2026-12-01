@@ -14713,6 +14713,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1794195000|1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1794195000,
+   "t_close": 1794195900,
+   "dir": 1,
+   "p0": 4121.15,
+   "what": "breakout at TDH 4120.99",
+   "id": 407,
+   "seen": 1796119421,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4136.15,
+   "invalid_at": 4108.15,
+   "cap_at": 4141.15,
+   "confirm20_at": 4141.15,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "an opposite 15m structure break came first",
+   "t_done": 1794206700,
+   "verdict": "NO TRADE",
+   "reason": "an opposite 15m structure break came first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
