@@ -15368,6 +15368,67 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1794239100|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794239100,
+   "t_close": 1794240000,
+   "dir": -1,
+   "p0": 4121.09,
+   "what": "sweep at TDH 4122.42",
+   "id": 423,
+   "seen": 1796162629,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4106.09,
+   "invalid_at": 4134.09,
+   "cap_at": 4101.09,
+   "confirm20_at": 4101.09,
+   "status": "CONFIRMED",
+   "bars": 96,
+   "scan_t": null,
+   "t_conf": 1794244500,
+   "entry": 4105.98,
+   "entry_px": 4105.98,
+   "move_usd": 15.11,
+   "sl": 4118.98,
+   "tp1": 4090.98,
+   "tp2": 4085.98,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "INVALIDATED",
+    "scan_t": null
+   },
+   "result": {
+    "T15": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 5.8,
+     "mae": 13.0,
+     "mfe_px": 5.799999999999272,
+     "mae_px": 13.0,
+     "t": 1794253500,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 5.8,
+     "mae": 13.0,
+     "mfe_px": 5.799999999999272,
+     "mae_px": 13.0,
+     "t": 1794253500,
+     "scan_t": null
+    }
+   },
+   "t_done": 1794253500,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
