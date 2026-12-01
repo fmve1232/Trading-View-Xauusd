@@ -727,3 +727,56 @@ footer a { color: var(--muted); }
 .bbg-more:hover { color: var(--t-text); border-color: var(--t-key); }
 #bbg-detail { border-top: 1px solid var(--t-line); }
 @media (max-width: 759px) { .bbg-strip .bbg-s { white-space: normal; } }
+
+/* ═══ Compact TradingView layout (operator 2026-12-01: "Adjust the layout of website as per trading view, chart.
+   Header, text box and avoid empty spaces size") ═══════════════════════════════════════════════════════════════
+   Display only. A one-line header, a slim status strip and toolbar, the engine table at TradingView's size, a one-line
+   plan strip, and the chart filling the screen below them (the price scale starts just under the table: placeDash). */
+main { padding: 4px 6px 40px; max-width: none; }
+header.top { padding: 4px 10px; gap: 6px 12px; }
+.brand { gap: 8px; font-size: 13px; }
+.brand .logo { width: 24px; height: 24px; font-size: 10.5px; border-radius: 5px; }
+.brand small { display: none; }
+.quote { gap: 10px; padding: 0 10px; }
+.quote .sym span { display: none; }
+.quote .sym b { font-size: 12px; }
+.quote #q-px { font-size: 18px; }
+.quote #q-chg { font-size: 11.5px; }
+.mkt { padding: 2px 6px; font-size: 9.5px; }
+.tf-tabs { padding: 1px; }
+.tf-tabs button { padding: 3px 9px; font-size: 11px; }
+.chips { gap: 4px; }
+.chip { padding: 2px 6px; font-size: 11px; }
+.ctrl { gap: 4px; font-size: 11px; }
+.ctrl input, .ctrl select { padding: 2px 5px; font-size: 11px; }
+.ctrl input { width: 64px; }
+.icon-btn { padding: 2px 7px; font-size: 11.5px; }
+.banner { margin: 4px 6px 0; padding: 5px 10px; font-size: 12px; }
+.bbg { margin: 0 0 4px; }
+.bbg-strip { padding: 1px 8px; gap: 2px 12px; font-size: 10.5px; }
+.bbg-strip .bbg-final { font-size: 10.5px; }
+.bbg-more { line-height: 1.4; font-size: 10px; }
+.terminal { margin-bottom: 8px; border-radius: 4px; }
+.terminal .toolbar { padding: 3px 6px; gap: 2px; }
+.toggle { padding: 1px 5px; font-size: 10px; letter-spacing: 0.01em; }
+#legend { padding: 2px 8px; }                        /* 21 px: the table starts right under it (.tvdash top) */
+/* the chart fills the screen below the header, strip, toolbar and legend, time axis included (--chart-top: app.js placeDash) */
+.tv-pane.overlay #chart { height: clamp(480px, calc(100vh - var(--chart-top, 112px)), 1100px); height: clamp(480px, calc(100dvh - var(--chart-top, 112px)), 1100px); }
+/* the engine table at TradingView's size: small caps headers, one bold line, compact detail lines */
+.tv-pane.overlay .tvdash { top: 21px; left: 4px; right: 70px; }
+.tvd-col > div, .tvd-tile > div { padding: 2px 4px; }
+.tvd-col > .h, .tvd-tile > .h { font: 700 8px/1.15 var(--sans); letter-spacing: 0.06em; padding: 2px 4px; }
+.tvd-col > .p { font: 700 10.5px/1.2 var(--sans); }
+.tvd-col > .s { font: 500 8.5px/1.2 var(--sans); }
+.tvd-tile > .v { font: 700 10px/1.2 var(--sans); }
+.tvdash .uncal { font-size: 7.5px; }
+/* the plan strip: one line on a laptop screen, just above the time axis */
+.tvplan { padding: 2px 6px; gap: 1px 8px; font: 600 9.5px/1.35 var(--mono); }
+.tv-pane.overlay .tvplan { left: 50px; right: 70px; bottom: 28px; }   /* beside the chart library's logo, as on TradingView */
+.tvplan .pl-tag { font-size: 9px; padding: 1px 5px; }
+.tvplan .pl-ref, .tvplan .uncal { font-size: 9px; }
+@media (max-width: 700px) {
+  main { padding: 4px 4px 30px; }
+  .tvd-col > .p { font-size: 11px; }
+  .tvd-col > .s { font-size: 9.5px; }
+}

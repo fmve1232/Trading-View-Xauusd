@@ -676,6 +676,7 @@ function renderHeader() {
   const M = D.meta;
   $("#engine-ver").textContent = "Institutional gold analytics";
   $("#engine-ver").title = `engine ${M.engine_version} · schema B${M.schema_build} · config ${M.config_hash}`;
+  $(".brand").title = $("#engine-ver").title;          // the tagline is hidden on the compact header; the version stays on hover
   const fr = freshness();
   $("#updated").textContent = ago(M.generated_utc) + (fr && fr.behind >= 2 ? ` · ${fr.behind} bars behind` : "");
   const chip = $("#chip-updated");
@@ -1871,10 +1872,16 @@ function placeDash() {
   const on = S.toggles.dash !== false;
   dash.classList.toggle("hidden", !on);
   pane.classList.toggle("overlay", DASH_WIDE.matches);
+  // the chart fills the screen below everything above it, whatever its height (a header that wraps on a narrower
+  // screen included); an opened terminal detail is left out, so opening it does not shrink the chart (operator 2026-12-01)
+  const det = $("#bbg-detail"), chTop = Math.ceil($("#chart").getBoundingClientRect().top + window.scrollY - (det && det.offsetParent ? det.offsetHeight : 0));
+  // the chart's height never moves its top, so updating on every change cannot loop
+  if (chTop > 0 && placeDash.top !== chTop) { placeDash.top = chTop; document.documentElement.style.setProperty("--chart-top", `${chTop}px`); }
   if (!C || !C.main) return;
   const H = $("#chart").clientHeight || 1, wide = DASH_WIDE.matches;
-  const top = wide && on && dash.offsetHeight ? Math.min(0.62, (dash.offsetTop + dash.offsetHeight + 14) / H) : 0.12;
-  const bot = wide && plan && plan.offsetHeight ? Math.min(0.3, (plan.offsetHeight + 40) / H) : 0.08;
+  // the price scale starts 6 px under the table and ends just above the plan strip (operator 2026-12-01: no empty space)
+  const top = wide && on && dash.offsetHeight ? Math.min(0.5, (dash.offsetTop + dash.offsetHeight + 6) / H) : 0.08;
+  const bot = wide && plan && plan.offsetHeight ? Math.min(0.2, (plan.offsetHeight + 12) / H) : 0.06;
   const k = `${top.toFixed(3)}|${bot.toFixed(3)}`; if (C.margins === k) return;
   C.margins = k;
   C.main.priceScale("right").applyOptions({ scaleMargins: { top, bottom: bot } });
