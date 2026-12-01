@@ -14477,6 +14477,34 @@
    "vanished": true,
    "why": "price traded $13 against first",
    "t_done": 1796093100
+  },
+  {
+   "key": "SWEEP|15m|1794180600|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794180600,
+   "t_close": 1794181500,
+   "dir": 1,
+   "p0": 4064.81,
+   "what": "sweep at 1HL 4063.06",
+   "id": 400,
+   "seen": 1796105064,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4079.81,
+   "invalid_at": 4051.81,
+   "cap_at": 4084.81,
+   "confirm20_at": 4084.81,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 35.6,
+   "why": "the first 15m close $15 beyond was $35.60 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1794185100,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $35.60 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
