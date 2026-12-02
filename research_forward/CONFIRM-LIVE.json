@@ -15979,6 +15979,33 @@
    "overshoot_usd": 24.48,
    "why": "the first 15m close $15 beyond was $24.48 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "t_done": 1796219100
+  },
+  {
+   "key": "BREAKOUT|15m|1796218200|1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1796218200,
+   "t_close": 1796219100,
+   "dir": 1,
+   "p0": 3672.98,
+   "what": "breakout at TDH 3648.57",
+   "id": 437,
+   "seen": 1796219368,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3687.98,
+   "invalid_at": 3659.98,
+   "cap_at": 3692.98,
+   "confirm20_at": 3692.98,
+   "status": "INVALIDATED",
+   "bars": 1,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796220000
   }
  ]
 }
