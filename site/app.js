@@ -1815,8 +1815,11 @@ function renderDash() {
   const costPts = isNum(k.cost_pts) ? k.cost_pts : d.checks && d.checks.cost_pts;
   const perLotD = isNum(p.dist) && p.dist > 0 ? (p.dist + (isNum(costPts) ? costPts : 0)) * ((M.config && M.config.point_value) || 100) : 0;
   const lotsFixed = sig && perLotD > 0 ? fixedLots(acct, perLotD) : 0;
-  const tpD = isNum(p.tp1) && isNum(p.entry) ? Math.abs(p.tp1 - p.entry) : null;
-  const cst = isNum(costPts) && tpD > 0 ? costPts / tpD * 100 : null;
+  // Cst = the round-trip cost as a % of the STOP distance, as the Master prints it (_costToTargetPct = live cost / tpDist,
+  // tpDist = |entry - SL|, Master 2692 / 5499). It was divided by the TP1 distance, so it read about a third of the
+  // Master's figure (operator 2026-12-02: TradingView Cst 9.7% vs website 3.0% on the same 0.77 cost).
+  const slD = isNum(p.sl) && isNum(p.entry) ? Math.abs(p.entry - p.sl) : null;
+  const cst = isNum(costPts) && slD > 0 ? costPts / slD * 100 : null;
   const rk1 = `RRg 1:${f(p.rr2, 1)} SL ${isNum(p.dist) && d.aatr > 0 ? f(p.dist / d.aatr, 1) : "—"} ATR\nRisk ${f(rpct, 1)}% ${sig ? `$${Math.round(acct * rpct / 100)} ${f(lotsFixed, 2)}L` : sp("dimx", "no signal")} Cst ${isNum(cst) ? f(cst, 1) + "%" : "—"}`;
   const rk2 = `${sp("", `WR ${pctN(a.wr, a.match)}`, "Analog win rate (in-sample)")} ${sp("", `ROLL ${a.oos_n > 0 && d.oos_neff >= 10 ? `${pct(a.oos_wr)} N${a.oos_n}/${d.oos_neff}eff` : "—"}`, "Rolling trailing slice: not a holdout (F-037)")} PF ${f(a.profit_factor, 2)}\n${sp("dimx", "analog, in-sample")}`;
   // ---- DECISION

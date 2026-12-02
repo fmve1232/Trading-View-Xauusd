@@ -67,3 +67,20 @@ def test_the_terminal_comes_first_on_the_page():
     assert main.index('id="terminal"') < main.index('id="brief"') < main.index('class="layout"') < main.index('id="tabs"')
     for el in ('id="tvdash"', 'id="chart"', 'id="tvplan"', 'id="subchart"', 'id="toolbar"', 'id="legend"'):
         assert main.index('id="terminal"') < main.index(el) < main.index('id="brief"'), el
+
+
+@node
+def test_risk_cost_is_a_share_of_the_stop_distance_as_in_the_master():
+    # Master: _costToTargetPct = live cost / tpDist * 100, tpDist = |entry - SL| (Master 2692 / 5499). TradingView on
+    # 2026-12-02 09:45 UTC: cost 0.77, entry 3622.93, SL 3614.97 -> 0.77 / 7.96 = 9.67% ("Cst 9.7%"); the website had
+    # divided by the TP1 distance (0.77 / 25.42 = 3.0%).
+    s = _src()
+    blk = s[s.index("  const slD = "):s.index("  const rk1 = ")]
+    def cst(p, cost):
+        js = f"const isNum = Number.isFinite; const p = {json.dumps(p)}; const costPts = {cost};\n{blk}\nconsole.log(JSON.stringify(cst));"
+        return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert cst({"entry": 3622.93, "sl": 3614.97, "tp1": 3646.92}, 0.77) == pytest.approx(9.673, abs=1e-3)
+    assert cst({"entry": 3624.58, "sl": 3614.79, "tp1": 3650.0}, 0.77) == pytest.approx(7.865, abs=1e-3)
+    assert cst({"entry": 3624.58, "sl": 3634.37, "tp1": 3600.0}, 0.77) == pytest.approx(7.865, abs=1e-3)   # a short plan
+    assert cst({"entry": 3624.58, "sl": None, "tp1": 3650.0}, 0.77) is None
+    assert cst({"entry": 3624.58, "sl": 3624.58, "tp1": 3650.0}, 0.77) is None
