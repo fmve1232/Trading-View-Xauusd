@@ -374,6 +374,8 @@ def test_report_is_strict_json(mkt, res):
     p = report.build(mkt, res, ctrl, DEFAULT, man, res_chal=chal)
     assert set(p["backtest"]) >= {"treatment", "control", "challenger"}
     assert set(p["dashboard"]["daily_regime"]) >= {"label", "ret12", "close", "sma200"}   # the strip's DAILY REGIME tile
+    cal = res.F["cal"]                                     # MARKET's session tag: membership of the last bar (audit 2026-12-02)
+    assert p["dashboard"]["sess_in"] == {k: bool(cal[f"in_{k}"].to_numpy(bool)[-1]) for k in ("asian", "london", "ny")}
     s = json.dumps(p, allow_nan=False)
     assert '"synthetic":true' in s.replace(" ", "")
     t = p["chart"]["t"]
