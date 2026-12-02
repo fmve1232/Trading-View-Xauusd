@@ -16311,6 +16311,34 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 48% of 958 trades (2020-22, 95% 45%-52%) against a break-even of 47.4%; FAIL (B21 H7 / H8)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1794320100|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1794320100,
+   "t_close": 1794321000,
+   "dir": -1,
+   "p0": 4048.69,
+   "what": "breakout at TDL 4049.66",
+   "id": 446,
+   "seen": 1796245863,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 4033.69,
+   "invalid_at": 4061.69,
+   "cap_at": 4028.69,
+   "confirm20_at": 4028.69,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 23.71,
+   "why": "the first 15m close $15 beyond was $23.71 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1794328200,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $23.71 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
