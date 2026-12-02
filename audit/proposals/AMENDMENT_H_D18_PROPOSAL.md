@@ -1,8 +1,6 @@
-# Proposed Amendment H (D-18): daily bars on the New York session — NOT IN FORCE
+# Amendment H (D-18): daily bars on the New York session — proposal record (applied)
 
-Status: **proposal, awaiting the operator's decision.** Nothing here is applied. The engine, `config.py` and the
-freeze key `0302b60eab39b86c:944ec2fd008cdde7` are unchanged. The change is the patch
-`audit/proposals/D18_ny_daily_bars.patch` (code and its test), which applies cleanly to the current branch.
+Status: **approved by the operator on 2026-12-02 and applied as Amendment H** (`audit/PREREGISTRATION.md`, commit `5a06c9cd` before the code, code `569f6852`). In force from the first site run of engine `Q7.2-web.10` (freeze key `0302b60eab39b86c:478383aa922bb788`). This file keeps the proposal as it was put to the operator; the patch it names is now in `quantum/data/market.py`.
 
 ## Origin
 
