@@ -12153,12 +12153,40 @@
    "mae": 16.110000000000127,
    "bars": 28,
    "path": "5m"
+  },
+  {
+   "id": 333,
+   "tf": "15m",
+   "t": 1796204700,
+   "t_dec": 1796205600,
+   "dir": 1,
+   "entry": 3622.84,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3609.84,
+   "tp": 3637.84,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796205853,
+   "result": "TP",
+   "t_res": 1796214000,
+   "mfe": 16.529999999999745,
+   "mae": 0.6900000000000546,
+   "bars": 29,
+   "path": "5m"
   }
  ],
  "live": {
   "4H BREAKOUT": [
-   54,
-   26
+   55,
+   27
   ],
   "SWEEP": [
    95,
