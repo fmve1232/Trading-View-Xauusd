@@ -16034,6 +16034,67 @@
    "verdict": "NO TRADE",
    "reason": "the first 15m close $15 beyond was $20.10 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1796219100|-1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1796219100,
+   "t_close": 1796220000,
+   "dir": -1,
+   "p0": 3662.58,
+   "what": "PDH 3677.28 swept and rejected",
+   "id": 438,
+   "seen": 1796220208,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3647.58,
+   "invalid_at": 3675.58,
+   "cap_at": 3642.58,
+   "confirm20_at": 3642.58,
+   "status": "CONFIRMED",
+   "bars": 2,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 43% of 302 trades (2020-22, 95% 38%-49%) against a break-even of 47.4%; FAIL (B21 H1 / H2)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "t_conf": 1796221800,
+   "entry": 3645.62,
+   "entry_px": 3645.62,
+   "move_usd": 16.96,
+   "sl": 3658.62,
+   "tp1": 3630.62,
+   "tp2": 3625.62,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "PENDING",
+    "scan_t": 1796223600
+   },
+   "result": {
+    "T15": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 1.77,
+     "mae": 13.0,
+     "mfe_px": 1.7699999999999818,
+     "mae_px": 13.0,
+     "t": 1796223600,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 1.77,
+     "mae": 13.0,
+     "mfe_px": 1.7699999999999818,
+     "mae_px": 13.0,
+     "t": 1796223600,
+     "scan_t": null
+    }
+   },
+   "t_done": 1796223600
   }
  ]
 }
