@@ -12118,6 +12118,41 @@
    "mae": 1.7000000000002728,
    "bars": 7,
    "path": "5m"
+  },
+  {
+   "id": 332,
+   "tf": "15m",
+   "t": 1796189400,
+   "t_dec": 1796190300,
+   "dir": -1,
+   "entry": 3602.18,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "4HH",
+     3610.11
+    ]
+   ],
+   "zones": [
+    "POC 3609.72 (15m engine profile, last 100 bars, GC futures volume)"
+   ],
+   "sl": 3615.18,
+   "tp": 3587.18,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796190530,
+   "result": "SL",
+   "t_res": 1796198400,
+   "mfe": 8.179999999999836,
+   "mae": 16.110000000000127,
+   "bars": 28,
+   "path": "5m"
   }
  ],
  "live": {
@@ -12126,7 +12161,7 @@
    26
   ],
   "SWEEP": [
-   94,
+   95,
    36
   ],
   "BREAKOUT": [
