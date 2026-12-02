@@ -12255,11 +12255,39 @@
    "mae": 13.190000000000055,
    "bars": 3,
    "path": "5m"
+  },
+  {
+   "id": 336,
+   "tf": "15m",
+   "t": 1796219100,
+   "t_dec": 1796220000,
+   "dir": 1,
+   "entry": 3662.58,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3649.58,
+   "tp": 3677.58,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796220208,
+   "result": "SL",
+   "t_res": 1796220900,
+   "mfe": 1.7600000000002183,
+   "mae": 16.139999999999873,
+   "bars": 4,
+   "path": "5m"
   }
  ],
  "live": {
   "4H BREAKOUT": [
-   55,
+   56,
    27
   ],
   "SWEEP": [
