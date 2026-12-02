@@ -23,7 +23,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, ROOT)
 
-EXPECTED = "0302b60eab39b86c:944ec2fd008cdde7"   # Amendment G (2026-11-30); Amendment F's key was 1f88aad357497da4:4440d52587f5cc6b
+EXPECTED = "0302b60eab39b86c:478383aa922bb788"   # Amendment H (2026-12-02); Amendment G's key was 0302b60eab39b86c:944ec2fd008cdde7
 PINE = ("XAUUSD_Quantum_5_0_Diagnostics.pine", "XAUUSD_Quantum_5_0_EdgeCases.pine", "XAUUSD_Quantum_5_0_Master.pine",
         "XAUUSD_Quantum_5_0_Strategy.pine", "XAUUSD_Quantum_5_0_Strategy_CHALLENGER.pine",
         "XAUUSD_Quantum_5_0_Strategy_OLDGATES.pine", "XAUUSD_Quantum_5_5_Visuals.pine")

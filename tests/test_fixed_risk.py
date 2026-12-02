@@ -46,3 +46,17 @@ def test_kelly_never_sizes_a_trade():
     assert "not used for sizing: the win rate it needs is not validated" in row
     assert '["Risk per trade (fixed)", `<input id="riskpct"' in s and 'store.set("risk_pct", S.riskPct)' in s
     assert "risk ${f(riskPctFixed(), 2)}% of the account (fixed)" in s and "risk ${f(riskPctFixed(), 2)}% fixed" in s
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_a_signal_is_sized_at_the_phone_plans_budget_by_default():
+    # audit 2026-12-02: the dashboard defaulted to the Master's 1% ($250 on $25,000) while the phone plan sizes at the
+    # operator's 2.6% ($650 including costs, notify.plan_cfg). Without the reader's own setting, the plan's budget wins.
+    st = {"data": {"meta": {"config": {"risk_percent": 1.0}}}, "index": {"alerts": {"plans": {"cfg": {"risk_pct": 2.6}}}}}
+    per_lot = (13 + 0.97) * 100                                   # the phone plan's stop and sizing cost: $1,397 per lot
+    assert _run({**st, "riskPct": None}, "riskPctFixed()") == 2.6
+    assert _run({**st, "riskPct": None}, f"fixedLots(25000, {per_lot})") == pytest.approx(0.46)   # 650 / 1397 = 0.465
+    assert _run({**st, "riskPct": 1.5}, "riskPctFixed()") == 1.5       # the reader's own setting still wins
+    bad = {**st, "index": {"alerts": {"plans": {"cfg": {"risk_pct": 9}}}}}
+    assert _run({**bad, "riskPct": None}, "riskPctFixed()") == 1.0     # an out-of-range plan budget is not used
+    assert _run({**st, "riskPct": None}, "planRiskPct()") == 2.6 and _run({"riskPct": None}, "planRiskPct()") == 1

@@ -115,7 +115,9 @@ def test_report_feeds_the_website_without_secrets(tmp_path, monkeypatch):
     sig = {"t": 1900, "type": "SIGNAL", "dir": 1, "px": 4000.0, "tq": 70, "sl": 3990.0, "tp1": 4010.0, "tp2": 4020.0, "tp3": 4030.0}
     rep = notify.run(str(tmp_path), {"15m": _payload(2000, [sig], [(1900, 4001, 3999)])}, ["15m"])
     pl = rep["plans"]
-    assert pl["cfg"] == {"lot": 0.5, "sl_usd": 650.0, "tp_usd": 650.0, "cost_usd": 13.0, "tp2_usd": 1000.0} and pl["tp_first"] == pytest.approx(0.5)
+    # risk_pct / account / budget: the website sizes a signal at the same budget (audit 2026-12-02; defaults 2.6% of $25,000)
+    assert pl["cfg"] == {"lot": 0.5, "sl_usd": 650.0, "tp_usd": 650.0, "cost_usd": 13.0, "tp2_usd": 1000.0,
+                         "risk_pct": 2.6, "account": 25000.0, "budget": 650.0} and pl["tp_first"] == pytest.approx(0.5)
     assert pl["open"][0]["tp2"] == 4020.0 and pl["open"][0]["tp2_usd"] == 1000.0
     assert pl["open"][0]["tp"] == 4013.0 and pl["recent"] == [] and pl["tfs"] == ["15m"] and pl["late_frac"] == 0.3
     assert rep["channels"] == ["ntfy"] and "secret-topic-name" not in json.dumps(rep)

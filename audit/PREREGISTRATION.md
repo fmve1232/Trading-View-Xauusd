@@ -1306,3 +1306,85 @@ read a median |r| of about 0.20 with a 20-minute offset. The hours defect applie
 
 **Display follow-up (outside the key).** The 10-year level the site shows is `^TNX`'s close, which trades only in US hours.
 From this record on, a level more than 2 hours old is shown with the time it was last updated (`report._level_asof`).
+
+## Amendment H (2026-12-02, operator approval "Okay, approve from my side and fix every issue which you think we need to fix it … frozen or unfrozen, but I need 100% accuracy with valid data"; written and committed before any code below was changed): daily bars on the New York session
+
+**Approval record.** On 2026-12-02 the operator asked for every value of the code and the website to be rechecked
+("I don't want any false and miscalculated figure … Even if you found an issue in freeze code area, so please improve
+with the high accuracy"). The audit recomputed the engine's values independently from raw bars and found one engine
+defect (below). The reply proposed it as D-18 (`audit/proposals/AMENDMENT_H_D18_PROPOSAL.md`), said that it changes the
+stop or targets of signal bars, restarts the forward test and ends B15c, and asked for approval. The operator answered:
+"Okay, approve from my side and fix every issue which you think we need to fix it. That belongs to any engine, whether
+fixed or not, frozen or unfrozen, but I need 100% accuracy with valid data."
+
+**What the audit found correct (independent recomputation on the 2026-12-02 09:46 UTC store, 15m).** Over the last
+3,000 bars, these match the engine exactly: EMA 20 / 100 / 200, ATR, RSI, DI+ / DI−, ADX, Bollinger, adaptive ATR, the
+day / week / month VWAPs and their anchors, the volume profile (POC / VAH / VAL) and the 1H / 4H / 1D trend scores.
+PDH / PDL / PWH / PWL / PMH / PML and CDH / CDL match on 1,500 chart bars. The plan arithmetic (stop side, target order,
+RR) holds on all 7,771 bars, and `ledger_check.py` found 0 problems in every ledger.
+
+**Defect H1 (D-18).**
+- *What is wrong.* The engine's daily bars for the Twelve Data feed are UTC calendar days (`data/market.py`: "left as
+  they are"). The Pine reference reads TradingView's OANDA daily bar, which is the New York 17:00 session (2 h apart
+  in winter, 3 h in summer).
+- *How large.* Over the 84 days the store covers both ways, the close differs by $3.34 on average (largest $41.88;
+  38 days over $1), the high by $2.30 (largest $37.00) and the low by $1.48 (largest $44.87).
+- *What it feeds.* The 1D trend score, the previous-month high / low and the daily regime tile.
+- *Why it counts as a defect.* It is not among the deliberate differences D-01 … D-17.
+
+**What changes (engine; changes the freeze key).**
+- **H1.** For the Twelve Data feed, every New York session the hourly store covers is rebuilt from the 1-hour bars
+  (`sources.daily_ny_session`, the engine's own builder when no daily series exists). The hourly store's first, possibly
+  partial, session is dropped. The UTC days before it stay; they only seed the long averages. The session in progress
+  stays as before, because the engine reads the previous bar's close (`request.security(close[1])`), so nothing looks
+  ahead. Code: `quantum/data/market.py` `ny_daily` (the patch `audit/proposals/D18_ny_daily_bars.patch`).
+- `ENGINE_VERSION` becomes `Q7.2-web.10`.
+- No threshold, weight, window or other input changes. The Pine artefacts stay frozen; the difference from v32
+  disappears (the engine now reads the session Pine reads), recorded as D-18 in `docs/PLATFORM.md`.
+
+**Not changed, and why.** The `pivothigh` tie rule (exact equal highs; `docs/PLATFORM.md` "unverified on exact ties")
+decides 1–5 of about 400 pivots per 3,000 bars. Only TradingView can settle it (`EdgeCases.pine`), so it stays as documented. Changing it
+without that evidence would not be valid data.
+
+**Impact replay (reported; selects nothing; measured before this amendment on a store copy, 2 Dec 09:46 UTC).**
+
+| Timeframe | Bars | Signal bars | Buy / sell flags changed | 1D score changed | Signal bars whose entry, SL or TP changed |
+|---|---|---|---|---|---|
+| 15m | 7,771 | 297 | 0 / 0 | 196 | 21 |
+| 30m | 4,347 | 173 | 0 / 0 | 118 | 35 |
+| 1h | 4,525 | 232 | 0 / 0 | 84 | 52 |
+| 4h | 1,180 | 80 | 0 / 0 | 6 | 14 |
+
+No signal appears or disappears on any timeframe. Amendment H ships as written whatever a replay at merge time shows,
+unless it shows a malfunction (an error, missing data or look-ahead), in which case nothing ships.
+
+**Records.**
+
+| Record | At the first site run of the amended engine |
+|---|---|
+| Holdout, §7 arms, H2–H5 | Restart under the new key (`holdout.update_ledger`); old-key entries to `holdout/archive/`, the old key to each manifest's `history` |
+| B15c-ENGINE-FWD | **Ends.** Its stream is the engine with key `0302b60eab39b86c:944ec2fd008cdde7`. It takes no signal decided at or after B15d's start, saved once as `ended_utc`. Record at writing (store of 2026-12-02 20:19 UTC): 2 decided, both TP1 first; no check reached, no verdict |
+| B15d-ENGINE-FWD (new, `research/registrations/B15d-ENGINE-FWD.json`) | **Starts**, with B15's rule, looks, break-even and deadline unchanged, on the Amendment H engine. Never pooled with B15, B15b or B15c |
+| B9-GRAB-FWD, B31b-SHADOW-FWD, ENTRY-ACC-1, C1 | Continue unchanged (dated note here) |
+| B24-CONFIRM-FWD | OFF, unchanged |
+
+**Also fixed in the same audit (display only; outside the freeze key; already committed).** The dashboard now prints
+each cell as the Master does:
+- WR in the bias direction, from 30 analogs;
+- Cst on the stop distance;
+- EV only once computed;
+- "mP unfit";
+- Pine's truncation;
+- the session tag by membership;
+- the change against the previous bar;
+- TIP in MACRO row 2;
+- LAST SWEEP from both sweep sources.
+
+A signal is sized at the phone plan's $650 budget (2.6%), not the Master's 1%.
+
+**Procedure.**
+1. Commit this amendment and B15d's registration first.
+2. Code, tests and the replay, then the pull request.
+3. Merge and verify the first site run: the new key with the old in `history`; archives grown, none shrunk; B15c
+   `ended_utc` = B15d `started_utc`.
+4. Record the start here.

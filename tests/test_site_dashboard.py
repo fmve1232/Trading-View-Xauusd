@@ -67,3 +67,78 @@ def test_the_terminal_comes_first_on_the_page():
     assert main.index('id="terminal"') < main.index('id="brief"') < main.index('class="layout"') < main.index('id="tabs"')
     for el in ('id="tvdash"', 'id="chart"', 'id="tvplan"', 'id="subchart"', 'id="toolbar"', 'id="legend"'):
         assert main.index('id="terminal"') < main.index(el) < main.index('id="brief"'), el
+
+
+@node
+def test_risk_cost_is_a_share_of_the_stop_distance_as_in_the_master():
+    # Master: _costToTargetPct = live cost / tpDist * 100, tpDist = |entry - SL| (Master 2692 / 5499). TradingView on
+    # 2026-12-02 09:45 UTC: cost 0.77, entry 3622.93, SL 3614.97 -> 0.77 / 7.96 = 9.67% ("Cst 9.7%"); the website had
+    # divided by the TP1 distance (0.77 / 25.42 = 3.0%).
+    s = _src()
+    blk = s[s.index("  const slD = "):s.index("  const rk1 = ")]
+    def cst(p, cost):
+        js = f"const isNum = Number.isFinite; const p = {json.dumps(p)}; const costPts = {cost};\n{blk}\nconsole.log(JSON.stringify(cst));"
+        return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert cst({"entry": 3622.93, "sl": 3614.97, "tp1": 3646.92}, 0.77) == pytest.approx(9.673, abs=1e-3)
+    assert cst({"entry": 3624.58, "sl": 3614.79, "tp1": 3650.0}, 0.77) == pytest.approx(7.865, abs=1e-3)
+    assert cst({"entry": 3624.58, "sl": 3634.37, "tp1": 3600.0}, 0.77) == pytest.approx(7.865, abs=1e-3)   # a short plan
+    assert cst({"entry": 3624.58, "sl": None, "tp1": 3650.0}, 0.77) is None
+    assert cst({"entry": 3624.58, "sl": 3624.58, "tp1": 3650.0}, 0.77) is None
+
+
+# ---- audit 2026-12-02: the dashboard cells as the Master prints them ----
+def _js(body, expr):
+    js = f"const isNum = Number.isFinite;\n{body}\nconsole.log(JSON.stringify({expr}));"
+    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+
+
+@node
+def test_truncation_is_pines_int_without_binary_noise():
+    s = _src()
+    ti = s[s.index("const ti = "):s.index("\n", s.index("const ti = "))]
+    assert _js(ti, "[ti(49.9), ti(52.0), ti(29.7562), ti(-11.4), ti(29 / 100 * 100), ti(30), ti(-0.2), ti(null)]") == \
+        ["49", "52", "29", "-11", "29", "30", "0", "—"]
+
+
+@node
+def test_the_market_change_is_against_the_previous_bar_as_in_the_master():
+    s = _src()
+    fn = s[s.index("function prevBarClose("):s.index("function dashPxHtml(")]
+    ch = {"c": [3620.0, 3624.39, 3624.58]}
+    def run(live, forming):
+        return _js(f"const livePrice = () => {json.dumps(live)};\n{fn}",
+                   f"prevBarClose({{chart: {json.dumps(ch)}, meta: {{forming: {json.dumps(forming)}}}}})")
+    assert run(None, None) == 3624.39                                    # the last closed bar against the one before
+    assert run(3622.78, None) == 3624.58                                 # a live tick is the bar after the last closed
+    assert run(None, {"t": 1, "c": 3623.0}) == 3624.58                   # so is the run's forming bar
+
+
+@node
+def test_last_sweep_is_the_newest_of_the_pool_and_the_15m_monitor():
+    s = _src()
+    deps = s[s.index("const SWEEP_NAMES = "):s.index("/* ---------- Workstream 7: M15 / M30 / H1 / H4 breakout")]
+    fn = s[s.index("function lastSweepAny("):s.index("function nextLevels(")]
+    T = 1796127300
+    D = {"meta": {"tf_sec": 900}}
+    pool = f"const lastSweep = () => ({{dir: 1, px: 3587.0, lvl: 3588.6, pool: 'PDL', t: {T - 9000}}}); const lvl = (x) => x;"
+    sw = {"events": [{"t": T - 900, "t_close": T, "dir": -1, "ref": 3626.47, "ref_kind": "SWH", "ref_tf": "15m", "wick": 3627.0},
+                     {"t": T - 4500, "t_close": T - 3600, "dir": 1, "ref": 3600.0, "ref_kind": "ASL", "ref_tf": "15m", "wick": 3599.0}]}
+    r = _js(f"{deps}\n{pool}\n{fn}", f"lastSweepAny({json.dumps(D)}, {json.dumps(sw)})")
+    assert (r["dir"], r["lvl"], r["name"], r["src"]) == (-1, 3626.47, "M15 swing high", "15m sweep monitor (phone)")
+    old = {"events": [{**sw["events"][1], "t": T - 18000, "t_close": T - 17100}]}
+    r = _js(f"{deps}\n{pool}\n{fn}", f"lastSweepAny({json.dumps(D)}, {json.dumps(old)})")
+    assert (r["lvl"], r["src"]) == (3588.6, "engine pool sweep")             # the pool sweep is newer
+    assert _js(f"{deps}\nconst lastSweep = () => null; const lvl = (x) => x;\n{fn}", f"lastSweepAny({json.dumps(D)}, null)") is None
+
+
+def test_the_signal_risk_and_market_cells_follow_the_master():
+    s = _src()
+    dash = s[s.index("function renderDash("):s.index("function prevBarClose(")]
+    assert "score L ${ti(d.bull_score)} S ${ti(d.bear_score)} R ${ti(d.range_score)}" in dash          # int(fBullScore)
+    assert "const evOn = a.ev_label === 1 || a.ev_label === -1 || a.ev_label === 0;" in dash             # oEvLabel set
+    assert 'd.cal_prob_str === "mP unfit" ? "mP unfit"' in dash                                          # calProbStr
+    assert "const wrDir = d.bear_bias > d.bull_bias ? a.bear : a.wr;" in dash and "a.match >= 30" in dash  # wrStr
+    assert "ROLL ${d.oos_neff >= 10 && isNum(a.oos_wr) ? `${ti(a.oos_wr)}%" in dash                       # _oosFixed
+    assert 'si.ny ? "NY" : si.london ? "LDN" : si.asian ? "ASN" : "CLS"' in dash                          # _sessTicks
+    assert "Exp${ti(se.exp_pct)}%" in dash and "reach ${ti(lq.reach)}" in dash
+    assert "pctN(a.wr, a.match)" not in dash and "prevDayClose" not in dash

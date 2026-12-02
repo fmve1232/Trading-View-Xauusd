@@ -220,6 +220,21 @@ def download_all(store_dir: str | None = None, intervals=("5m", "15m", "60m")) -
     return Downloads(prim, psrc, gc, chart_ext, macro, daily, cot, status)
 
 
+def ny_daily(d1: pd.DataFrame, intraday: pd.DataFrame | None) -> pd.DataFrame:
+    """Daily bars on the New York 17:00 session (indexed by the session open, UTC) wherever `intraday` covers whole
+    sessions, and the vendor's own daily bars before that. The intraday store's first session may be partial, so it is
+    dropped; the session in progress stays (the engine reads the previous bar's close, request.security close[1])."""
+    if intraday is None or not len(intraday):
+        return d1
+    ny = sources.daily_ny_session(intraday)
+    if len(ny) < 2:
+        return d1
+    ny = ny.iloc[1:]
+    keep = d1[d1.index < ny.index[0]]
+    out = pd.concat([keep, ny[[c for c in d1.columns if c in ny.columns]]])
+    return out[~out.index.duplicated(keep="last")].sort_index()
+
+
 def build_market(tf: str, dl: Downloads, now: datetime | None = None) -> Market:
     spec = TIMEFRAMES[tf]
     tf_sec = spec["sec"]
@@ -250,12 +265,17 @@ def build_market(tf: str, dl: Downloads, now: datetime | None = None) -> Market:
     if d1 is not None and len(d1) and psrc.startswith("yahoo"):
         # Yahoo dates a futures daily bar by its trade date D, whose session opens at 17:00
         # New York on D-1; index it there so the alignment rule sees the session boundary
-        # where TradingView does. (Twelve Data daily bars are UTC calendar days and already
-        # carry their true 00:00 UTC open, so they are left as they are.)
+        # where TradingView does. (Twelve Data daily bars are UTC calendar days: rebuilt on the
+        # New York session below, D-18.)
         d1 = d1.copy()
         d1.index = pd.DatetimeIndex([
             (pd.Timestamp(ts.date()) - pd.Timedelta(days=1) + pd.Timedelta(hours=17)).tz_localize("America/New_York")
             for ts in d1.index]).tz_convert("UTC")
+    elif d1 is not None and len(d1) and psrc.startswith("twelvedata"):
+        # D-18 (audit 2026-12-02): Twelve Data's daily bar is the UTC calendar day; TradingView's OANDA daily bar (the
+        # Pine reference) is the New York 17:00 session, 2 h (winter) / 3 h (summer) apart. Every session the hourly
+        # store covers is rebuilt on New York time; the UTC days before it stay (they only seed the long averages).
+        d1 = ny_daily(d1, h1)
     elif d1 is None or not len(d1):
         d1 = sources.daily_ny_session(h1)
     htf = {"60": h1, "240": sources.resample_ny_session(h1, 4), "D": d1}

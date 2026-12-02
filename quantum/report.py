@@ -788,6 +788,9 @@ def build(market, res, res_ctrl, cfg, man: dict, now: datetime | None = None, st
         "chart": chart, "markers": markers, "zones": zones, "sr": sr, "decisions": decisions, "cone": cone,
         "dashboard": {**{k: v for k, v in L.items() if k not in ("analog", "plan")}, "plan": plan, "kelly": ks, "checks": checks,
                       "gate_sides": gate_sides(L, F, n - 1), "gold_arrows": gold_arrows(L, F, n - 1, market.tf_sec),
+                      # the Master's _sessTicks reads session MEMBERSHIP, New York first; the engine's label puts London
+                      # and the kill zones first, so the dashboard needs the flags (display only, audit 2026-12-02)
+                      "sess_in": {k: bool(F["cal"][f"in_{k}"].to_numpy(bool)[n - 1]) for k in ("asian", "london", "ny")},
                       "daily_regime": daily_regime(market.htf.get("D"), last_close, market.ext_daily.get("DFII10"),
                                                    market.ext_macro.get("dxy"))},
         "analog": {**A, "scan": L["analog_scan"], "hit_prob": L["hit_prob"], "hit_n": L["hit_n"],

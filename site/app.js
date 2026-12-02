@@ -15,7 +15,7 @@ const S = {
   tz: store.get("tz", "local"),
   account: store.get("account", null),
   riskPct: store.get("risk_pct", null),
-  cfRisk: store.get("cf_risk", 1),          // the confirmation card's risk % (default 1%; display only)
+  cfRisk: store.get("cf_risk", null),       // the confirmation card's risk % (default: the phone plan's budget; display only)
   costProfile: store.get("cost_profile", "engine"),
   costCustom: store.get("cost_custom", null),
   hcp: store.get("hc_profile", { key: "A", tp: 10, sl: 10, lot: 0.5 }),   // high-confidence panel: profile and lot
@@ -33,6 +33,8 @@ const S = {
 const isNum = (x) => typeof x === "number" && isFinite(x);
 const f = (x, d = 2) => (isNum(x) ? x.toFixed(d) : "—");
 const fs = (x, d = 2) => (isNum(x) ? (x > 0 ? "+" : "") + x.toFixed(d) : "—");
+// Pine int(): toward zero. 1e-9 absorbs binary noise (29.999999999999996 is 30), which Pine's own int() keeps.
+const ti = (x) => (isNum(x) ? String(Math.trunc(x + (x >= 0 ? 1e-9 : -1e-9))) : "—");
 const pct = (x, d = 0) => (isNum(x) ? x.toFixed(d) + "%" : "—");
 // A statistic over zero observations is the engine's placeholder (analog.default_outputs), not a measurement.
 const pctN = (x, n, d = 0) => (n > 0 ? pct(x, d) : "—");
@@ -1118,6 +1120,19 @@ function lastSweep(D) {
   }
   return { ...m, pool, lvl, barsAgo: i >= 0 ? ch.t.length - 1 - i : null };
 }
+// LAST SWEEP tile: the newest of the engine's pool sweep (previous day / week / month) and the W7 sweep monitor's
+// (alerts.sweeps.events: any live M15 / M30 / H1 / H4 level, the sweeps the phone gets). The developed line's tile is its
+// pivot sweep (the ✕ markers); the pool sweep alone missed today's swing / session sweeps (audit 2026-12-02).
+function lastSweepAny(D, SW) {
+  const e1 = lastSweep(D), tf = D.meta.tf_sec;
+  const a = e1 ? { dir: e1.dir, lvl: isNum(e1.lvl) ? e1.lvl : e1.px, wick: e1.px, t: e1.t, tc: e1.t + tf,
+    name: lvl(e1.pool), src: "engine pool sweep" } : null;
+  const evs = SW && Array.isArray(SW.events) ? SW.events.filter((e) => isNum(e.t) && isNum(e.t_close) && (e.dir === 1 || e.dir === -1)) : [];
+  const w = evs.reduce((m, e) => (!m || e.t_close > m.t_close ? e : m), null);
+  const b = w ? { dir: w.dir, lvl: isNum(w.ref) ? w.ref : w.wick, wick: w.wick, t: w.t, tc: w.t_close,
+    name: `${SWEEP_TF[w.ref_tf] || w.ref_tf || ""} ${SWEEP_NAMES[w.ref_kind] || w.ref_kind || ""}`.trim(), src: "15m sweep monitor (phone)" } : null;
+  return a && b ? (b.tc > a.tc ? b : a) : a || b;
+}
 function nextLevels(D, price) {
   const d = D.dashboard, lq = d.liquidity || {}, P = lq.pools || {}, st = d.struct || {};
   const L = [["PDH", P.PDH], ["PDL", P.PDL], ["PWH", P.PWH], ["PWL", P.PWL], ["PMH", P.PMH], ["PML", P.PML], ["EQH", P.EQH], ["EQL", P.EQL],
@@ -1246,9 +1261,19 @@ function pbLine(x, tf, primary, ov) {
 // risk_percent). Kelly needs a validated win rate and the engine's is not (43 live trades: p 62.5% on average, 34.9% won),
 // so Kelly is shown for reference only and never sizes a trade.
 const RISK_MAX = 5;
+// The risk % a signal is sized at: the reader's own setting, else the phone plan's budget (alerts.plans.cfg, operator
+// 2026-11-14: 2.6% of $25,000 = $650 including costs), else the Master's riskPercent input. It went straight to the
+// Master's 1%, so the dashboard sized a signal at $250 while the phone plan sized it at $650 (audit 2026-12-02).
+function planRiskPct() {
+  const pc = S.index && S.index.alerts && S.index.alerts.plans && S.index.alerts.plans.cfg;
+  return pc && isNum(pc.risk_pct) && pc.risk_pct > 0 && pc.risk_pct <= RISK_MAX ? pc.risk_pct : 1;
+}
 function riskPctFixed() {
   const v = Number(S.riskPct), cfg = S.data && S.data.meta && S.data.meta.config;
-  return isNum(v) && v > 0 && v <= RISK_MAX ? v : cfg && isNum(cfg.risk_percent) && cfg.risk_percent > 0 ? cfg.risk_percent : 1.0;
+  const pc = S.index && S.index.alerts && S.index.alerts.plans && S.index.alerts.plans.cfg;
+  if (isNum(v) && v > 0 && v <= RISK_MAX) return v;
+  if (pc && isNum(pc.risk_pct) && pc.risk_pct > 0 && pc.risk_pct <= RISK_MAX) return planRiskPct();
+  return cfg && isNum(cfg.risk_percent) && cfg.risk_percent > 0 ? cfg.risk_percent : 1.0;
 }
 function fixedLots(acct, perLot) {
   return perLot > 0 && acct > 0 ? Math.floor((acct * riskPctFixed() / 100 / perLot) / 0.01 + 1e-9) * 0.01 : 0;
@@ -1743,15 +1768,19 @@ function renderDash() {
   const d = D.dashboard, M = D.meta, a = D.analog || {}, mac = D.macro || {}, ch = D.chart, n = ch.t.length;
   const p = d.plan || {}, st = d.struct || {}, fl = d.flow || {}, lq = d.liquidity || {}, se = d.session || {}, reg = d.regime || {}, mtf = (d.mtf && d.mtf.scores) || {};
   const dec = d.decision, sig = dec === "BUY" || dec === "SELL", close = d.close;
-  const price = dashPrice(D), pc = prevDayClose(D);
+  const price = dashPrice(D), pc = prevBarClose(D);
   const cls = (x) => (x > 0 ? "bull" : x < 0 ? "bear" : "");
   const sp = (c, t, title) => `<span class="${c}"${title ? ` title="${esc(title)}"` : ""}>${t}</span>`;
   // ---- MARKET
   const tfa = [["5M", "5M"], ["15M", "15M"], ["1H", "1H"], ["4H", "4H"], ["1D", "1D"]].map(([k, g]) => { const x = gaDir(D, g); return `${k}${sp(cls(x), tri(x))}`; }).join(" ");
-  const sessS = /^NY/.test(se.label || "") ? "NY" : /^LON/.test(se.label || "") ? "LDN" : se.label === "ASIAN" ? "ASN" : "CLS";
+  // Master _sessTicks: by session MEMBERSHIP, New York first (the London / New York overlap is "NY"); the engine's label
+  // puts London and the kill zones first ("LONDON", "KZ"), so it read LDN or CLS there (audit 2026-12-02)
+  const si = d.sess_in;
+  const sessS = si ? (si.ny ? "NY" : si.london ? "LDN" : si.asian ? "ASN" : "CLS")
+    : /^NY/.test(se.label || "") ? "NY" : /^LON/.test(se.label || "") ? "LDN" : se.label === "ASIAN" ? "ASN" : "CLS";
   const volOk = Array.isArray(ch.v) && ch.v.slice(-50).some((v) => v > 0);
   const flowS = volOk ? `CVD${fl.cvd_bull ? "▲" : d.evidence && d.evidence.cvd_bear ? "▼" : "·"} Δ${fs(fl.vd_k, 1)}k` : sp("amb", "VOL n/a", "No COMEX futures volume on the last 50 bars (holiday or feed gap): volume reads are off");
-  const sessStats = `${isNum(se.exp_pct) ? ` Exp${f(se.exp_pct, 0)}%` : ""}${isNum(se.manip_prob) ? ` M${f(se.manip_prob, 0)}%` : ""}${isNum(se.cont_prob) ? ` C${f(se.cont_prob, 0)}%` : ""}`;
+  const sessStats = `${isNum(se.exp_pct) ? ` Exp${ti(se.exp_pct)}%` : ""}${isNum(se.manip_prob) ? ` M${ti(se.manip_prob)}%` : ""}${isNum(se.cont_prob) ? ` C${ti(se.cont_prob)}%` : ""}`;
   const mkt1 = `<span id="tvd-px">${dashPxHtml(price, pc)}</span>`;
   const mkt2 = `${tfa}\n${sessS} ${st.bos_label_bull ? "▲" : "·"}${st.bos_label_bear ? "▼" : "·"} ${flowS} ${esc(reg.label || "")} ${esc(reg.vol_tag || "")}${sessStats}\n` +
     `${esc(mac.status_line || "")}\n{${esc(structStr(st))}} [${esc((d.risk && d.risk.lock_str) || "")}]${isNum(mac.vix) ? ` VIX${f(mac.vix, 1)}` : ""}${fl.climax_up ? " CLIMAX▲" : fl.climax_dn ? " CLIMAX▼" : ""}`;
@@ -1771,10 +1800,15 @@ function renderDash() {
   // ---- SIGNAL
   const decL = dec === "BUY" || dec === "SELL" ? `${dec} ${d.confidence}/100` : dec === "NO TRADE" ? `NO TRADE Q${d.trade_quality}` : dec === "RISK LOCK" ? (d.risk && d.risk.lock_str) || dec : dec;
   const dom = d.bull_score >= d.bear_score && d.bull_score >= d.range_score ? "bull" : d.bear_score >= d.bull_score && d.bear_score >= d.range_score ? "bear" : "";
-  const sig1 = `<span class="${dom}">${esc(decL)}<br>score L ${f(d.bull_score, 0)} S ${f(d.bear_score, 0)} R ${f(d.range_score, 0)}</span>`;
+  const sig1 = `<span class="${dom}">${esc(decL)}<br>score L ${ti(d.bull_score)} S ${ti(d.bear_score)} R ${ti(d.range_score)}</span>`;
   const conf = `${d.stats_warm ? "CONF" : "~CONF"} ${d.confidence}/100 ${{ MEDIUM: "MED", HIGH: "HI", LOW: "LO" }[d.conf_label] || esc(d.conf_label || "")}`;
-  const sig2 = `${sp(a.match > 0 ? cls(a.ev) : "", `EV ${a.match > 0 ? fs(a.ev, 2) + "R" : "—"}`, "Analog expectancy in R (in-sample estimate)")} ` +
-    `${sp("", `mP ${f(d.cal_prob * 100, 0)}/S${f(d.cal_prob_bear * 100, 0)}`, "The engine's model score for long / short. Not a probability: it did not rank outcomes (AUC about 0.5, Amendment 12).")} <span class="uncal">NOT CALIBRATED</span>\n` +
+  // EV: the Master prints it only once the engine has computed it (oEvLabel set: match >= 10 x OUTCOME_N); before that
+  // ev is the engine's placeholder 0.0 (analog.default_outputs), which this cell printed as "EV 0.00R" (audit 2026-12-02).
+  // Colour as the Master: by the label (|EV| > 0.3 R), not by the sign.
+  const evOn = a.ev_label === 1 || a.ev_label === -1 || a.ev_label === 0;
+  const mpTxt = d.cal_prob_str === "mP unfit" ? "mP unfit" : `mP ${f(d.cal_prob * 100, 0)}/S${f(d.cal_prob_bear * 100, 0)}`;
+  const sig2 = `${sp(evOn ? cls(a.ev_label) : "", `EV ${evOn ? fs(a.ev, 2) + "R" : "—"}`, "Analog expectancy in R (in-sample estimate)")} ` +
+    `${sp("", mpTxt, "The engine's model score for long / short. Not a probability: it did not rank outcomes (AUC about 0.5, Amendment 12).")} <span class="uncal">NOT CALIBRATED</span>\n` +
     `${conf} ${sp("dimx", "(score)")}\n` +
     `${sp("", `H/L 1st ${a.pdh1st ?? "—"}/${a.pdl1st ?? "—"}%`, "Analog frequency: which of yesterday's high / low was reached first")} · ${sp("", `BOS ${f(a.bos_cont, 0)}/${f(a.bos_fail, 0)}%`, "Analog frequency: break of structure continued / failed")}\n` +
     `MAE ${f(a.max_adverse_atr, 1)} ATR · Cal ${esc(a.cal_grade || "—")} B${f(a.cal_brier, 2)} · n${a.match ?? "—"}`;
@@ -1792,7 +1826,7 @@ function renderDash() {
   const nearB = [["PDL", P.PDL], ["PWL", P.PWL], ["PML", P.PML]].filter(([, v]) => isNum(v) && v < close).sort((x, y) => y[1] - x[1])[0];
   const lq1 = nearA || nearB ? `${nearA ? nearA[0] + Math.trunc(nearA[1] + Number(S.mt5 || 0)) : "—"}/<wbr>${nearB ? nearB[0] + Math.trunc(nearB[1] + Number(S.mt5 || 0)) : "—"}` : "LIQ —";
   const z = d.zones || {};
-  const lq2 = `DRAW ${lq.dest && lq.dest !== "—" ? `${esc(lq.dest)} R${lq.dest_score} · reach ${f(lq.reach, 0)}${lq.dest_conf ? " " + esc(lq.dest_conf) : ""}` : "—"}` +
+  const lq2 = `DRAW ${lq.dest && lq.dest !== "—" ? `${esc(lq.dest)} R${lq.dest_score} · reach ${ti(lq.reach)}${lq.dest_conf ? " " + esc(lq.dest_conf) : ""}` : "—"}` +
     (z.fvg ? `\n${sp(z.fvg[2] ? "bull" : "bear", `FVG ${px(Math.min(z.fvg[0], z.fvg[1]))}-${px(Math.max(z.fvg[0], z.fvg[1]))} ${z.fvg[2] ? "BULL" : "BEAR"}`)}` : "") +
     (z.ob_bull ? `\n${sp("bull", `OB▲ ${px(z.ob_bull[0])}-${px(z.ob_bull[1])}`)}` : "") + (z.ob_bear ? `\n${sp("bear", `OB▼ ${px(z.ob_bear[0])}-${px(z.ob_bear[1])}`)}` : "");
   // ---- PRICE
@@ -1807,7 +1841,7 @@ function renderDash() {
   const dow = (() => { const nm = ["", "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], b = d.dow_bull || [], r = d.dow_bear || [];
     return [2, 3, 4, 5, 6].map((k) => { const tot = (b[k] || 0) + (r[k] || 0); return tot > 5 ? nm[k] + Math.trunc((b[k] / tot) * 100) : ""; }).filter(Boolean).join(" "); })();
   const cr = mac.avg_corr_health;
-  const ma2 = `Corr EUR${arrow(mac.EURUSD)} XAG${arrow(mac.XAG)} SPX${arrow(mac.SPX, true)} CR${isNum(cr) ? Math.trunc(cr) : "—"}%\n` +
+  const ma2 = `Corr EUR${arrow(mac.EURUSD)} XAG${arrow(mac.XAG)} SPX${arrow(mac.SPX, true)} TIP${mac.tips_on === false ? '<span class="dim" title="off: same feed as 10Y">—</span>' : arrow(mac.TIPS)} CR${isNum(cr) ? Math.trunc(cr) : "—"}%\n` +
     `${sp(cls(isNum(ms) ? (ms >= 15 ? 1 : ms <= -15 ? -1 : 0) : 0), `Macro ${esc((mm.label || "—").toLowerCase())} ${fs(ms, 0)}`)}${dow ? `\n${sp("", dow, "Day-of-week bull share, % (the engine's decayed counts; a heuristic, not tested)")}` : ""}`;
   const mtint1 = m1d > 0 ? "tint-bull" : m1d < 0 ? "tint-bear" : "tint-amb", mtint2 = isNum(cr) ? (cr >= 60 ? "tint-bull" : cr <= 40 ? "tint-bear" : "tint-amb") : "";
   // ---- RISK (fixed risk % of the account only, IA-13; nothing is sized without a signal)
@@ -1815,10 +1849,17 @@ function renderDash() {
   const costPts = isNum(k.cost_pts) ? k.cost_pts : d.checks && d.checks.cost_pts;
   const perLotD = isNum(p.dist) && p.dist > 0 ? (p.dist + (isNum(costPts) ? costPts : 0)) * ((M.config && M.config.point_value) || 100) : 0;
   const lotsFixed = sig && perLotD > 0 ? fixedLots(acct, perLotD) : 0;
-  const tpD = isNum(p.tp1) && isNum(p.entry) ? Math.abs(p.tp1 - p.entry) : null;
-  const cst = isNum(costPts) && tpD > 0 ? costPts / tpD * 100 : null;
+  // Cst = the round-trip cost as a % of the STOP distance, as the Master prints it (_costToTargetPct = live cost / tpDist,
+  // tpDist = |entry - SL|, Master 2692 / 5499). It was divided by the TP1 distance, so it read about a third of the
+  // Master's figure (operator 2026-12-02: TradingView Cst 9.7% vs website 3.0% on the same 0.77 cost).
+  const slD = isNum(p.sl) && isNum(p.entry) ? Math.abs(p.entry - p.sl) : null;
+  const cst = isNum(costPts) && slD > 0 ? costPts / slD * 100 : null;
   const rk1 = `RRg 1:${f(p.rr2, 1)} SL ${isNum(p.dist) && d.aatr > 0 ? f(p.dist / d.aatr, 1) : "—"} ATR\nRisk ${f(rpct, 1)}% ${sig ? `$${Math.round(acct * rpct / 100)} ${f(lotsFixed, 2)}L` : sp("dimx", "no signal")} Cst ${isNum(cst) ? f(cst, 1) + "%" : "—"}`;
-  const rk2 = `${sp("", `WR ${pctN(a.wr, a.match)}`, "Analog win rate (in-sample)")} ${sp("", `ROLL ${a.oos_n > 0 && d.oos_neff >= 10 ? `${pct(a.oos_wr)} N${a.oos_n}/${d.oos_neff}eff` : "—"}`, "Rolling trailing slice: not a holdout (F-037)")} PF ${f(a.profit_factor, 2)}\n${sp("dimx", "analog, in-sample")}`;
+  // WR as the Master's wrStr: from 30 analogs, in the bias direction (the bear rate when the bear bias leads, F-A28),
+  // truncated. It printed the long rate in every direction, and the 50% placeholder below 30 analogs (audit 2026-12-02).
+  const wrDir = d.bear_bias > d.bull_bias ? a.bear : a.wr;
+  const wrTxt = a.match >= 30 && isNum(wrDir) ? `${ti(wrDir)}%` : "—";
+  const rk2 = `${sp("", `WR ${wrTxt}`, `Analog win rate (in-sample), ${d.bear_bias > d.bull_bias ? "short" : "long"} side`)} ${sp("", `ROLL ${d.oos_neff >= 10 && isNum(a.oos_wr) ? `${ti(a.oos_wr)}% N${a.oos_n}/${d.oos_neff}eff` : "—"}`, "Rolling trailing slice: not a holdout (F-037)")} PF ${f(a.profit_factor, 2)}\n${sp("dimx", "analog, in-sample")}`;
   // ---- DECISION
   const grade = (c) => { const s = Math.min(Math.max(Math.trunc(c / 20), 0), 5); return s >= 4 ? "A" : s >= 3 ? "B" : s >= 2 ? "C" : "D"; };
   const waitish = dec === "WAIT" || dec === "NO TRADE" || dec === "WARMUP";
@@ -1849,8 +1890,8 @@ function renderDash() {
     : `${hs.dir === "LONG" ? "BUY" : "SELL"} ${hs.status && hs.status.stale ? "○" : "●"}`) : "none yet";
   const h2c = !hs ? "" : hs.status && (hs.status.stale || hs.status.closed) ? "dimx" : hs.dir === "LONG" ? "bull" : "bear";
   const h2Tip = hs ? `Research arm H2 (Sweep & Value), last signal ${tfmt(hs.t)}: ${hs.status ? `${hs.status.stale ? "stale" : "live"} · ${hs.status.outcome}${hs.status.why && hs.status.why.length ? " · " + hs.status.why.join(", ") : ""}` : ""}. A research test, not a trade instruction.` : "Research arm H2: no signal in this chart's history.";
-  const sw = lastSweep(D), swLvl = sw ? (isNum(sw.lvl) ? sw.lvl : sw.px) : null;
-  const swTip = sw ? `${sw.dir < 0 ? "Buy-side (a high)" : "Sell-side (a low)"} taken: ${lvl(sw.pool)}${isNum(sw.lvl) ? " " + px(sw.lvl) : ""}, wick ${px(sw.px)} · ${tfmt(sw.t)}${isNum(sw.barsAgo) ? ` · ${sw.barsAgo} bars ago` : ""}` : "No sweep in the chart window";
+  const sw = lastSweepAny(D, S.index && S.index.alerts && S.index.alerts.sweeps), swLvl = sw ? sw.lvl : null;
+  const swTip = sw ? `${sw.dir < 0 ? "Buy-side (a high)" : "Sell-side (a low)"} taken: ${esc(sw.name)}${isNum(sw.lvl) ? " " + px(sw.lvl) : ""}, wick ${px(sw.wick)} · ${tfmt(sw.t)} · ${sw.src}` : "No sweep in the chart window";
   const gn = glNear(D, close), upR = gn.up ? gn.up[1] - close : null, dnR = gn.dn ? close - gn.dn[1] : null;
   const room = `↓${isNum(dnR) ? f(dnR, 1) + (dnR >= ROOM_USD ? "✓" : "✗") : "—"}  ↑${isNum(upR) ? f(upR, 1) + (upR >= ROOM_USD ? "✓" : "✗") : "—"}`;
   const roomTip = `Space from the last close to the nearest tagged level: below ${gn.dn ? `${gn.dn[0]} ${px(gn.dn[1])}` : "none"}, above ${gn.up ? `${gn.up[0]} ${px(gn.up[1])}` : "none"}. ✓ = at least $${ROOM_USD} of room. Display only: no gate, no signal.`;
@@ -1884,7 +1925,14 @@ function renderDash() {
     `<div class="tvd-strip">${tiles.map(([h, v, vc, tip]) => `<div class="tvd-tile" title="${esc(tip)}"><div class="h">${h}</div><div class="v ${vc}">${esc(v)}</div></div>`).join("")}</div>`;
   placeDash();
 }
-// MARKET row 1: price and change against the previous trading day's close (Master: _priceStr + _chgStr)
+// MARKET row 1: price and change against the PREVIOUS BAR's close, as the Master prints it (_chgPct = (close - close[1])
+// / close[1], "#.##"). It was the previous trading day's close, which is the header's figure, not the Master's
+// (audit 2026-12-02). The bar in progress (live tick or the run's forming bar) is measured from the last closed bar.
+function prevBarClose(D) {
+  const ch = D && D.chart, n = ch && ch.c ? ch.c.length : 0; if (!n) return null;
+  const fb = D.meta && D.meta.forming, live = isNum(livePrice()) || (fb && isNum(fb.c));
+  return live ? ch.c[n - 1] : n >= 2 ? ch.c[n - 2] : null;
+}
 function dashPxHtml(p, pc) {
   const c = isNum(p) && isNum(pc) && pc ? (p - pc) / pc * 100 : null;
   return `${isNum(p) ? p.toFixed(2) : "—"} <span class="${c > 0 ? "bull" : c < 0 ? "bear" : ""}">${isNum(c) ? fs(c, 2) + "%" : ""}</span>`;
@@ -1892,7 +1940,7 @@ function dashPxHtml(p, pc) {
 // The live price into the MARKET cell between engine runs (renderQuote calls it on every quote)
 function updDashPrice() {
   const el = $("#tvd-px"), D = S.data; if (!el || !D) return;
-  el.innerHTML = dashPxHtml(dashPrice(D), prevDayClose(D));
+  el.innerHTML = dashPxHtml(dashPrice(D), prevBarClose(D));
 }
 /* The Master's plan strip at the chart's foot. With a signal it is the plan; without one it is the engine's reference
    levels for the side its scores lean to, marked "reference only · not a signal", never an instruction to enter. */
@@ -2617,7 +2665,7 @@ function cfSizing(r) {
   if (!C || !window.QCosts || !QCosts.lotsForRisk) return null;
   const D = S.data, H = (D && D.hc) || {};
   const { spec, check } = hcSpec(H);
-  const acct = S.account || ACCT_DEFAULT, risk = isNum(S.cfRisk) && S.cfRisk > 0 ? S.cfRisk : 1;
+  const acct = S.account || ACCT_DEFAULT, risk = isNum(S.cfRisk) && S.cfRisk > 0 ? S.cfRisk : planRiskPct();
   const costHi = (C.model_cost || [])[1], costOp = C.op_cost, sl = C.sl_usd;
   const money = (v) => (isNum(v) ? `${v < 0 ? "−" : ""}${esc(spec.account_currency)} ${Math.abs(v).toFixed(2)}` : "—");
   const riskIn = `<input class="cf-risk" type="number" min="0.1" max="5" step="0.1" value="${risk}" style="width:60px;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:1px 4px;font:12px var(--mono)">`;
@@ -2815,8 +2863,9 @@ function renderPlanAlerts() {
         from the bar's close, +$13 / −$13 on 5-minute bars for one trading day. Rules fixed before any data
         (research/registrations/B9-GRAB-FWD.json). It is not a proven signal until the verdict says PROVEN; NOT PROVEN means not confirmed.</p>`;
   })();
-  // B15c-ENGINE-FWD (Amendment G, research/registrations/B15c-ENGINE-FWD.json): the engine's signal alerts, TP1 +$13 before
-  // SL -$13; B15b (ended at Amendment G) and B15 (ended at Amendment F) keep their final records, shown apart
+  // B15d-ENGINE-FWD (Amendment H, research/registrations/B15d-ENGINE-FWD.json): the engine's signal alerts, TP1 +$13 before
+  // SL -$13; B15c (ended at Amendment H), B15b (ended at Amendment G) and B15 (ended at Amendment F) keep their final
+  // records, shown apart
   const engCard = (E) => {
     if (!E) return "";
     const ended = isNum(E.ended_utc);
@@ -2843,7 +2892,7 @@ function renderPlanAlerts() {
         did price reach +$13 before −$13? Rules fixed before any result (${reg}). PROVEN needs the 95% range above
         break-even at a check; until then the signals are unproven, however the running rate looks.`}</p>`;
   };
-  const engHtml = engCard(A.engine_test_c) + engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
+  const engHtml = engCard(A.engine_test_d) + engCard(A.engine_test_c) + engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
   // SETUP alerts (operator's level rules, research/registrations/B16.json): sweeps / breakouts of PD/PW/PM/today/4h/1h levels
   const SU = A.setups;
   const setHtml = (() => {
