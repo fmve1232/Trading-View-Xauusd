@@ -127,3 +127,26 @@ def test_partitions_and_the_seal():
     assert b33.part33(pd.Timestamp("2026-03-01", tz="UTC")) == "recent"
     for nm in ("validation", "holdout"):
         H.partition(pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC")), nm, "B33")      # approved: no raise
+
+
+def test_market_closed_bars_are_dropped_by_productions_rule():
+    # amendment 1: the weekly closure, Sunday 17:00-18:00 and the daily 17:00-18:00 New York break are not executable
+    idx = pd.date_range("2024-01-05 20:00", "2024-01-08 01:00", freq="5min", tz="UTC")       # Fri 15:00 NY .. Sun 20:00 NY
+    c = np.full(len(idx), 2000.0)
+    df = pd.DataFrame({"open": c, "high": c + 0.1, "low": c - 0.1, "close": c}, index=idx)
+    rep = {}
+    kept = b33.tradable(df, rep)
+    ny = kept.index.tz_convert("America/New_York")
+    assert rep["market_closed_dropped"] > 0 and rep["kept_tradable"] == len(kept)
+    assert not ((ny.dayofweek == 5) | ((ny.dayofweek == 4) & (ny.hour >= 17)) | ((ny.dayofweek == 6) & (ny.hour < 18))).any()
+    assert ((ny.dayofweek == 4) & (ny.hour < 17)).any() and ((ny.dayofweek == 6) & (ny.hour >= 18)).any()
+
+
+def test_the_fixed_stop_variant_is_b32s_geometry_with_its_structure_check():
+    n = 60
+    c = np.full(n, 100.0)
+    X = mini(c, c + 0.2, c - 0.2, c)
+    ex = b33.execute33(X, 10, 1, "M", 0.0, 0, 95.0, fixed=True)                 # invalidation 5 below: inside 12
+    assert ex["status"] == "FILLED" and math.isclose(ex["sl_d"], 13.0)
+    assert ex["lots"] == b33.size(13.0, b32.trade_cost(X, ex["k"], ex["k"], "LOSS"))
+    assert b33.execute33(X, 10, 1, "M", 0.0, 0, 87.0, fixed=True)["status"] == "STRUCTURE"   # 13 > 12

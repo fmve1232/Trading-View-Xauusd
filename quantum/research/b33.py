@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from .. import sessions
+from ..data import sources
 from . import b32 as B
 from . import harness as H
 
@@ -47,6 +48,7 @@ RISK = 650.0
 FRESH = pd.Timestamp("2026-11-18 21:45", tz="UTC")
 PARTS = ("development", "validation", "holdout", "recent", "fresh")
 UNITS = tuple((f, (f,), False) for f in B.FAMS) + (("ANY", B.FAMS, False), ("ANY_C5", B.FAMS, True))
+FIXED = 13.0                     # amendment 1, Part B2: b32's own stop and structure check
 
 
 # ---------------------------------------------------------------- data and integrity
@@ -93,13 +95,24 @@ def _daily_break(idx: pd.DatetimeIndex) -> np.ndarray:
     return np.asarray((ny.dayofweek <= 4) & (ny.hour == 18) & (ny.minute <= 15))      # the bar after 17:00-18:00 NY
 
 
+def tradable(df: pd.DataFrame, rep: dict) -> pd.DataFrame:
+    """Amendment 1: production's own rule (sources.trading_week_only) - bars printed while spot gold is shut are dropped."""
+    n0 = len(df)
+    df = sources.trading_week_only(df)
+    rep["market_closed_dropped"] = int(n0 - len(df))
+    rep["kept_tradable"] = int(len(df))
+    return df
+
+
 def load(rd: str, store: str | None) -> tuple[pd.DataFrame, dict]:
     res_raw = _raw(sorted(glob.glob(os.path.join(rd, "TD_XAU_USD_5min", "*.csv"))))
     res, rep_r = integrity(res_raw)
+    res = tradable(res, rep_r)
     out = {"research": rep_r}
     if store:
         st_raw = _raw(sorted(glob.glob(os.path.join(store, "XAU_USD_5m", "*.csv"))))
         st, rep_s = integrity(st_raw)
+        st = tradable(st, rep_s)
         common = res.index.intersection(st.index)
         d = (res.loc[common] - st.loc[common]).abs() if len(common) else None
         rep_s["overlap_bars"] = int(len(common))
@@ -128,18 +141,27 @@ def size(sl_d: float, cost: float) -> float:
     return math.floor(RISK / per_lot / 0.01 + 1e-9) * 0.01 if per_lot > 0 else 0.0
 
 
-def execute33(X: B.Ctx, i: int, d: int, mode: str, lim: float, V: int, X_inv: float) -> dict | None:
+def execute33(X: B.Ctx, i: int, d: int, mode: str, lim: float, V: int, X_inv: float, fixed: bool = False) -> dict | None:
     s = X.s[i]
-    lvl = stop_level(X, i, d, X_inv)
-    if mode == "L" and d * (lim - lvl) <= 0:
-        return {"status": "STOP RANGE"}
-    f = B.fill(X, i, d, mode, lim, V, d * (lim - lvl) if mode == "L" else SMAX * s)
-    if f is None:
-        return {"status": "NOT FILLED"} if mode == "L" else None
-    k, E, kt0 = f
-    sl_d = d * (E - lvl)
-    if not (SMIN * s <= sl_d <= SMAX * s):
-        return {"status": "STOP RANGE", "sl": float(sl_d / s)}
+    if fixed:                                            # Part B2: b32.execute's stop and structure check
+        f = B.fill(X, i, d, mode, lim, V, FIXED * s)
+        if f is None:
+            return {"status": "NOT FILLED"} if mode == "L" else None
+        k, E, kt0 = f
+        if (E - X_inv) * d > B.CHECK * s:
+            return {"status": "STRUCTURE"}
+        sl_d = FIXED * s
+    else:
+        lvl = stop_level(X, i, d, X_inv)
+        if mode == "L" and d * (lim - lvl) <= 0:
+            return {"status": "STOP RANGE"}
+        f = B.fill(X, i, d, mode, lim, V, d * (lim - lvl) if mode == "L" else SMAX * s)
+        if f is None:
+            return {"status": "NOT FILLED"} if mode == "L" else None
+        k, E, kt0 = f
+        sl_d = d * (E - lvl)
+        if not (SMIN * s <= sl_d <= SMAX * s):
+            return {"status": "STOP RANGE", "sl": float(sl_d / s)}
     c_in = B.trade_cost(X, k, k, "LOSS")
     lots = size(sl_d, c_in)
     if lots < 0.01:
@@ -152,7 +174,7 @@ def execute33(X: B.Ctx, i: int, d: int, mode: str, lim: float, V: int, X_inv: fl
             "usd": float(lots * 100.0 * (g - cst)), "min": float((X.t[j] + 300 - X.t[k]) / 60.0)}
 
 
-def run_units(X: B.Ctx, setups: list[dict], fams: tuple, mode: str, label: str, c5: bool) -> list[dict]:
+def run_units(X: B.Ctx, setups: list[dict], fams: tuple, mode: str, label: str, c5: bool, fixed: bool = False) -> list[dict]:
     """b32.run_trades' rules (one position, repeats skipped) with execute33; ANY_C5 tests the checklist at the fill."""
     trades, busy, last = [], -1, {}
     for z in setups:
@@ -163,7 +185,7 @@ def run_units(X: B.Ctx, setups: list[dict], fams: tuple, mode: str, label: str, 
             continue
         if z["i"] < busy:
             continue
-        ex = execute33(X, z["i"], z["d"], mode, z["lim"], z["V"], z["X"])
+        ex = execute33(X, z["i"], z["d"], mode, z["lim"], z["V"], z["X"], fixed)
         if ex is not None and ex["status"] == "FILLED" and c5 and B.checklist(B.features(X, z, ex["E"])) < 5:
             continue
         last[key] = z["i"]
@@ -325,11 +347,12 @@ def run(rd: str, store: str | None, outp: str, registry: str | None = None, log=
     months["oos"] = months["holdout"] + months["recent"]
     res["units"], res["funnel"] = {}, {}
     key = 0
-    for name, fams, c5 in UNITS:
+    for (name, fams, c5), fixed in [(u, False) for u in UNITS] + [((f"{u[0]}_13",) + u[1:], True) for u in UNITS]:
         for mode in B.MODES:
-            trs = run_units(X, setups, fams, mode, name, c5)
+            trs = run_units(X, setups, fams, mode, name, c5, fixed)
             filled = [z for z in trs if z.get("status") == "FILLED"]
-            res["funnel"][f"{name}_{mode}"] = {s: sum(z.get("status") == s for z in trs) for s in ("FILLED", "NOT FILLED", "STOP RANGE", "SIZE")}
+            res["funnel"][f"{name}_{mode}"] = {s: sum(z.get("status") == s for z in trs)
+                                               for s in ("FILLED", "NOT FILLED", "STOP RANGE", "STRUCTURE", "SIZE")}
             for z in filled:
                 key += 1
                 z["rnd"] = random33(X, C, z, key)
@@ -340,18 +363,19 @@ def run(rd: str, store: str | None, outp: str, registry: str | None = None, log=
             res["units"][f"{name}_{mode}"] = u
             log(f"[b33] {name}_{mode}: " + json.dumps({p: (u[p].get("decided"), u[p].get("tp_first"), u[p].get("random_rate")) for p in u}))
     for p in ("development", "validation", "oos", "fresh"):
-        fam = [f"{f}_{m}" for f in B.FAMS for m in B.MODES]
-        ps = [(res["units"][k][p].get("minus_random") or {}).get("p_le_0") for k in fam]
-        adj = B.holm([x if x is not None else 1.0 for x in ps])
-        for k, a in zip(fam, adj):
-            res["units"][k][p]["holm_p"] = a
+        for sfx in ("", "_13"):                          # two Holm families: structural stops, b32's fixed stop
+            fam = [f"{f}{sfx}_{m}" for f in B.FAMS for m in B.MODES]
+            ps = [(res["units"][k][p].get("minus_random") or {}).get("p_le_0") for k in fam]
+            adj = B.holm([x if x is not None else 1.0 for x in ps])
+            for k, a in zip(fam, adj):
+                res["units"][k][p]["holm_p"] = a
     res["verdicts"] = {k: verdict(u) for k, u in res["units"].items()}
     os.makedirs(os.path.dirname(outp) or ".", exist_ok=True)
     with open(outp, "w") as f:
         json.dump(res, f, indent=1, default=float)
     if registry:
         for k, u in res["units"].items():
-            H.log_trial(registry, {"registration": REG, "unit": k, "target": "+$10", "stop": "structural",
+            H.log_trial(registry, {"registration": REG, "unit": k, "target": "+$10", "stop": "fixed 13" if "_13_" in k else "structural",
                                    "verdict": res["verdicts"][k], "data_hash": dh,
                                    **{p: {x: u[p].get(x) for x in ("decided", "tp_first", "random_rate")} for p in u}})
     return res
