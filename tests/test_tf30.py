@@ -20,7 +20,7 @@ def test_30m_is_added_and_the_other_timeframes_are_unchanged():
         "1h": {"sec": 3600, "yahoo": "60m", "range": "730d"},
         "4h": {"sec": 14400, "yahoo": "60m", "range": "730d", "resample_from": "1h"},
     }
-    assert config.ENGINE_VERSION == "Q7.2-web.9"
+    assert config.ENGINE_VERSION == "Q7.2-web.10"   # Amendment H (Amendment G was web.9)
     assert notify.TF_SEC["30m"] == 1800
 
 
