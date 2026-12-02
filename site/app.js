@@ -15,7 +15,7 @@ const S = {
   tz: store.get("tz", "local"),
   account: store.get("account", null),
   riskPct: store.get("risk_pct", null),
-  cfRisk: store.get("cf_risk", 1),          // the confirmation card's risk % (default 1%; display only)
+  cfRisk: store.get("cf_risk", null),       // the confirmation card's risk % (default: the phone plan's budget; display only)
   costProfile: store.get("cost_profile", "engine"),
   costCustom: store.get("cost_custom", null),
   hcp: store.get("hc_profile", { key: "A", tp: 10, sl: 10, lot: 0.5 }),   // high-confidence panel: profile and lot
@@ -1261,9 +1261,19 @@ function pbLine(x, tf, primary, ov) {
 // risk_percent). Kelly needs a validated win rate and the engine's is not (43 live trades: p 62.5% on average, 34.9% won),
 // so Kelly is shown for reference only and never sizes a trade.
 const RISK_MAX = 5;
+// The risk % a signal is sized at: the reader's own setting, else the phone plan's budget (alerts.plans.cfg, operator
+// 2026-11-14: 2.6% of $25,000 = $650 including costs), else the Master's riskPercent input. It went straight to the
+// Master's 1%, so the dashboard sized a signal at $250 while the phone plan sized it at $650 (audit 2026-12-02).
+function planRiskPct() {
+  const pc = S.index && S.index.alerts && S.index.alerts.plans && S.index.alerts.plans.cfg;
+  return pc && isNum(pc.risk_pct) && pc.risk_pct > 0 && pc.risk_pct <= RISK_MAX ? pc.risk_pct : 1;
+}
 function riskPctFixed() {
   const v = Number(S.riskPct), cfg = S.data && S.data.meta && S.data.meta.config;
-  return isNum(v) && v > 0 && v <= RISK_MAX ? v : cfg && isNum(cfg.risk_percent) && cfg.risk_percent > 0 ? cfg.risk_percent : 1.0;
+  const pc = S.index && S.index.alerts && S.index.alerts.plans && S.index.alerts.plans.cfg;
+  if (isNum(v) && v > 0 && v <= RISK_MAX) return v;
+  if (pc && isNum(pc.risk_pct) && pc.risk_pct > 0 && pc.risk_pct <= RISK_MAX) return planRiskPct();
+  return cfg && isNum(cfg.risk_percent) && cfg.risk_percent > 0 ? cfg.risk_percent : 1.0;
 }
 function fixedLots(acct, perLot) {
   return perLot > 0 && acct > 0 ? Math.floor((acct * riskPctFixed() / 100 / perLot) / 0.01 + 1e-9) * 0.01 : 0;
@@ -2655,7 +2665,7 @@ function cfSizing(r) {
   if (!C || !window.QCosts || !QCosts.lotsForRisk) return null;
   const D = S.data, H = (D && D.hc) || {};
   const { spec, check } = hcSpec(H);
-  const acct = S.account || ACCT_DEFAULT, risk = isNum(S.cfRisk) && S.cfRisk > 0 ? S.cfRisk : 1;
+  const acct = S.account || ACCT_DEFAULT, risk = isNum(S.cfRisk) && S.cfRisk > 0 ? S.cfRisk : planRiskPct();
   const costHi = (C.model_cost || [])[1], costOp = C.op_cost, sl = C.sl_usd;
   const money = (v) => (isNum(v) ? `${v < 0 ? "−" : ""}${esc(spec.account_currency)} ${Math.abs(v).toFixed(2)}` : "—");
   const riskIn = `<input class="cf-risk" type="number" min="0.1" max="5" step="0.1" value="${risk}" style="width:60px;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:1px 4px;font:12px var(--mono)">`;

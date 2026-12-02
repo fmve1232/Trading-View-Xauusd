@@ -3178,7 +3178,9 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
     if pl_cfg:
         state["plans"], state["plan_log"], state["plan_tally"] = plans[-PLAN_MAX_OPEN:], log, tally
         # for the website's "Your plan alerts" card (index.json -> alerts.plans): the plan, open trades, results, channels
-        report["plans"] = {"cfg": {k: pl_cfg[k] for k in ("lot", "sl_usd", "tp_usd", "cost_usd", "tp2_usd")},
+        # risk_pct / account / budget: the website's RISK cell sizes a signal to the same budget as the phone plan
+        # (operator 2026-11-14: 2.6% of $25,000 = $650 including costs); it defaulted to the Master's 1% (audit 2026-12-02)
+        report["plans"] = {"cfg": {k: pl_cfg[k] for k in ("lot", "sl_usd", "tp_usd", "cost_usd", "tp2_usd", "risk_pct", "account", "budget")},
                            "tp_first": pl_cfg["sl_px"] / (pl_cfg["sl_px"] + pl_cfg["tp_px"]),
                            "break_even": (pl_cfg["sl_usd"] + pl_cfg["cost_usd"]) / (pl_cfg["sl_usd"] + pl_cfg["tp_usd"]),
                            "cost_oz": pl_cfg["cost_usd"] / (pl_cfg["lot"] * 100.0), "cost_model_oz": list(COST_MODEL_OZ),
