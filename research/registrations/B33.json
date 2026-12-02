@@ -43,5 +43,15 @@
     "no_rescue": "Nothing is changed after an outcome is read: no stop, target, filter, threshold or partition."
   },
   "tests_before_run": "No look-ahead (setups, stops, fills and sizes at bar i unchanged when later bars are altered); the stop rule and the range gate; the sizing arithmetic ($650 including cost); the frontier on a synthetic driftless walk reproduces S / (T + S); seeded matched random reproducible; the integrity scan on planted faults.",
-  "trial_log": "One line per primary trial appended to research/trials.jsonl (earlier lines unchanged)."
+  "trial_log": "One line per primary trial appended to research/trials.jsonl (earlier lines unchanged).",
+  "amendment_1": {
+    "utc": "2026-12-02 (before any B33 outcome was read)",
+    "why": "The first run was stopped by hand after its integrity scan reported 34,633 bars (6.8% of the research data) inside the weekly closure (Friday 17:00 to Sunday 18:00 New York) and 3,863 in the daily 17:00-18:00 New York break, with moving quotes (median range $0.24): Twelve Data's carried quote, which production already drops (quantum.data.sources.trading_week_only, the store's 'market-closed bars dropped'). Entries, fills and path touches on those bars are not executable. The stopped run had written its frontier and seven unit lines to a scratch log only; that log was deleted unread. No result file and no trial line were written.",
+    "changes": [
+      "Data: after the integrity scan, every bar production's trading_week_only drops (the weekly closure, the Sunday 17:00-18:00 hour and the daily 17:00-18:00 break) is dropped from the research and the fresh data, before any feature, setup, fill or race; counted and reported.",
+      "Part B2 (added): B32's own geometry on the cleaned data - the stop fixed at 13 x s with b32's structure check ((E - X) x d <= 12 x s), TP +10 x s, the same $650 sizing at that stop, the same matched random (raced with 13 x s). F1..F6 x {M, L} = 12 trials (their own Holm family) + ANY and ANY_C5. It re-measures B32's +$10 / -$13 result on executable bars only.",
+      "Nothing else changes: stops, targets, buffers, ranges, partitions, verdict rules, seeds."
+    ],
+    "consequence_for_b32": "B32 (2026-11-30) ran on the uncleaned research data. Its results are reported as measured, with this caveat; Part B2 is the cleaned re-measurement."
+  }
 }
