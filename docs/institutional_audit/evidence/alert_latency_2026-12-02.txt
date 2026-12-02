@@ -1,0 +1,28 @@
+event key kinds (first sends): [('BRK', 680), ('SWP', 141), ('ZONE', 32), ('CONTENT', 17), ('REPEAT', 15), ('REPORT', 14), ('OPEN', 11), ('TP1', 8), ('TP2', 6), ('SL', 3), ('BE', 2)]
+('REPEAT', '15m', '15m'): n 15  latency from bar close (min): median    6.5  p90    7.8  max     9.3
+('OPEN', '15m', '15m'): n 11  latency from bar close (min): median    6.6  p90    9.0  max     9.2
+('TP1', '15m', '15m'): n 8  latency from bar close (min): median   29.0  p90   67.1  max   276.2
+('TP2', '15m', '15m'): n 6  latency from bar close (min): median   82.9  p90  168.8  max   276.2
+('SL', '15m', '15m'): n 3  latency from bar close (min): median   38.0  p90   38.0  max    64.2
+('BE', '15m', '15m'): n 2  latency from bar close (min): median   51.7  p90   39.0  max    64.5
+event keys accepted more than once: 0 of 929 []
+('BRK', 'M15', 'FAILED'): n 65  latency from bar close (min): median   34.0  p90  124.0  max   279.9
+('SWP', 'M15', 'SWEEP'): n 57  latency from bar close (min): median    4.0  p90    4.5  max    10.2
+('BRK', 'M15', 'DETECTED'): n 50  latency from bar close (min): median    4.1  p90    7.8  max     9.3
+('BRK', 'M15', 'MOVE10'): n 44  latency from bar close (min): median   48.8  p90  139.5  max   273.4
+('BRK', 'M15', 'MOVE15'): n 39  latency from bar close (min): median   63.9  p90  199.4  max   259.3
+('BRK', 'M15', 'MOVE20'): n 36  latency from bar close (min): median   93.8  p90  244.3  max   603.8
+('BRK', 'M30', 'FAILED'): n 35  latency from bar close (min): median   37.5  p90  274.2  max  3363.7
+OPEN alerts: signal bar, dir, minutes after close, signal close, spot at send (that 5m bar's close), adverse(-)/favourable(+) move by then, best extreme in that bar
+   ('2026-11-17 18:15', 'SELL', 6.6, 3862.88991, 3860.77, 2.12, 2.9)
+   ('2026-11-17 19:45', 'SELL', 3.0, 3846.8026, 3846.52, 0.29, 4.93)
+   ('2026-11-18 12:30', 'SELL', 8.3, 3753.44572, 3747.87, 5.57, 6.58)
+   ('2026-11-20 14:30', 'SELL', 8.3, 3566.34254, 3572.15, -5.81, 2.63)
+   ('2026-11-20 14:45', 'SELL', 7.1, 3576.74182, 3573.06, 3.69, 10.61)
+   ('2026-11-20 15:00', 'SELL', 9.2, 3564.0712, 3538.79, 25.28, 26.72)
+   ('2026-11-20 15:30', 'SELL', 6.3, 3553.8531, 3548.59, 5.26, 6.06)
+   ('2026-11-20 16:00', 'SELL', 9.0, 3556.35159, 3543.72, 12.63, 13.54)
+   ('2026-11-23 08:15', 'SELL', 4.0, 3608.09323, 3611.41, -3.31, 0.72)
+   ('2026-11-30 13:45', 'SELL', 3.8, 3626.45536, 3619.89, 6.56, 7.35)
+   ('2026-12-01 15:15', 'SELL', 4.2, 3617.28586, 3614.9, 2.38, 4.44)
+  median move by send time: 3.69 range -5.81 25.28

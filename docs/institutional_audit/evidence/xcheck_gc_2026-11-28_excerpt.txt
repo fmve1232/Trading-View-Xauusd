@@ -1,0 +1,63 @@
+  pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+##[endgroup]
+# Twelve Data vs COMEX futures GC=F — XAU/USD cross-check
+
+Run 2026-11-28T15:29:12.647418+00:00 · 2026-11-08 → 2026-11-28 · Yahoo GC=F from the store; futures premium removed per New York trading day
+
+## 15m
+
+**CONSISTENT (median close difference 2.35 bps, return correlation 0.916); 10 large difference(s) outside event windows -- review**
+
+| Metric | Value |
+|---|---|
+| bars_td | 1380 |
+| bars_ref_complete | 1252 |
+| matched | 1235 |
+| td_only | 145 |
+| ref_only | 17 |
+| close_diff_mean | 0.738 |
+| close_absdiff_median | 0.906 |
+| close_absdiff_p95 | 5.653 |
+| close_absdiff_max | 30.208 |
+| close_absdiff_bps_median | 2.35 |
+| high_absdiff_median | 0.704 |
+| low_absdiff_median | 0.706 |
+| close_diff_vs_bar_range_median | 0.111 |
+| return_corr | 0.9165 |
+| return_sign_agreement | 0.8809 |
+| return_corr_by_lag_bars | {"-2": 0.0151, "-1": -0.0398, "0": 0.9165, "1": -0.0101, "2": 0.0283} |
+| best_lag_bars | 0 |
+| ref_spread_median | None |
+| premium_by_day | {"2026-11-16": 2.85, "2026-11-17": 2.81, "2026-11-18": 2.21, "2026-11-19": 1.21, "2026-11-20": 1.41, "2026-11-23": -0.3, "2026-11-24": -1.11, "2026-11-25": 24.74, "2026-11-26": 27.47, "2026-11-27": 26.41} |
+| premium_median | 3.19 |
+| probable_rolls | ['2026-11-25'] |
+
+Largest close differences (bar open, UTC):
+
+| Bar | Twelve Data | COMEX futures GC=F (premium removed) | Diff | Window |
+|---|---|---|---|---|
+| 2026-11-25T06:00:00+00:00 | 3529.465 | 3499.257 | +30.208 | **unexplained** |
+| 2026-11-25T00:45:00+00:00 | 3552.349 | 3522.757 | +29.593 | **unexplained** |
+| 2026-11-25T05:30:00+00:00 | 3533.699 | 3504.757 | +28.943 | **unexplained** |
+| 2026-11-25T03:00:00+00:00 | 3560.226 | 3531.456 | +28.769 | **unexplained** |
+| 2026-11-25T02:30:00+00:00 | 3560.463 | 3531.857 | +28.606 | **unexplained** |
+| 2026-11-25T05:15:00+00:00 | 3542.56 | 3513.956 | +28.604 | **unexplained** |
+| 2026-11-24T23:15:00+00:00 | 3568.199 | 3539.656 | +28.543 | **unexplained** |
+| 2026-11-25T05:45:00+00:00 | 3525.208 | 3497.057 | +28.151 | **unexplained** |
+| 2026-11-25T07:45:00+00:00 | 3525.495 | 3497.357 | +28.139 | **unexplained** |
+| 2026-11-25T08:00:00+00:00 | 3523.964 | 3495.857 | +28.108 | **unexplained** |
+
+## 1h
+
+**CONSISTENT (median close difference 2.09 bps, return correlation 0.971); 8 large difference(s) outside event windows -- review**
+
+| Metric | Value |
+|---|---|
+| bars_td | 345 |
+| bars_ref_complete | 326 |
+| matched | 306 |
