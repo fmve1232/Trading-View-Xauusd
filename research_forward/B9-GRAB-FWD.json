@@ -806,14 +806,43 @@
    "tp": 3667.93,
    "sl": 3693.93,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
-   "mfe": 0.0,
-   "mae": 0.0,
+   "status": "TP",
+   "mfe": 13.9,
+   "mae": 9.28,
    "id": 28,
    "alert": {
     "t": 1796281415,
     "px": 3688.71,
     "t_px": 1796281364,
+    "live": true
+   },
+   "t_res": 1796281800,
+   "bars": 3
+  },
+  {
+   "tf": "15m",
+   "t": 1796281200,
+   "t_close": 1796282100,
+   "dir": -1,
+   "pools": [
+    "PDH"
+   ],
+   "levels": [
+    3678.36
+   ],
+   "wick": 3690.21,
+   "entry": 3667.27,
+   "tp": 3654.27,
+   "sl": 3680.27,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 29,
+   "alert": {
+    "t": 1796282357,
+    "px": 3667.76,
+    "t_px": 1796282263,
     "live": true
    }
   }
