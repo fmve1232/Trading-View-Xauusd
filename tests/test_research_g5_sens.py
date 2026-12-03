@@ -31,7 +31,8 @@ def test_configuration_copies_leave_the_frozen_defaults_alone():
     c = G.cfg_for({"group": "engine", "param": "atr_len", "value": 20})
     assert c.atr_len == 20 and config.DEFAULT.atr_len == 14 and config.DEFAULT is before
     k = G.cfg_for({"group": "cost", "param": "cost_mult", "value": 2.0})
-    assert (k.spread_cost, k.slippage_pts, k.commission_l) == (0.6, 0.4, 14.0) and config.DEFAULT.spread_cost == 0.3
+    # x2 of config.py's costs (Amendment I: 0.37 / 0.20 / 6.0; the recorded G5-SENS run used 0.30 / 0.20 / 7.0)
+    assert (k.spread_cost, k.slippage_pts, k.commission_l) == (0.74, 0.4, 12.0) and config.DEFAULT.spread_cost == 0.37
     assert G.cfg_for({"group": "frozen", "param": None, "value": None}) is config.DEFAULT
 
 

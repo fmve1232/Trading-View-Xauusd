@@ -26,7 +26,10 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, ROOT)
-from quantum import config  # the engine's cost of record, read rather than retyped
+# The engine's cost of record when these ledgers were charged (quantum/config.py before Amendment I, which moved it to
+# the broker's 0.37 / 0.20 / 6.0 on 2026-12-03). Fixed here, not read from config.py: the document is dated and its
+# records keep the cost they were charged.
+AUDIT_COST = {"spread_cost": 0.3, "slippage_pts": 0.2, "commission_l": 7.0}
 
 EV = "docs/final_audit/evidence"
 DAY = "2026-11-28"
@@ -265,8 +268,8 @@ def item9(L, d):
     L += ["", (f"All trades: gross {num(a['gross_r']['mean'])} {ci(a['gross_r'].get('ci95_days'))}, net "
                f"{num(a['net_r_modelled_cost']['mean'])} {ci(a['net_r_modelled_cost'].get('ci95_days'))}. Gross and net are "
                f"VERIFIED arithmetic on the records; the cost is MODELLED (quantum/config.py: spread_cost "
-               f"{config.DEFAULT.spread_cost}, slippage_pts {config.DEFAULT.slippage_pts} per side, commission_l "
-               f"{config.DEFAULT.commission_l} per lot, with the session spread floor); measured-cost expectancy is "
+               f"{AUDIT_COST['spread_cost']}, slippage_pts {AUDIT_COST['slippage_pts']} per side, commission_l "
+               f"{AUDIT_COST['commission_l']} per lot, with the session spread floor); measured-cost expectancy is "
                "BLOCKED on the broker data (item 15)."), "", src("matched", "fwd"), ""]
 
 
