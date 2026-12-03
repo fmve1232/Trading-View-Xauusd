@@ -1,1 +1,30 @@
-[]
+[
+{
+"dir": "LONG",
+"entry_time": "2026-12-03T00:15:00+00:00",
+"exit_time": "2026-12-03T02:15:00+00:00",
+"entry_i": 7825,
+"exit_i": 7833,
+"entry": 3646.8,
+"sl": 3635.322,
+"tp1": 3662.897,
+"tp2": 3677.026,
+"exit": 3662.103,
+"exit_reason": "FLIP",
+"tp1_hit": true,
+"pts": 14.729,
+"gross_pts": 15.699,
+"cost_pts": 0.97,
+"r": 1.2832,
+"bars": 8,
+"tq": 0,
+"p": null,
+"ev": null,
+"session": "ASIAN",
+"regime": "EXPANSION",
+"open": false,
+"recorded_utc": "2026-12-03T02:33:33.183435+00:00",
+"freeze_key": "0302b60eab39b86c:478383aa922bb788:090418672c210848",
+"price_source": "twelvedata:XAU/USD"
+}
+]
