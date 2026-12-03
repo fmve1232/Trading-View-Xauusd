@@ -1,0 +1,7386 @@
+{
+ "registration": "B33",
+ "data_hash": "5eb16dfbbf61fe1b",
+ "bars": 473641,
+ "first": "2020-03-16 01:10:00+00:00",
+ "last": "2026-12-02 21:30:00+00:00",
+ "seed": 33,
+ "integrity": {
+  "research": {
+   "rows": 509379,
+   "duplicates": 0,
+   "unordered": 0,
+   "ohlc_inconsistent_dropped": 0,
+   "bars_in_weekly_closure": 34633,
+   "gaps_over_15min_in_trading_hours": 208,
+   "bars_range_over_15_atr": 108,
+   "first": "2020-03-16 01:10:00+00:00",
+   "last": "2026-11-18 21:40:00+00:00",
+   "kept": 509379,
+   "market_closed_dropped": 38496,
+   "kept_tradable": 470883
+  },
+  "store": {
+   "rows": 24278,
+   "duplicates": 0,
+   "unordered": 0,
+   "ohlc_inconsistent_dropped": 0,
+   "bars_in_weekly_closure": 7068,
+   "gaps_over_15min_in_trading_hours": 0,
+   "bars_range_over_15_atr": 17,
+   "first": "2026-09-09 14:25:00+00:00",
+   "last": "2026-12-02 21:30:00+00:00",
+   "kept": 24278,
+   "market_closed_dropped": 7644,
+   "kept_tradable": 16634,
+   "overlap_bars": 13876,
+   "overlap_max_abs_diff": {
+    "open": 1.2704499999999825,
+    "high": 2.4317700000001423,
+    "low": 2.878229999999803,
+    "close": 1.4904100000003382
+   },
+   "overlap_bars_differing_over_1c": 5,
+   "fresh_bars": 2758
+  }
+ },
+ "frontier": {
+  "rows": [
+   {
+    "part": "development",
+    "stop": 5.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 16246,
+    "tp_first": 0.3301120275760187,
+    "wilson95": [
+     0.32292179454423586,
+     0.3373825835650617
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 0,
+    "net_usd_oz": -2.239141755454869,
+    "gross_usd_oz": -0.036463195013670964,
+    "cost_usd_oz": 2.202678560441198,
+    "break_even": 0.4801785706960799,
+    "median_min_to_tp": 125.0
+   },
+   {
+    "part": "development",
+    "stop": 5.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 16241,
+    "tp_first": 0.3340311557170125,
+    "wilson95": [
+     0.326817411460388,
+     0.34132339412114865
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 5,
+    "net_usd_oz": -2.2141511751940213,
+    "gross_usd_oz": -0.011159149937329492,
+    "cost_usd_oz": 2.2029920252566924,
+    "break_even": 0.4801994683504462,
+    "median_min_to_tp": 115.0
+   },
+   {
+    "part": "development",
+    "stop": 7.5,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 16240,
+    "tp_first": 0.4307266009852217,
+    "wilson95": [
+     0.423128051405272,
+     0.4383579150949849
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 6,
+    "net_usd_oz": -2.126057247225374,
+    "gross_usd_oz": 0.06243108421195591,
+    "cost_usd_oz": 2.1884883314373287,
+    "break_even": 0.5536279046535616,
+    "median_min_to_tp": 155.0
+   },
+   {
+    "part": "development",
+    "stop": 7.5,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 16238,
+    "tp_first": 0.4248060105924375,
+    "wilson95": [
+     0.41722168525889364,
+     0.4324259051216493
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 8,
+    "net_usd_oz": -2.284670012438542,
+    "gross_usd_oz": -0.09032652199190663,
+    "cost_usd_oz": 2.1943434904466437,
+    "break_even": 0.5539624851683796,
+    "median_min_to_tp": 140.0
+   },
+   {
+    "part": "development",
+    "stop": 10.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 16220,
+    "tp_first": 0.5030209617755858,
+    "wilson95": [
+     0.49532658051015444,
+     0.5107139124426631
+    ],
+    "baseline": 0.5,
+    "timeouts": 26,
+    "net_usd_oz": -2.0955791932823886,
+    "gross_usd_oz": 0.0907557698114566,
+    "cost_usd_oz": 2.18633496309384,
+    "break_even": 0.609316748154692,
+    "median_min_to_tp": 175.0
+   },
+   {
+    "part": "development",
+    "stop": 10.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 16220,
+    "tp_first": 0.49506781750924783,
+    "wilson95": [
+     0.4873755532258319,
+     0.5027624174634459
+    ],
+    "baseline": 0.5,
+    "timeouts": 26,
+    "net_usd_oz": -2.3191086218850283,
+    "gross_usd_oz": -0.12891900999365538,
+    "cost_usd_oz": 2.190189611891379,
+    "break_even": 0.6095094805945689,
+    "median_min_to_tp": 160.0
+   },
+   {
+    "part": "development",
+    "stop": 13.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 16163,
+    "tp_first": 0.5670358225576935,
+    "wilson95": [
+     0.5593821045315971,
+     0.574657683358421
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 83,
+    "net_usd_oz": -2.1163491688446774,
+    "gross_usd_oz": 0.06880347058579575,
+    "cost_usd_oz": 2.185152639430466,
+    "break_even": 0.6602240278013246,
+    "median_min_to_tp": 195.0
+   },
+   {
+    "part": "development",
+    "stop": 13.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 16162,
+    "tp_first": 0.5598317039970301,
+    "wilson95": [
+     0.5521652599052674,
+     0.5674697126954001
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 84,
+    "net_usd_oz": -2.3543502117797073,
+    "gross_usd_oz": -0.16434897760930184,
+    "cost_usd_oz": 2.190001234170416,
+    "break_even": 0.660434836268279,
+    "median_min_to_tp": 185.0
+   },
+   {
+    "part": "development",
+    "stop": 20.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 15898,
+    "tp_first": 0.6706503962762612,
+    "wilson95": [
+     0.6633043778266489,
+     0.677913965597945
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 348,
+    "net_usd_oz": -2.1111727944682688,
+    "gross_usd_oz": 0.055958655143285574,
+    "cost_usd_oz": 2.1671314496115452,
+    "break_even": 0.7389043816537182,
+    "median_min_to_tp": 230.0
+   },
+   {
+    "part": "development",
+    "stop": 20.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 15804,
+    "tp_first": 0.6652746140217667,
+    "wilson95": [
+     0.6578780888478262,
+     0.6725908125254862
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 442,
+    "net_usd_oz": -2.3960204149873396,
+    "gross_usd_oz": -0.22961061311243766,
+    "cost_usd_oz": 2.1664098018749125,
+    "break_even": 0.7388803267291638,
+    "median_min_to_tp": 225.0
+   },
+   {
+    "part": "development",
+    "stop": 30.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 15073,
+    "tp_first": 0.7695880050421283,
+    "wilson95": [
+     0.7627973352876883,
+     0.7762412970521536
+    ],
+    "baseline": 0.75,
+    "timeouts": 1173,
+    "net_usd_oz": -2.017405806013821,
+    "gross_usd_oz": 0.11265369770313383,
+    "cost_usd_oz": 2.130059503716946,
+    "break_even": 0.8032514875929235,
+    "median_min_to_tp": 260.0
+   },
+   {
+    "part": "development",
+    "stop": 30.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 14873,
+    "tp_first": 0.7661534323942715,
+    "wilson95": [
+     0.7592826812134497,
+     0.7728867326962243
+    ],
+    "baseline": 0.75,
+    "timeouts": 1373,
+    "net_usd_oz": -2.417344392068679,
+    "gross_usd_oz": -0.30720801405875015,
+    "cost_usd_oz": 2.110136378009936,
+    "break_even": 0.8027534094502483,
+    "median_min_to_tp": 250.0
+   },
+   {
+    "part": "development",
+    "stop": 50.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 13627,
+    "tp_first": 0.8858149262493579,
+    "wilson95": [
+     0.8803660514578343,
+     0.8910463394587117
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 2619,
+    "net_usd_oz": -1.9453785380186497,
+    "gross_usd_oz": 0.1139759524735183,
+    "cost_usd_oz": 2.059354490492166,
+    "break_even": 0.8676559081748695,
+    "median_min_to_tp": 280.0
+   },
+   {
+    "part": "development",
+    "stop": 50.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 13101,
+    "tp_first": 0.8971834211128922,
+    "wilson95": [
+     0.8918656777037393,
+     0.9022683095446957
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 3145,
+    "net_usd_oz": -2.4206082675028764,
+    "gross_usd_oz": -0.4062927371563285,
+    "cost_usd_oz": 2.0143155303465456,
+    "break_even": 0.8669052588391091,
+    "median_min_to_tp": 265.0
+   },
+   {
+    "part": "development",
+    "stop": 90.0,
+    "dir": "BUY",
+    "entries": 16246,
+    "decided": 12407,
+    "tp_first": 0.9761425002014992,
+    "wilson95": [
+     0.9733062519691725,
+     0.9786839929424721
+    ],
+    "baseline": 0.9,
+    "timeouts": 3839,
+    "net_usd_oz": -2.2126975824573307,
+    "gross_usd_oz": -0.2091149368897796,
+    "cost_usd_oz": 2.003582645567546,
+    "break_even": 0.9200358264556755,
+    "median_min_to_tp": 280.0
+   },
+   {
+    "part": "development",
+    "stop": 90.0,
+    "dir": "SELL",
+    "entries": 16246,
+    "decided": 11992,
+    "tp_first": 0.9855737158105403,
+    "wilson95": [
+     0.9832787570188383,
+     0.9875576815852843
+    ],
+    "baseline": 0.9,
+    "timeouts": 4254,
+    "net_usd_oz": -2.4489834909534007,
+    "gross_usd_oz": -0.4789631605159277,
+    "cost_usd_oz": 1.970020330437476,
+    "break_even": 0.9197002033043747,
+    "median_min_to_tp": 265.0
+   },
+   {
+    "part": "validation",
+    "stop": 5.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 8383,
+    "tp_first": 0.350471191697483,
+    "wilson95": [
+     0.3403283108544427,
+     0.3607510511090296
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 2,
+    "net_usd_oz": -1.7567161093367125,
+    "gross_usd_oz": 0.25842552481648684,
+    "cost_usd_oz": 2.0151416341531974,
+    "break_even": 0.4676761089435465,
+    "median_min_to_tp": 180.0
+   },
+   {
+    "part": "validation",
+    "stop": 5.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 8384,
+    "tp_first": 0.3220419847328244,
+    "wilson95": [
+     0.3121235995999966,
+     0.33212337208776077
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 1,
+    "net_usd_oz": -2.227077129551511,
+    "gross_usd_oz": -0.205639586482682,
+    "cost_usd_oz": 2.0214375430688265,
+    "break_even": 0.4680958362045884,
+    "median_min_to_tp": 160.0
+   },
+   {
+    "part": "validation",
+    "stop": 7.5,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 8376,
+    "tp_first": 0.4391117478510029,
+    "wilson95": [
+     0.42851396391389707,
+     0.44976535616572544
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 9,
+    "net_usd_oz": -1.835194887096299,
+    "gross_usd_oz": 0.18896550400178777,
+    "cost_usd_oz": 2.0241603910980834,
+    "break_even": 0.5442377366341762,
+    "median_min_to_tp": 210.0
+   },
+   {
+    "part": "validation",
+    "stop": 7.5,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 8372,
+    "tp_first": 0.41722408026755853,
+    "wilson95": [
+     0.4067018438705599,
+     0.4278222446279922
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 13,
+    "net_usd_oz": -2.253321273647238,
+    "gross_usd_oz": -0.22243391157902995,
+    "cost_usd_oz": 2.0308873620682126,
+    "break_even": 0.5446221349753265,
+    "median_min_to_tp": 195.0
+   },
+   {
+    "part": "validation",
+    "stop": 10.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 8336,
+    "tp_first": 0.513915547024952,
+    "wilson95": [
+     0.50318231669269,
+     0.5246359579284586
+    ],
+    "baseline": 0.5,
+    "timeouts": 49,
+    "net_usd_oz": -1.7522960279841708,
+    "gross_usd_oz": 0.2762820740158276,
+    "cost_usd_oz": 2.0285781019999924,
+    "break_even": 0.6014289050999996,
+    "median_min_to_tp": 240.0
+   },
+   {
+    "part": "validation",
+    "stop": 10.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 8336,
+    "tp_first": 0.4836852207293666,
+    "wilson95": [
+     0.4729674715737689,
+     0.4944179995600569
+    ],
+    "baseline": 0.5,
+    "timeouts": 49,
+    "net_usd_oz": -2.363242885029735,
+    "gross_usd_oz": -0.3239863077665728,
+    "cost_usd_oz": 2.0392565772631532,
+    "break_even": 0.6019628288631577,
+    "median_min_to_tp": 225.0
+   },
+   {
+    "part": "validation",
+    "stop": 13.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 8242,
+    "tp_first": 0.5768017471487503,
+    "wilson95": [
+     0.5661020137539359,
+     0.5874299218663444
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 143,
+    "net_usd_oz": -1.7931334600596363,
+    "gross_usd_oz": 0.22819350999021795,
+    "cost_usd_oz": 2.021326970049844,
+    "break_even": 0.6531011726108629,
+    "median_min_to_tp": 265.0
+   },
+   {
+    "part": "validation",
+    "stop": 13.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 8249,
+    "tp_first": 0.5461268032488786,
+    "wilson95": [
+     0.5353639242604485,
+     0.5568467408530863
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 136,
+    "net_usd_oz": -2.4762585004791213,
+    "gross_usd_oz": -0.4367348287387765,
+    "cost_usd_oz": 2.0395236717403447,
+    "break_even": 0.6538923335539281,
+    "median_min_to_tp": 250.0
+   },
+   {
+    "part": "validation",
+    "stop": 20.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 7896,
+    "tp_first": 0.694402228976697,
+    "wilson95": [
+     0.6841489917886585,
+     0.7044664020745426
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 489,
+    "net_usd_oz": -1.4223723685912415,
+    "gross_usd_oz": 0.5457954708590175,
+    "cost_usd_oz": 1.9681678394502609,
+    "break_even": 0.7322722613150087,
+    "median_min_to_tp": 305.0
+   },
+   {
+    "part": "validation",
+    "stop": 20.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 7930,
+    "tp_first": 0.6533417402269861,
+    "wilson95": [
+     0.6427952869516209,
+     0.6637397015031297
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 455,
+    "net_usd_oz": -2.625095134236701,
+    "gross_usd_oz": -0.6224207116220717,
+    "cost_usd_oz": 2.002674422614637,
+    "break_even": 0.7334224807538212,
+    "median_min_to_tp": 295.0
+   },
+   {
+    "part": "validation",
+    "stop": 30.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 7214,
+    "tp_first": 0.8064873856390352,
+    "wilson95": [
+     0.7972090425758125,
+     0.8154394930274302
+    ],
+    "baseline": 0.75,
+    "timeouts": 1171,
+    "net_usd_oz": -1.1591645664166599,
+    "gross_usd_oz": 0.7358640788536954,
+    "cost_usd_oz": 1.8950286452703557,
+    "break_even": 0.7973757161317588,
+    "median_min_to_tp": 330.0
+   },
+   {
+    "part": "validation",
+    "stop": 30.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 7336,
+    "tp_first": 0.7637677208287895,
+    "wilson95": [
+     0.7539111813429209,
+     0.7733481636552266
+    ],
+    "baseline": 0.75,
+    "timeouts": 1049,
+    "net_usd_oz": -2.514305465576794,
+    "gross_usd_oz": -0.5975397507900695,
+    "cost_usd_oz": 1.9167657147867327,
+    "break_even": 0.7979191428696684,
+    "median_min_to_tp": 325.0
+   },
+   {
+    "part": "validation",
+    "stop": 50.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 6514,
+    "tp_first": 0.9152594412035615,
+    "wilson95": [
+     0.9082492217632383,
+     0.9217801728039252
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 1871,
+    "net_usd_oz": -1.215707315973236,
+    "gross_usd_oz": 0.6182348470597115,
+    "cost_usd_oz": 1.8339421630329475,
+    "break_even": 0.8638990360505491,
+    "median_min_to_tp": 340.0
+   },
+   {
+    "part": "validation",
+    "stop": 50.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 6405,
+    "tp_first": 0.897111631537861,
+    "wilson95": [
+     0.8894316489874777,
+     0.9043155567497613
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 1980,
+    "net_usd_oz": -2.7036108919922675,
+    "gross_usd_oz": -0.8696848505105965,
+    "cost_usd_oz": 1.8339260414816758,
+    "break_even": 0.863898767358028,
+    "median_min_to_tp": 335.0
+   },
+   {
+    "part": "validation",
+    "stop": 90.0,
+    "dir": "BUY",
+    "entries": 8385,
+    "decided": 6038,
+    "tp_first": 0.9890692282212653,
+    "wilson95": [
+     0.9861180819204275,
+     0.9913984650121944
+    ],
+    "baseline": 0.9,
+    "timeouts": 2347,
+    "net_usd_oz": -1.2606547973103879,
+    "gross_usd_oz": 0.5460521146327848,
+    "cost_usd_oz": 1.8067069119431753,
+    "break_even": 0.9180670691194318,
+    "median_min_to_tp": 340.0
+   },
+   {
+    "part": "validation",
+    "stop": 90.0,
+    "dir": "SELL",
+    "entries": 8385,
+    "decided": 5934,
+    "tp_first": 0.9737108190091001,
+    "wilson95": [
+     0.9693233655803168,
+     0.9774853424209908
+    ],
+    "baseline": 0.9,
+    "timeouts": 2451,
+    "net_usd_oz": -3.124881504411929,
+    "gross_usd_oz": -1.318014014375869,
+    "cost_usd_oz": 1.8068674900360695,
+    "break_even": 0.9180686749003607,
+    "median_min_to_tp": 337.5
+   },
+   {
+    "part": "holdout",
+    "stop": 5.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8851,
+    "tp_first": 0.3675290927578805,
+    "wilson95": [
+     0.3575443139006778,
+     0.37762881021573497
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 5,
+    "net_usd_oz": -0.7579068271461091,
+    "gross_usd_oz": 0.5229574636088449,
+    "cost_usd_oz": 1.2808642907549483,
+    "break_even": 0.4187242860503299,
+    "median_min_to_tp": 110.0
+   },
+   {
+    "part": "holdout",
+    "stop": 5.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8852,
+    "tp_first": 0.2932670582919114,
+    "wilson95": [
+     0.2838744731658426,
+     0.3028389953403623
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 4,
+    "net_usd_oz": -1.931135068798193,
+    "gross_usd_oz": -0.6345004590646008,
+    "cost_usd_oz": 1.2966346097335912,
+    "break_even": 0.41977564064890605,
+    "median_min_to_tp": 85.0
+   },
+   {
+    "part": "holdout",
+    "stop": 7.5,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8848,
+    "tp_first": 0.4766048824593128,
+    "wilson95": [
+     0.4662104310840159,
+     0.4870196395263628
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 8,
+    "net_usd_oz": -0.39126397729946527,
+    "gross_usd_oz": 0.8765382022188227,
+    "cost_usd_oz": 1.2678021795182848,
+    "break_even": 0.5010172674010448,
+    "median_min_to_tp": 135.0
+   },
+   {
+    "part": "holdout",
+    "stop": 7.5,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8850,
+    "tp_first": 0.3814689265536723,
+    "wilson95": [
+     0.37140227257638087,
+     0.39163843582759733
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 6,
+    "net_usd_oz": -2.1628631341420186,
+    "gross_usd_oz": -0.8728308066903707,
+    "cost_usd_oz": 1.2900323274516348,
+    "break_even": 0.5022875615686648,
+    "median_min_to_tp": 110.0
+   },
+   {
+    "part": "holdout",
+    "stop": 10.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8836,
+    "tp_first": 0.5484382073336351,
+    "wilson95": [
+     0.5380430874094058,
+     0.5587912284526717
+    ],
+    "baseline": 0.5,
+    "timeouts": 20,
+    "net_usd_oz": -0.24999656472117596,
+    "gross_usd_oz": 1.0106586718498067,
+    "cost_usd_oz": 1.2606552365709771,
+    "break_even": 0.5630327618285489,
+    "median_min_to_tp": 150.0
+   },
+   {
+    "part": "holdout",
+    "stop": 10.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8836,
+    "tp_first": 0.4469216840199185,
+    "wilson95": [
+     0.4365805456358181,
+     0.45730895403868094
+    ],
+    "baseline": 0.5,
+    "timeouts": 20,
+    "net_usd_oz": -2.388221616674728,
+    "gross_usd_oz": -1.103251264442399,
+    "cost_usd_oz": 1.284970352232326,
+    "break_even": 0.5642485176116163,
+    "median_min_to_tp": 125.0
+   },
+   {
+    "part": "holdout",
+    "stop": 13.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8819,
+    "tp_first": 0.6115205805646898,
+    "wilson95": [
+     0.6013016171071132,
+     0.6216424320597193
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 37,
+    "net_usd_oz": -0.1394470163835922,
+    "gross_usd_oz": 1.1111557776821588,
+    "cost_usd_oz": 1.250602794065746,
+    "break_even": 0.6195914258289454,
+    "median_min_to_tp": 165.0
+   },
+   {
+    "part": "holdout",
+    "stop": 13.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8820,
+    "tp_first": 0.5046485260770975,
+    "wilson95": [
+     0.4942144324317142,
+     0.5150785722513501
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 36,
+    "net_usd_oz": -2.700299295009348,
+    "gross_usd_oz": -1.4245884258485908,
+    "cost_usd_oz": 1.275710869160752,
+    "break_even": 0.6206830812678588,
+    "median_min_to_tp": 140.0
+   },
+   {
+    "part": "holdout",
+    "stop": 20.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8702,
+    "tp_first": 0.7147782119053091,
+    "wilson95": [
+     0.7051983521166714,
+     0.7241685296092375
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 154,
+    "net_usd_oz": 0.22189669720945238,
+    "gross_usd_oz": 1.4561311835355502,
+    "cost_usd_oz": 1.2342344863260946,
+    "break_even": 0.7078078162108699,
+    "median_min_to_tp": 195.0
+   },
+   {
+    "part": "holdout",
+    "stop": 20.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8648,
+    "tp_first": 0.5996762257169288,
+    "wilson95": [
+     0.5893076380989836,
+     0.6099562998954279
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 208,
+    "net_usd_oz": -3.4113364548169263,
+    "gross_usd_oz": -2.147462319332594,
+    "cost_usd_oz": 1.2638741354843246,
+    "break_even": 0.7087958045161442,
+    "median_min_to_tp": 170.0
+   },
+   {
+    "part": "holdout",
+    "stop": 30.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 8387,
+    "tp_first": 0.8045785143674735,
+    "wilson95": [
+     0.7959536337921539,
+     0.8129245132967026
+    ],
+    "baseline": 0.75,
+    "timeouts": 469,
+    "net_usd_oz": 0.629201879361089,
+    "gross_usd_oz": 1.8286975582604472,
+    "cost_usd_oz": 1.1994956788993596,
+    "break_even": 0.779987391972484,
+    "median_min_to_tp": 220.0
+   },
+   {
+    "part": "holdout",
+    "stop": 30.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 8207,
+    "tp_first": 0.6920921164859266,
+    "wilson95": [
+     0.6820168747594167,
+     0.7019876168374269
+    ],
+    "baseline": 0.75,
+    "timeouts": 649,
+    "net_usd_oz": -4.239738926586506,
+    "gross_usd_oz": -3.0068901915385773,
+    "cost_usd_oz": 1.2328487350479151,
+    "break_even": 0.7808212183761979,
+    "median_min_to_tp": 195.0
+   },
+   {
+    "part": "holdout",
+    "stop": 50.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 7682,
+    "tp_first": 0.9104399895860453,
+    "wilson95": [
+     0.9038476665923134,
+     0.9166220287216806
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 1174,
+    "net_usd_oz": 1.0711895243635268,
+    "gross_usd_oz": 2.2413882701376715,
+    "cost_usd_oz": 1.1701987457741458,
+    "break_even": 0.8528366457629024,
+    "median_min_to_tp": 230.0
+   },
+   {
+    "part": "holdout",
+    "stop": 50.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 7131,
+    "tp_first": 0.8362081054550554,
+    "wilson95": [
+     0.8274378274136869,
+     0.8446163489312253
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 1725,
+    "net_usd_oz": -5.184374304202619,
+    "gross_usd_oz": -4.004122936814629,
+    "cost_usd_oz": 1.1802513673879942,
+    "break_even": 0.8530041894564666,
+    "median_min_to_tp": 210.0
+   },
+   {
+    "part": "holdout",
+    "stop": 90.0,
+    "dir": "BUY",
+    "entries": 8856,
+    "decided": 7228,
+    "tp_first": 0.9744050913115662,
+    "wilson95": [
+     0.9705046417264251,
+     0.9778015454311781
+    ],
+    "baseline": 0.9,
+    "timeouts": 1628,
+    "net_usd_oz": 1.0998543162015653,
+    "gross_usd_oz": 2.2551171984069756,
+    "cost_usd_oz": 1.1552628822054065,
+    "break_even": 0.911552628822054,
+    "median_min_to_tp": 235.0
+   },
+   {
+    "part": "holdout",
+    "stop": 90.0,
+    "dir": "SELL",
+    "entries": 8856,
+    "decided": 6212,
+    "tp_first": 0.9695750160978751,
+    "wilson95": [
+     0.9650051973903137,
+     0.9735644296815426
+    ],
+    "baseline": 0.9,
+    "timeouts": 2644,
+    "net_usd_oz": -5.628255053349407,
+    "gross_usd_oz": -4.476966342792902,
+    "cost_usd_oz": 1.1512887105565075,
+    "break_even": 0.9115128871055651,
+    "median_min_to_tp": 210.0
+   },
+   {
+    "part": "recent",
+    "stop": 5.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.3245083207261725,
+    "wilson95": [
+     0.3120206413958415,
+     0.33725078624961913
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 1,
+    "net_usd_oz": -1.0068649258778786,
+    "gross_usd_oz": -0.1312307430637578,
+    "cost_usd_oz": 0.8756341828141216,
+    "break_even": 0.39170894552094143,
+    "median_min_to_tp": 45.0
+   },
+   {
+    "part": "recent",
+    "stop": 5.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5289,
+    "tp_first": 0.35224049914917754,
+    "wilson95": [
+     0.33947872666097706,
+     0.3652167545578467
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 0,
+    "net_usd_oz": -0.594839562941747,
+    "gross_usd_oz": 0.2779711365444488,
+    "cost_usd_oz": 0.8728106994861987,
+    "break_even": 0.39152071329907995,
+    "median_min_to_tp": 50.0
+   },
+   {
+    "part": "recent",
+    "stop": 7.5,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.4027987897125567,
+    "wilson95": [
+     0.38965471147914,
+     0.4160839887469019
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 1,
+    "net_usd_oz": -1.318912185219444,
+    "gross_usd_oz": -0.4515879510884518,
+    "cost_usd_oz": 0.8673242341309944,
+    "break_even": 0.47813281337891395,
+    "median_min_to_tp": 55.0
+   },
+   {
+    "part": "recent",
+    "stop": 7.5,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5289,
+    "tp_first": 0.44772168651919075,
+    "wilson95": [
+     0.43436321855159843,
+     0.46115603999863153
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 0,
+    "net_usd_oz": -0.530319363335607,
+    "gross_usd_oz": 0.3330160047609948,
+    "cost_usd_oz": 0.8633353680966043,
+    "break_even": 0.4779048781769489,
+    "median_min_to_tp": 55.0
+   },
+   {
+    "part": "recent",
+    "stop": 10.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.4752269288956127,
+    "wilson95": [
+     0.4617899846973826,
+     0.4886998396792935
+    ],
+    "baseline": 0.5,
+    "timeouts": 1,
+    "net_usd_oz": -1.3460457748061612,
+    "gross_usd_oz": -0.485408868307637,
+    "cost_usd_oz": 0.8606369064985236,
+    "break_even": 0.5430318453249262,
+    "median_min_to_tp": 65.0
+   },
+   {
+    "part": "recent",
+    "stop": 10.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.5181543116490166,
+    "wilson95": [
+     0.5046785487128663,
+     0.5316037173927756
+    ],
+    "baseline": 0.5,
+    "timeouts": 1,
+    "net_usd_oz": -0.5003892613335074,
+    "gross_usd_oz": 0.35305870759672764,
+    "cost_usd_oz": 0.853447968930238,
+    "break_even": 0.5426723984465119,
+    "median_min_to_tp": 65.0
+   },
+   {
+    "part": "recent",
+    "stop": 13.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.5372541603630863,
+    "wilson95": [
+     0.5237930743054391,
+     0.550661159265514
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 1,
+    "net_usd_oz": -1.4789146673617584,
+    "gross_usd_oz": -0.6291216983864572,
+    "cost_usd_oz": 0.8497929689753014,
+    "break_even": 0.6021649116945783,
+    "median_min_to_tp": 75.0
+   },
+   {
+    "part": "recent",
+    "stop": 13.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5288,
+    "tp_first": 0.5896369137670197,
+    "wilson95": [
+     0.5763184723157843,
+     0.6028252165808231
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 1,
+    "net_usd_oz": -0.2985951232747251,
+    "gross_usd_oz": 0.5467126343573991,
+    "cost_usd_oz": 0.8453077576321281,
+    "break_even": 0.6019699025057447,
+    "median_min_to_tp": 75.0
+   },
+   {
+    "part": "recent",
+    "stop": 20.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5286,
+    "tp_first": 0.6346954218690881,
+    "wilson95": [
+     0.6216213524295147,
+     0.647573860899459
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 3,
+    "net_usd_oz": -1.7770545647046745,
+    "gross_usd_oz": -0.9396698178279327,
+    "cost_usd_oz": 0.8373847468767411,
+    "break_even": 0.694579491562558,
+    "median_min_to_tp": 85.0
+   },
+   {
+    "part": "recent",
+    "stop": 20.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5283,
+    "tp_first": 0.6859738784781374,
+    "wilson95": [
+     0.6733271741594946,
+     0.6983503227510703
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 6,
+    "net_usd_oz": -0.2801296238922328,
+    "gross_usd_oz": 0.5563672768556405,
+    "cost_usd_oz": 0.8364969007478759,
+    "break_even": 0.6945498966915958,
+    "median_min_to_tp": 90.0
+   },
+   {
+    "part": "recent",
+    "stop": 30.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5267,
+    "tp_first": 0.716726789443706,
+    "wilson95": [
+     0.7044034947577746,
+     0.7287341774355667
+    ],
+    "baseline": 0.75,
+    "timeouts": 22,
+    "net_usd_oz": -2.170481671402094,
+    "gross_usd_oz": -1.3446997413286714,
+    "cost_usd_oz": 0.8257819300734219,
+    "break_even": 0.7706445482518356,
+    "median_min_to_tp": 105.0
+   },
+   {
+    "part": "recent",
+    "stop": 30.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5268,
+    "tp_first": 0.7526575550493546,
+    "wilson95": [
+     0.7408249710688277,
+     0.764121928560602
+    ],
+    "baseline": 0.75,
+    "timeouts": 21,
+    "net_usd_oz": -0.7715918296136782,
+    "gross_usd_oz": 0.05808753038737712,
+    "cost_usd_oz": 0.8296793600010565,
+    "break_even": 0.7707419840000264,
+    "median_min_to_tp": 105.0
+   },
+   {
+    "part": "recent",
+    "stop": 50.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 5059,
+    "tp_first": 0.8207155564340779,
+    "wilson95": [
+     0.8099032162542477,
+     0.8310412072191722
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 230,
+    "net_usd_oz": -2.4213505305874117,
+    "gross_usd_oz": -1.6075809013310383,
+    "cost_usd_oz": 0.8137696292563703,
+    "break_even": 0.8468961604876062,
+    "median_min_to_tp": 120.0
+   },
+   {
+    "part": "recent",
+    "stop": 50.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 5094,
+    "tp_first": 0.8455045151158226,
+    "wilson95": [
+     0.8353193955155958,
+     0.8551689275113139
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 195,
+    "net_usd_oz": -0.7769515742562666,
+    "gross_usd_oz": 0.036106130086064156,
+    "cost_usd_oz": 0.8130577043423317,
+    "break_even": 0.8468842950723723,
+    "median_min_to_tp": 120.0
+   },
+   {
+    "part": "recent",
+    "stop": 90.0,
+    "dir": "BUY",
+    "entries": 5289,
+    "decided": 4647,
+    "tp_first": 0.9244673983214977,
+    "wilson95": [
+     0.9165142794060583,
+     0.9317193219493665
+    ],
+    "baseline": 0.9,
+    "timeouts": 642,
+    "net_usd_oz": -2.748127652290054,
+    "gross_usd_oz": -1.955247586058707,
+    "cost_usd_oz": 0.7928800662313434,
+    "break_even": 0.9079288006623135,
+    "median_min_to_tp": 125.0
+   },
+   {
+    "part": "recent",
+    "stop": 90.0,
+    "dir": "SELL",
+    "entries": 5289,
+    "decided": 4693,
+    "tp_first": 0.9356488386959301,
+    "wilson95": [
+     0.9282660324181099,
+     0.9423190268812788
+    ],
+    "baseline": 0.9,
+    "timeouts": 596,
+    "net_usd_oz": -1.588140557007701,
+    "gross_usd_oz": -0.7980670212398455,
+    "cost_usd_oz": 0.7900735357678527,
+    "break_even": 0.9079007353576785,
+    "median_min_to_tp": 120.0
+   },
+   {
+    "part": "fresh",
+    "stop": 5.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.31140350877192985,
+    "wilson95": [
+     0.2548396487048763,
+     0.374217205858688
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 1,
+    "net_usd_oz": -1.3906326326836174,
+    "gross_usd_oz": -0.3305139895441915,
+    "cost_usd_oz": 1.0601186431394254,
+    "break_even": 0.4040079095426284,
+    "median_min_to_tp": 30.0
+   },
+   {
+    "part": "fresh",
+    "stop": 5.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 229,
+    "tp_first": 0.33624454148471616,
+    "wilson95": [
+     0.2782055299112498,
+     0.39968688512367123
+    ],
+    "baseline": 0.3333333333333333,
+    "timeouts": 0,
+    "net_usd_oz": -1.012446496720103,
+    "gross_usd_oz": 0.04366812227074588,
+    "cost_usd_oz": 1.0561146189908497,
+    "break_even": 0.40374097459938996,
+    "median_min_to_tp": 35.0
+   },
+   {
+    "part": "fresh",
+    "stop": 7.5,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.40789473684210525,
+    "wilson95": [
+     0.3461429100412785,
+     0.47269880962929933
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 1,
+    "net_usd_oz": -1.422493410860193,
+    "gross_usd_oz": -0.36326508124722956,
+    "cost_usd_oz": 1.059228329612963,
+    "break_even": 0.48909876169216937,
+    "median_min_to_tp": 35.0
+   },
+   {
+    "part": "fresh",
+    "stop": 7.5,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.43859649122807015,
+    "wilson95": [
+     0.375732014744494,
+     0.5034957983692244
+    ],
+    "baseline": 0.42857142857142855,
+    "timeouts": 1,
+    "net_usd_oz": -0.8636428829077583,
+    "gross_usd_oz": 0.1776755615965878,
+    "cost_usd_oz": 1.0413184445043466,
+    "break_even": 0.4880753396859627,
+    "median_min_to_tp": 40.0
+   },
+   {
+    "part": "fresh",
+    "stop": 10.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.4649122807017544,
+    "wilson95": [
+     0.401288734780133,
+     0.5296985869991346
+    ],
+    "baseline": 0.5,
+    "timeouts": 1,
+    "net_usd_oz": -1.7495105133100772,
+    "gross_usd_oz": -0.701693028845503,
+    "cost_usd_oz": 1.0478174844645742,
+    "break_even": 0.5523908742232286,
+    "median_min_to_tp": 42.5
+   },
+   {
+    "part": "fresh",
+    "stop": 10.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.5350877192982456,
+    "wilson95": [
+     0.4703014130008653,
+     0.598711265219867
+    ],
+    "baseline": 0.5,
+    "timeouts": 1,
+    "net_usd_oz": -0.33261404081173285,
+    "gross_usd_oz": 0.701693028845503,
+    "cost_usd_oz": 1.0343070696572383,
+    "break_even": 0.5517153534828619,
+    "median_min_to_tp": 45.0
+   },
+   {
+    "part": "fresh",
+    "stop": 13.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 227,
+    "tp_first": 0.5286343612334802,
+    "wilson95": [
+     0.4637617286770966,
+     0.5925539784883346
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 2,
+    "net_usd_oz": -1.9109063256019467,
+    "gross_usd_oz": -0.8702649813197284,
+    "cost_usd_oz": 1.0406413442822167,
+    "break_even": 0.610462667142705,
+    "median_min_to_tp": 47.5
+   },
+   {
+    "part": "fresh",
+    "stop": 13.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 228,
+    "tp_first": 0.5833333333333334,
+    "wilson95": [
+     0.5184767682117951,
+     0.645428342562444
+    ],
+    "baseline": 0.5652173913043478,
+    "timeouts": 1,
+    "net_usd_oz": -0.6099043679112696,
+    "gross_usd_oz": 0.417850234085664,
+    "cost_usd_oz": 1.0277546019969344,
+    "break_even": 0.6099023739998667,
+    "median_min_to_tp": 45.0
+   },
+   {
+    "part": "fresh",
+    "stop": 20.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 227,
+    "tp_first": 0.6343612334801763,
+    "wilson95": [
+     0.5699573418087116,
+     0.6942932841213889
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 2,
+    "net_usd_oz": -2.0324053529898105,
+    "gross_usd_oz": -0.9969025359048803,
+    "cost_usd_oz": 1.0355028170849265,
+    "break_even": 0.7011834272361642,
+    "median_min_to_tp": 60.0
+   },
+   {
+    "part": "fresh",
+    "stop": 20.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 226,
+    "tp_first": 0.6814159292035398,
+    "wilson95": [
+     0.6180721265335126,
+     0.7386955358330481
+    ],
+    "baseline": 0.6666666666666666,
+    "timeouts": 3,
+    "net_usd_oz": -0.6447489924759914,
+    "gross_usd_oz": 0.366061824516531,
+    "cost_usd_oz": 1.010810816992523,
+    "break_even": 0.7003603605664175,
+    "median_min_to_tp": 52.5
+   },
+   {
+    "part": "fresh",
+    "stop": 30.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 227,
+    "tp_first": 0.6916299559471366,
+    "wilson95": [
+     0.62878071492593,
+     0.7481013253350329
+    ],
+    "baseline": 0.75,
+    "timeouts": 2,
+    "net_usd_oz": -3.3650204120973766,
+    "gross_usd_oz": -2.3506143262978867,
+    "cost_usd_oz": 1.0144060857994928,
+    "break_even": 0.7753601521449873,
+    "median_min_to_tp": 65.0
+   },
+   {
+    "part": "fresh",
+    "stop": 30.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 224,
+    "tp_first": 0.7723214285714286,
+    "wilson95": [
+     0.7130875443905581,
+     0.8223725101536031
+    ],
+    "baseline": 0.75,
+    "timeouts": 5,
+    "net_usd_oz": -0.35219943317544494,
+    "gross_usd_oz": 0.6580629360954207,
+    "cost_usd_oz": 1.0102623692708659,
+    "break_even": 0.7752565592317716,
+    "median_min_to_tp": 65.0
+   },
+   {
+    "part": "fresh",
+    "stop": 50.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 226,
+    "tp_first": 0.7699115044247787,
+    "wilson95": [
+     0.7108007655773914,
+     0.8199999028216383
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 3,
+    "net_usd_oz": -4.814676754126551,
+    "gross_usd_oz": -3.8244466603426517,
+    "cost_usd_oz": 0.9902300937838967,
+    "break_even": 0.8498371682297317,
+    "median_min_to_tp": 77.5
+   },
+   {
+    "part": "fresh",
+    "stop": 50.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 221,
+    "tp_first": 0.832579185520362,
+    "wilson95": [
+     0.7777664644788758,
+     0.8760275498964178
+    ],
+    "baseline": 0.8333333333333334,
+    "timeouts": 8,
+    "net_usd_oz": -1.5990568459696477,
+    "gross_usd_oz": -0.6112691370570427,
+    "cost_usd_oz": 0.9877877089126051,
+    "break_even": 0.8497964618152101,
+    "median_min_to_tp": 75.0
+   },
+   {
+    "part": "fresh",
+    "stop": 90.0,
+    "dir": "BUY",
+    "entries": 229,
+    "decided": 222,
+    "tp_first": 0.8288288288288288,
+    "wilson95": [
+     0.7737941766241511,
+     0.8726770281015442
+    ],
+    "baseline": 0.9,
+    "timeouts": 7,
+    "net_usd_oz": -8.735326827110354,
+    "gross_usd_oz": -7.76879744371762,
+    "cost_usd_oz": 0.9665293833927441,
+    "break_even": 0.9096652938339274,
+    "median_min_to_tp": 85.0
+   },
+   {
+    "part": "fresh",
+    "stop": 90.0,
+    "dir": "SELL",
+    "entries": 229,
+    "decided": 208,
+    "tp_first": 0.9375,
+    "wilson95": [
+     0.8960186737172857,
+     0.9631143824895381
+    ],
+    "baseline": 0.9,
+    "timeouts": 21,
+    "net_usd_oz": -0.30686591286940496,
+    "gross_usd_oz": 0.6600541627019694,
+    "cost_usd_oz": 0.9669200755713738,
+    "break_even": 0.9096692007557138,
+    "median_min_to_tp": 80.0
+   }
+  ]
+ },
+ "units": {
+  "F1_M": {
+   "development": {
+    "n_filled": 60,
+    "per_month": 1.8,
+    "decided": 60,
+    "wins": 28,
+    "tp_first": 0.4666666666666667,
+    "sl_first": 0.5333333333333333,
+    "wilson95": [
+     0.3462790595365474,
+     0.5910657306657343
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5509745086756581,
+    "minus_random": {
+     "n": 60,
+     "days": 60,
+     "mean": -0.08430784200899141,
+     "ci95": [
+      -0.21196294600461268,
+      0.04681188394406785
+     ],
+     "p_le_0": 0.89925
+    },
+    "net_r": {
+     "n": 60,
+     "days": 60,
+     "mean": -0.3275137168887505,
+     "ci95": [
+      -0.583383284701531,
+      -0.05120524281568652
+     ],
+     "p_le_0": 0.988
+    },
+    "net_usd": {
+     "mean": -174.7971139697763,
+     "sum": -10487.826838186578,
+     "max_dd": 10487.82683818658
+    },
+    "max_dd_r": 19.69002116137756,
+    "median_min_to_tp": 85.0,
+    "median_stop_usd": 12.854136898912056,
+    "median_lots": 0.75,
+    "sessions": {
+     "New York": 39,
+     "London": 12,
+     "Asia": 7,
+     "Late": 2
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 53,
+    "per_month": 3.08,
+    "decided": 53,
+    "wins": 23,
+    "tp_first": 0.4339622641509434,
+    "sl_first": 0.5660377358490566,
+    "wilson95": [
+     0.3095039647138256,
+     0.5673464867389011
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5003191126808564,
+    "minus_random": {
+     "n": 53,
+     "days": 50,
+     "mean": -0.06635684852991293,
+     "ci95": [
+      -0.2026216797063653,
+      0.07335946679107058
+     ],
+     "p_le_0": 0.82625
+    },
+    "net_r": {
+     "n": 53,
+     "days": 50,
+     "mean": -0.4345315728107773,
+     "ci95": [
+      -0.6946218444113091,
+      -0.15713230481222445
+     ],
+     "p_le_0": 0.9985
+    },
+    "net_usd": {
+     "mean": -210.65934402751722,
+     "sum": -11164.945233458413,
+     "max_dd": 11164.945233458413
+    },
+    "max_dd_r": 23.21346231833966,
+    "median_min_to_tp": 50.0,
+    "median_stop_usd": 10.669925621240106,
+    "median_lots": 0.8300000000000001,
+    "sessions": {
+     "New York": 38,
+     "London": 7,
+     "Late": 2,
+     "Asia": 6
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 53,
+    "per_month": 1.85,
+    "decided": 53,
+    "wins": 26,
+    "tp_first": 0.49056603773584906,
+    "sl_first": 0.5094339622641509,
+    "wilson95": [
+     0.36124249753195053,
+     0.621164709818439
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5705703751897636,
+    "minus_random": {
+     "n": 53,
+     "days": 50,
+     "mean": -0.08000433745391453,
+     "ci95": [
+      -0.20321501375380685,
+      0.0540749336870027
+     ],
+     "p_le_0": 0.88425
+    },
+    "net_r": {
+     "n": 53,
+     "days": 50,
+     "mean": -0.2888785044072903,
+     "ci95": [
+      -0.5297208647146066,
+      -0.028143926537143992
+     ],
+     "p_le_0": 0.985
+    },
+    "net_usd": {
+     "mean": -157.7715102712025,
+     "sum": -8361.890044373731,
+     "max_dd": 8650.498045484836
+    },
+    "max_dd_r": 15.781489413602612,
+    "median_min_to_tp": 62.5,
+    "median_stop_usd": 14.617934469515209,
+    "median_lots": 0.43,
+    "sessions": {
+     "New York": 30,
+     "Asia": 4,
+     "London": 10,
+     "Late": 9
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F1_L": {
+   "development": {
+    "n_filled": 40,
+    "per_month": 1.2,
+    "decided": 40,
+    "wins": 12,
+    "tp_first": 0.3,
+    "sl_first": 0.7,
+    "wilson95": [
+     0.18074845154920366,
+     0.45430018943418177
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4725662728184181,
+    "minus_random": {
+     "n": 40,
+     "days": 40,
+     "mean": -0.17256627281841813,
+     "ci95": [
+      -0.32806290454339276,
+      -0.012458447324973717
+     ],
+     "p_le_0": 0.981
+    },
+    "net_r": {
+     "n": 40,
+     "days": 40,
+     "mean": -0.6475391615680508,
+     "ci95": [
+      -0.9622493534494777,
+      -0.3141690631752959
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -321.4950972246096,
+     "sum": -12859.803888984385,
+     "max_dd": 12859.803888984385
+    },
+    "max_dd_r": 25.901566462722037,
+    "median_min_to_tp": 97.5,
+    "median_stop_usd": 10.55320830666995,
+    "median_lots": 0.9,
+    "sessions": {
+     "New York": 28,
+     "Asia": 4,
+     "London": 8
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 33,
+    "per_month": 1.92,
+    "decided": 33,
+    "wins": 14,
+    "tp_first": 0.42424242424242425,
+    "sl_first": 0.5757575757575758,
+    "wilson95": [
+     0.27235596531401507,
+     0.5919273678702078
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4373470318084178,
+    "minus_random": {
+     "n": 33,
+     "days": 32,
+     "mean": -0.01310460756599353,
+     "ci95": [
+      -0.17798117686354015,
+      0.1565126340080439
+     ],
+     "p_le_0": 0.56025
+    },
+    "net_r": {
+     "n": 33,
+     "days": 32,
+     "mean": -0.42298787759931367,
+     "ci95": [
+      -0.7940598267343043,
+      -0.018278048155644207
+     ],
+     "p_le_0": 0.97975
+    },
+    "net_usd": {
+     "mean": -189.30302088442818,
+     "sum": -6246.99968918613,
+     "max_dd": 7879.617106840348
+    },
+    "max_dd_r": 17.849875358111966,
+    "median_min_to_tp": 65.0,
+    "median_stop_usd": 8.976919992053206,
+    "median_lots": 0.96,
+    "sessions": {
+     "New York": 24,
+     "Late": 2,
+     "London": 4,
+     "Asia": 3
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 42,
+    "per_month": 1.47,
+    "decided": 42,
+    "wins": 15,
+    "tp_first": 0.35714285714285715,
+    "sl_first": 0.6428571428571429,
+    "wilson95": [
+     0.2298918823156361,
+     0.5083363439920527
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4743652473039993,
+    "minus_random": {
+     "n": 42,
+     "days": 39,
+     "mean": -0.1172223901611422,
+     "ci95": [
+      -0.25700904467412855,
+      0.03748226662568765
+     ],
+     "p_le_0": 0.93475
+    },
+    "net_r": {
+     "n": 42,
+     "days": 39,
+     "mean": -0.5130978114276556,
+     "ci95": [
+      -0.7776405705199888,
+      -0.21562273364083917
+     ],
+     "p_le_0": 0.99975
+    },
+    "net_usd": {
+     "mean": -270.50994148297406,
+     "sum": -11361.417542284911,
+     "max_dd": 11361.417542284915
+    },
+    "max_dd_r": 21.55010807996154,
+    "median_min_to_tp": 40.0,
+    "median_stop_usd": 11.30853090291153,
+    "median_lots": 0.545,
+    "sessions": {
+     "New York": 24,
+     "Asia": 4,
+     "London": 7,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F2_M": {
+   "development": {
+    "n_filled": 68,
+    "per_month": 2.04,
+    "decided": 68,
+    "wins": 35,
+    "tp_first": 0.5147058823529411,
+    "sl_first": 0.4852941176470588,
+    "wilson95": [
+     0.39834753218859775,
+     0.6294915461255636
+    ],
+    "timeouts": 0,
+    "random_rate": 0.479842799188641,
+    "minus_random": {
+     "n": 68,
+     "days": 65,
+     "mean": 0.034863083164300215,
+     "ci95": [
+      -0.07320748171832449,
+      0.148205683684132
+     ],
+     "p_le_0": 0.27175
+    },
+    "net_r": {
+     "n": 68,
+     "days": 65,
+     "mean": -0.23079794638823634,
+     "ci95": [
+      -0.489642887540003,
+      0.04461190089889203
+     ],
+     "p_le_0": 0.9515
+    },
+    "net_usd": {
+     "mean": -108.99621390321974,
+     "sum": -7411.742545418942,
+     "max_dd": 8801.856853987607
+    },
+    "max_dd_r": 17.71806551530454,
+    "median_min_to_tp": 100.0,
+    "median_stop_usd": 9.056334157415387,
+    "median_lots": 1.1,
+    "sessions": {
+     "London": 12,
+     "Late": 7,
+     "New York": 30,
+     "Asia": 19
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 31,
+    "per_month": 1.8,
+    "decided": 31,
+    "wins": 13,
+    "tp_first": 0.41935483870967744,
+    "sl_first": 0.5806451612903226,
+    "wilson95": [
+     0.2641554296429244,
+     0.5923373763261116
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4481934659910188,
+    "minus_random": {
+     "n": 31,
+     "days": 31,
+     "mean": -0.028838627281341407,
+     "ci95": [
+      -0.21248300580892354,
+      0.15597948337659132
+     ],
+     "p_le_0": 0.6035
+    },
+    "net_r": {
+     "n": 31,
+     "days": 31,
+     "mean": -0.3032127876200861,
+     "ci95": [
+      -0.7585177202733111,
+      0.15436471595059922
+     ],
+     "p_le_0": 0.90325
+    },
+    "net_usd": {
+     "mean": -152.6107218566871,
+     "sum": -4730.9323775573,
+     "max_dd": 6179.944081432337
+    },
+    "max_dd_r": 12.745854190637552,
+    "median_min_to_tp": 90.0,
+    "median_stop_usd": 6.908573460127801,
+    "median_lots": 1.25,
+    "sessions": {
+     "London": 8,
+     "Asia": 11,
+     "New York": 11,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 58,
+    "per_month": 2.03,
+    "decided": 58,
+    "wins": 25,
+    "tp_first": 0.43103448275862066,
+    "sl_first": 0.5689655172413793,
+    "wilson95": [
+     0.3118179904740906,
+     0.5588189552785006
+    ],
+    "timeouts": 0,
+    "random_rate": 0.49970273483947675,
+    "minus_random": {
+     "n": 58,
+     "days": 54,
+     "mean": -0.06866825208085611,
+     "ci95": [
+      -0.1869405881474847,
+      0.05026551226551229
+     ],
+     "p_le_0": 0.86375
+    },
+    "net_r": {
+     "n": 58,
+     "days": 54,
+     "mean": -0.2972931771319918,
+     "ci95": [
+      -0.5480915833694437,
+      -0.04571650942944137
+     ],
+     "p_le_0": 0.99075
+    },
+    "net_usd": {
+     "mean": -160.7892011893935,
+     "sum": -9325.773668984824,
+     "max_dd": 10519.251513058429
+    },
+    "max_dd_r": 19.547155850380012,
+    "median_min_to_tp": 85.0,
+    "median_stop_usd": 8.885265743145695,
+    "median_lots": 0.5700000000000001,
+    "sessions": {
+     "Asia": 24,
+     "London": 9,
+     "New York": 18,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F2_L": {
+   "development": {
+    "n_filled": 43,
+    "per_month": 1.29,
+    "decided": 43,
+    "wins": 19,
+    "tp_first": 0.4418604651162791,
+    "sl_first": 0.5581395348837209,
+    "wilson95": [
+     0.3043330974292391,
+     0.5889238565723254
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4338772592768482,
+    "minus_random": {
+     "n": 43,
+     "days": 40,
+     "mean": 0.007983205839430825,
+     "ci95": [
+      -0.14020159961935857,
+      0.162761293419979
+     ],
+     "p_le_0": 0.4595
+    },
+    "net_r": {
+     "n": 43,
+     "days": 40,
+     "mean": -0.30186316501544824,
+     "ci95": [
+      -0.6809742243561662,
+      0.06422812208609467
+     ],
+     "p_le_0": 0.95175
+    },
+    "net_usd": {
+     "mean": -138.49939230836134,
+     "sum": -5955.473869259537,
+     "max_dd": 6232.815263853979
+    },
+    "max_dd_r": 13.445490966699854,
+    "median_min_to_tp": 115.0,
+    "median_stop_usd": 7.893423415853651,
+    "median_lots": 1.27,
+    "sessions": {
+     "Late": 6,
+     "New York": 22,
+     "Asia": 11,
+     "London": 4
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 19,
+    "per_month": 1.11,
+    "decided": 19,
+    "wins": 9,
+    "tp_first": 0.47368421052631576,
+    "sl_first": 0.5263157894736842,
+    "wilson95": [
+     0.27329805032541393,
+     0.6829219089514051
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3162813467351692,
+    "minus_random": {
+     "n": 19,
+     "days": 19,
+     "mean": 0.15740286379114657,
+     "ci95": [
+      -0.09244758079774523,
+      0.407947587446597
+     ],
+     "p_le_0": 0.11825
+    },
+    "net_r": {
+     "n": 19,
+     "days": 19,
+     "mean": -0.08059048157150162,
+     "ci95": [
+      -0.7364042911809792,
+      0.5780481725744376
+     ],
+     "p_le_0": 0.60325
+    },
+    "net_usd": {
+     "mean": -42.148913450739784,
+     "sum": -800.8293555640558,
+     "max_dd": 2327.9265686140047
+    },
+    "max_dd_r": 5.001909139414719,
+    "median_min_to_tp": 225.0,
+    "median_stop_usd": 4.697298626235435,
+    "median_lots": 1.53,
+    "sessions": {
+     "New York": 6,
+     "Asia": 8,
+     "London": 5
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 39,
+    "per_month": 1.36,
+    "decided": 39,
+    "wins": 15,
+    "tp_first": 0.38461538461538464,
+    "sl_first": 0.6153846153846154,
+    "wilson95": [
+     0.24891373375022405,
+     0.5410093866333052
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4462490361824054,
+    "minus_random": {
+     "n": 39,
+     "days": 38,
+     "mean": -0.061633651567020796,
+     "ci95": [
+      -0.2202983520442217,
+      0.1029264683685437
+     ],
+     "p_le_0": 0.77175
+    },
+    "net_r": {
+     "n": 39,
+     "days": 38,
+     "mean": -0.26918850227930546,
+     "ci95": [
+      -0.6177161536791336,
+      0.1093770400086052
+     ],
+     "p_le_0": 0.91675
+    },
+    "net_usd": {
+     "mean": -154.6347149317526,
+     "sum": -6030.753882338351,
+     "max_dd": 9983.782111434135
+    },
+    "max_dd_r": 18.657402425990824,
+    "median_min_to_tp": 105.0,
+    "median_stop_usd": 7.370265103193837,
+    "median_lots": 0.81,
+    "sessions": {
+     "Asia": 16,
+     "London": 7,
+     "New York": 10,
+     "Late": 6
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F3_M": {
+   "development": {
+    "n_filled": 715,
+    "per_month": 21.46,
+    "decided": 715,
+    "wins": 256,
+    "tp_first": 0.35804195804195804,
+    "sl_first": 0.641958041958042,
+    "wilson95": [
+     0.32374528811793607,
+     0.39385586371890885
+    ],
+    "timeouts": 0,
+    "random_rate": 0.36740777740777736,
+    "minus_random": {
+     "n": 715,
+     "days": 498,
+     "mean": -0.009365819365819364,
+     "ci95": [
+      -0.04501076333867116,
+      0.023440971921872646
+     ],
+     "p_le_0": 0.7035
+    },
+    "net_r": {
+     "n": 715,
+     "days": 498,
+     "mean": -0.5009025995855614,
+     "ci95": [
+      -0.6108595194815271,
+      -0.39247377845204806
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -206.75332365056337,
+     "sum": -147828.62641015282,
+     "max_dd": 150096.40331097925
+    },
+    "max_dd_r": 362.68787908078036,
+    "median_min_to_tp": 30.0,
+    "median_stop_usd": 5.185206347471623,
+    "median_lots": 1.6,
+    "sessions": {
+     "London": 210,
+     "New York": 411,
+     "Asia": 77,
+     "Late": 17
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 341,
+    "per_month": 19.85,
+    "decided": 341,
+    "wins": 111,
+    "tp_first": 0.3255131964809384,
+    "sl_first": 0.6744868035190615,
+    "wilson95": [
+     0.27796385180264493,
+     0.3769500312726407
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3573364879260318,
+    "minus_random": {
+     "n": 341,
+     "days": 240,
+     "mean": -0.031823291445093445,
+     "ci95": [
+      -0.08068498907512733,
+      0.016625650225168653
+     ],
+     "p_le_0": 0.898
+    },
+    "net_r": {
+     "n": 341,
+     "days": 240,
+     "mean": -0.538996549682796,
+     "ci95": [
+      -0.6857934975896026,
+      -0.3841417033384835
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -230.01912864043572,
+     "sum": -78436.52286638858,
+     "max_dd": 78436.5228663886
+    },
+    "max_dd_r": 183.79782344183343,
+    "median_min_to_tp": 35.0,
+    "median_stop_usd": 4.656644979745579,
+    "median_lots": 1.52,
+    "sessions": {
+     "Asia": 27,
+     "London": 86,
+     "New York": 221,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 646,
+    "per_month": 22.6,
+    "decided": 646,
+    "wins": 272,
+    "tp_first": 0.42105263157894735,
+    "sl_first": 0.5789473684210527,
+    "wilson95": [
+     0.3835559334418331,
+     0.45948270528153595
+    ],
+    "timeouts": 0,
+    "random_rate": 0.40639301092487806,
+    "minus_random": {
+     "n": 646,
+     "days": 441,
+     "mean": 0.01465962065406926,
+     "ci95": [
+      -0.02215691423980237,
+      0.05171928106923031
+     ],
+     "p_le_0": 0.2165
+    },
+    "net_r": {
+     "n": 646,
+     "days": 441,
+     "mean": -0.14770427029194258,
+     "ci95": [
+      -0.2514952429039038,
+      -0.042835352974123865
+     ],
+     "p_le_0": 0.99525
+    },
+    "net_usd": {
+     "mean": -68.76318110275334,
+     "sum": -44421.01499237865,
+     "max_dd": 47373.21222714119
+    },
+    "max_dd_r": 100.77193030202324,
+    "median_min_to_tp": 30.0,
+    "median_stop_usd": 5.989411771465931,
+    "median_lots": 0.89,
+    "sessions": {
+     "New York": 367,
+     "London": 135,
+     "Asia": 102,
+     "Late": 42
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 17,
+    "per_month": 39.81,
+    "decided": 17,
+    "wins": 6,
+    "tp_first": 0.35294117647058826,
+    "sl_first": 0.6470588235294118,
+    "wilson95": [
+     0.1730972029668777,
+     0.5869963668509622
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4201470588235294,
+    "minus_random": {
+     "n": 17,
+     "days": 9,
+     "mean": -0.06720588235294117,
+     "ci95": [
+      -0.32583333333333336,
+      0.1939351851851852
+     ],
+     "p_le_0": 0.6815
+    },
+    "net_r": {
+     "n": 17,
+     "days": 9,
+     "mean": -0.37856180969293146,
+     "ci95": [
+      -0.8567772026236745,
+      0.15177991332254176
+     ],
+     "p_le_0": 0.9175
+    },
+    "net_usd": {
+     "mean": -220.59889682386302,
+     "sum": -3750.1812460056713,
+     "max_dd": 4160.34261667233
+    },
+    "max_dd_r": 7.134636030197541,
+    "median_min_to_tp": 15.0,
+    "median_stop_usd": 8.48810688268121,
+    "median_lots": 0.65,
+    "sessions": {
+     "Asia": 5,
+     "Late": 2,
+     "New York": 9,
+     "London": 1
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F3_L": {
+   "development": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F4_M": {
+   "development": {
+    "n_filled": 897,
+    "per_month": 26.93,
+    "decided": 897,
+    "wins": 341,
+    "tp_first": 0.3801560758082497,
+    "sl_first": 0.6198439241917503,
+    "wilson95": [
+     0.3489639711142226,
+     0.4123702815666028
+    ],
+    "timeouts": 0,
+    "random_rate": 0.40423313984033615,
+    "minus_random": {
+     "n": 897,
+     "days": 573,
+     "mean": -0.02407706403208652,
+     "ci95": [
+      -0.054421922555083116,
+      0.0058509489920313745
+     ],
+     "p_le_0": 0.93975
+    },
+    "net_r": {
+     "n": 897,
+     "days": 573,
+     "mean": -0.4475088526320408,
+     "ci95": [
+      -0.5312219007346615,
+      -0.3610227428722547
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -202.30664307635809,
+     "sum": -181469.0588394932,
+     "max_dd": 183120.2753218543
+    },
+    "max_dd_r": 404.85559899235056,
+    "median_min_to_tp": 105.0,
+    "median_stop_usd": 6.741517366418323,
+    "median_lots": 1.43,
+    "sessions": {
+     "Asia": 525,
+     "Late": 60,
+     "London": 177,
+     "New York": 135
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 444,
+    "per_month": 25.84,
+    "decided": 444,
+    "wins": 183,
+    "tp_first": 0.41216216216216217,
+    "sl_first": 0.5878378378378378,
+    "wilson95": [
+     0.3673215699763273,
+     0.4585096511999272
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3907598184897035,
+    "minus_random": {
+     "n": 444,
+     "days": 297,
+     "mean": 0.021402343672458607,
+     "ci95": [
+      -0.020406859075870136,
+      0.0648939851601999
+     ],
+     "p_le_0": 0.15175
+    },
+    "net_r": {
+     "n": 444,
+     "days": 297,
+     "mean": -0.33022279865345616,
+     "ci95": [
+      -0.44327455229326856,
+      -0.22083836174496382
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -150.095490084891,
+     "sum": -66642.3975976916,
+     "max_dd": 67639.97056296944
+    },
+    "max_dd_r": 148.7003650392895,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 6.145785101003938,
+    "median_lots": 1.36,
+    "sessions": {
+     "London": 82,
+     "Asia": 260,
+     "New York": 81,
+     "Late": 21
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 862,
+    "per_month": 30.16,
+    "decided": 862,
+    "wins": 396,
+    "tp_first": 0.4593967517401392,
+    "sl_first": 0.5406032482598608,
+    "wilson95": [
+     0.4263822075738094,
+     0.4927715829013626
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4662947321500006,
+    "minus_random": {
+     "n": 862,
+     "days": 513,
+     "mean": -0.006897980409861354,
+     "ci95": [
+      -0.039208004272173365,
+      0.024831902663521137
+     ],
+     "p_le_0": 0.657
+    },
+    "net_r": {
+     "n": 862,
+     "days": 513,
+     "mean": -0.19001317491608236,
+     "ci95": [
+      -0.26659991578198583,
+      -0.11127423962945628
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -100.33315345400561,
+     "sum": -86487.17827735284,
+     "max_dd": 88705.21263712076
+    },
+    "max_dd_r": 167.23906313350545,
+    "median_min_to_tp": 65.0,
+    "median_stop_usd": 8.50977707605101,
+    "median_lots": 0.64,
+    "sessions": {
+     "Asia": 397,
+     "New York": 191,
+     "London": 166,
+     "Late": 108
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 13,
+    "per_month": 30.44,
+    "decided": 13,
+    "wins": 8,
+    "tp_first": 0.6153846153846154,
+    "sl_first": 0.38461538461538464,
+    "wilson95": [
+     0.3552289133643685,
+     0.8229029231436777
+    ],
+    "timeouts": 0,
+    "random_rate": 0.48717948717948717,
+    "minus_random": {
+     "n": 13,
+     "days": 9,
+     "mean": 0.12820512820512822,
+     "ci95": [
+      -0.18787878787878787,
+      0.41215151515151527
+     ],
+     "p_le_0": 0.198
+    },
+    "net_r": {
+     "n": 13,
+     "days": 9,
+     "mean": -0.0037051626093369196,
+     "ci95": [
+      -0.4764195592290808,
+      0.4137117680208822
+     ],
+     "p_le_0": 0.4925
+    },
+    "net_usd": {
+     "mean": -7.717895066454337,
+     "sum": -100.33263586390638,
+     "max_dd": 2119.3770552361257
+    },
+    "max_dd_r": 3.614735274326553,
+    "median_min_to_tp": 20.0,
+    "median_stop_usd": 14.144895232648315,
+    "median_lots": 0.4,
+    "sessions": {
+     "Late": 2,
+     "New York": 5,
+     "London": 2,
+     "Asia": 4
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F4_L": {
+   "development": {
+    "n_filled": 572,
+    "per_month": 17.17,
+    "decided": 572,
+    "wins": 142,
+    "tp_first": 0.24825174825174826,
+    "sl_first": 0.7517482517482518,
+    "wilson95": [
+     0.21460712812490357,
+     0.28525521148588795
+    ],
+    "timeouts": 0,
+    "random_rate": 0.2944378192787589,
+    "minus_random": {
+     "n": 572,
+     "days": 415,
+     "mean": -0.046186071027010646,
+     "ci95": [
+      -0.08170062020275898,
+      -0.010429245153271299
+     ],
+     "p_le_0": 0.99325
+    },
+    "net_r": {
+     "n": 572,
+     "days": 415,
+     "mean": -0.7543339745176709,
+     "ci95": [
+      -0.8813063903962135,
+      -0.6301313975256114
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -300.5697974620706,
+     "sum": -171925.9241483044,
+     "max_dd": 172479.68852573071
+    },
+    "max_dd_r": 432.0753774267908,
+    "median_min_to_tp": 90.0,
+    "median_stop_usd": 4.174437780988523,
+    "median_lots": 1.98,
+    "sessions": {
+     "Late": 32,
+     "Asia": 303,
+     "London": 141,
+     "New York": 96
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 253,
+    "per_month": 14.73,
+    "decided": 253,
+    "wins": 76,
+    "tp_first": 0.30039525691699603,
+    "sl_first": 0.6996047430830039,
+    "wilson95": [
+     0.24723666130506067,
+     0.3595246441324738
+    ],
+    "timeouts": 0,
+    "random_rate": 0.2852414352326929,
+    "minus_random": {
+     "n": 253,
+     "days": 188,
+     "mean": 0.015153821684303107,
+     "ci95": [
+      -0.03767247457983809,
+      0.06914245740768807
+     ],
+     "p_le_0": 0.2905
+    },
+    "net_r": {
+     "n": 253,
+     "days": 188,
+     "mean": -0.48222677659267776,
+     "ci95": [
+      -0.6780923606189505,
+      -0.28564045457761283
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -197.84032321906378,
+     "sum": -50053.601774423136,
+     "max_dd": 52487.913726183746
+    },
+    "max_dd_r": 127.57322939061005,
+    "median_min_to_tp": 115.0,
+    "median_stop_usd": 3.746982129994049,
+    "median_lots": 1.9100000000000001,
+    "sessions": {
+     "London": 61,
+     "Asia": 132,
+     "New York": 51,
+     "Late": 9
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 626,
+    "per_month": 21.9,
+    "decided": 626,
+    "wins": 206,
+    "tp_first": 0.329073482428115,
+    "sl_first": 0.670926517571885,
+    "wilson95": [
+     0.29340537029284086,
+     0.36682658652356204
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3325566334436554,
+    "minus_random": {
+     "n": 625,
+     "days": 410,
+     "mean": -0.0029566334436553973,
+     "ci95": [
+      -0.0399051455381821,
+      0.033869801818840625
+     ],
+     "p_le_0": 0.5685
+    },
+    "net_r": {
+     "n": 626,
+     "days": 411,
+     "mean": -0.35615544482306927,
+     "ci95": [
+      -0.47976281706694524,
+      -0.230872931328516
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -176.1501101860686,
+     "sum": -110269.96897647894,
+     "max_dd": 112913.7640691572
+    },
+    "max_dd_r": 227.35699632296593,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 5.320883467884423,
+    "median_lots": 0.9550000000000001,
+    "sessions": {
+     "Asia": 283,
+     "New York": 141,
+     "London": 133,
+     "Late": 69
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 10,
+    "per_month": 23.42,
+    "decided": 10,
+    "wins": 5,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.23659308901147935,
+     0.7634069109885206
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4383150540391919,
+    "minus_random": {
+     "n": 10,
+     "days": 9,
+     "mean": 0.06168494596080805,
+     "ci95": [
+      -0.29856295094858304,
+      0.4300879646109534
+     ],
+     "p_le_0": 0.3685
+    },
+    "net_r": {
+     "n": 10,
+     "days": 9,
+     "mean": -0.019931436344134433,
+     "ci95": [
+      -0.6886973019619805,
+      0.6293451443518489
+     ],
+     "p_le_0": 0.54175
+    },
+    "net_usd": {
+     "mean": 0.8617499346068598,
+     "sum": 8.617499346068598,
+     "max_dd": 2575.9749030428134
+    },
+    "max_dd_r": 4.753077888258332,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 8.330336885044957,
+    "median_lots": 0.66,
+    "sessions": {
+     "Late": 1,
+     "New York": 4,
+     "London": 2,
+     "Asia": 3
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F5_M": {
+   "development": {
+    "n_filled": 94,
+    "per_month": 2.82,
+    "decided": 94,
+    "wins": 43,
+    "tp_first": 0.4574468085106383,
+    "sl_first": 0.5425531914893617,
+    "wilson95": [
+     0.3603895462620016,
+     0.5578455241113273
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4195280019564686,
+    "minus_random": {
+     "n": 94,
+     "days": 84,
+     "mean": 0.03791880655416972,
+     "ci95": [
+      -0.05695728929834532,
+      0.13732525710828802
+     ],
+     "p_le_0": 0.228
+    },
+    "net_r": {
+     "n": 94,
+     "days": 84,
+     "mean": -0.31795543690320244,
+     "ci95": [
+      -0.5664112563909267,
+      -0.04628027464545866
+     ],
+     "p_le_0": 0.98975
+    },
+    "net_usd": {
+     "mean": -133.20215630656332,
+     "sum": -12521.002692816952,
+     "max_dd": 14869.062185482002
+    },
+    "max_dd_r": 33.780256876693684,
+    "median_min_to_tp": 165.0,
+    "median_stop_usd": 7.125683886554263,
+    "median_lots": 1.275,
+    "sessions": {
+     "Late": 8,
+     "New York": 32,
+     "London": 24,
+     "Asia": 30
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 39,
+    "per_month": 2.27,
+    "decided": 39,
+    "wins": 13,
+    "tp_first": 0.3333333333333333,
+    "sl_first": 0.6666666666666666,
+    "wilson95": [
+     0.20632956108003392,
+     0.4902260572517306
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3636899498968464,
+    "minus_random": {
+     "n": 39,
+     "days": 33,
+     "mean": -0.03035661656351311,
+     "ci95": [
+      -0.16952691337258202,
+      0.11541629826112597
+     ],
+     "p_le_0": 0.65775
+    },
+    "net_r": {
+     "n": 39,
+     "days": 33,
+     "mean": -0.4775781066364759,
+     "ci95": [
+      -0.8810198172011595,
+      -0.04190736593926829
+     ],
+     "p_le_0": 0.981
+    },
+    "net_usd": {
+     "mean": -215.55029561819887,
+     "sum": -8406.461529109756,
+     "max_dd": 9221.272278445926
+    },
+    "max_dd_r": 20.38605618560579,
+    "median_min_to_tp": 215.0,
+    "median_stop_usd": 5.550121691665506,
+    "median_lots": 1.35,
+    "sessions": {
+     "London": 8,
+     "Asia": 20,
+     "Late": 3,
+     "New York": 8
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 96,
+    "per_month": 3.36,
+    "decided": 96,
+    "wins": 49,
+    "tp_first": 0.5104166666666666,
+    "sl_first": 0.4895833333333333,
+    "wilson95": [
+     0.4119603701490724,
+     0.608071388425067
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4780411877394635,
+    "minus_random": {
+     "n": 96,
+     "days": 78,
+     "mean": 0.03237547892720308,
+     "ci95": [
+      -0.06208365284235221,
+      0.1348636406286653
+     ],
+     "p_le_0": 0.2525
+    },
+    "net_r": {
+     "n": 96,
+     "days": 78,
+     "mean": -0.08607178006645923,
+     "ci95": [
+      -0.3238428860318749,
+      0.17603891605292307
+     ],
+     "p_le_0": 0.741
+    },
+    "net_usd": {
+     "mean": -44.83422181642447,
+     "sum": -4304.085294376749,
+     "max_dd": 9272.577065164263
+    },
+    "max_dd_r": 17.704493601103614,
+    "median_min_to_tp": 105.0,
+    "median_stop_usd": 9.161711683185839,
+    "median_lots": 0.635,
+    "sessions": {
+     "Asia": 30,
+     "Late": 9,
+     "New York": 29,
+     "London": 28
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 1,
+    "per_month": 2.34,
+    "decided": 1,
+    "wins": 1,
+    "tp_first": 1.0,
+    "sl_first": 0.0,
+    "wilson95": [
+     0.2065493117918027,
+     1.0
+    ],
+    "timeouts": 0,
+    "random_rate": 0.8666666666666667,
+    "minus_random": {
+     "n": 1,
+     "days": 1,
+     "mean": 0.1333333333333333,
+     "ci95": [
+      0.1333333333333333,
+      0.1333333333333333
+     ],
+     "p_le_0": 0.0
+    },
+    "net_r": {
+     "n": 1,
+     "days": 1,
+     "mean": 0.4332784803876178,
+     "ci95": [
+      0.4332784803876178,
+      0.4332784803876178
+     ],
+     "p_le_0": 0.0
+    },
+    "net_usd": {
+     "mean": 268.74027722221797,
+     "sum": 268.74027722221797,
+     "max_dd": 0.0
+    },
+    "max_dd_r": 0.0,
+    "median_min_to_tp": 10.0,
+    "median_stop_usd": 21.309231220045618,
+    "median_lots": 0.29,
+    "sessions": {
+     "London": 1
+    },
+    "holm_p": 0.0
+   }
+  },
+  "F5_L": {
+   "development": {
+    "n_filled": 57,
+    "per_month": 1.71,
+    "decided": 57,
+    "wins": 27,
+    "tp_first": 0.47368421052631576,
+    "sl_first": 0.5263157894736842,
+    "wilson95": [
+     0.34987167890841386,
+     0.6008198387645415
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3662299735359968,
+    "minus_random": {
+     "n": 57,
+     "days": 55,
+     "mean": 0.10745423699031892,
+     "ci95": [
+      -0.025262722907573327,
+      0.23866609255719473
+     ],
+     "p_le_0": 0.05475
+    },
+    "net_r": {
+     "n": 57,
+     "days": 55,
+     "mean": -0.19801300467617258,
+     "ci95": [
+      -0.5700201448394172,
+      0.18636246249068367
+     ],
+     "p_le_0": 0.84975
+    },
+    "net_usd": {
+     "mean": -67.72665040721132,
+     "sum": -3860.4190732110455,
+     "max_dd": 7941.922378144375
+    },
+    "max_dd_r": 19.017328347136647,
+    "median_min_to_tp": 155.0,
+    "median_stop_usd": 6.272056721144173,
+    "median_lots": 1.43,
+    "sessions": {
+     "New York": 20,
+     "London": 16,
+     "Asia": 17,
+     "Late": 4
+    },
+    "holm_p": 0.657
+   },
+   "validation": {
+    "n_filled": 20,
+    "per_month": 1.16,
+    "decided": 20,
+    "wins": 5,
+    "tp_first": 0.25,
+    "sl_first": 0.75,
+    "wilson95": [
+     0.11186170069997625,
+     0.46870087939258864
+    ],
+    "timeouts": 0,
+    "random_rate": 0.32595215682486844,
+    "minus_random": {
+     "n": 20,
+     "days": 18,
+     "mean": -0.07595215682486851,
+     "ci95": [
+      -0.28097437073002,
+      0.1573960639579027
+     ],
+     "p_le_0": 0.75475
+    },
+    "net_r": {
+     "n": 20,
+     "days": 18,
+     "mean": -0.6368317955532926,
+     "ci95": [
+      -1.1986065652747044,
+      0.024306893257731683
+     ],
+     "p_le_0": 0.9725
+    },
+    "net_usd": {
+     "mean": -296.5258529202364,
+     "sum": -5930.517058404728,
+     "max_dd": 7048.856920160337
+    },
+    "max_dd_r": 15.285972706533247,
+    "median_min_to_tp": 210.0,
+    "median_stop_usd": 4.35311629270117,
+    "median_lots": 1.84,
+    "sessions": {
+     "London": 5,
+     "Asia": 11,
+     "New York": 3,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 52,
+    "per_month": 1.82,
+    "decided": 52,
+    "wins": 19,
+    "tp_first": 0.36538461538461536,
+    "sl_first": 0.6346153846153846,
+    "wilson95": [
+     0.2480069979390128,
+     0.5012832197510325
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4258593202589121,
+    "minus_random": {
+     "n": 52,
+     "days": 46,
+     "mean": -0.06047470487429666,
+     "ci95": [
+      -0.18450294910230478,
+      0.05911999734864064
+     ],
+     "p_le_0": 0.843
+    },
+    "net_r": {
+     "n": 52,
+     "days": 46,
+     "mean": -0.4237628171187456,
+     "ci95": [
+      -0.6966559338143491,
+      -0.13791789277236366
+     ],
+     "p_le_0": 0.99875
+    },
+    "net_usd": {
+     "mean": -208.8471413851056,
+     "sum": -10860.051352025492,
+     "max_dd": 12018.46263678662
+    },
+    "max_dd_r": 23.97256430215802,
+    "median_min_to_tp": 70.0,
+    "median_stop_usd": 7.497857729590148,
+    "median_lots": 0.71,
+    "sessions": {
+     "Asia": 16,
+     "New York": 16,
+     "London": 18,
+     "Late": 2
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F6_M": {
+   "development": {
+    "n_filled": 17,
+    "per_month": 0.51,
+    "decided": 17,
+    "wins": 10,
+    "tp_first": 0.5882352941176471,
+    "sl_first": 0.4117647058823529,
+    "wilson95": [
+     0.3600544248492146,
+     0.7838894332600814
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5034482758620689,
+    "minus_random": {
+     "n": 17,
+     "days": 17,
+     "mean": 0.08478701825557809,
+     "ci95": [
+      -0.1588235294117647,
+      0.3210530764029751
+     ],
+     "p_le_0": 0.235
+    },
+    "net_r": {
+     "n": 17,
+     "days": 17,
+     "mean": 0.0043302208742473465,
+     "ci95": [
+      -0.5288849431330378,
+      0.5403283941675118
+     ],
+     "p_le_0": 0.4975
+    },
+    "net_usd": {
+     "mean": -13.222144343874948,
+     "sum": -224.77645384587413,
+     "max_dd": 2092.4394936513936
+    },
+    "max_dd_r": 4.012843563658464,
+    "median_min_to_tp": 65.0,
+    "median_stop_usd": 10.328911099949721,
+    "median_lots": 1.03,
+    "sessions": {
+     "New York": 12,
+     "Asia": 1,
+     "Late": 2,
+     "London": 2
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 8,
+    "per_month": 0.47,
+    "decided": 8,
+    "wins": 6,
+    "tp_first": 0.75,
+    "sl_first": 0.25,
+    "wilson95": [
+     0.40927542792725174,
+     0.9285207879020445
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4889367816091954,
+    "minus_random": {
+     "n": 8,
+     "days": 8,
+     "mean": 0.2610632183908046,
+     "ci95": [
+      -0.06666666666666668,
+      0.5318965517241379
+     ],
+     "p_le_0": 0.05575
+    },
+    "net_r": {
+     "n": 8,
+     "days": 8,
+     "mean": 0.45421565397917796,
+     "ci95": [
+      -0.3353437201102351,
+      1.1772112033698026
+     ],
+     "p_le_0": 0.1315
+    },
+    "net_usd": {
+     "mean": 231.00152481857612,
+     "sum": 1848.012198548609,
+     "max_dd": 646.1514913041797
+    },
+    "max_dd_r": 1.3020087406850234,
+    "median_min_to_tp": 47.5,
+    "median_stop_usd": 7.694671396757045,
+    "median_lots": 1.1099999999999999,
+    "sessions": {
+     "New York": 7,
+     "London": 1
+    },
+    "holm_p": 0.61325
+   },
+   "oos": {
+    "n_filled": 15,
+    "per_month": 0.52,
+    "decided": 15,
+    "wins": 9,
+    "tp_first": 0.6,
+    "sl_first": 0.4,
+    "wilson95": [
+     0.35746829954344506,
+     0.8017550397372577
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4666666666666666,
+    "minus_random": {
+     "n": 15,
+     "days": 15,
+     "mean": 0.13333333333333333,
+     "ci95": [
+      -0.13333333333333333,
+      0.3889444444444447
+     ],
+     "p_le_0": 0.16275
+    },
+    "net_r": {
+     "n": 15,
+     "days": 15,
+     "mean": 0.24529334756526697,
+     "ci95": [
+      -0.3525725106615197,
+      0.8335581103987773
+     ],
+     "p_le_0": 0.2145
+    },
+    "net_usd": {
+     "mean": 115.00877910471642,
+     "sum": 1725.1316865707463,
+     "max_dd": 1897.4418051235878
+    },
+    "max_dd_r": 3.1786205571612807,
+    "median_min_to_tp": 30.0,
+    "median_stop_usd": 7.772239434367865,
+    "median_lots": 0.65,
+    "sessions": {
+     "New York": 9,
+     "London": 3,
+     "Asia": 3
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F6_L": {
+   "development": {
+    "n_filled": 11,
+    "per_month": 0.33,
+    "decided": 11,
+    "wins": 5,
+    "tp_first": 0.45454545454545453,
+    "sl_first": 0.5454545454545454,
+    "wilson95": [
+     0.21271271487637833,
+     0.7199084642140241
+    ],
+    "timeouts": 0,
+    "random_rate": 0.48728041824017065,
+    "minus_random": {
+     "n": 11,
+     "days": 11,
+     "mean": -0.032734963694716034,
+     "ci95": [
+      -0.27200157943191994,
+      0.21802197673327706
+     ],
+     "p_le_0": 0.604
+    },
+    "net_r": {
+     "n": 11,
+     "days": 11,
+     "mean": -0.23772000542803112,
+     "ci95": [
+      -0.9470344350287985,
+      0.5681413361862723
+     ],
+     "p_le_0": 0.73075
+    },
+    "net_usd": {
+     "mean": -127.26328035884072,
+     "sum": -1399.896083947248,
+     "max_dd": 3180.010031183348
+    },
+    "max_dd_r": 6.4966843828868575,
+    "median_min_to_tp": 10.0,
+    "median_stop_usd": 9.285168252527132,
+    "median_lots": 1.22,
+    "sessions": {
+     "New York": 8,
+     "Asia": 1,
+     "Late": 1,
+     "London": 1
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 3,
+    "per_month": 0.17,
+    "decided": 3,
+    "wins": 2,
+    "tp_first": 0.6666666666666666,
+    "sl_first": 0.3333333333333333,
+    "wilson95": [
+     0.2076595988078242,
+     0.9385080559790691
+    ],
+    "timeouts": 0,
+    "random_rate": 0.23391812865497075,
+    "minus_random": {
+     "n": 3,
+     "days": 3,
+     "mean": 0.43274853801169594,
+     "ci95": [
+      -0.3684210526315789,
+      0.8333333333333334
+     ],
+     "p_le_0": 0.03725
+    },
+    "net_r": {
+     "n": 3,
+     "days": 3,
+     "mean": 0.6495185609889964,
+     "ci95": [
+      -1.5162931798697503,
+      1.8084172058075245
+     ],
+     "p_le_0": 0.2505
+    },
+    "net_usd": {
+     "mean": 288.726653053254,
+     "sum": 866.179959159762,
+     "max_dd": 564.0285724236181
+    },
+    "max_dd_r": 1.5162931798697503,
+    "median_min_to_tp": 347.5,
+    "median_stop_usd": 4.870950273027852,
+    "median_lots": 1.36,
+    "sessions": {
+     "New York": 3
+    },
+    "holm_p": 0.44699999999999995
+   },
+   "oos": {
+    "n_filled": 7,
+    "per_month": 0.24,
+    "decided": 7,
+    "wins": 3,
+    "tp_first": 0.42857142857142855,
+    "sl_first": 0.5714285714285714,
+    "wilson95": [
+     0.15821985399244537,
+     0.7495416372469643
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3040167274639325,
+    "minus_random": {
+     "n": 7,
+     "days": 7,
+     "mean": 0.12455470110749611,
+     "ci95": [
+      -0.14100056689342402,
+      0.4152173913043478
+     ],
+     "p_le_0": 0.209
+    },
+    "net_r": {
+     "n": 7,
+     "days": 7,
+     "mean": -0.046270021486533856,
+     "ci95": [
+      -0.8635004275344104,
+      0.9355698277977497
+     ],
+     "p_le_0": 0.58325
+    },
+    "net_usd": {
+     "mean": -13.984918818642655,
+     "sum": -97.89443173049858,
+     "max_dd": 1288.7747032027928
+    },
+    "max_dd_r": 2.2978658025934813,
+    "median_min_to_tp": 80.0,
+    "median_stop_usd": 5.7493485562059465,
+    "median_lots": 0.88,
+    "sessions": {
+     "New York": 5,
+     "London": 1,
+     "Asia": 1
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "ANY_M": {
+   "development": {
+    "n_filled": 1587,
+    "per_month": 47.64,
+    "decided": 1587,
+    "wins": 613,
+    "tp_first": 0.38626339004410837,
+    "sl_first": 0.6137366099558916,
+    "wilson95": [
+     0.36261060427511665,
+     0.4104654631201468
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3982427151875036,
+    "minus_random": {
+     "n": 1587,
+     "days": 675,
+     "mean": -0.011979325143395279,
+     "ci95": [
+      -0.037371209751118364,
+      0.013280543255779759
+     ],
+     "p_le_0": 0.81925
+    },
+    "net_r": {
+     "n": 1587,
+     "days": 675,
+     "mean": -0.4394360595719697,
+     "ci95": [
+      -0.5120520660296415,
+      -0.36448839411999584
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -190.0346432568022,
+     "sum": -301584.9788485451,
+     "max_dd": 304464.91445555503
+    },
+    "max_dd_r": 702.9736077588811,
+    "median_min_to_tp": 70.0,
+    "median_stop_usd": 6.176642030185618,
+    "median_lots": 1.46,
+    "sessions": {
+     "Asia": 578,
+     "London": 352,
+     "Late": 82,
+     "New York": 575
+    }
+   },
+   "validation": {
+    "n_filled": 759,
+    "per_month": 44.18,
+    "decided": 759,
+    "wins": 282,
+    "tp_first": 0.3715415019762846,
+    "sl_first": 0.6284584980237155,
+    "wilson95": [
+     0.3378918534172366,
+     0.406484913563983
+    ],
+    "timeouts": 0,
+    "random_rate": 0.38421610040800447,
+    "minus_random": {
+     "n": 759,
+     "days": 340,
+     "mean": -0.01267459843171987,
+     "ci95": [
+      -0.043173771902729516,
+      0.017439741259014662
+     ],
+     "p_le_0": 0.78375
+    },
+    "net_r": {
+     "n": 759,
+     "days": 340,
+     "mean": -0.43486294488877886,
+     "ci95": [
+      -0.522756895949243,
+      -0.34623465472674536
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -191.9121945805919,
+     "sum": -145661.35568666924,
+     "max_dd": 147364.9329473914
+    },
+    "max_dd_r": 333.48735663203246,
+    "median_min_to_tp": 80.0,
+    "median_stop_usd": 5.756547632783152,
+    "median_lots": 1.4000000000000001,
+    "sessions": {
+     "Asia": 278,
+     "London": 145,
+     "New York": 307,
+     "Late": 29
+    }
+   },
+   "oos": {
+    "n_filled": 1515,
+    "per_month": 53.01,
+    "decided": 1515,
+    "wins": 667,
+    "tp_first": 0.4402640264026403,
+    "sl_first": 0.5597359735973597,
+    "wilson95": [
+     0.4154491643227743,
+     0.46538105732964513
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4422991215377695,
+    "minus_random": {
+     "n": 1515,
+     "days": 601,
+     "mean": -0.002035095135129272,
+     "ci95": [
+      -0.026230183215626774,
+      0.022104957489566156
+     ],
+     "p_le_0": 0.56875
+    },
+    "net_r": {
+     "n": 1515,
+     "days": 601,
+     "mean": -0.1813925132321577,
+     "ci95": [
+      -0.2427181477197608,
+      -0.11947555422239944
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -93.444546204688,
+     "sum": -141568.48750010232,
+     "max_dd": 146279.85672095904
+    },
+    "max_dd_r": 283.73509358234077,
+    "median_min_to_tp": 50.0,
+    "median_stop_usd": 7.7667499602745895,
+    "median_lots": 0.72,
+    "sessions": {
+     "Asia": 497,
+     "New York": 557,
+     "London": 306,
+     "Late": 155
+    }
+   },
+   "fresh": {
+    "n_filled": 26,
+    "per_month": 60.88,
+    "decided": 26,
+    "wins": 14,
+    "tp_first": 0.5384615384615384,
+    "sl_first": 0.46153846153846156,
+    "wilson95": [
+     0.3545793861698945,
+     0.7124414658586757
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4556410256410256,
+    "minus_random": {
+     "n": 26,
+     "days": 10,
+     "mean": 0.08282051282051282,
+     "ci95": [
+      -0.19572142857142855,
+      0.32841534914361004
+     ],
+     "p_le_0": 0.267
+    },
+    "net_r": {
+     "n": 26,
+     "days": 10,
+     "mean": -0.08599713816679072,
+     "ci95": [
+      -0.4883298291635587,
+      0.30708264086558573
+     ],
+     "p_le_0": 0.658
+    },
+    "net_usd": {
+     "mean": -51.00391450166089,
+     "sum": -1326.1017770431831,
+     "max_dd": 3788.27760725012
+    },
+    "max_dd_r": 6.6503313748319135,
+    "median_min_to_tp": 15.0,
+    "median_stop_usd": 12.211105367143851,
+    "median_lots": 0.455,
+    "sessions": {
+     "Late": 3,
+     "Asia": 8,
+     "New York": 12,
+     "London": 3
+    }
+   }
+  },
+  "ANY_L": {
+   "development": {
+    "n_filled": 678,
+    "per_month": 20.35,
+    "decided": 678,
+    "wins": 185,
+    "tp_first": 0.2728613569321534,
+    "sl_first": 0.7271386430678466,
+    "wilson95": [
+     0.2406827411912489,
+     0.3075993469860546
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3212505725787562,
+    "minus_random": {
+     "n": 678,
+     "days": 465,
+     "mean": -0.04838921564660283,
+     "ci95": [
+      -0.08045259523171382,
+      -0.014502820505243267
+     ],
+     "p_le_0": 0.99775
+    },
+    "net_r": {
+     "n": 678,
+     "days": 465,
+     "mean": -0.7055533256170899,
+     "ci95": [
+      -0.8111649626149919,
+      -0.5909961112242534
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -285.4121433722509,
+     "sum": -193509.4332063861,
+     "max_dd": 194063.19758381223
+    },
+    "max_dd_r": 478.96149877106984,
+    "median_min_to_tp": 95.0,
+    "median_stop_usd": 4.431292818485536,
+    "median_lots": 1.8900000000000001,
+    "sessions": {
+     "Late": 42,
+     "Asia": 320,
+     "London": 156,
+     "New York": 160
+    }
+   },
+   "validation": {
+    "n_filled": 307,
+    "per_month": 17.87,
+    "decided": 307,
+    "wins": 98,
+    "tp_first": 0.31921824104234525,
+    "sl_first": 0.6807817589576547,
+    "wilson95": [
+     0.2695807900951713,
+     0.3733239871520985
+    ],
+    "timeouts": 0,
+    "random_rate": 0.2896071814444071,
+    "minus_random": {
+     "n": 307,
+     "days": 222,
+     "mean": 0.029611059597938152,
+     "ci95": [
+      -0.02115258525280629,
+      0.07875266859629121
+     ],
+     "p_le_0": 0.1245
+    },
+    "net_r": {
+     "n": 307,
+     "days": 222,
+     "mean": -0.4617075040944075,
+     "ci95": [
+      -0.6344099049356814,
+      -0.2915153221224771
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -193.5121295560885,
+     "sum": -59408.22377371917,
+     "max_dd": 63074.70116542423
+    },
+    "max_dd_r": 149.8965669663567,
+    "median_min_to_tp": 107.5,
+    "median_stop_usd": 4.072362706693131,
+    "median_lots": 1.85,
+    "sessions": {
+     "London": 72,
+     "New York": 80,
+     "Asia": 144,
+     "Late": 11
+    }
+   },
+   "oos": {
+    "n_filled": 723,
+    "per_month": 25.3,
+    "decided": 723,
+    "wins": 241,
+    "tp_first": 0.3333333333333333,
+    "sl_first": 0.6666666666666666,
+    "wilson95": [
+     0.2999322491581146,
+     0.36849613084798677
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3529142163009136,
+    "minus_random": {
+     "n": 722,
+     "days": 444,
+     "mean": -0.01911920245049806,
+     "ci95": [
+      -0.05302882429154951,
+      0.015849833105183436
+     ],
+     "p_le_0": 0.86
+    },
+    "net_r": {
+     "n": 723,
+     "days": 444,
+     "mean": -0.3660609195284363,
+     "ci95": [
+      -0.4771994103722309,
+      -0.2587442700904008
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -184.0265748445525,
+     "sum": -133051.21361261146,
+     "max_dd": 133051.21361261152
+    },
+    "max_dd_r": 264.6620448190592,
+    "median_min_to_tp": 50.0,
+    "median_stop_usd": 5.622978397867751,
+    "median_lots": 0.89,
+    "sessions": {
+     "Asia": 302,
+     "New York": 180,
+     "London": 161,
+     "Late": 80
+    }
+   },
+   "fresh": {
+    "n_filled": 10,
+    "per_month": 23.42,
+    "decided": 10,
+    "wins": 5,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.23659308901147935,
+     0.7634069109885206
+    ],
+    "timeouts": 0,
+    "random_rate": 0.39014769904425084,
+    "minus_random": {
+     "n": 10,
+     "days": 9,
+     "mean": 0.10985230095574923,
+     "ci95": [
+      -0.21847792373654443,
+      0.4328643404488232
+     ],
+     "p_le_0": 0.2575
+    },
+    "net_r": {
+     "n": 10,
+     "days": 9,
+     "mean": -0.019931436344134433,
+     "ci95": [
+      -0.6790684366824427,
+      0.6492273987941785
+     ],
+     "p_le_0": 0.52175
+    },
+    "net_usd": {
+     "mean": 0.8617499346068598,
+     "sum": 8.617499346068598,
+     "max_dd": 2575.9749030428134
+    },
+    "max_dd_r": 4.753077888258332,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 8.330336885044957,
+    "median_lots": 0.66,
+    "sessions": {
+     "Late": 1,
+     "New York": 4,
+     "London": 2,
+     "Asia": 3
+    }
+   }
+  },
+  "ANY_C5_M": {
+   "development": {
+    "n_filled": 1062,
+    "per_month": 31.88,
+    "decided": 1062,
+    "wins": 379,
+    "tp_first": 0.3568738229755179,
+    "sl_first": 0.6431261770244822,
+    "wilson95": [
+     0.3286238313068927,
+     0.3861555127814134
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3704298980453276,
+    "minus_random": {
+     "n": 1062,
+     "days": 606,
+     "mean": -0.013556075069809723,
+     "ci95": [
+      -0.04310210623099327,
+      0.01558223786632475
+     ],
+     "p_le_0": 0.82475
+    },
+    "net_r": {
+     "n": 1062,
+     "days": 606,
+     "mean": -0.4528418848636162,
+     "ci95": [
+      -0.5395038872452287,
+      -0.3627243004489041
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -200.63960789320546,
+     "sum": -213079.26358258422,
+     "max_dd": 217527.41716868992
+    },
+    "max_dd_r": 490.64583669170975,
+    "median_min_to_tp": 85.0,
+    "median_stop_usd": 5.572549089427468,
+    "median_lots": 1.61,
+    "sessions": {
+     "Asia": 460,
+     "London": 281,
+     "New York": 265,
+     "Late": 56
+    }
+   },
+   "validation": {
+    "n_filled": 507,
+    "per_month": 29.51,
+    "decided": 507,
+    "wins": 180,
+    "tp_first": 0.35502958579881655,
+    "sl_first": 0.6449704142011834,
+    "wilson95": [
+     0.31460933447932987,
+     0.39763015304793764
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3594606722811851,
+    "minus_random": {
+     "n": 507,
+     "days": 303,
+     "mean": -0.00443108648236853,
+     "ci95": [
+      -0.04437480752327136,
+      0.03563873114557828
+     ],
+     "p_le_0": 0.60175
+    },
+    "net_r": {
+     "n": 507,
+     "days": 303,
+     "mean": -0.4077848678896461,
+     "ci95": [
+      -0.5203917426388662,
+      -0.29274073914024035
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -184.41319526434796,
+     "sum": -93497.48999902442,
+     "max_dd": 94203.4942944688
+    },
+    "max_dd_r": 208.09186704434526,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 5.213807413779315,
+    "median_lots": 1.53,
+    "sessions": {
+     "Asia": 229,
+     "London": 119,
+     "New York": 137,
+     "Late": 22
+    }
+   },
+   "oos": {
+    "n_filled": 973,
+    "per_month": 34.04,
+    "decided": 973,
+    "wins": 401,
+    "tp_first": 0.41212744090441933,
+    "sl_first": 0.5878725590955807,
+    "wilson95": [
+     0.3816041398744429,
+     0.44334186498100875
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4184108870539037,
+    "minus_random": {
+     "n": 973,
+     "days": 526,
+     "mean": -0.00628344614948435,
+     "ci95": [
+      -0.03520370496569896,
+      0.023103842891651835
+     ],
+     "p_le_0": 0.65675
+    },
+    "net_r": {
+     "n": 973,
+     "days": 526,
+     "mean": -0.17371004810189558,
+     "ci95": [
+      -0.2543723656741984,
+      -0.09506985489545455
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -92.06845629094282,
+     "sum": -89582.60797108736,
+     "max_dd": 94605.26336828181
+    },
+    "max_dd_r": 178.51771508618287,
+    "median_min_to_tp": 55.0,
+    "median_stop_usd": 6.692416725726585,
+    "median_lots": 0.86,
+    "sessions": {
+     "Asia": 351,
+     "New York": 274,
+     "London": 231,
+     "Late": 117
+    }
+   },
+   "fresh": {
+    "n_filled": 18,
+    "per_month": 42.15,
+    "decided": 18,
+    "wins": 6,
+    "tp_first": 0.3333333333333333,
+    "sl_first": 0.6666666666666666,
+    "wilson95": [
+     0.16278774656229916,
+     0.5625053287487956
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4456481481481481,
+    "minus_random": {
+     "n": 18,
+     "days": 9,
+     "mean": -0.11231481481481481,
+     "ci95": [
+      -0.3934537907268171,
+      0.17128629785247435
+     ],
+     "p_le_0": 0.78175
+    },
+    "net_r": {
+     "n": 18,
+     "days": 9,
+     "mean": -0.37384979566623855,
+     "ci95": [
+      -0.8403239226597481,
+      0.12105985047068674
+     ],
+     "p_le_0": 0.933
+    },
+    "net_usd": {
+     "mean": -217.59020342608716,
+     "sum": -3916.6236616695687,
+     "max_dd": 5316.628331891797
+    },
+    "max_dd_r": 9.14239303271633,
+    "median_min_to_tp": 20.0,
+    "median_stop_usd": 8.095928693297186,
+    "median_lots": 0.67,
+    "sessions": {
+     "Late": 3,
+     "Asia": 6,
+     "New York": 6,
+     "London": 3
+    }
+   }
+  },
+  "ANY_C5_L": {
+   "development": {
+    "n_filled": 450,
+    "per_month": 13.51,
+    "decided": 450,
+    "wins": 123,
+    "tp_first": 0.2733333333333333,
+    "sl_first": 0.7266666666666667,
+    "wilson95": [
+     0.2342045884740774,
+     0.3162992361371575
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3078276554143043,
+    "minus_random": {
+     "n": 450,
+     "days": 352,
+     "mean": -0.034494322080970995,
+     "ci95": [
+      -0.07352178130851562,
+      0.006315180903772682
+     ],
+     "p_le_0": 0.951
+    },
+    "net_r": {
+     "n": 450,
+     "days": 352,
+     "mean": -0.6747639115204687,
+     "ci95": [
+      -0.8121377974519425,
+      -0.5315364019766322
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -275.0725728474674,
+     "sum": -123782.65778136035,
+     "max_dd": 125113.7753588337
+    },
+    "max_dd_r": 306.0028276691576,
+    "median_min_to_tp": 115.0,
+    "median_stop_usd": 4.26571959989994,
+    "median_lots": 1.97,
+    "sessions": {
+     "Late": 30,
+     "Asia": 254,
+     "London": 108,
+     "New York": 58
+    }
+   },
+   "validation": {
+    "n_filled": 194,
+    "per_month": 11.29,
+    "decided": 194,
+    "wins": 61,
+    "tp_first": 0.31443298969072164,
+    "sl_first": 0.6855670103092784,
+    "wilson95": [
+     0.25323970856649397,
+     0.3828325262060989
+    ],
+    "timeouts": 0,
+    "random_rate": 0.27356465459795654,
+    "minus_random": {
+     "n": 194,
+     "days": 159,
+     "mean": 0.04086833509276509,
+     "ci95": [
+      -0.019007724579671117,
+      0.1042190416729867
+     ],
+     "p_le_0": 0.09225
+    },
+    "net_r": {
+     "n": 194,
+     "days": 159,
+     "mean": -0.39216933236099866,
+     "ci95": [
+      -0.6111549382034346,
+      -0.17701346474108406
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -170.16174451183718,
+     "sum": -33011.378435296414,
+     "max_dd": 36471.510682137436
+    },
+    "max_dd_r": 83.75315054773871,
+    "median_min_to_tp": 145.0,
+    "median_stop_usd": 3.9402227139475876,
+    "median_lots": 1.92,
+    "sessions": {
+     "London": 57,
+     "Asia": 116,
+     "Late": 8,
+     "New York": 13
+    }
+   },
+   "oos": {
+    "n_filled": 482,
+    "per_month": 16.86,
+    "decided": 482,
+    "wins": 147,
+    "tp_first": 0.3049792531120332,
+    "sl_first": 0.6950207468879668,
+    "wilson95": [
+     0.26555344149437266,
+     0.34748905094155313
+    ],
+    "timeouts": 0,
+    "random_rate": 0.3343077095957199,
+    "minus_random": {
+     "n": 482,
+     "days": 353,
+     "mean": -0.02932845648368675,
+     "ci95": [
+      -0.07119229912081258,
+      0.01324440338331224
+     ],
+     "p_le_0": 0.90675
+    },
+    "net_r": {
+     "n": 482,
+     "days": 353,
+     "mean": -0.4059802831787148,
+     "ci95": [
+      -0.544204697842216,
+      -0.2709031653935011
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -208.06360191014394,
+     "sum": -100286.65612068938,
+     "max_dd": 101851.67835929718
+    },
+    "max_dd_r": 198.33088366952623,
+    "median_min_to_tp": 55.0,
+    "median_stop_usd": 5.289064939521147,
+    "median_lots": 0.975,
+    "sessions": {
+     "Asia": 247,
+     "New York": 60,
+     "London": 113,
+     "Late": 62
+    }
+   },
+   "fresh": {
+    "n_filled": 6,
+    "per_month": 14.05,
+    "decided": 6,
+    "wins": 3,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.18761630498040816,
+     0.8123836950195918
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5081626549576784,
+    "minus_random": {
+     "n": 6,
+     "days": 5,
+     "mean": -0.008162654957678475,
+     "ci95": [
+      -0.48077218004754235,
+      0.5318999856796748
+     ],
+     "p_le_0": 0.52575
+    },
+    "net_r": {
+     "n": 6,
+     "days": 5,
+     "mean": 0.013489587708547468,
+     "ci95": [
+      -0.7709993346883105,
+      0.8205279800644634
+     ],
+     "p_le_0": 0.491
+    },
+    "net_usd": {
+     "mean": 7.461086806287899,
+     "sum": 44.7665208377274,
+     "max_dd": 1322.687759217824
+    },
+    "max_dd_r": 2.340545553983033,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 8.098367364305412,
+    "median_lots": 0.7150000000000001,
+    "sessions": {
+     "Late": 1,
+     "London": 2,
+     "Asia": 2,
+     "New York": 1
+    }
+   }
+  },
+  "F1_13_M": {
+   "development": {
+    "n_filled": 27,
+    "per_month": 0.81,
+    "decided": 27,
+    "wins": 16,
+    "tp_first": 0.5925925925925926,
+    "sl_first": 0.4074074074074074,
+    "wilson95": [
+     0.4072670083159759,
+     0.7548524303021589
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5765492914918201,
+    "minus_random": {
+     "n": 27,
+     "days": 27,
+     "mean": 0.016043301100772393,
+     "ci95": [
+      -0.16868454661558108,
+      0.20208219303046887
+     ],
+     "p_le_0": 0.41225
+    },
+    "net_r": {
+     "n": 27,
+     "days": 27,
+     "mean": -0.13145316559767484,
+     "ci95": [
+      -0.4682505627820087,
+      0.20015674004276654
+     ],
+     "p_le_0": 0.7665
+    },
+    "net_usd": {
+     "mean": -73.11675763713973,
+     "sum": -1974.1524562027726,
+     "max_dd": 3130.836251397219
+    },
+    "max_dd_r": 5.817993562349292,
+    "median_min_to_tp": 132.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 9,
+     "New York": 10,
+     "Asia": 7,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 31,
+    "per_month": 1.8,
+    "decided": 30,
+    "wins": 16,
+    "tp_first": 0.5333333333333333,
+    "sl_first": 0.4666666666666667,
+    "wilson95": [
+     0.3614229949695976,
+     0.6976761120463056
+    ],
+    "timeouts": 1,
+    "random_rate": 0.5398865310934277,
+    "minus_random": {
+     "n": 30,
+     "days": 28,
+     "mean": -0.006553197760094292,
+     "ci95": [
+      -0.1769770751939301,
+      0.17251043498386784
+     ],
+     "p_le_0": 0.52275
+    },
+    "net_r": {
+     "n": 31,
+     "days": 29,
+     "mean": -0.296396670795511,
+     "ci95": [
+      -0.6268850758043663,
+      0.02196144425507255
+     ],
+     "p_le_0": 0.96475
+    },
+    "net_usd": {
+     "mean": -150.2299794112829,
+     "sum": -4657.1293617497695,
+     "max_dd": 6132.536003866428
+    },
+    "max_dd_r": 11.997197956439289,
+    "median_min_to_tp": 277.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.6900000000000001,
+    "sessions": {
+     "New York": 18,
+     "London": 6,
+     "Asia": 6,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 22,
+    "per_month": 0.77,
+    "decided": 22,
+    "wins": 10,
+    "tp_first": 0.45454545454545453,
+    "sl_first": 0.5454545454545454,
+    "wilson95": [
+     0.2692029406072818,
+     0.6534020481750042
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5993730407523511,
+    "minus_random": {
+     "n": 22,
+     "days": 20,
+     "mean": -0.14482758620689654,
+     "ci95": [
+      -0.34309860694652666,
+      0.059320532915360547
+     ],
+     "p_le_0": 0.91225
+    },
+    "net_r": {
+     "n": 22,
+     "days": 20,
+     "mean": -0.30563738354457587,
+     "ci95": [
+      -0.6615045529686552,
+      0.075996568205905
+     ],
+     "p_le_0": 0.93925
+    },
+    "net_usd": {
+     "mean": -176.21402730201936,
+     "sum": -3876.708600644426,
+     "max_dd": 4123.689545688866
+    },
+    "max_dd_r": 7.267285829892153,
+    "median_min_to_tp": 140.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.525,
+    "sessions": {
+     "Asia": 1,
+     "New York": 8,
+     "London": 7,
+     "Late": 6
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F1_13_L": {
+   "development": {
+    "n_filled": 27,
+    "per_month": 0.81,
+    "decided": 27,
+    "wins": 14,
+    "tp_first": 0.5185185185185185,
+    "sl_first": 0.48148148148148145,
+    "wilson95": [
+     0.33985615629965205,
+     0.6925677314239751
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5737509213437257,
+    "minus_random": {
+     "n": 27,
+     "days": 27,
+     "mean": -0.05523240282520731,
+     "ci95": [
+      -0.2490755764144558,
+      0.14344874165524749
+     ],
+     "p_le_0": 0.70425
+    },
+    "net_r": {
+     "n": 27,
+     "days": 27,
+     "mean": -0.30431777679844,
+     "ci95": [
+      -0.6400384426679042,
+      0.02807220488182985
+     ],
+     "p_le_0": 0.96025
+    },
+    "net_usd": {
+     "mean": -163.67903157755103,
+     "sum": -4419.333852593878,
+     "max_dd": 5165.437103435553
+    },
+    "max_dd_r": 9.70247384245273,
+    "median_min_to_tp": 122.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "New York": 16,
+     "Asia": 4,
+     "London": 7
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 23,
+    "per_month": 1.34,
+    "decided": 23,
+    "wins": 13,
+    "tp_first": 0.5652173913043478,
+    "sl_first": 0.43478260869565216,
+    "wilson95": [
+     0.3681137494517215,
+     0.7436536478893558
+    ],
+    "timeouts": 0,
+    "random_rate": 0.569118960537725,
+    "minus_random": {
+     "n": 23,
+     "days": 23,
+     "mean": -0.003901569233377012,
+     "ci95": [
+      -0.22583065977373756,
+      0.20752437403896218
+     ],
+     "p_le_0": 0.529
+    },
+    "net_r": {
+     "n": 23,
+     "days": 23,
+     "mean": -0.19933203715971498,
+     "ci95": [
+      -0.5810939828565812,
+      0.1729903907635947
+     ],
+     "p_le_0": 0.84775
+    },
+    "net_usd": {
+     "mean": -99.22407096949388,
+     "sum": -2282.1536322983593,
+     "max_dd": 3395.7195291705575
+    },
+    "max_dd_r": 6.924765299987982,
+    "median_min_to_tp": 265.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.76,
+    "sessions": {
+     "New York": 15,
+     "London": 4,
+     "Asia": 3,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 24,
+    "per_month": 0.84,
+    "decided": 24,
+    "wins": 10,
+    "tp_first": 0.4166666666666667,
+    "sl_first": 0.5833333333333334,
+    "wilson95": [
+     0.24467602500194355,
+     0.6116533427566112
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5906433776385991,
+    "minus_random": {
+     "n": 24,
+     "days": 22,
+     "mean": -0.17397671097193243,
+     "ci95": [
+      -0.3642052340183436,
+      0.025073117943123415
+     ],
+     "p_le_0": 0.9585
+    },
+    "net_r": {
+     "n": 24,
+     "days": 22,
+     "mean": -0.36102157493200066,
+     "ci95": [
+      -0.7058679873365743,
+      -0.007954719054737613
+     ],
+     "p_le_0": 0.97675
+    },
+    "net_usd": {
+     "mean": -205.43621602951376,
+     "sum": -4930.46918470833,
+     "max_dd": 4930.46918470833
+    },
+    "max_dd_r": 8.664517798368014,
+    "median_min_to_tp": 97.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.485,
+    "sessions": {
+     "New York": 11,
+     "Asia": 1,
+     "London": 6,
+     "Late": 6
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F2_13_M": {
+   "development": {
+    "n_filled": 45,
+    "per_month": 1.35,
+    "decided": 45,
+    "wins": 24,
+    "tp_first": 0.5333333333333333,
+    "sl_first": 0.4666666666666667,
+    "wilson95": [
+     0.3907745463458004,
+     0.670648680329127
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5439591315453385,
+    "minus_random": {
+     "n": 45,
+     "days": 45,
+     "mean": -0.010625798212005103,
+     "ci95": [
+      -0.16089463601532566,
+      0.14034355044699878
+     ],
+     "p_le_0": 0.55675
+    },
+    "net_r": {
+     "n": 45,
+     "days": 45,
+     "mean": -0.2353539600321566,
+     "ci95": [
+      -0.49019785153358775,
+      0.03909384940355413
+     ],
+     "p_le_0": 0.95425
+    },
+    "net_usd": {
+     "mean": -129.78306955612416,
+     "sum": -5840.238130025587,
+     "max_dd": 7584.998113455615
+    },
+    "max_dd_r": 13.587783668135721,
+    "median_min_to_tp": 140.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 8,
+     "Late": 5,
+     "New York": 14,
+     "Asia": 18
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 26,
+    "per_month": 1.51,
+    "decided": 24,
+    "wins": 14,
+    "tp_first": 0.5833333333333334,
+    "sl_first": 0.4166666666666667,
+    "wilson95": [
+     0.38834665724338885,
+     0.7553239749980565
+    ],
+    "timeouts": 2,
+    "random_rate": 0.5436268472906404,
+    "minus_random": {
+     "n": 24,
+     "days": 24,
+     "mean": 0.03970648604269293,
+     "ci95": [
+      -0.1670399733169129,
+      0.23970648604269293
+     ],
+     "p_le_0": 0.35575
+    },
+    "net_r": {
+     "n": 26,
+     "days": 26,
+     "mean": -0.19906193980091003,
+     "ci95": [
+      -0.5348456622859589,
+      0.12434846105752284
+     ],
+     "p_le_0": 0.886
+    },
+    "net_usd": {
+     "mean": -106.99057852002163,
+     "sum": -2781.7550415205624,
+     "max_dd": 2868.7512091594654
+    },
+    "max_dd_r": 5.3346353484961035,
+    "median_min_to_tp": 140.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.765,
+    "sessions": {
+     "London": 8,
+     "Asia": 11,
+     "New York": 6,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 43,
+    "per_month": 1.5,
+    "decided": 43,
+    "wins": 19,
+    "tp_first": 0.4418604651162791,
+    "sl_first": 0.5581395348837209,
+    "wilson95": [
+     0.3043330974292391,
+     0.5889238565723254
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5661320502539428,
+    "minus_random": {
+     "n": 43,
+     "days": 40,
+     "mean": -0.12427158513766373,
+     "ci95": [
+      -0.2765175026123302,
+      0.028273576280041842
+     ],
+     "p_le_0": 0.93875
+    },
+    "net_r": {
+     "n": 43,
+     "days": 40,
+     "mean": -0.3192607199724896,
+     "ci95": [
+      -0.5846007868031367,
+      -0.05557199645713427
+     ],
+     "p_le_0": 0.989
+    },
+    "net_usd": {
+     "mean": -185.77750521819553,
+     "sum": -7988.432724382408,
+     "max_dd": 8288.20293804911
+    },
+    "max_dd_r": 14.293698139406322,
+    "median_min_to_tp": 145.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.5,
+    "sessions": {
+     "Asia": 19,
+     "London": 8,
+     "New York": 9,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F2_13_L": {
+   "development": {
+    "n_filled": 34,
+    "per_month": 1.02,
+    "decided": 33,
+    "wins": 20,
+    "tp_first": 0.6060606060606061,
+    "sl_first": 0.3939393939393939,
+    "wilson95": [
+     0.43683440692015163,
+     0.753168926621936
+    ],
+    "timeouts": 1,
+    "random_rate": 0.5887547268308679,
+    "minus_random": {
+     "n": 33,
+     "days": 32,
+     "mean": 0.017305879229738225,
+     "ci95": [
+      -0.14837777217823672,
+      0.17973498351498182
+     ],
+     "p_le_0": 0.39825
+    },
+    "net_r": {
+     "n": 34,
+     "days": 33,
+     "mean": -0.11956231229239558,
+     "ci95": [
+      -0.4072432991554291,
+      0.1584457451501654
+     ],
+     "p_le_0": 0.7855
+    },
+    "net_usd": {
+     "mean": -59.39090409576729,
+     "sum": -2019.2907392560878,
+     "max_dd": 3871.6452380472065
+    },
+    "max_dd_r": 7.302801778270272,
+    "median_min_to_tp": 230.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "Late": 6,
+     "New York": 12,
+     "Asia": 12,
+     "London": 4
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 17,
+    "per_month": 0.99,
+    "decided": 17,
+    "wins": 10,
+    "tp_first": 0.5882352941176471,
+    "sl_first": 0.4117647058823529,
+    "wilson95": [
+     0.3600544248492146,
+     0.7838894332600814
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5423781289129131,
+    "minus_random": {
+     "n": 17,
+     "days": 17,
+     "mean": 0.04585716520473398,
+     "ci95": [
+      -0.19169405455680724,
+      0.2741375178613956
+     ],
+     "p_le_0": 0.3385
+    },
+    "net_r": {
+     "n": 17,
+     "days": 17,
+     "mean": -0.15166956200833165,
+     "ci95": [
+      -0.5667959975243049,
+      0.2619441977245591
+     ],
+     "p_le_0": 0.7575
+    },
+    "net_usd": {
+     "mean": -80.46520977457456,
+     "sum": -1367.9085661677675,
+     "max_dd": 1391.5100363066688
+    },
+    "max_dd_r": 2.690493504906224,
+    "median_min_to_tp": 117.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.71,
+    "sessions": {
+     "Asia": 8,
+     "New York": 4,
+     "London": 5
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 33,
+    "per_month": 1.15,
+    "decided": 33,
+    "wins": 14,
+    "tp_first": 0.42424242424242425,
+    "sl_first": 0.5757575757575758,
+    "wilson95": [
+     0.27235596531401507,
+     0.5919273678702078
+    ],
+    "timeouts": 0,
+    "random_rate": 0.6114135472545084,
+    "minus_random": {
+     "n": 33,
+     "days": 32,
+     "mean": -0.1871711230120841,
+     "ci95": [
+      -0.3617086151859046,
+      -0.014433880734047997
+     ],
+     "p_le_0": 0.98275
+    },
+    "net_r": {
+     "n": 33,
+     "days": 32,
+     "mean": -0.35582204765122405,
+     "ci95": [
+      -0.667278607741251,
+      -0.04334648409947255
+     ],
+     "p_le_0": 0.986
+    },
+    "net_usd": {
+     "mean": -206.26181156604972,
+     "sum": -6806.639781679641,
+     "max_dd": 8775.0095303852
+    },
+    "max_dd_r": 15.228018147549939,
+    "median_min_to_tp": 137.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.54,
+    "sessions": {
+     "Asia": 15,
+     "London": 6,
+     "New York": 5,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F3_13_M": {
+   "development": {
+    "n_filled": 1116,
+    "per_month": 33.5,
+    "decided": 1116,
+    "wins": 629,
+    "tp_first": 0.5636200716845878,
+    "sl_first": 0.43637992831541217,
+    "wilson95": [
+     0.5343544035415836,
+     0.5924492603822863
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5644013630665465,
+    "minus_random": {
+     "n": 1116,
+     "days": 660,
+     "mean": -0.0007812913819587782,
+     "ci95": [
+      -0.030079992467310558,
+      0.027312465508244246
+     ],
+     "p_le_0": 0.514
+    },
+    "net_r": {
+     "n": 1116,
+     "days": 660,
+     "mean": -0.18468884994432214,
+     "ci95": [
+      -0.2385600859416807,
+      -0.13347296462989866
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -98.9633255942144,
+     "sum": -110443.07136314326,
+     "max_dd": 113756.40420227726
+    },
+    "max_dd_r": 212.17035997546864,
+    "median_min_to_tp": 85.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 397,
+     "New York": 547,
+     "Asia": 145,
+     "Late": 27
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 560,
+    "per_month": 32.59,
+    "decided": 554,
+    "wins": 303,
+    "tp_first": 0.5469314079422383,
+    "sl_first": 0.45306859205776173,
+    "wilson95": [
+     0.5052983000447667,
+     0.5879181491311006
+    ],
+    "timeouts": 6,
+    "random_rate": 0.5563907119801556,
+    "minus_random": {
+     "n": 554,
+     "days": 324,
+     "mean": -0.009459304037917251,
+     "ci95": [
+      -0.05176160744106289,
+      0.03339932388370636
+     ],
+     "p_le_0": 0.6725
+    },
+    "net_r": {
+     "n": 560,
+     "days": 328,
+     "mean": -0.19265687601570664,
+     "ci95": [
+      -0.2694729035900669,
+      -0.11835364329763651
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -106.39381605858303,
+     "sum": -59580.5369928065,
+     "max_dd": 60000.771960056416
+    },
+    "max_dd_r": 108.6955698534829,
+    "median_min_to_tp": 95.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.78,
+    "sessions": {
+     "Asia": 56,
+     "New York": 310,
+     "London": 185,
+     "Late": 9
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 912,
+    "per_month": 31.91,
+    "decided": 912,
+    "wins": 532,
+    "tp_first": 0.5833333333333334,
+    "sl_first": 0.4166666666666667,
+    "wilson95": [
+     0.5510524846611314,
+     0.6149151056089889
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5630736323567539,
+    "minus_random": {
+     "n": 912,
+     "days": 544,
+     "mean": 0.020259700976579392,
+     "ci95": [
+      -0.012919201115551567,
+      0.053503656420947794
+     ],
+     "p_le_0": 0.1225
+    },
+    "net_r": {
+     "n": 912,
+     "days": 544,
+     "mean": -0.05894670888255495,
+     "ci95": [
+      -0.1189163413523089,
+      0.0001444249884200487
+     ],
+     "p_le_0": 0.97475
+    },
+    "net_usd": {
+     "mean": -32.99178029560281,
+     "sum": -30088.50362958976,
+     "max_dd": 32449.378495523022
+    },
+    "max_dd_r": 57.76203230201618,
+    "median_min_to_tp": 60.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.44,
+    "sessions": {
+     "London": 231,
+     "Asia": 143,
+     "New York": 480,
+     "Late": 58
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 17,
+    "per_month": 39.81,
+    "decided": 17,
+    "wins": 10,
+    "tp_first": 0.5882352941176471,
+    "sl_first": 0.4117647058823529,
+    "wilson95": [
+     0.3600544248492146,
+     0.7838894332600814
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5486764705882353,
+    "minus_random": {
+     "n": 17,
+     "days": 9,
+     "mean": 0.03955882352941176,
+     "ci95": [
+      -0.14297222222222222,
+      0.2222247023809524
+     ],
+     "p_le_0": 0.33125
+    },
+    "net_r": {
+     "n": 17,
+     "days": 9,
+     "mean": -0.03848336814472933,
+     "ci95": [
+      -0.39570480121130946,
+      0.320474386135213
+     ],
+     "p_le_0": 0.5805
+    },
+    "net_usd": {
+     "mean": -24.62472619918251,
+     "sum": -418.6203453861027,
+     "max_dd": 2191.1363478666526
+    },
+    "max_dd_r": 3.6567203445320766,
+    "median_min_to_tp": 32.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "New York": 7,
+     "London": 5,
+     "Asia": 4,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F3_13_L": {
+   "development": {
+    "n_filled": 895,
+    "per_month": 26.87,
+    "decided": 895,
+    "wins": 478,
+    "tp_first": 0.5340782122905028,
+    "sl_first": 0.4659217877094972,
+    "wilson95": [
+     0.501321141061248,
+     0.5665439973313678
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5565645488212194,
+    "minus_random": {
+     "n": 894,
+     "days": 592,
+     "mean": -0.02300750184135368,
+     "ci95": [
+      -0.05713295566603205,
+      0.010014814755409706
+     ],
+     "p_le_0": 0.9135
+    },
+    "net_r": {
+     "n": 895,
+     "days": 592,
+     "mean": -0.22816637658823294,
+     "ci95": [
+      -0.2898980223762811,
+      -0.16703162154006823
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -121.62807945489523,
+     "sum": -108857.13111213123,
+     "max_dd": 112126.06843500386
+    },
+    "max_dd_r": 210.2520928232384,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 325,
+     "New York": 436,
+     "Asia": 113,
+     "Late": 21
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 458,
+    "per_month": 26.66,
+    "decided": 450,
+    "wins": 252,
+    "tp_first": 0.56,
+    "sl_first": 0.44,
+    "wilson95": [
+     0.5138208575263785,
+     0.605163424194177
+    ],
+    "timeouts": 8,
+    "random_rate": 0.5440601471072548,
+    "minus_random": {
+     "n": 449,
+     "days": 295,
+     "mean": 0.014959897436175004,
+     "ci95": [
+      -0.03364303931501868,
+      0.06263695086135396
+     ],
+     "p_le_0": 0.2575
+    },
+    "net_r": {
+     "n": 458,
+     "days": 304,
+     "mean": -0.1655081225684192,
+     "ci95": [
+      -0.24804928543556476,
+      -0.08186296499780672
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -91.28401336067438,
+     "sum": -41808.07811918887,
+     "max_dd": 43908.797034938805
+    },
+    "max_dd_r": 79.5372924952804,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.78,
+    "sessions": {
+     "London": 154,
+     "New York": 254,
+     "Asia": 43,
+     "Late": 7
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 744,
+    "per_month": 26.03,
+    "decided": 744,
+    "wins": 409,
+    "tp_first": 0.5497311827956989,
+    "sl_first": 0.45026881720430106,
+    "wilson95": [
+     0.5138170201350395,
+     0.5851344342423325
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5439866108413923,
+    "minus_random": {
+     "n": 742,
+     "days": 483,
+     "mean": 0.005878618269119865,
+     "ci95": [
+      -0.03103710263583049,
+      0.04488334658901338
+     ],
+     "p_le_0": 0.37375
+    },
+    "net_r": {
+     "n": 744,
+     "days": 483,
+     "mean": -0.1120904331199223,
+     "ci95": [
+      -0.1765011678437781,
+      -0.04650627455290043
+     ],
+     "p_le_0": 0.999
+    },
+    "net_usd": {
+     "mean": -65.23456025133255,
+     "sum": -48534.51282699142,
+     "max_dd": 52686.071792519484
+    },
+    "max_dd_r": 90.32013637599117,
+    "median_min_to_tp": 65.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.43,
+    "sessions": {
+     "London": 177,
+     "Asia": 108,
+     "New York": 412,
+     "Late": 47
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 18,
+    "per_month": 42.15,
+    "decided": 18,
+    "wins": 10,
+    "tp_first": 0.5555555555555556,
+    "sl_first": 0.4444444444444444,
+    "wilson95": [
+     0.3371641549342691,
+     0.7544048199620327
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5941526149054738,
+    "minus_random": {
+     "n": 18,
+     "days": 9,
+     "mean": -0.03859705934991822,
+     "ci95": [
+      -0.2785303702555241,
+      0.17056043584909672
+     ],
+     "p_le_0": 0.6325
+    },
+    "net_r": {
+     "n": 18,
+     "days": 9,
+     "mean": -0.09776180742294525,
+     "ci95": [
+      -0.6037603911606175,
+      0.3384944940731227
+     ],
+     "p_le_0": 0.63475
+    },
+    "net_usd": {
+     "mean": -54.56647104783946,
+     "sum": -982.1964788611102,
+     "max_dd": 2599.430512730542
+    },
+    "max_dd_r": 4.457898823393516,
+    "median_min_to_tp": 35.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.455,
+    "sessions": {
+     "Asia": 5,
+     "New York": 6,
+     "Late": 2,
+     "London": 5
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F4_13_M": {
+   "development": {
+    "n_filled": 736,
+    "per_month": 22.09,
+    "decided": 732,
+    "wins": 398,
+    "tp_first": 0.5437158469945356,
+    "sl_first": 0.4562841530054645,
+    "wilson95": [
+     0.5074987437634431,
+     0.5794765132400148
+    ],
+    "timeouts": 4,
+    "random_rate": 0.5618033684172746,
+    "minus_random": {
+     "n": 732,
+     "days": 545,
+     "mean": -0.01808752142273905,
+     "ci95": [
+      -0.055495921491295654,
+      0.020280693619734447
+     ],
+     "p_le_0": 0.83175
+    },
+    "net_r": {
+     "n": 736,
+     "days": 549,
+     "mean": -0.2116297609090118,
+     "ci95": [
+      -0.2758900427961455,
+      -0.14672306980835356
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -114.72380591744327,
+     "sum": -84436.72115523825,
+     "max_dd": 86161.9866041161
+    },
+    "max_dd_r": 158.90293049641812,
+    "median_min_to_tp": 162.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "Asia": 452,
+     "London": 146,
+     "Late": 50,
+     "New York": 88
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 371,
+    "per_month": 21.59,
+    "decided": 366,
+    "wins": 204,
+    "tp_first": 0.5573770491803278,
+    "sl_first": 0.4426229508196721,
+    "wilson95": [
+     0.5061564526117456,
+     0.6074057211019382
+    ],
+    "timeouts": 5,
+    "random_rate": 0.5661502738759193,
+    "minus_random": {
+     "n": 366,
+     "days": 292,
+     "mean": -0.008773224695591367,
+     "ci95": [
+      -0.05668030876029123,
+      0.03914048424752958
+     ],
+     "p_le_0": 0.6405
+    },
+    "net_r": {
+     "n": 371,
+     "days": 297,
+     "mean": -0.1850218041546582,
+     "ci95": [
+      -0.27126680159309235,
+      -0.09786377022657113
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -102.90193840434216,
+     "sum": -38176.61914801094,
+     "max_dd": 38176.61914801093
+    },
+    "max_dd_r": 68.6430893413782,
+    "median_min_to_tp": 207.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "London": 65,
+     "Asia": 230,
+     "Late": 21,
+     "New York": 55
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 631,
+    "per_month": 22.08,
+    "decided": 628,
+    "wins": 357,
+    "tp_first": 0.5684713375796179,
+    "sl_first": 0.4315286624203822,
+    "wilson95": [
+     0.5294336145241623,
+     0.6066764789038108
+    ],
+    "timeouts": 3,
+    "random_rate": 0.5647005375838013,
+    "minus_random": {
+     "n": 628,
+     "days": 447,
+     "mean": 0.003770799995816477,
+     "ci95": [
+      -0.03417965528562972,
+      0.04162755423039505
+     ],
+     "p_le_0": 0.41825
+    },
+    "net_r": {
+     "n": 631,
+     "days": 450,
+     "mean": -0.08820183019073942,
+     "ci95": [
+      -0.15361405657111157,
+      -0.023395248014941906
+     ],
+     "p_le_0": 0.9935
+    },
+    "net_usd": {
+     "mean": -50.798051533313846,
+     "sum": -32053.57051752104,
+     "max_dd": 33652.53972023215
+    },
+    "max_dd_r": 58.41012802777326,
+    "median_min_to_tp": 100.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "Asia": 301,
+     "New York": 129,
+     "London": 124,
+     "Late": 77
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 5,
+    "per_month": 11.71,
+    "decided": 5,
+    "wins": 3,
+    "tp_first": 0.6,
+    "sl_first": 0.4,
+    "wilson95": [
+     0.23072427940911855,
+     0.8823792268590028
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4733333333333333,
+    "minus_random": {
+     "n": 5,
+     "days": 4,
+     "mean": 0.12666666666666668,
+     "ci95": [
+      -0.16666666666666666,
+      0.5666666666666667
+     ],
+     "p_le_0": 0.2965
+    },
+    "net_r": {
+     "n": 5,
+     "days": 4,
+     "mean": -0.04139954278967497,
+     "ci95": [
+      -0.6709162467510901,
+      0.7029698632723619
+     ],
+     "p_le_0": 0.60225
+    },
+    "net_usd": {
+     "mean": -32.4975709399968,
+     "sum": -162.48785469998398,
+     "max_dd": 903.997959422207
+    },
+    "max_dd_r": 1.5093066883779058,
+    "median_min_to_tp": 10.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "Late": 1,
+     "New York": 2,
+     "London": 1,
+     "Asia": 1
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F4_13_L": {
+   "development": {
+    "n_filled": 598,
+    "per_month": 17.95,
+    "decided": 595,
+    "wins": 333,
+    "tp_first": 0.5596638655462185,
+    "sl_first": 0.4403361344537815,
+    "wilson95": [
+     0.5195191454991327,
+     0.5990431199335847
+    ],
+    "timeouts": 3,
+    "random_rate": 0.5607752894590837,
+    "minus_random": {
+     "n": 595,
+     "days": 479,
+     "mean": -0.0011114239128652596,
+     "ci95": [
+      -0.0427537591087406,
+      0.04091665155531798
+     ],
+     "p_le_0": 0.5235
+    },
+    "net_r": {
+     "n": 598,
+     "days": 481,
+     "mean": -0.18041759288379897,
+     "ci95": [
+      -0.2511444244374609,
+      -0.11139039560203984
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -97.26375897543018,
+     "sum": -58163.72786730724,
+     "max_dd": 60251.517041790576
+    },
+    "max_dd_r": 111.6803826512664,
+    "median_min_to_tp": 185.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "Late": 40,
+     "Asia": 349,
+     "London": 121,
+     "New York": 88
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 292,
+    "per_month": 17.0,
+    "decided": 286,
+    "wins": 150,
+    "tp_first": 0.5244755244755245,
+    "sl_first": 0.4755244755244755,
+    "wilson95": [
+     0.46665696490169256,
+     0.581645303704172
+    ],
+    "timeouts": 6,
+    "random_rate": 0.5444363681359378,
+    "minus_random": {
+     "n": 285,
+     "days": 237,
+     "mean": -0.018120578662253424,
+     "ci95": [
+      -0.08073301885532727,
+      0.04438279761813149
+     ],
+     "p_le_0": 0.72525
+    },
+    "net_r": {
+     "n": 292,
+     "days": 244,
+     "mean": -0.23670186790124642,
+     "ci95": [
+      -0.34534786609149243,
+      -0.12982697819077954
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -130.54649095378838,
+     "sum": -38119.575358506205,
+     "max_dd": 40390.04078606177
+    },
+    "max_dd_r": 73.09153210958979,
+    "median_min_to_tp": 245.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "London": 57,
+     "Asia": 175,
+     "Late": 15,
+     "New York": 45
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 591,
+    "per_month": 20.68,
+    "decided": 591,
+    "wins": 342,
+    "tp_first": 0.5786802030456852,
+    "sl_first": 0.4213197969543147,
+    "wilson95": [
+     0.5384887397819136,
+     0.6178554400183693
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5314579961376661,
+    "minus_random": {
+     "n": 591,
+     "days": 416,
+     "mean": 0.04722220690801913,
+     "ci95": [
+      0.008101137029124045,
+      0.08780629349258337
+     ],
+     "p_le_0": 0.00975
+    },
+    "net_r": {
+     "n": 591,
+     "days": 416,
+     "mean": -0.08228050138779908,
+     "ci95": [
+      -0.16255456437576501,
+      -0.011244340901926896
+     ],
+     "p_le_0": 0.986
+    },
+    "net_usd": {
+     "mean": -47.66542850733365,
+     "sum": -28170.26824783419,
+     "max_dd": 29296.49679494522
+    },
+    "max_dd_r": 50.47710462333804,
+    "median_min_to_tp": 95.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.42,
+    "sessions": {
+     "Asia": 272,
+     "New York": 124,
+     "London": 124,
+     "Late": 71
+    },
+    "holm_p": 0.11699999999999999
+   },
+   "fresh": {
+    "n_filled": 9,
+    "per_month": 21.07,
+    "decided": 9,
+    "wins": 5,
+    "tp_first": 0.5555555555555556,
+    "sl_first": 0.4444444444444444,
+    "wilson95": [
+     0.26665129180087416,
+     0.8112214802294544
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5629788411195953,
+    "minus_random": {
+     "n": 9,
+     "days": 8,
+     "mean": -0.007423285564039743,
+     "ci95": [
+      -0.3403755060728745,
+      0.3263335841370099
+     ],
+     "p_le_0": 0.51375
+    },
+    "net_r": {
+     "n": 9,
+     "days": 8,
+     "mean": -0.11337771814780336,
+     "ci95": [
+      -0.6655288820907053,
+      0.4608142417014435
+     ],
+     "p_le_0": 0.63525
+    },
+    "net_usd": {
+     "mean": -60.87018163055325,
+     "sum": -547.8316346749792,
+     "max_dd": 2180.4757042027522
+    },
+    "max_dd_r": 3.780925157755554,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.45,
+    "sessions": {
+     "Late": 1,
+     "London": 2,
+     "New York": 3,
+     "Asia": 3
+    },
+    "holm_p": 1.0
+   }
+  },
+  "F5_13_M": {
+   "development": {
+    "n_filled": 83,
+    "per_month": 2.49,
+    "decided": 83,
+    "wins": 46,
+    "tp_first": 0.5542168674698795,
+    "sl_first": 0.4457831325301205,
+    "wilson95": [
+     0.44725016354245906,
+     0.6563869714842814
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5703780639800582,
+    "minus_random": {
+     "n": 83,
+     "days": 77,
+     "mean": -0.016161196510178624,
+     "ci95": [
+      -0.12764770723104055,
+      0.09641880389514325
+     ],
+     "p_le_0": 0.596
+    },
+    "net_r": {
+     "n": 83,
+     "days": 77,
+     "mean": -0.203086232538263,
+     "ci95": [
+      -0.39482319518215653,
+      -0.009836625891124703
+     ],
+     "p_le_0": 0.97825
+    },
+    "net_usd": {
+     "mean": -110.36286427921013,
+     "sum": -9160.11773517444,
+     "max_dd": 10947.722156029458
+    },
+    "max_dd_r": 20.176257212280284,
+    "median_min_to_tp": 172.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "Asia": 32,
+     "Late": 8,
+     "New York": 24,
+     "London": 19
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 36,
+    "per_month": 2.1,
+    "decided": 36,
+    "wins": 19,
+    "tp_first": 0.5277777777777778,
+    "sl_first": 0.4722222222222222,
+    "wilson95": [
+     0.3700593790863453,
+     0.6801395859153836
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5596127531472358,
+    "minus_random": {
+     "n": 36,
+     "days": 35,
+     "mean": -0.031834975369458125,
+     "ci95": [
+      -0.19866256157635467,
+      0.14223956134177815
+     ],
+     "p_le_0": 0.64075
+    },
+    "net_r": {
+     "n": 36,
+     "days": 35,
+     "mean": -0.23163084404833104,
+     "ci95": [
+      -0.5339710288727473,
+      0.07432489469895395
+     ],
+     "p_le_0": 0.92
+    },
+    "net_usd": {
+     "mean": -122.73786750450495,
+     "sum": -4418.563230162178,
+     "max_dd": 5270.413602189948
+    },
+    "max_dd_r": 9.854794515792758,
+    "median_min_to_tp": 365.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "London": 6,
+     "Asia": 19,
+     "Late": 4,
+     "New York": 7
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 64,
+    "per_month": 2.24,
+    "decided": 64,
+    "wins": 40,
+    "tp_first": 0.625,
+    "sl_first": 0.375,
+    "wilson95": [
+     0.5025037858726236,
+     0.7333401989684987
+    ],
+    "timeouts": 0,
+    "random_rate": 0.575323275862069,
+    "minus_random": {
+     "n": 64,
+     "days": 59,
+     "mean": 0.04967672413793104,
+     "ci95": [
+      -0.06490859108240774,
+      0.16165583928066712
+     ],
+     "p_le_0": 0.19075
+    },
+    "net_r": {
+     "n": 64,
+     "days": 59,
+     "mean": -0.029708283158479176,
+     "ci95": [
+      -0.2537440247315604,
+      0.18046859277935207
+     ],
+     "p_le_0": 0.5945
+    },
+    "net_usd": {
+     "mean": -14.09510641876275,
+     "sum": -902.086810800816,
+     "max_dd": 3893.8748259703234
+    },
+    "max_dd_r": 6.768241342026961,
+    "median_min_to_tp": 142.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.49,
+    "sessions": {
+     "Asia": 20,
+     "Late": 8,
+     "New York": 15,
+     "London": 21
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F5_13_L": {
+   "development": {
+    "n_filled": 65,
+    "per_month": 1.95,
+    "decided": 65,
+    "wins": 39,
+    "tp_first": 0.6,
+    "sl_first": 0.4,
+    "wilson95": [
+     0.47855999253439296,
+     0.710279701034798
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5581920794063282,
+    "minus_random": {
+     "n": 65,
+     "days": 63,
+     "mean": 0.04180792059367186,
+     "ci95": [
+      -0.0781670485745588,
+      0.15894817260961508
+     ],
+     "p_le_0": 0.24875
+    },
+    "net_r": {
+     "n": 65,
+     "days": 63,
+     "mean": -0.11778597595074694,
+     "ci95": [
+      -0.3421669544980841,
+      0.0989800883016261
+     ],
+     "p_le_0": 0.84925
+    },
+    "net_usd": {
+     "mean": -58.186809967888465,
+     "sum": -3782.1426479127504,
+     "max_dd": 6817.509007837762
+    },
+    "max_dd_r": 13.210365305726256,
+    "median_min_to_tp": 195.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.85,
+    "sessions": {
+     "Asia": 23,
+     "New York": 20,
+     "London": 16,
+     "Late": 6
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 22,
+    "per_month": 1.28,
+    "decided": 21,
+    "wins": 14,
+    "tp_first": 0.6666666666666666,
+    "sl_first": 0.3333333333333333,
+    "wilson95": [
+     0.45373451812717547,
+     0.8280524748771099
+    ],
+    "timeouts": 1,
+    "random_rate": 0.5752026817938881,
+    "minus_random": {
+     "n": 21,
+     "days": 21,
+     "mean": 0.09146398487277858,
+     "ci95": [
+      -0.1238515483569014,
+      0.28753649948873067
+     ],
+     "p_le_0": 0.203
+    },
+    "net_r": {
+     "n": 22,
+     "days": 22,
+     "mean": 0.023638417876273587,
+     "ci95": [
+      -0.32675997809520785,
+      0.3568546859050594
+     ],
+     "p_le_0": 0.432
+    },
+    "net_usd": {
+     "mean": 13.050357979951281,
+     "sum": 287.1078755589282,
+     "max_dd": 1974.58290824165
+    },
+    "max_dd_r": 3.5165662637644504,
+    "median_min_to_tp": 312.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.79,
+    "sessions": {
+     "London": 4,
+     "Asia": 13,
+     "New York": 3,
+     "Late": 2
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 38,
+    "per_month": 1.33,
+    "decided": 38,
+    "wins": 20,
+    "tp_first": 0.5263157894736842,
+    "sl_first": 0.47368421052631576,
+    "wilson95": [
+     0.37258971272613683,
+     0.6752097678243378
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5350687557045465,
+    "minus_random": {
+     "n": 38,
+     "days": 35,
+     "mean": -0.008752966230862242,
+     "ci95": [
+      -0.16536014178031416,
+      0.14370315743011225
+     ],
+     "p_le_0": 0.549
+    },
+    "net_r": {
+     "n": 38,
+     "days": 35,
+     "mean": -0.1736662911164369,
+     "ci95": [
+      -0.45945012539340757,
+      0.0985982363033812
+     ],
+     "p_le_0": 0.89225
+    },
+    "net_usd": {
+     "mean": -95.86509031281555,
+     "sum": -3642.873431886991,
+     "max_dd": 4059.0318607758854
+    },
+    "max_dd_r": 7.30294789541025,
+    "median_min_to_tp": 130.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.495,
+    "sessions": {
+     "Asia": 14,
+     "New York": 10,
+     "London": 12,
+     "Late": 2
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F6_13_M": {
+   "development": {
+    "n_filled": 9,
+    "per_month": 0.27,
+    "decided": 9,
+    "wins": 6,
+    "tp_first": 0.6666666666666666,
+    "sl_first": 0.3333333333333333,
+    "wilson95": [
+     0.35420213352505864,
+     0.8794161825659264
+    ],
+    "timeouts": 0,
+    "random_rate": 0.585185185185185,
+    "minus_random": {
+     "n": 9,
+     "days": 9,
+     "mean": 0.08148148148148149,
+     "ci95": [
+      -0.24074074074074073,
+      0.3667592592592596
+     ],
+     "p_le_0": 0.3035
+    },
+    "net_r": {
+     "n": 9,
+     "days": 9,
+     "mean": 0.039356176493006406,
+     "ci95": [
+      -0.5545731433523722,
+      0.6246743177511651
+     ],
+     "p_le_0": 0.35575
+    },
+    "net_usd": {
+     "mean": 14.760763654630308,
+     "sum": 132.84687289167277,
+     "max_dd": 1602.559778108346
+    },
+    "max_dd_r": 2.8312371040551527,
+    "median_min_to_tp": 210.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.87,
+    "sessions": {
+     "New York": 8,
+     "Late": 1
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 6,
+    "per_month": 0.35,
+    "decided": 6,
+    "wins": 4,
+    "tp_first": 0.6666666666666666,
+    "sl_first": 0.3333333333333333,
+    "wilson95": [
+     0.29999331299474324,
+     0.9032285897864654
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5806513409961686,
+    "minus_random": {
+     "n": 6,
+     "days": 6,
+     "mean": 0.08601532567049808,
+     "ci95": [
+      -0.27777777777777785,
+      0.424712643678161
+     ],
+     "p_le_0": 0.31825
+    },
+    "net_r": {
+     "n": 6,
+     "days": 6,
+     "mean": 0.032365885473614166,
+     "ci95": [
+      -0.6012659342435347,
+      0.6516644625888129
+     ],
+     "p_le_0": 0.3425
+    },
+    "net_usd": {
+     "mean": 29.24625125648483,
+     "sum": 175.47750753890898,
+     "max_dd": 641.4987413972245
+    },
+    "max_dd_r": 1.2296906897108826,
+    "median_min_to_tp": 47.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.6900000000000001,
+    "sessions": {
+     "New York": 5,
+     "London": 1
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 13,
+    "per_month": 0.45,
+    "decided": 13,
+    "wins": 8,
+    "tp_first": 0.6153846153846154,
+    "sl_first": 0.38461538461538464,
+    "wilson95": [
+     0.3552289133643685,
+     0.8229029231436777
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5,
+    "minus_random": {
+     "n": 13,
+     "days": 13,
+     "mean": 0.11538461538461539,
+     "ci95": [
+      -0.18205128205128202,
+      0.4076923076923077
+     ],
+     "p_le_0": 0.2195
+    },
+    "net_r": {
+     "n": 13,
+     "days": 13,
+     "mean": 0.0061318488928578255,
+     "ci95": [
+      -0.4116689444228549,
+      0.4196934766126009
+     ],
+     "p_le_0": 0.42475
+    },
+    "net_usd": {
+     "mean": -0.26866672671233643,
+     "sum": -3.4926674472603736,
+     "max_dd": 1464.887007913892
+    },
+    "max_dd_r": 2.468456777598904,
+    "median_min_to_tp": 130.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.42,
+    "sessions": {
+     "New York": 10,
+     "London": 2,
+     "Asia": 1
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "F6_13_L": {
+   "development": {
+    "n_filled": 8,
+    "per_month": 0.24,
+    "decided": 8,
+    "wins": 4,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.21521606069626764,
+     0.7847839393037324
+    ],
+    "timeouts": 0,
+    "random_rate": 0.4389748409485251,
+    "minus_random": {
+     "n": 8,
+     "days": 8,
+     "mean": 0.06102515905147482,
+     "ci95": [
+      -0.25759606347599767,
+      0.3868369541642569
+     ],
+     "p_le_0": 0.35625
+    },
+    "net_r": {
+     "n": 8,
+     "days": 8,
+     "mean": -0.2655533199812716,
+     "ci95": [
+      -0.9372920515386393,
+      0.41460726408770354
+     ],
+     "p_le_0": 0.85725
+    },
+    "net_usd": {
+     "mean": -149.80044967812594,
+     "sum": -1198.4035974250075,
+     "max_dd": 1936.581232758342
+    },
+    "max_dd_r": 3.439292364437304,
+    "median_min_to_tp": 25.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.86,
+    "sessions": {
+     "New York": 6,
+     "Asia": 1,
+     "London": 1
+    },
+    "holm_p": 1.0
+   },
+   "validation": {
+    "n_filled": 3,
+    "per_month": 0.17,
+    "decided": 3,
+    "wins": 2,
+    "tp_first": 0.6666666666666666,
+    "sl_first": 0.3333333333333333,
+    "wilson95": [
+     0.2076595988078242,
+     0.9385080559790691
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5851449275362318,
+    "minus_random": {
+     "n": 3,
+     "days": 3,
+     "mean": 0.08152173913043481,
+     "ci95": [
+      -0.625,
+      0.5652173913043479
+     ],
+     "p_le_0": 0.37125
+    },
+    "net_r": {
+     "n": 3,
+     "days": 3,
+     "mean": 0.002751222155763955,
+     "ci95": [
+      -1.2296906897108826,
+      0.6775930986443406
+     ],
+     "p_le_0": 0.36725
+    },
+    "net_usd": {
+     "mean": 21.978451950935494,
+     "sum": 65.93535585280648,
+     "max_dd": 599.023371147215
+    },
+    "max_dd_r": 1.2296906897108826,
+    "median_min_to_tp": 347.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.6900000000000001,
+    "sessions": {
+     "New York": 3
+    },
+    "holm_p": 1.0
+   },
+   "oos": {
+    "n_filled": 8,
+    "per_month": 0.28,
+    "decided": 8,
+    "wins": 4,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.21521606069626764,
+     0.7847839393037324
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5273607816332274,
+    "minus_random": {
+     "n": 8,
+     "days": 8,
+     "mean": -0.027360781633227443,
+     "ci95": [
+      -0.31379519989814103,
+      0.26050125313283207
+     ],
+     "p_le_0": 0.609
+    },
+    "net_r": {
+     "n": 8,
+     "days": 8,
+     "mean": -0.18724439228517753,
+     "ci95": [
+      -0.8453566760769639,
+      0.471056650945866
+     ],
+     "p_le_0": 0.6395
+    },
+    "net_usd": {
+     "mean": -111.90357134235978,
+     "sum": -895.2285707388783,
+     "max_dd": 1270.697492544457
+    },
+    "max_dd_r": 2.135302756052242,
+    "median_min_to_tp": 55.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.395,
+    "sessions": {
+     "London": 2,
+     "New York": 5,
+     "Asia": 1
+    },
+    "holm_p": 1.0
+   },
+   "fresh": {
+    "n_filled": 0,
+    "per_month": 0.0,
+    "holm_p": 1.0
+   }
+  },
+  "ANY_13_M": {
+   "development": {
+    "n_filled": 1542,
+    "per_month": 46.29,
+    "decided": 1539,
+    "wins": 862,
+    "tp_first": 0.5601039636127355,
+    "sl_first": 0.43989603638726443,
+    "wilson95": [
+     0.535185527305038,
+     0.5847230990382949
+    ],
+    "timeouts": 3,
+    "random_rate": 0.5606972411872593,
+    "minus_random": {
+     "n": 1539,
+     "days": 696,
+     "mean": -0.0005932775745237793,
+     "ci95": [
+      -0.024810502016324083,
+      0.02358870553308945
+     ],
+     "p_le_0": 0.50425
+    },
+    "net_r": {
+     "n": 1542,
+     "days": 698,
+     "mean": -0.18739597115315448,
+     "ci95": [
+      -0.2330299915014335,
+      -0.14183062283492487
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -101.19080200621494,
+     "sum": -156036.21669358344,
+     "max_dd": 157749.78326119462
+    },
+    "max_dd_r": 292.04190161557153,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "Asia": 497,
+     "London": 386,
+     "New York": 584,
+     "Late": 75
+    }
+   },
+   "validation": {
+    "n_filled": 753,
+    "per_month": 43.83,
+    "decided": 741,
+    "wins": 405,
+    "tp_first": 0.5465587044534413,
+    "sl_first": 0.4534412955465587,
+    "wilson95": [
+     0.5105662055760826,
+     0.5820709579132238
+    ],
+    "timeouts": 12,
+    "random_rate": 0.5631293882306028,
+    "minus_random": {
+     "n": 741,
+     "days": 348,
+     "mean": -0.016570683777161498,
+     "ci95": [
+      -0.052127507459644964,
+      0.018360926710211164
+     ],
+     "p_le_0": 0.8195
+    },
+    "net_r": {
+     "n": 753,
+     "days": 356,
+     "mean": -0.19808699324361118,
+     "ci95": [
+      -0.26029735905007195,
+      -0.13577616407746382
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -109.99455618322119,
+     "sum": -82825.90080596556,
+     "max_dd": 84974.74913101282
+    },
+    "max_dd_r": 153.00525773985134,
+    "median_min_to_tp": 110.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "Asia": 229,
+     "New York": 326,
+     "London": 172,
+     "Late": 26
+    }
+   },
+   "oos": {
+    "n_filled": 1357,
+    "per_month": 47.48,
+    "decided": 1354,
+    "wins": 771,
+    "tp_first": 0.569423929098966,
+    "sl_first": 0.43057607090103395,
+    "wilson95": [
+     0.5428897863971497,
+     0.5955652583876002
+    ],
+    "timeouts": 3,
+    "random_rate": 0.5593541890516371,
+    "minus_random": {
+     "n": 1354,
+     "days": 585,
+     "mean": 0.01006974004732881,
+     "ci95": [
+      -0.015436736789409893,
+      0.035982849809091534
+     ],
+     "p_le_0": 0.21925
+    },
+    "net_r": {
+     "n": 1357,
+     "days": 588,
+     "mean": -0.08539545062433573,
+     "ci95": [
+      -0.13260981624754353,
+      -0.037488910224014786
+     ],
+     "p_le_0": 0.99975
+    },
+    "net_usd": {
+     "mean": -49.22764137493669,
+     "sum": -66801.90934578908,
+     "max_dd": 68795.26173638378
+    },
+    "max_dd_r": 119.48212123925117,
+    "median_min_to_tp": 75.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.43,
+    "sessions": {
+     "Asia": 387,
+     "New York": 549,
+     "London": 290,
+     "Late": 131
+    }
+   },
+   "fresh": {
+    "n_filled": 21,
+    "per_month": 49.17,
+    "decided": 21,
+    "wins": 13,
+    "tp_first": 0.6190476190476191,
+    "sl_first": 0.38095238095238093,
+    "wilson95": [
+     0.4087865362145808,
+     0.7924898873599089
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5632142857142857,
+    "minus_random": {
+     "n": 21,
+     "days": 9,
+     "mean": 0.055833333333333325,
+     "ci95": [
+      -0.15582107843137255,
+      0.2269086594202899
+     ],
+     "p_le_0": 0.273
+    },
+    "net_r": {
+     "n": 21,
+     "days": 9,
+     "mean": 0.012655850139937022,
+     "ci95": [
+      -0.3426025595855731,
+      0.2994749730124602
+     ],
+     "p_le_0": 0.46575
+    },
+    "net_usd": {
+     "mean": 4.792937203572197,
+     "sum": 100.65168127501613,
+     "max_dd": 2208.3970255944146
+    },
+    "max_dd_r": 3.6958234593662906,
+    "median_min_to_tp": 25.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "Late": 2,
+     "New York": 8,
+     "London": 6,
+     "Asia": 5
+    }
+   }
+  },
+  "ANY_13_L": {
+   "development": {
+    "n_filled": 1273,
+    "per_month": 38.22,
+    "decided": 1268,
+    "wins": 683,
+    "tp_first": 0.5386435331230284,
+    "sl_first": 0.4613564668769716,
+    "wilson95": [
+     0.5111297155931449,
+     0.5659239134701821
+    ],
+    "timeouts": 5,
+    "random_rate": 0.5611027171441517,
+    "minus_random": {
+     "n": 1266,
+     "days": 664,
+     "mean": -0.023188025201023713,
+     "ci95": [
+      -0.052043694675271666,
+      0.005049380248142487
+     ],
+     "p_le_0": 0.9485
+    },
+    "net_r": {
+     "n": 1273,
+     "days": 668,
+     "mean": -0.22044459758669752,
+     "ci95": [
+      -0.2694898389577308,
+      -0.16910119307567748
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -118.07518973987767,
+     "sum": -150309.71653886428,
+     "max_dd": 153777.8375482148
+    },
+    "max_dd_r": 286.86259091531446,
+    "median_min_to_tp": 125.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 334,
+     "Late": 59,
+     "Asia": 407,
+     "New York": 473
+    }
+   },
+   "validation": {
+    "n_filled": 619,
+    "per_month": 36.03,
+    "decided": 606,
+    "wins": 336,
+    "tp_first": 0.5544554455445545,
+    "sl_first": 0.44554455445544555,
+    "wilson95": [
+     0.5146635210970425,
+     0.5935613282286685
+    ],
+    "timeouts": 13,
+    "random_rate": 0.5457576753469093,
+    "minus_random": {
+     "n": 605,
+     "days": 333,
+     "mean": 0.009614225479536831,
+     "ci95": [
+      -0.033299482339581896,
+      0.05182003236568806
+     ],
+     "p_le_0": 0.33475
+    },
+    "net_r": {
+     "n": 619,
+     "days": 341,
+     "mean": -0.1793731868437327,
+     "ci95": [
+      -0.25083656695369333,
+      -0.10596774376847183
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -99.06755538811704,
+     "sum": -61322.81678524445,
+     "max_dd": 65153.67307567492
+    },
+    "max_dd_r": 117.8044463448104,
+    "median_min_to_tp": 142.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.77,
+    "sessions": {
+     "London": 146,
+     "New York": 259,
+     "Asia": 192,
+     "Late": 22
+    }
+   },
+   "oos": {
+    "n_filled": 1192,
+    "per_month": 41.71,
+    "decided": 1192,
+    "wins": 666,
+    "tp_first": 0.5587248322147651,
+    "sl_first": 0.4412751677852349,
+    "wilson95": [
+     0.5303929032207887,
+     0.5866794720177896
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5440251600665524,
+    "minus_random": {
+     "n": 1190,
+     "days": 567,
+     "mean": 0.014798369345212234,
+     "ci95": [
+      -0.013976206460293109,
+      0.04393852955204456
+     ],
+     "p_le_0": 0.15025
+    },
+    "net_r": {
+     "n": 1192,
+     "days": 567,
+     "mean": -0.10525464507047126,
+     "ci95": [
+      -0.15826062914184974,
+      -0.053581217028981526
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -61.17550037573106,
+     "sum": -72921.19644787142,
+     "max_dd": 73079.81693799669
+    },
+    "max_dd_r": 125.92112362915337,
+    "median_min_to_tp": 75.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.42,
+    "sessions": {
+     "Asia": 345,
+     "New York": 481,
+     "London": 253,
+     "Late": 113
+    }
+   },
+   "fresh": {
+    "n_filled": 24,
+    "per_month": 56.2,
+    "decided": 24,
+    "wins": 13,
+    "tp_first": 0.5416666666666666,
+    "sl_first": 0.4583333333333333,
+    "wilson95": [
+     0.35074865225073715,
+     0.7210866638699854
+    ],
+    "timeouts": 0,
+    "random_rate": 0.551534327535493,
+    "minus_random": {
+     "n": 24,
+     "days": 10,
+     "mean": -0.009867660868826298,
+     "ci95": [
+      -0.2982982767897853,
+      0.21900040084624267
+     ],
+     "p_le_0": 0.52625
+    },
+    "net_r": {
+     "n": 24,
+     "days": 10,
+     "mean": -0.12358021959831784,
+     "ci95": [
+      -0.5830626086328662,
+      0.2581874607254719
+     ],
+     "p_le_0": 0.72125
+    },
+    "net_usd": {
+     "mean": -71.05070363634194,
+     "sum": -1705.2168872722063,
+     "max_dd": 4157.114664586077
+    },
+    "max_dd_r": 7.070624329819426,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.45,
+    "sessions": {
+     "Late": 3,
+     "Asia": 8,
+     "New York": 7,
+     "London": 6
+    }
+   }
+  },
+  "ANY_C5_13_M": {
+   "development": {
+    "n_filled": 1161,
+    "per_month": 34.85,
+    "decided": 1160,
+    "wins": 658,
+    "tp_first": 0.5672413793103448,
+    "sl_first": 0.43275862068965515,
+    "wilson95": [
+     0.5385537813852689,
+     0.595485093763542
+    ],
+    "timeouts": 1,
+    "random_rate": 0.5631044391597304,
+    "minus_random": {
+     "n": 1160,
+     "days": 657,
+     "mean": 0.004136940150614359,
+     "ci95": [
+      -0.026009813472107037,
+      0.03293024584122159
+     ],
+     "p_le_0": 0.39075
+    },
+    "net_r": {
+     "n": 1161,
+     "days": 658,
+     "mean": -0.16396225225980615,
+     "ci95": [
+      -0.21370056924207698,
+      -0.11407754817953741
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -90.06821517676003,
+     "sum": -104569.1978202184,
+     "max_dd": 106407.49248717069
+    },
+    "max_dd_r": 193.45634604909318,
+    "median_min_to_tp": 130.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.85,
+    "sessions": {
+     "Asia": 440,
+     "London": 328,
+     "New York": 337,
+     "Late": 56
+    }
+   },
+   "validation": {
+    "n_filled": 572,
+    "per_month": 33.29,
+    "decided": 564,
+    "wins": 298,
+    "tp_first": 0.5283687943262412,
+    "sl_first": 0.4716312056737589,
+    "wilson95": [
+     0.48711780622927386,
+     0.5692359514957137
+    ],
+    "timeouts": 8,
+    "random_rate": 0.5664184812723576,
+    "minus_random": {
+     "n": 564,
+     "days": 325,
+     "mean": -0.03804968694611637,
+     "ci95": [
+      -0.07868735143967309,
+      0.001718002944155956
+     ],
+     "p_le_0": 0.96975
+    },
+    "net_r": {
+     "n": 572,
+     "days": 331,
+     "mean": -0.21962716431658474,
+     "ci95": [
+      -0.2928271311502939,
+      -0.1486201679986851
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -122.94032179970715,
+     "sum": -70321.86406943249,
+     "max_dd": 71083.37572390464
+    },
+    "max_dd_r": 126.95681823651326,
+    "median_min_to_tp": 165.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.78,
+    "sessions": {
+     "Asia": 206,
+     "New York": 188,
+     "London": 158,
+     "Late": 20
+    }
+   },
+   "oos": {
+    "n_filled": 982,
+    "per_month": 34.36,
+    "decided": 980,
+    "wins": 561,
+    "tp_first": 0.5724489795918367,
+    "sl_first": 0.4275510204081633,
+    "wilson95": [
+     0.5412513243583946,
+     0.603080873393736
+    ],
+    "timeouts": 2,
+    "random_rate": 0.5646352334037064,
+    "minus_random": {
+     "n": 980,
+     "days": 544,
+     "mean": 0.007813746188130435,
+     "ci95": [
+      -0.02383719894166957,
+      0.0394755660075355
+     ],
+     "p_le_0": 0.3195
+    },
+    "net_r": {
+     "n": 982,
+     "days": 546,
+     "mean": -0.07698395458966112,
+     "ci95": [
+      -0.13134072844691574,
+      -0.019667690508570895
+     ],
+     "p_le_0": 0.996
+    },
+    "net_usd": {
+     "mean": -45.67392116066437,
+     "sum": -44851.79057977241,
+     "max_dd": 48815.59744230022
+    },
+    "max_dd_r": 82.55766039044093,
+    "median_min_to_tp": 85.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "Asia": 320,
+     "New York": 315,
+     "London": 243,
+     "Late": 104
+    }
+   },
+   "fresh": {
+    "n_filled": 17,
+    "per_month": 39.81,
+    "decided": 17,
+    "wins": 11,
+    "tp_first": 0.6470588235294118,
+    "sl_first": 0.35294117647058826,
+    "wilson95": [
+     0.4130036331490377,
+     0.8269027970331224
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5663235294117647,
+    "minus_random": {
+     "n": 17,
+     "days": 7,
+     "mean": 0.08073529411764707,
+     "ci95": [
+      -0.07843586601307191,
+      0.25666666666666665
+     ],
+     "p_le_0": 0.1675
+    },
+    "net_r": {
+     "n": 17,
+     "days": 7,
+     "mean": 0.06557120951023636,
+     "ci95": [
+      -0.25365109338089353,
+      0.3661255779385082
+     ],
+     "p_le_0": 0.34775
+    },
+    "net_usd": {
+     "mean": 38.37452732696193,
+     "sum": 652.3669645583528,
+     "max_dd": 1542.8024595277682
+    },
+    "max_dd_r": 2.582811161950959,
+    "median_min_to_tp": 40.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.46,
+    "sessions": {
+     "Late": 2,
+     "New York": 6,
+     "London": 5,
+     "Asia": 4
+    }
+   }
+  },
+  "ANY_C5_13_L": {
+   "development": {
+    "n_filled": 990,
+    "per_month": 29.72,
+    "decided": 987,
+    "wins": 552,
+    "tp_first": 0.5592705167173252,
+    "sl_first": 0.44072948328267475,
+    "wilson95": [
+     0.528126739757109,
+     0.5899547140933366
+    ],
+    "timeouts": 3,
+    "random_rate": 0.5574921774296309,
+    "minus_random": {
+     "n": 986,
+     "days": 612,
+     "mean": 0.0013313519821338449,
+     "ci95": [
+      -0.030787226140377752,
+      0.03281150927123369
+     ],
+     "p_le_0": 0.467
+    },
+    "net_r": {
+     "n": 990,
+     "days": 613,
+     "mean": -0.17573589916878782,
+     "ci95": [
+      -0.23090482826647016,
+      -0.11884417206569316
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -95.0178693745249,
+     "sum": -94067.69068077966,
+     "max_dd": 96228.59882221349
+    },
+    "max_dd_r": 177.77549222479215,
+    "median_min_to_tp": 132.5,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.84,
+    "sessions": {
+     "London": 291,
+     "Late": 50,
+     "Asia": 358,
+     "New York": 291
+    }
+   },
+   "validation": {
+    "n_filled": 483,
+    "per_month": 28.11,
+    "decided": 475,
+    "wins": 261,
+    "tp_first": 0.5494736842105263,
+    "sl_first": 0.45052631578947366,
+    "wilson95": [
+     0.5045108561716117,
+     0.5936427166409949
+    ],
+    "timeouts": 8,
+    "random_rate": 0.5491151234435221,
+    "minus_random": {
+     "n": 475,
+     "days": 302,
+     "mean": 0.0003585607670041592,
+     "ci95": [
+      -0.044185375509821614,
+      0.04765809238771475
+     ],
+     "p_le_0": 0.49425
+    },
+    "net_r": {
+     "n": 483,
+     "days": 309,
+     "mean": -0.18423075563099392,
+     "ci95": [
+      -0.26722659554426315,
+      -0.10382821190940629
+     ],
+     "p_le_0": 1.0
+    },
+    "net_usd": {
+     "mean": -101.49091084413256,
+     "sum": -49020.10993771603,
+     "max_dd": 51809.49272381313
+    },
+    "max_dd_r": 93.89068657169203,
+    "median_min_to_tp": 150.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.78,
+    "sessions": {
+     "London": 136,
+     "New York": 156,
+     "Asia": 173,
+     "Late": 18
+    }
+   },
+   "oos": {
+    "n_filled": 919,
+    "per_month": 32.15,
+    "decided": 919,
+    "wins": 519,
+    "tp_first": 0.5647442872687704,
+    "sl_first": 0.4352557127312296,
+    "wilson95": [
+     0.5324859671121138,
+     0.5964635928093232
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5497978627440402,
+    "minus_random": {
+     "n": 918,
+     "days": 522,
+     "mean": 0.014472289761406392,
+     "ci95": [
+      -0.017531967802796842,
+      0.047265596798755104
+     ],
+     "p_le_0": 0.191
+    },
+    "net_r": {
+     "n": 919,
+     "days": 523,
+     "mean": -0.09413757151841196,
+     "ci95": [
+      -0.15511060139376198,
+      -0.03811620359685718
+     ],
+     "p_le_0": 0.9995
+    },
+    "net_usd": {
+     "mean": -55.552051631129295,
+     "sum": -51052.33544900782,
+     "max_dd": 52187.04353673299
+    },
+    "max_dd_r": 88.72949284580504,
+    "median_min_to_tp": 95.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.42,
+    "sessions": {
+     "Asia": 314,
+     "New York": 294,
+     "London": 219,
+     "Late": 92
+    }
+   },
+   "fresh": {
+    "n_filled": 20,
+    "per_month": 46.83,
+    "decided": 20,
+    "wins": 10,
+    "tp_first": 0.5,
+    "sl_first": 0.5,
+    "wilson95": [
+     0.2992980068701797,
+     0.7007019931298203
+    ],
+    "timeouts": 0,
+    "random_rate": 0.5803455525353145,
+    "minus_random": {
+     "n": 20,
+     "days": 10,
+     "mean": -0.08034555253531446,
+     "ci95": [
+      -0.3475855318502911,
+      0.14532629076869877
+     ],
+     "p_le_0": 0.7555
+    },
+    "net_r": {
+     "n": 20,
+     "days": 10,
+     "mean": -0.20034681534365495,
+     "ci95": [
+      -0.6442541714573042,
+      0.17772893385136
+     ],
+     "p_le_0": 0.834
+    },
+    "net_usd": {
+     "mean": -114.66736898305544,
+     "sum": -2293.347379661109,
+     "max_dd": 4163.4250515999975
+    },
+    "max_dd_r": 7.138494123222931,
+    "median_min_to_tp": 45.0,
+    "median_stop_usd": 13.0,
+    "median_lots": 0.45,
+    "sessions": {
+     "Late": 3,
+     "Asia": 7,
+     "New York": 5,
+     "London": 5
+    }
+   }
+  }
+ },
+ "funnel": {
+  "F1_M": {
+   "FILLED": 166,
+   "NOT FILLED": 0,
+   "STOP RANGE": 17,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F1_L": {
+   "FILLED": 115,
+   "NOT FILLED": 59,
+   "STOP RANGE": 9,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F2_M": {
+   "FILLED": 157,
+   "NOT FILLED": 0,
+   "STOP RANGE": 11,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F2_L": {
+   "FILLED": 101,
+   "NOT FILLED": 57,
+   "STOP RANGE": 10,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F3_M": {
+   "FILLED": 1719,
+   "NOT FILLED": 0,
+   "STOP RANGE": 1353,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F3_L": {
+   "FILLED": 0,
+   "NOT FILLED": 787,
+   "STOP RANGE": 2317,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F4_M": {
+   "FILLED": 2216,
+   "NOT FILLED": 0,
+   "STOP RANGE": 87,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F4_L": {
+   "FILLED": 1461,
+   "NOT FILLED": 713,
+   "STOP RANGE": 292,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F5_M": {
+   "FILLED": 230,
+   "NOT FILLED": 0,
+   "STOP RANGE": 8,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F5_L": {
+   "FILLED": 129,
+   "NOT FILLED": 99,
+   "STOP RANGE": 21,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F6_M": {
+   "FILLED": 40,
+   "NOT FILLED": 0,
+   "STOP RANGE": 5,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F6_L": {
+   "FILLED": 21,
+   "NOT FILLED": 22,
+   "STOP RANGE": 2,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "ANY_M": {
+   "FILLED": 3887,
+   "NOT FILLED": 0,
+   "STOP RANGE": 1245,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "ANY_L": {
+   "FILLED": 1718,
+   "NOT FILLED": 1674,
+   "STOP RANGE": 2498,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "ANY_C5_M": {
+   "FILLED": 2560,
+   "NOT FILLED": 0,
+   "STOP RANGE": 1387,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "ANY_C5_L": {
+   "FILLED": 1132,
+   "NOT FILLED": 1713,
+   "STOP RANGE": 2577,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F1_13_M": {
+   "FILLED": 80,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 103,
+   "SIZE": 0
+  },
+  "F1_13_L": {
+   "FILLED": 74,
+   "NOT FILLED": 60,
+   "STOP RANGE": 0,
+   "STRUCTURE": 49,
+   "SIZE": 0
+  },
+  "F2_13_M": {
+   "FILLED": 114,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 53,
+   "SIZE": 0
+  },
+  "F2_13_L": {
+   "FILLED": 84,
+   "NOT FILLED": 57,
+   "STOP RANGE": 0,
+   "STRUCTURE": 26,
+   "SIZE": 0
+  },
+  "F3_13_M": {
+   "FILLED": 2605,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 186,
+   "SIZE": 0
+  },
+  "F3_13_L": {
+   "FILLED": 2115,
+   "NOT FILLED": 705,
+   "STOP RANGE": 0,
+   "STRUCTURE": 0,
+   "SIZE": 0
+  },
+  "F4_13_M": {
+   "FILLED": 1743,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 332,
+   "SIZE": 0
+  },
+  "F4_13_L": {
+   "FILLED": 1490,
+   "NOT FILLED": 623,
+   "STOP RANGE": 0,
+   "STRUCTURE": 16,
+   "SIZE": 0
+  },
+  "F5_13_M": {
+   "FILLED": 183,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 44,
+   "SIZE": 0
+  },
+  "F5_13_L": {
+   "FILLED": 125,
+   "NOT FILLED": 94,
+   "STOP RANGE": 0,
+   "STRUCTURE": 21,
+   "SIZE": 0
+  },
+  "F6_13_M": {
+   "FILLED": 28,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 17,
+   "SIZE": 0
+  },
+  "F6_13_L": {
+   "FILLED": 19,
+   "NOT FILLED": 22,
+   "STOP RANGE": 0,
+   "STRUCTURE": 4,
+   "SIZE": 0
+  },
+  "ANY_13_M": {
+   "FILLED": 3673,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 572,
+   "SIZE": 0
+  },
+  "ANY_13_L": {
+   "FILLED": 3108,
+   "NOT FILLED": 1308,
+   "STOP RANGE": 0,
+   "STRUCTURE": 88,
+   "SIZE": 0
+  },
+  "ANY_C5_13_M": {
+   "FILLED": 2732,
+   "NOT FILLED": 0,
+   "STOP RANGE": 0,
+   "STRUCTURE": 676,
+   "SIZE": 0
+  },
+  "ANY_C5_13_L": {
+   "FILLED": 2412,
+   "NOT FILLED": 1411,
+   "STOP RANGE": 0,
+   "STRUCTURE": 102,
+   "SIZE": 0
+  }
+ },
+ "verdicts": {
+  "F1_M": "NOT SUPPORTED",
+  "F1_L": "NOT SUPPORTED",
+  "F2_M": "NOT SUPPORTED",
+  "F2_L": "NOT SUPPORTED",
+  "F3_M": "NOT SUPPORTED",
+  "F3_L": "INSUFFICIENT",
+  "F4_M": "NOT SUPPORTED",
+  "F4_L": "NOT SUPPORTED",
+  "F5_M": "NOT SUPPORTED",
+  "F5_L": "NOT SUPPORTED",
+  "F6_M": "INSUFFICIENT",
+  "F6_L": "INSUFFICIENT",
+  "ANY_M": "NOT SUPPORTED",
+  "ANY_L": "NOT SUPPORTED",
+  "ANY_C5_M": "NOT SUPPORTED",
+  "ANY_C5_L": "NOT SUPPORTED",
+  "F1_13_M": "INSUFFICIENT",
+  "F1_13_L": "INSUFFICIENT",
+  "F2_13_M": "NOT SUPPORTED",
+  "F2_13_L": "NOT SUPPORTED",
+  "F3_13_M": "NOT SUPPORTED",
+  "F3_13_L": "NOT SUPPORTED",
+  "F4_13_M": "NOT SUPPORTED",
+  "F4_13_L": "NOT SUPPORTED",
+  "F5_13_M": "NOT SUPPORTED",
+  "F5_13_L": "NOT SUPPORTED",
+  "F6_13_M": "INSUFFICIENT",
+  "F6_13_L": "INSUFFICIENT",
+  "ANY_13_M": "NOT SUPPORTED",
+  "ANY_13_L": "NOT SUPPORTED",
+  "ANY_C5_13_M": "NOT SUPPORTED",
+  "ANY_C5_13_L": "NOT SUPPORTED"
+ }
+}

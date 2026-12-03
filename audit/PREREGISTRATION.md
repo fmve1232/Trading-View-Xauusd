@@ -1388,3 +1388,20 @@ A signal is sized at the phone plan's $650 budget (2.6%), not the Master's 1%.
 3. Merge and verify the first site run: the new key with the old in `history`; archives grown, none shrunk; B15c
    `ended_utc` = B15d `started_utc`.
 4. Record the start here.
+
+**Amendment H start record (2026-12-02 UTC; facts only, nothing decided here).**
+
+The merge: PR #163 was merged as `178a22a1bdb0414871a3596fa7cf2238d31d3bc1`. Its checks were green (the full suite as the
+production gate, the Pine reference checkers and the frozen-file manifest). The local suite passed (1,373 passed before the
+two pinned-version tests were moved to web.10; both pass).
+
+The run: `quantum-site` #4540 (Actions run 46969871358, scheduler dispatch at 21:01:55, conclusion success, Pages
+deployment success at 21:11:33) recorded on `forward-ledger` @ `8e37036a01d909fa89cc86d38f6493299bda82c6`:
+
+| Item | Value |
+|---|---|
+| Main key | `0302b60eab39b86c:478383aa922bb788`, engine `Q7.2-web.10`, freeze 2026-12-02 21:09:34 UTC |
+| Old key | `0302b60eab39b86c:944ec2fd008cdde7` in the manifest's `history`, ended 2026-12-02 21:09:34 UTC |
+| Ledgers | 77 files before and after; live files −6,239 lines, archives +6,244 (5 new entries); no archive shrank; the old key's 223 trades archived; `ledger_check.py` 0 problems |
+| B15c-ENGINE-FWD | `ended_utc` 1796245863 (2026-12-02 21:11:03 UTC); final record 2 decided, both TP1 first; no check reached, no verdict |
+| B15d-ENGINE-FWD | `started_utc` 1796245863 (= B15c's end), 0 trades; registration `research/registrations/B15d-ENGINE-FWD.json` |

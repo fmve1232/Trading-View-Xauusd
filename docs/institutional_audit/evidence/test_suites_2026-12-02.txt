@@ -1,0 +1,5 @@
+# production commit 178a22a1, full test suites (git worktree)
+1375 passed, 2 skipped, 2 warnings in 353.21s (0:05:53)
+SKIPPED [1] tests/test_research_b22.py:19: could not import 'hmmlearn.hmm': No module named 'hmmlearn'
+SKIPPED [1] tests/test_research_b22.py:48: could not import 'sklearn': No module named 'sklearn'
+node --test: bbg, costs (8/8 with numpy on PATH), fastlane, pwa, relay, scheduler: pass

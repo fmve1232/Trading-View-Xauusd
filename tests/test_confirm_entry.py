@@ -104,16 +104,27 @@ def test_a_touch_is_not_a_confirmation_and_the_close_recalculates_the_plan_and_r
                         "(live quote read 14:49 UTC): $0.70 toward TP from the entry | left from it: TP1 $12.30, TP2 $19.30, "
                         "the stop $13.70")
     # 46 oz x 0.97 = 44.62; at the stated $0.26/oz: 46 x 0.26 = 11.96
+    # the broker (MT5 specification 3 Dec): 0.0016% x 4012.40 x 100 x 0.46 = $2.95 per deal; swap long 107.151 x 0.46 = $49.29
     assert lines[6] == ("COSTS per oz, round trip (research model; not broker-verified; the feed has no bid / ask): spread $0.50 + "
-                        "slippage $0.40 + commission $0.07 = $0.97 = $45 at 0.46 lot | at your stated $0.26/oz: $12")
+                        "slippage $0.40 + commission $0.07 = $0.97 = $45 at 0.46 lot | at your stated $0.26/oz: $12 | YOUR BROKER "
+                        "(MT5 specification, 2026-12-03): commission 0.0016% of the deal value = $2.95 per deal at 0.46 lot ($5.91 in "
+                        "and out; the model above counts $3.22) | swap if held past 17:00 New York: -$49.29 per night for a BUY (x3 on "
+                        "Wednesday night: -$147.87), not in the break-even below")
     assert lines[7] == ("VALID until 11 Nov 15:05 UTC (20 min after the confirming close; later the price has moved on: NO TRADE on "
                         "this alert) | the record follows the plan for 192 15m bars (48 market hours), then closes it")
-    assert lines[8] == ("PROBABILITY: none shown, NOT CALIBRATED | validation B30, engine signals out of sample 2023-25, the engine "
-                        "before Amendment F: a $10 confirming close reached TP1 first in 27 of 48 = 56% (95% 42%-69%; break-even "
-                        "about 53%), net +0.00 R (-0.28 to +0.27), p 0.81: NOT SUPPORTED | live record of these entries: none "
-                        "decided yet")
-    assert lines[9].startswith("CHECKS passed: fresh close") and "not a proven edge" in lines[9] and len(lines) == 11
-    assert lines[10].startswith("GAP RISK: the $") and "NOT guaranteed" in lines[10] and "90 of 9,335" in lines[10]
+    # measured chance (BASE-RATES): +$10 43,528 / 77,486 = 56.2%; +$13 38,347 / 76,862 = 49.9%; +$20 29,103 / 74,344 = 39.1%
+    assert lines[8] == ("PROBABILITY (measured on 74,344-77,486 gold entries per target, 2020-26, $13 stop; no setup tested beats "
+                        "it): +$10 before the stop 56.2% | TP1 +$13 before the stop 49.9% | TP2 +$20 before the stop 39.1% | "
+                        "validation B30, engine signals out of sample 2023-25, the engine before Amendment F: a $10 confirming close "
+                        "reached TP1 first in 27 of 48 = 56% (95% 42%-69%; break-even about 53%), net +0.00 R (-0.28 to +0.27), "
+                        "p 0.81: NOT SUPPORTED")
+    # 46 oz: +$10 reward 460 - 44.62 = 415.38, loss 642.62 -> break-even 642.62 / 1058 = 60.7%, expected
+    # 0.56175 x 415.38 - 0.43825 x 642.62 = -48.3; TP1 reward 598 - 44.62 = 553.38 -> 53.7%, 0.49891 x 553.38 - 0.50109 x 642.62 = -45.9
+    assert lines[9] == ("AT THIS PLAN'S COST: close all at +$10: break-even 60.7% vs measured 56.2% -> expected -$48 per trade "
+                        "(below break-even: a loss on average) | close all at TP1 +$13: break-even 53.7% vs measured 49.9% -> "
+                        "expected -$46 per trade (below break-even: a loss on average) | live record of these entries: none decided yet")
+    assert lines[10].startswith("CHECKS passed: fresh close") and "not a proven edge" in lines[10] and len(lines) == 12
+    assert lines[11].startswith("GAP RISK: the $") and "NOT guaranteed" in lines[11] and "90 of 9,335" in lines[11]
     assert s["conf"]["t"] + C1.FRESH_SEC == T0 + 2700 + 1200 and s["conf"]["t_alert"] == t_now   # 14:45 + 20 min = 15:05
     assert s["conf"]["now"] == {"px": 4013.10, "t_px": T0 + 2700 + 240, "live": True} and s["conf"]["rec"] == [0, 0]
 
@@ -307,11 +318,60 @@ def test_the_validation_reference_is_the_b30_results_file():
     assert "about 52.7%" in md and C1.VALIDATION_BE == 0.527
     lo, hi = C1.wilson(27, 48)
     assert (round(lo, 2), round(hi, 2)) == (0.42, 0.69) and C1.wilson(0, 0) is None      # the report's 42-69
-    assert C1.probability_line(15.0).startswith("PROBABILITY: none shown, NOT CALIBRATED | validation B30")
-    assert "a $15 confirming close reached TP1 first in 23 of 42 = 55%" in C1.probability_line(15.0)
-    assert "net +0.17 R (-0.17 to +0.46), p 0.52: NOT SUPPORTED" in C1.probability_line(20.0)
-    assert C1.probability_line(12.0) == ("PROBABILITY: none shown, NOT CALIBRATED | validation: none at a $12 confirming close (B30 "
-                                         "tested $10 / $15 / $20; none was supported) | live record of these entries: none decided yet")
+    assert C1.validation_text(15.0).startswith("validation B30")
+    assert "a $15 confirming close reached TP1 first in 23 of 42 = 55%" in C1.validation_text(15.0)
+    assert "net +0.17 R (-0.17 to +0.46), p 0.52: NOT SUPPORTED" in C1.validation_text(20.0)
+    assert C1.validation_text(12.0) == "validation: none at a $12 confirming close (B30 tested $10 / $15 / $20; none was supported)"
+
+
+def test_the_measured_probability_is_the_base_rates_results_file():
+    """Operator 2026-12-03: "confirm alerts with percentage probability based on true facts & figures". Every rate the
+    alert quotes is copied from research/results/base_rates_2026-12-03.json (BASE-RATES, registered before the run)."""
+    with open("research/results/base_rates_2026-12-03.json") as f:
+        d = json.load(f)
+    with open("research/registrations/BASE-RATES.json") as f:
+        reg = json.load(f)
+    assert reg["approved_by_operator"] and d["registration"] == "BASE-RATES" and d["sl"] == C1.BASE_SL == 13.0
+    assert d["data_hash"] == "ba2b475b5fd3f277" and set(C1.BASE_RATES) == {10.0, 13.0, 15.0, 20.0}
+    for tp, (w, n) in C1.BASE_RATES.items():
+        row = d["targets"][f"{tp:g}"]["pooled"]
+        assert (w, n) == (row["wins"], row["decided"]) and abs(w / n - row["rate"]) < 1e-12
+        per = d["targets"][f"{tp:g}"]["partitions"]
+        assert sum(per[p]["wins"] for p in per) == w and sum(per[p]["decided"] for p in per) == n
+        assert abs(w / n - 13.0 / (13.0 + tp)) < 0.01           # the measured rate sits at the no-edge geometry, as B33 found
+    assert C1.chance(10.0, 13.0) == (43528, 77486) and C1.chance(10.0, 12.0) is None and C1.chance(11.0, 13.0) is None
+
+
+def test_the_brokers_commission_and_swap_from_the_mt5_specification():
+    """Operator's MT5 symbol specification, 3 Dec: commission 0.0016% of the deal value per deal; swap in points per lot per
+    night, long -107.151, short -46.917, Wednesday x3; 1 point = $0.01 x 100 oz = $1 per lot."""
+    assert C1.BROKER == {"date": "2026-12-03", "commission_pct": 0.0016, "swap_long_pts": -107.151, "swap_short_pts": -46.917,
+                         "point_usd_per_lot": 1.0, "triple": "Wednesday"}
+    buy = {"entry": 3754.60, "sl": 3741.60, "lot": 1.0}
+    t = C1.broker_text(buy)
+    assert "$6.01 per deal at 1 lot ($12.01 in and out)" in t                     # 0.000016 x 375,460 = 6.007
+    assert "-$107.15 per night for a BUY (x3 on Wednesday night: -$321.45)" in t
+    sell = C1.broker_text({"entry": 3754.23, "sl": 3767.23, "lot": 0.46})
+    assert "-$21.58 per night for a SELL (x3 on Wednesday night: -$64.75)" in sell and "the model above" not in sell
+
+
+def test_odds_arithmetic_break_even_and_expected_result():
+    p = {"entry": 4000.0, "sl": 3987.0, "tp1": 4013.0, "tp2": 4020.0, "lot": 0.46, "cost_usd": 44.62, "risk_usd": 642.62}
+    r10, r1, r2 = C1.odds(p)
+    q = 43528 / 77486
+    assert r10["break_even"] == pytest.approx(642.62 / (642.62 + 460.0 - 44.62))
+    assert r10["expected_usd"] == pytest.approx(q * 415.38 - (1 - q) * 642.62)
+    assert r1["dist"] == 13.0 and r1["rate"] == pytest.approx(38347 / 76862) and r1["break_even"] == pytest.approx(642.62 / 1196.0)
+    assert r2["dist"] == 20.0 and r2["rate"] == pytest.approx(29103 / 74344) and "break_even" not in r2     # half closes at TP1
+    sell = {**p, "sl": 4013.0, "tp1": 3987.0, "tp2": 3980.0}
+    assert [x["rate"] for x in C1.odds(sell)] == [x["rate"] for x in (r10, r1, r2)]                       # direction-free
+    wide = {**p, "sl": 3980.0}                                                                         # a $20 stop: not measured
+    assert all(x["rate"] is None and x.get("expected_usd") is None for x in C1.odds(wide))
+    s = {"plan": wide, "x": 10.0, "conf": {"rec": None}}
+    l1, l2 = C1.probability_lines(s)
+    assert l1.startswith("PROBABILITY: not measured for a $20 stop") and l2.startswith("AT THIS PLAN'S COST: not computable")
+    no_tp2 = {**p, "tp2": None}
+    assert [x["label"] for x in C1.odds(no_tp2)] == ["+$10", "TP1"]
 
 
 def test_the_cost_split_is_the_research_models_upper_bound(monkeypatch):
@@ -331,8 +391,9 @@ def test_the_cost_split_is_the_research_models_upper_bound(monkeypatch):
     pl = N.plan_cfg()
     assert pl["size_cost_oz"] == pytest.approx(1.20) and pl["cost_parts"] is None and pl["lot"] == 0.44   # 650 / 1420 = 0.457 -> 0.44
     line = C1.cost_line(C1.plan_at(4012.40, 1, pl))
-    assert line == ("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed has no "
-                    "bid / ask): $1.20 = $53 at 0.44 lot")                      # 44 oz x 1.20 = 52.80
+    assert line.startswith("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed "
+                           "has no bid / ask): $1.20 = $53 at 0.44 lot | YOUR BROKER")   # 44 oz x 1.20 = 52.80
+    assert "($5.65 in and out) |" in line                                     # no model split to compare with: none quoted
 
 
 def _entry(i, status, tp1, entered=True):
@@ -350,7 +411,7 @@ def test_the_live_record_counts_tp1_first_against_the_stop_and_the_next_alert_pr
     assert C1.record_text([0, 0]) == C1.record_text(None) == "live record of these entries: none decided yet"
     lines, s, _ = _run(_chart(2, {1: (4000, 4013, 3999, 4012.40)}), state=st)
     assert s["id"] == 12 and s["conf"]["rec"] == [3, 5]                        # the record before this entry, kept on it
-    assert lines[8].endswith("| live record of these entries: TP1 first 3 of 5 decided (95% 23%-88%); descriptive, no verdict")
+    assert lines[9].endswith("| live record of these entries: TP1 first 3 of 5 decided (95% 23%-88%); descriptive, no verdict")
     r = C1.record(st)
     assert (r["entries"], r["open"], r["decided"]) == (8, 1, 5)                # the new entry is open, not decided
     st["c1"]["open"][0]["status"] = "TP1"
@@ -384,9 +445,9 @@ def test_a_setup_recorded_before_this_build_still_prints():
     L = C1.eligible_lines(s)
     assert L[5] == ("DATA: price source not recorded, 15m bars | confirming close 4012.40 at 11 Nov 14:30 UTC | latest price: not "
                     "available in this run, check your platform")
-    assert L[6] == ("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed has no "
-                    "bid / ask): $0.97 = $45 at 0.46 lot")
-    assert L[8].endswith("live record of these entries: none decided yet") and len(L) == 11 and L[10].startswith("GAP RISK")
+    assert L[6].startswith("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed "
+                           "has no bid / ask): $0.97 = $45 at 0.46 lot | YOUR BROKER (MT5 specification, 2026-12-03)")
+    assert L[9].endswith("live record of these entries: none decided yet") and len(L) == 12 and L[11].startswith("GAP RISK")
     assert C1.snapshot(st, T0 + 1800 + 60)["open"][0]["phone"] == L
 
 
@@ -406,7 +467,7 @@ def test_the_website_copy_carries_the_same_decision_and_the_same_text_as_the_pho
     snap = C1.snapshot(st, t_now)
     assert snap["decision"] == {"word": "BUY", "id": 1, "until": T0 + 2700 + 1200,
                                 "why": "ENTRY ELIGIBLE, setup #1: every check passed at the confirming close"}
-    assert snap["open"][0]["phone"] == lines and len(lines) == 11              # the alert the phone received, line for line
+    assert snap["open"][0]["phone"] == lines and len(lines) == 12              # the alert the phone received, line for line
     assert snap["open"][0]["ladder"] == lines[4] and snap["record"]["open"] == 1
     assert C1.snapshot(st, T0 + 2700 + 1200)["decision"]["word"] == "BUY"      # valid up to 20 min after the close
     late = C1.snapshot(st, T0 + 2700 + 1201)["decision"]
@@ -523,7 +584,9 @@ OPERATOR_FIELDS = [
     ("spread", "spread $0.50", "spread $${f(parts.spread, 2)}"),
     ("slippage", "slippage $0.40", "slippage $${f(parts.slippage, 2)}"),
     ("commission", "commission $0.07", "commission $${f(parts.commission, 2)}"),
-    ("probability and calibration status", "PROBABILITY: none shown, NOT CALIBRATED", "none shown: <b>not calibrated</b>"),
+    ("measured probability of each target", "+$10 before the stop 56.2%", "<div>Probability (measured)</div>"),
+    ("probability sample size", "measured on 74,344-77,486 gold entries per target", "gold entries per target"),
+    ("break-even and expected result at the plan's cost", "break-even 60.7% vs measured 56.2%", "<div>Chance · break-even · expected</div>"),
     ("sample size", "27 of 48", "${v.tp1} of ${v.n}"),
     ("validation reference", "validation B30, engine signals out of sample 2023-25", "<div>Validation reference</div>"),
     ("entry expiry", "VALID until 11 Nov 15:05 UTC", "<div>Valid until</div>"),
@@ -546,7 +609,8 @@ def test_every_field_of_the_operators_list_is_on_the_phone_alert_and_on_the_webs
     for field, on_phone, on_site in OPERATOR_FIELDS:
         assert on_phone in phone, f"the phone alert lacks: {field}"
         assert on_site in js, f"the website card lacks: {field}"
-    assert "probability" not in phone.lower().replace("probability: none shown, not calibrated", "")   # no number is called one
+    # the only probability on the alert is the measured one, with its sample size and its source (operator 2026-12-03)
+    assert phone.lower().count("probability") == 1 and "PROBABILITY (measured on" in phone and "no setup tested beats it" in phone
     assert '"until"' not in js and "D.until" in js and "nowS > D.until" in js  # a page left open drops an expired entry
 
 
@@ -566,7 +630,7 @@ def test_a_new_entry_leads_the_message_when_another_setup_reports_in_the_same_ru
     lines = C1.advance_all(st, {"meta": {"tf": "15m"}, "chart": full, "markers": [SIG, sig2]}, full["t"][-1] + 960, N.plan_cfg())
     tp1 = "XAUUSD 15m BUY confirmed setup #1: TP1 4025.40 reached: close half, move the stop to the entry 4012.40"
     assert lines[0].startswith("XAUUSD 15m BUY ENTRY ELIGIBLE, SETUP #2: entry 4026.50") and tp1 in lines
-    assert lines.index(tp1) == len(lines) - 1 == 11                                        # #2's eleven lines, then #1's news
+    assert lines.index(tp1) == len(lines) - 1 == 12                                        # #2's twelve lines, then #1's news
     assert all("SETUP #2" in x or not x.startswith("XAUUSD") for x in lines[:10])
     # with no entry in the run the order is the setups' own
     st2 = {}

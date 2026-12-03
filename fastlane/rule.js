@@ -115,6 +115,36 @@ export function parseTwelveData(j) {
 const hm = (t) => new Date(t * 1000).toISOString().slice(11, 16) + " UTC";
 
 // The fast ENTRY READY message. Prices print as the phone prints them (+ the MT5 offset).
+// The measured chance of each target before the stop (alerts.c1.prob: BASE-RATES, quantum/confirm_entry.py), with the
+// break-even and the expected result per trade at this plan's own lot and cost when the whole lot is closed there
+// (expected = chance x reward - (1 - chance) x loss). The same numbers as the website's alert (probability_lines).
+export function probText(p, c1) {
+  const P = c1 && c1.prob;
+  if (!P || !P.rates) return "PROBABILITY: not published in this run";
+  const slD = Math.abs(p.entry - p.sl);
+  if (Math.abs(slD - P.sl) > 0.005) return `PROBABILITY: not measured for a $${Number(slD.toFixed(2))} stop (measured: a $${P.sl} stop)`;
+  const rate = (dist) => {
+    for (const [k, v] of Object.entries(P.rates)) if (Math.abs(dist - Number(k)) <= 0.005) return v[0] / v[1];
+    return null;
+  };
+  const oz = p.lot * 100, parts = [];
+  const rows = [["+$10", 10, true], ["TP1", Math.abs(p.tp1 - p.entry), true], ["TP2", p.tp2 !== null ? Math.abs(p.tp2 - p.entry) : null, false]];
+  for (const [label, dist, whole] of rows) {
+    if (dist === null) continue;
+    const name = label === "+$10" ? "+$10" : `${label} +$${Number(dist.toFixed(2))}`, q = rate(dist);
+    if (q === null) { parts.push(`${name}: not measured`); continue; }
+    let t = `${name} ${(100 * q).toFixed(1)}%`;
+    if (whole) {
+      const reward = oz * dist - p.cost_usd, be = p.risk_usd / (p.risk_usd + reward), e = q * reward - (1 - q) * p.risk_usd;
+      t += ` (break-even ${(100 * be).toFixed(1)}%, expected ${e >= 0 ? "+" : "-"}$${Math.round(Math.abs(e))} per trade if closed there)`;
+    }
+    parts.push(t);
+  }
+  const ns = Object.values(P.rates).map((v) => v[1]);
+  return `PROBABILITY before the stop (measured on ${Math.min(...ns).toLocaleString("en-US")}-${Math.max(...ns).toLocaleString("en-US")} ` +
+    `gold entries per target, 2020-26; no setup tested beats it): ${parts.join(" | ")}`;
+}
+
 export function readyText(s, ev, c1, now) {
   const off = c1.mt5_offset || 0, d = s.dir, p = ev.plan, side = d === 1 ? "BUY" : "SELL";
   const dev = now && Number.isFinite(now.px) ? round2((now.px - p.entry) * d) : null;
@@ -122,6 +152,7 @@ export function readyText(s, ev, c1, now) {
   const lines = [
     `FAST ENTRY READY ${side} XAUUSD (C1 setup #${s.id}, 15m): entry ${px(p.entry, off)} = the 15m close at ${hm(ev.bar_t + BAR)}, +$${ev.move.toFixed(2)} (${ev.tier}) beyond the trigger ${px(s.p0, off)}`,
     `PLAN: SL ${px(p.sl, off)} | TP1 ${px(p.tp1, off)}${p.tp2 !== null ? ` (close half) | TP2 ${px(p.tp2, off)}` : ""} | lot ${p.lot} | loss at the stop incl. cost $${Math.round(p.risk_usd)} | net R:R ${p.rr_net.toFixed(2)}`,
+    probText(p, c1),
     dev === null ? "PRICE NOW: unavailable" :
       `PRICE NOW ${px(now.px, off)} (Twelve Data, ${now.age_sec}s after the close): ${dev >= 0 ? "+" : ""}${dev.toFixed(2)} from the entry; tolerance ${tol.toFixed(2)}${Math.abs(dev) > tol + EPS ? " -> LATE: the levels have moved, do not chase" : ""}`,
     "NOT YET CHECKED: an opposite 15m structure break or engine signal on this bar. The engine's own alert follows in about 6 min; a CANCEL comes at once if it disagrees.",

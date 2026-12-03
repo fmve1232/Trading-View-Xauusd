@@ -1,0 +1,7 @@
+dxy          valid 100.0% | age of the value used (h): median  0.58  p90   1.00  max   51.0 | share older than 2h   3.4%  older than 8h   2.6%
+us10y ZN=F   valid 100.0% | age of the value used (h): median  0.75  p90   1.00  max   34.5 | share older than 2h   3.4%  older than 8h   2.6%
+eurusd 15m   valid 100.0% | age of the value used (h): median  0.25  p90   0.25  max   50.8 | share older than 2h   1.0%  older than 8h   1.0%
+silver 15m   valid 100.0% | age of the value used (h): median  0.25  p90   0.25  max   33.5 | share older than 2h   3.3%  older than 8h   2.5%
+spx 15m      valid 100.0% | age of the value used (h): median  7.25  p90  54.75  max   68.5 | share older than 2h  67.7%  older than 8h  47.5%
+gc 15m       valid 100.0% | age of the value used (h): median  0.25  p90   0.25  max   33.5 | share older than 2h   3.3%  older than 8h   2.5%
+vix 1d       valid 100.0% | age of the value used (h): median 11.62  p90  20.75  max   72.0 | share older than 2h  91.3%  older than 8h  65.2%

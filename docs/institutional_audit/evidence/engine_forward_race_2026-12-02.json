@@ -1,0 +1,39 @@
+{
+ "n_recorded": 35,
+ "TP+10/SL-13": {
+  "TP": 21,
+  "SL": 14,
+  "open_or_uncovered": 0,
+  "tp_first_pct": 60.0,
+  "wilson95": [
+   43.6,
+   74.4
+  ]
+ },
+ "TP+13/SL-13": {
+  "TP": 19,
+  "SL": 16,
+  "open_or_uncovered": 0,
+  "tp_first_pct": 54.3,
+  "wilson95": [
+   38.2,
+   69.5
+  ]
+ },
+ "recorded_results": {
+  "SL": 16,
+  "TP": 19
+ },
+ "by_test": {
+  "B15-ENGINE-FWD": 13,
+  "B15b-ENGINE-FWD": 20,
+  "B15c-ENGINE-FWD": 2
+ },
+ "late_flag": 12,
+ "by_tf": {
+  "15m": 15,
+  "1h": 9,
+  "30m": 8,
+  "4h": 3
+ }
+}

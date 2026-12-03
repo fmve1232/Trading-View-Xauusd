@@ -25,13 +25,20 @@ Checks before ENTRY_ELIGIBLE (operator section 5):
   size      the N1 lot is within the budget (below the minimum lot = NO TRADE)
 
 Evidence (stated on every alert): B19 and B30 found no confirmation threshold that raises the chance of TP before SL out
-of sample; the rule is the operator's risk preference, not a validated edge. No probability is shown.
+of sample; the rule is the operator's risk preference, not a validated edge.
+
+Probability (operator 2026-12-03: "confirm alerts with percentage probability based on true facts & figures"): every
+entry alert states the MEASURED chance of +$10, TP1 and TP2 before the stop (BASE-RATES: 74,000-77,000 gold entries per
+target, 2020-26, at the plan's $13 stop), the break-even chance at this plan's own lot and costs, and the expected result
+per trade at the measured chance. No setup, filter or model tested (B32, B33, B34) reached a target more often out of
+sample, so the measured rate is the chance any entry here has; it is not a model's forecast.
 
 Fields on every alert (operator directive 2026-11-15, priority 6): the decision (WAIT / BUY or SELL ENTRY ELIGIBLE / NO
 TRADE), the setup's id and times, the data source and the latest price with its age, the trigger price (P0), the
 confirmation price, the entry, the +$10 / +$15 / +$20 status, the stop, the targets, what is left to each from the latest
-price, net R:R, the lot, the largest loss, the cost split (spread / slippage / commission), the probability status (none:
-not calibrated) with the validation reference and its sample size, the live record of these entries, and the expiry.
+price, net R:R, the lot, the largest loss, the cost split (spread / slippage / commission), the measured probability of each target with its sample size,
+the break-even and expected result at this plan's cost, the validation reference and its sample size, the live record of
+these entries, and the expiry.
 snapshot() gives the website the same setups and the same phone text, so both show one decision.
 
 Alerts and display only: not an ENGINE_SOURCES file. B15's plans, B9 and every record are unchanged (the B15 plan still
@@ -67,6 +74,14 @@ VALIDATION = {10.0: {"model": "A", "n": 48, "tp1": 27, "net_r": 0.00, "boot95": 
               20.0: {"model": "C", "n": 34, "tp1": 21, "net_r": 0.17, "boot95": (-0.17, 0.46), "holm_p": 0.52}}
 VALIDATION_REF = "B30, engine signals out of sample 2023-25, the engine before Amendment F"
 VALIDATION_BE = 0.527                  # B30's break-even TP1-first rate for this plan at the model cost
+# The measured chance of each target before the $13 stop (research/registrations/BASE-RATES.json): hourly entries in both
+# directions on gold, 2020-04-15 .. 2026-12-02 (data hash ba2b475b5fd3f277, B34's data), market fill at the next 5m
+# open, b32.race rules (a bar touching both levels is the stop; 24 h without either is not counted). Copied from
+# research/results/base_rates_2026-12-03.json; tests/test_confirm_entry.py checks every number against that file.
+# Stable by period: +$10 56.3 / 56.2 / 56.0 / 55.6% in development / validation / out-of-sample / fresh.
+BASE_SL = 13.0
+BASE_RATES = {10.0: (43528, 77486), 13.0: (38347, 76862), 15.0: (35345, 76256), 20.0: (29103, 74344)}
+BASE_REF = "BASE-RATES: gold 2020-26, hourly entries both directions, $13 stop"
 B15_PREFIX = "ENGINE RECORD, NOT YOUR TRADE (the engine test B15d measures the signal from its close; act only on ENTRY ELIGIBLE alerts): "
 
 
@@ -411,7 +426,31 @@ def cost_line(p: dict) -> str:
     own = (f" | at your stated ${p['own_cost_oz']:.2f}/oz: ${p['own_cost_oz'] * oz:,.0f}"
            if p.get("own_cost_oz") is not None and abs(p["own_cost_oz"] - c) > EPS else "")
     return (f"COSTS per oz, round trip ({'research model' if parts else 'the higher of your cost and the research model'}; not "
-            f"broker-verified; the feed has no bid / ask): {split}${c:.2f} = ${p['cost_usd']:,.0f} at {p['lot']:g} lot{own}")
+            f"broker-verified; the feed has no bid / ask): {split}${c:.2f} = ${p['cost_usd']:,.0f} at {p['lot']:g} lot{own}"
+            f" | {broker_text(p)}")
+
+
+# The operator's broker, from the MT5 symbol specification the operator sent on 2026-12-03 (XAUUSD, Exchange XCCY):
+# contract 100 oz, tick 0.01 = $1 per lot, volume 0.01-50 step 0.01, market execution, stop level 0, floating spread
+# (37 points = $0.37 seen at 14:45:12 server time = 12:45 UTC), commission "instant by deal volume, in deals: 0.0016 % in
+# USD per lot" (of the deal's value, each deal), swap in points per lot per night: long -107.151, short -46.917, Wednesday
+# counted 3 times; quote session 01:00-24:00 server time (UTC+2), so the rollover is 17:00 New York. Not in the figures above.
+BROKER = {"date": "2026-12-03", "commission_pct": 0.0016, "swap_long_pts": -107.151, "swap_short_pts": -46.917,
+          "point_usd_per_lot": 1.0, "triple": "Wednesday"}
+
+
+def broker_text(p: dict) -> str:
+    """Your broker's commission per deal and swap per night at this lot (BROKER), for the plan's direction."""
+    b, lot = BROKER, p["lot"]
+    buy = p["sl"] < p["entry"]
+    comm = b["commission_pct"] / 100.0 * p["entry"] * 100.0 * lot
+    sw = abs(b["swap_long_pts"] if buy else b["swap_short_pts"]) * b["point_usd_per_lot"] * lot
+    parts = p.get("cost_parts")
+    model = f"; the model above counts ${parts['commission'] * lot * 100.0:,.2f}" if parts else ""
+    return (f"YOUR BROKER (MT5 specification, {b['date']}): commission {b['commission_pct']:g}% of the deal value = "
+            f"${comm:,.2f} per deal at {lot:g} lot (${2 * comm:,.2f} in and out{model}) | swap if held past 17:00 New York: "
+            f"-${sw:,.2f} per night for a {'BUY' if buy else 'SELL'} (x3 on {b['triple']} night: -${3 * sw:,.2f}), "
+            f"not in the break-even below")
 
 
 def valid_line(s: dict) -> str:
@@ -441,18 +480,75 @@ def record_text(rec: list | None) -> str:
             f"descriptive, no verdict")
 
 
-def probability_line(x: float, rec: list | None = None) -> str:
-    """No probability is shown: none is calibrated. The line names that status, the validation reference for this
-    confirmation threshold with its sample size, and the live record of these entries."""
+def validation_text(x: float) -> str:
+    """The validation reference for this confirmation threshold with its sample size (B30)."""
     v = VALIDATION.get(float(x))
     if v:
         lo, hi = wilson(v["tp1"], v["n"])
-        hist = (f"validation {VALIDATION_REF}: a ${x:g} confirming close reached TP1 first in {v['tp1']} of {v['n']} = "
+        return (f"validation {VALIDATION_REF}: a ${x:g} confirming close reached TP1 first in {v['tp1']} of {v['n']} = "
                 f"{v['tp1'] / v['n']:.0%} (95% {lo:.0%}-{hi:.0%}; break-even about {VALIDATION_BE:.0%}), net {v['net_r']:+.2f} R "
                 f"({v['boot95'][0]:+.2f} to {v['boot95'][1]:+.2f}), p {v['holm_p']:.2f}: NOT SUPPORTED")
+    return f"validation: none at a ${x:g} confirming close (B30 tested $10 / $15 / $20; none was supported)"
+
+
+def chance(tp_d: float, sl_d: float) -> tuple[int, int] | None:
+    """(wins, decided) of the measured race to tp_d before sl_d, or None when that geometry was not measured."""
+    if abs(sl_d - BASE_SL) > 0.005:
+        return None
+    for k, v in BASE_RATES.items():
+        if abs(tp_d - k) <= 0.005:
+            return v
+    return None
+
+
+def odds(p: dict) -> list[dict]:
+    """For +$10 (the operator's target), TP1 and TP2: the measured chance before this plan's stop and, for closing the
+    whole lot at +$10 or at TP1, the break-even chance at this plan's lot and costs and the expected result per trade
+    at the measured chance (expected = chance x reward - (1 - chance) x loss; a timeout is not counted)."""
+    e, sl_d = p["entry"], abs(p["entry"] - p["sl"])
+    oz, risk = p["lot"] * 100.0, p["risk_usd"]
+    out = []
+    for label, dist, whole in (("+$10", 10.0, True), ("TP1", abs(p["tp1"] - e), True),
+                               ("TP2", abs(p["tp2"] - e) if p.get("tp2") is not None else None, False)):
+        if dist is None:
+            continue
+        c = chance(dist, sl_d)
+        row = {"label": label, "dist": round(dist, 2), "wins": c[0] if c else None, "n": c[1] if c else None,
+               "rate": c[0] / c[1] if c else None}
+        if whole:
+            reward = oz * dist - p["cost_usd"]
+            row["reward_usd"], row["loss_usd"] = reward, risk
+            row["break_even"] = risk / (risk + reward) if reward > 0 else None
+            row["expected_usd"] = row["rate"] * reward - (1 - row["rate"]) * risk if c else None
+        out.append(row)
+    return out
+
+
+def probability_lines(s: dict) -> list[str]:
+    """Two lines: the measured chance of each target with its sample size (and the confirmation's validation), then the
+    break-even and expected result at this plan's cost with the live record of these entries."""
+    p, rows = s["plan"], odds(s["plan"])
+    sl_d = abs(p["entry"] - p["sl"])
+    meas = [r for r in rows if r["rate"] is not None]
+    if meas:
+        ns = sorted(r["n"] for r in meas)
+        n_txt = f"{ns[0]:,}" if ns[0] == ns[-1] else f"{ns[0]:,}-{ns[-1]:,}"
+        head = (f"PROBABILITY (measured on {n_txt} gold entries per target, 2020-26, ${BASE_SL:g} stop; no setup tested beats it): "
+                + " | ".join(f"{r['label']} +${r['dist']:g} before the stop {r['rate']:.1%}" if r["label"] != "+$10"
+                             else f"+$10 before the stop {r['rate']:.1%}" for r in meas))
     else:
-        hist = f"validation: none at a ${x:g} confirming close (B30 tested $10 / $15 / $20; none was supported)"
-    return f"PROBABILITY: none shown, NOT CALIBRATED | {hist} | {record_text(rec)}"
+        head = f"PROBABILITY: not measured for a ${sl_d:g} stop (BASE-RATES measured a ${BASE_SL:g} stop only)"
+    line1 = f"{head} | {validation_text(s['x'])}"
+    parts = []
+    for r in rows:
+        if "break_even" not in r or r["rate"] is None or r["break_even"] is None:
+            continue
+        where = "at +$10" if r["label"] == "+$10" else f"at {r['label']} +${r['dist']:g}"
+        verdict = "below break-even: a loss on average" if r["rate"] < r["break_even"] else "above break-even"
+        parts.append(f"close all {where}: break-even {r['break_even']:.1%} vs measured {r['rate']:.1%} -> expected "
+                     f"{'+' if r['expected_usd'] >= 0 else '-'}${abs(r['expected_usd']):,.0f} per trade ({verdict})")
+    line2 = "AT THIS PLAN'S COST: " + (" | ".join(parts) if parts else "not computable") + f" | {record_text(s['conf'].get('rec'))}"
+    return [line1, line2]
 
 
 # Workstream 4 (operator 2026-11-18): the planned loss is not a guaranteed maximum. Measured on B31b-W3's development
@@ -516,7 +612,7 @@ def eligible_lines(s: dict, off: float = 0.0) -> list[str]:
         data_line(s, off),
         cost_line(p),
         valid_line(s),
-        probability_line(s["x"], cf.get("rec")),
+        *probability_lines(s),
         "CHECKS passed: fresh close, no opposite structure or signal since the setup, room to TP1, size within the budget. "
         + EVIDENCE,
         gap_line(s)]
@@ -579,6 +675,8 @@ def _row(x: dict, off: float) -> dict:
     out = {k: x.get(k) for k in ("id", "tf", "dir", "p0", "t_close", "status", "x", "touch", "conf", "plan", "why", "t_done", "src")}
     out["expires_not_before"] = x["t_close"] + WIN * 900   # WIN bars are counted, so a market break moves the expiry later
     out["ladder"] = ladder_status(x, off)
+    if x.get("plan"):
+        out["odds"] = odds(x["plan"])
     if x["status"] == "PENDING":
         m = {"dir": x["dir"], "px": x["p0"], "t": x["t"]}
         out["phone"] = [setup_head(m, x["tf"], off, x["id"]), *setup_lines(m, off, x)]
@@ -616,4 +714,5 @@ def snapshot(state: dict, t_now: int, off: float = 0.0, pl: dict | None = None, 
             "decision": decision(state, t_now), "open": [_row(x, off) for x in bk["open"]][::-1],
             "recent": [_row(x, off) for x in bk["log"][::-1][:SNAP_RECENT]], "record": record(state),
             "validation": {"ref": VALIDATION_REF, "break_even": VALIDATION_BE, "rows": {f"{k:g}": v for k, v in VALIDATION.items()}},
+            "prob": {"ref": BASE_REF, "sl": BASE_SL, "rates": {f"{k:g}": list(v) for k, v in BASE_RATES.items()}},
             "evidence": EVIDENCE}

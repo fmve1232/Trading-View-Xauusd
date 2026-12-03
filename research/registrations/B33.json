@@ -1,0 +1,57 @@
+{
+  "id": "B33",
+  "title": "B33: +$10 before the stop - the no-edge probability frontier, structural stops with $650 sizing, and the untouched fresh data",
+  "created_utc": "2026-12-02",
+  "approved_by_operator": true,
+  "approval": "Operator, 2026-12-02 (QUANTUM XAUUSD - STRICT EXECUTION MANDATE): \"Use chronological training, validation and completely untouched out-of-sample data.\" \"Every proposed entry strategy must outperform random entries matched for direction, timeframe, session, entry timing, stop distance, target distance, volatility, market regime ... The comparison must account for transaction costs.\" \"The system must calculate position size from the actual entry-to-stop distance ... Our reference risk budget is $650.\" \"Research, validate, prove and then request authorization for implementation.\"",
+  "production": "Research only: nothing here is imported by the engine, the arms, notify or the site (test_integrity). The production engine, freeze key 0302b60eab39b86c:478383aa922bb788, B15d, the registered forward-test rules and every ledger are not touched. Code: quantum/research/b33.py (reuses quantum/research/b32.py's tested detectors, fill, race and cost model unchanged).",
+  "target_definition": "The $10 is a PRICE move of $10 per ounce from the executable entry (gross). Net account profit = lots x 100 oz x (10 x s - round-trip cost per oz). Every dollar distance d is applied as d x s, s = close / 3600 at the decision bar (B32's scale: $10 today, $5 at $1,800 in 2020).",
+  "data": {
+    "research": "research-data branch daae39c, TD_XAU_USD_5min (Twelve Data XAU/USD 5-minute MID prices, open-time index, UTC), 2020-03-16 .. 2026-11-18 21:40; no volume, no bid / ask.",
+    "fresh": "market-data branch (production store), XAU_USD_5m (the same vendor and symbol), every 5-minute bar AFTER 2026-11-18 21:40 UTC up to the run: data no study of the programme has read. Bars in both sets are compared (the same vendor fetched twice) and the comparison is reported.",
+    "integrity_checks": "Before any outcome: duplicates, ordering, OHLC consistency (low <= open, close <= high), bars inside the weekly closure, intraday gaps over 15 minutes inside trading hours, and bars whose range exceeds 15 x ATR(14). Bars failing OHLC consistency are dropped and counted; every other finding is reported, not altered.",
+    "bid_ask": "Not available historically (the series is mid) and not available live (no broker feed is connected). Costs are therefore MODELLED, never measured: quantum.research.harness.cost_pts (session spread 0.18-0.50 + 2 x 0.20 slippage + 0.07 commission per oz), x3 on spread and slippage in the release slots, +$0.20 per oz on every stop exit (b32.trade_cost). Reported as MODELLED, not verified."
+  },
+  "partitions": {
+    "development": "2020-03-16 .. 2023-01-24 02:00 (harness.DEV; first 30 days warm-up)",
+    "validation": "2023-01-24 02:00 .. 2024-07-01",
+    "holdout": "2024-07-01 .. 2026-01-01 (harness.HOLD; with recent, the oos partition)",
+    "recent": "2026-01-01 .. 2026-11-18 21:40 (with holdout, the oos partition)",
+    "oos": "2024-07-01 .. 2026-11-18 (B32's holdout + recent)",
+    "fresh": "2026-11-18 21:45 .. the run (never read by any study; reported, too small for a verdict alone)",
+    "honesty_note": "Development, validation and oos were read by B32 with the same detectors at a fixed $13 stop; B33 changes the stop rule and the target only, fixed here before any B33 outcome. The fresh partition is the only data unseen by the programme."
+  },
+  "part_A_frontier": {
+    "question": "What TP-first rate does each stop distance give with NO edge, and what does it earn after costs?",
+    "entries": "every 12th 5-minute bar (one per hour) in each partition, both directions, market fill at the next open (b32.fill M)",
+    "geometry": "TP +10 x s; stop in {5, 7.5, 10, 13, 20, 30, 50, 90} x s; 288-bar (24 h) horizon; b32.race rules (gap fills at the open, a bar touching both is a loss)",
+    "reported": "per partition, stop and direction: decided n, TP-first rate (Wilson 95%), the geometric baseline S / (T + S), timeouts, mean net $ per oz after modelled costs, the net break-even rate, the median minutes to TP. It is the no-edge reference every strategy is judged against; it selects nothing."
+  },
+  "part_B_structural": {
+    "setups": "b32.detect unchanged: F1 sweep reversal, F2 trend grab, F3 breakout-retest, F4 compression -> expansion, F5 discount / premium CHoCH, F6 exhaustion fade; modes M (next open) and L (b32 limit and validity); one position per family and mode (b32.run_trades rules); plus ANY (all six, first decision wins) and ANY_C5 (ANY with b32.checklist >= 5, B32's lead).",
+    "stop": "beyond the setup's own invalidation X: stop distance = |E - X| + 0.5 x s. A stop outside [3 x s, 30 x s] is not traded (STOP RANGE, counted).",
+    "target": "TP +10 x s from the fill; 288-bar horizon.",
+    "size": "lots = floor($650 / ((stop distance + modelled round-trip cost) x 100) / 0.01) x 0.01; under 0.01: NO TRADE (counted). Net $ per trade = lots x 100 x (gross - cost).",
+    "matched_random": "per executed trade, K = 30 candidates (b32.random_for's pool: the same partition, direction, mode, New York minute within +-60, ATR(14) 5m tercile, a different trading day), each raced with THIS trade's stop distance and target in scaled dollars at the candidate's own scale, the same horizon and cost model. Seeded (33).",
+    "primaries": "F1..F6 x {M, L} = 12 family trials + ANY and ANY_C5 x {M, L}; Holm across the 12 family trials per partition.",
+    "reported": "trades and trades per month, per session (Asia 00-07, London 07-12, New York 12-21 UTC); TP-first and SL-first rates with Wilson 95%; matched random rate; difference with a trading-day block bootstrap (4,000) and one-sided p; net R and net $ per trade (mean, day-block 95%); maximum drawdown in R and in $; median minutes to TP; median stop distance."
+  },
+  "verdicts": {
+    "SUPPORTED": "development: TP-first above its matched random and net R > 0; validation: n >= 30, TP-first minus random > 0 with one-sided p < 0.05; oos: n >= 30, Holm p < 0.05 and the net R day-block 95% lower bound > 0. Anything else NOT SUPPORTED; n < 30 INSUFFICIENT.",
+    "probability_statement": "A TP-first probability with a 95% interval may be quoted for live signals only for a SUPPORTED unit, from its oos rate and Wilson interval. For every other unit the live probability is UNVERIFIED.",
+    "ninety_percent": "90% counts only as B32's DEMONSTRATED rule (oos n >= 30, rate >= 90%, Wilson lower bound above both matched random and net break-even, net R lower bound > 0).",
+    "no_rescue": "Nothing is changed after an outcome is read: no stop, target, filter, threshold or partition."
+  },
+  "tests_before_run": "No look-ahead (setups, stops, fills and sizes at bar i unchanged when later bars are altered); the stop rule and the range gate; the sizing arithmetic ($650 including cost); the frontier on a synthetic driftless walk reproduces S / (T + S); seeded matched random reproducible; the integrity scan on planted faults.",
+  "trial_log": "One line per primary trial appended to research/trials.jsonl (earlier lines unchanged).",
+  "amendment_1": {
+    "utc": "2026-12-02 (before any B33 outcome was read)",
+    "why": "The first run was stopped by hand after its integrity scan reported 34,633 bars (6.8% of the research data) inside the weekly closure (Friday 17:00 to Sunday 18:00 New York) and 3,863 in the daily 17:00-18:00 New York break, with moving quotes (median range $0.24): Twelve Data's carried quote, which production already drops (quantum.data.sources.trading_week_only, the store's 'market-closed bars dropped'). Entries, fills and path touches on those bars are not executable. The stopped run had written its frontier and seven unit lines to a scratch log only; that log was deleted unread. No result file and no trial line were written.",
+    "changes": [
+      "Data: after the integrity scan, every bar production's trading_week_only drops (the weekly closure, the Sunday 17:00-18:00 hour and the daily 17:00-18:00 break) is dropped from the research and the fresh data, before any feature, setup, fill or race; counted and reported.",
+      "Part B2 (added): B32's own geometry on the cleaned data - the stop fixed at 13 x s with b32's structure check ((E - X) x d <= 12 x s), TP +10 x s, the same $650 sizing at that stop, the same matched random (raced with 13 x s). F1..F6 x {M, L} = 12 trials (their own Holm family) + ANY and ANY_C5. It re-measures B32's +$10 / -$13 result on executable bars only.",
+      "Nothing else changes: stops, targets, buffers, ranges, partitions, verdict rules, seeds."
+    ],
+    "consequence_for_b32": "B32 (2026-11-30) ran on the uncleaned research data. Its results are reported as measured, with this caveat; Part B2 is the cleaned re-measurement."
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "B9-GRAB-FWD": {
+  "decided": 27,
+  "tp_first": 13,
+  "pct": 48.1,
+  "wilson95": [
+   30.7,
+   66.0
+  ],
+  "median_tp_usd": 13.0,
+  "median_sl_usd": 13.0,
+  "geometric_pct": 50.0
+ },
+ "SETUP-LIVE (B16 shadow, never phoned)": {
+  "decided": 338,
+  "tp_first": 161,
+  "pct": 47.6,
+  "wilson95": [
+   42.4,
+   53.0
+  ],
+  "median_tp_usd": 15.0,
+  "median_sl_usd": 13.0,
+  "geometric_pct": 46.4
+ }
+}

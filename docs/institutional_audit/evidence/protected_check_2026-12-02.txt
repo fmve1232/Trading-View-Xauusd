@@ -1,0 +1,14 @@
+# protected_check (repo) and against the live store copy (market-data 638e38c7, 2026-12-02 22:04 UTC)
+PASS  freeze_key
+PASS  pine_count
+PASS  pine_manifest
+PASS  pine_prereg
+PASS  manifest_all
+PASS
+PASS  freeze_key
+PASS  pine_count
+PASS  pine_manifest
+PASS  pine_prereg
+PASS  manifest_all
+PASS  store_manifest
+PASS
