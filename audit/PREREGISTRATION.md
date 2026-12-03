@@ -1517,3 +1517,27 @@ weights) is computed exactly as before, from every value not older than `MACRO_S
 removes the series from the score at that bar and no longer blanks the windows around it. Everything else in Amendment I
 (I2, I3, version, records, procedure) is unchanged. The replay is run again on the revised code and its result added
 below before the merge, under the same decision rule.
+
+**Impact replay of Amendment I with revision 1 (2026-12-03, before the merge; reported, selects nothing).**
+`audit/tools/amendment_i_replay.py` on a store copy (`market-data` @ 7f618664, 3 Dec 19:49 UTC); before = production
+63c9e665 (web.10), after = this code (web.11). Evidence: `docs/institutional_audit/evidence/amendment_i_replay_2026-12-03.txt`.
+
+| | 15m | 30m | 1h | 4h |
+|---|---|---|---|---|
+| Bars | 7,903 | 4,413 | 4,558 | 1,189 |
+| Engine BUY / SELL flags gained or lost | 0 | 0 | 0 | 0 |
+| Signal bars whose entry, stop or target changed | 0 of 297 | 0 of 173 | 0 of 232 | 0 of 80 |
+| Arms' exec flags (EV and cost gates) | buy −4, sell +1 | sell +2 | 0 | buy −1 |
+| Bars whose plan EV changed (the costs) | 7,605 | 4,115 | 4,260 | 891 |
+| Bars whose macro votes changed | 3,337 | 2,106 | 2,571 | 620 |
+| S&P 500 counts on (before → after) | 100 → 29.7% | 84.5 → 23.7% | 100 → 29.6% | 100 → 29.4% |
+| DXY / 10-year / EUR/USD / silver count on (after) | 96.1 / 96.0 / 98.0 / 95.7% | 96.4 / 96.3 / 82.3 / 70.8% | 96.2 / 95.9 / 98.1 / 95.9% | 97.1 / 96.7 / 96.6 / 93.9% |
+
+- **Correlations** (last 2,000 bars, `docs/institutional_audit/tools/macro_corr_stats.py`): available on the same
+  share of bars as before, with the same median |correlation|, for every series and window (15m DXY 99.3 / 100 /
+  100%; S&P 500 57.0 / 88.5 / 98.1%). Revision 1 removes the malfunction.
+- **Look-ahead check** (data as the store held it 3 days earlier: the forming bar of every other series blanked): 0
+  differences on 15m (7,627 bars) and 1h (4,489 bars).
+- **Not covered:** FRED (DGS2, DFII10) cannot be fetched offline, so I2 is covered by
+  `tests/test_amendment_i.py` only: that test fails on the previous code, which read the yield row of the bar's own day.
+- **Verdict:** no error, no missing data, no look-ahead. Amendment I with revision 1 ships.
