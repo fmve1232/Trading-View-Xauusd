@@ -1405,3 +1405,77 @@ deployment success at 21:11:33) recorded on `forward-ledger` @ `8e37036a01d909fa
 | Ledgers | 77 files before and after; live files −6,239 lines, archives +6,244 (5 new entries); no archive shrank; the old key's 223 trades archived; `ledger_check.py` 0 problems |
 | B15c-ENGINE-FWD | `ended_utc` 1796245863 (2026-12-02 21:11:03 UTC); final record 2 decided, both TP1 first; no check reached, no verdict |
 | B15d-ENGINE-FWD | `started_utc` 1796245863 (= B15c's end), 0 trades; registration `research/registrations/B15d-ENGINE-FWD.json` |
+
+## Amendment I (2026-12-03, operator approval "Ok please proceed"; written and committed before any code below was changed): costs from the operator's broker, current macro values only, and the 2-year yield without look-ahead
+
+**Approval record.** The institutional audit of 2026-12-02 (`docs/institutional_audit/`, Report E) found two engine
+defects, G-07 and G-15. On 2026-12-03 the operator then supplied:
+- the MT5 symbol specification;
+- a quote;
+- the closed-position history (`docs/final_audit/BROKER_COST_VALIDATION.md`, update of 3 Dec; the history itself is not
+  recorded).
+
+The reply proposed three changes and said that they change the engine, restart the forward test and end B15d. They
+were: the engine's cost inputs set to the broker's measured figures; stale macro values not counted; the 2-year yield
+read without look-ahead. The operator had written "I asked to update the code and system even you need to upgrade the
+freeze key or engine or any feature", and answered: "Ok please proceed".
+
+**What changes (engine; changes the freeze key).**
+- **I1 (G-07): a macro value counts only while it is current.**
+  - *Today:* a macro series (DXY, the 10-year factor, silver, EUR/USD, S&P 500, TIPS when intraday, COMEX gold)
+    counts as valid for up to 5 days after its last bar (`features.MACRO_STALE_DAYS`).
+  - *The defect:* on 15m gold bars over 60 days, the S&P 500 value used was more than 8 hours old on 47.5% of bars,
+    up to 68.5 hours. That is the cash session's last value through the night and the weekend
+    (`docs/institutional_audit/evidence/macro_age_2026-12-02.txt`).
+  - *The rule:* an intraday series counts only when the bar whose close it reads ended within **two of that series'
+    own bars** before the chart bar closes. Its bar length is the median spacing of its timestamps.
+  - *Unchanged:* daily series (VIX, FRED, the chart's own daily bars) and the weekly COT keep their limits.
+  - *Pine:* `request.security` has no age limit, so this is a deliberate difference, **D-19**.
+- **I2 (G-15): the FRED 2-year yield is read as of the previous day.**
+  - *Today:* `features.py` aligns DGS2 on its own date (`align(..., ["close"])`), so a bar of day D read the yield
+    published at the end of D.
+  - *The fix:* it now reads close[1], as every other series does.
+  - *Effect:* it feeds only the dashboard's 2s10s curve and the US2Y status, so no signal changes. It is engine source,
+    so it rides with this amendment.
+- **I3 (G-04): the engine's cost inputs are the operator's broker figures** (`config.py`).
+  - **Spread `spread_cost` 0.30 → 0.37:**
+    - the broker's quote at 12:45 UTC on 3 Dec, the only reading inside the London / New York sessions;
+    - outside them the engine's session floor of $0.50 already matches the median of the six Asian readings
+      (0.33–0.61), so that floor is unchanged.
+  - **Commission `commission_l` 7.0 → 6.0 per lot:**
+    - 0.0016% of the value, charged once per trade: verified on five closed positions;
+    - $6.00 at $3,750 per oz.
+  - **Unchanged:**
+    - **slippage** `slippage_pts` 0.20: four stop exits filled $0.00–0.07 beyond the stop, too few to change it;
+    - **point value** 100 oz: verified.
+  - *Pine:* these replace the Pine input defaults, a deliberate difference, **D-20**.
+- **Version and scope.**
+  - `ENGINE_VERSION` becomes `Q7.2-web.11`.
+  - No threshold, weight, window or other input changes.
+  - The Pine artefacts stay frozen.
+
+**Impact replay (reported; selects nothing).**
+- *How:* the amended engine is replayed against the current one on a store copy, on 15m / 30m / 1h / 4h. It reports:
+  - signal flags gained and lost;
+  - signal bars whose entry, stop or targets change;
+  - macro votes changed;
+  - a look-ahead check with the data cut 3 days earlier.
+- *Where:* the result is added below this amendment in a dated note before the merge.
+- *What decides:* Amendment I ships as written whatever the replay shows, unless it shows a malfunction (an error,
+  missing data or look-ahead), in which case nothing ships.
+
+**Records.**
+
+| Record | At the first site run of the amended engine |
+|---|---|
+| Holdout, §7 arms, H2–H5 | Restart under the new key (`holdout.update_ledger`); old-key entries to `holdout/archive/`, the old key to each manifest's `history` |
+| B15d-ENGINE-FWD | **Ends.** Its stream is the engine with key `0302b60eab39b86c:478383aa922bb788`. It takes no signal decided at or after B15e's start, saved once as `ended_utc` |
+| B15e-ENGINE-FWD (new, `research/registrations/B15e-ENGINE-FWD.json`) | **Starts**, with B15's rule, looks, break-even and deadline unchanged, on the Amendment I engine. Never pooled with B15, B15b, B15c or B15d |
+| B9-GRAB-FWD, B31b-SHADOW-FWD, ENTRY-ACC-1, C1, the confirm-alert probability (BASE-RATES) | Continue unchanged (dated note here) |
+| B24-CONFIRM-FWD | OFF, unchanged |
+
+**Procedure.**
+1. Commit this amendment and B15e's registration first.
+2. Code, tests and the replay, then the pull request; the operator merges it.
+3. Verify the first site run: the new key with the old in `history`; archives grown, none shrunk; B15d `ended_utc` =
+   B15e `started_utc`.
