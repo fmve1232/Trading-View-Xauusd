@@ -1479,3 +1479,41 @@ freeze key or engine or any feature", and answered: "Ok please proceed".
 2. Code, tests and the replay, then the pull request; the operator merges it.
 3. Verify the first site run: the new key with the old in `history`; archives grown, none shrunk; B15d `ended_utc` =
    B15e `started_utc`.
+
+### Amendment I, revision 1 (2026-12-03; written and committed after the impact replay and before any code below; nothing has shipped)
+
+**Why.** The replay (`audit/tools/amendment_i_replay.py`, store of 3 Dec 19:49 UTC) and a measurement of the correlation
+windows on the same store found a malfunction in I1 as written. That is missing data, so under Amendment I's own rule
+nothing ships as written.
+- *The mechanism:* the engine blanks a macro return wherever the series does not count, and a correlation is blank when
+  any bar in its window is blank (`ta.correlation`, as Pine). One non-current bar therefore blanks every window that
+  contains it, including the current values in that window.
+- *Measured on 15m, last 2,000 bars:*
+
+| Correlation available (30 / 60 / 120-bar window) | As before | I1 as written |
+|---|---|---|
+| DXY | 99 / 100 / 100% | 68 / 42 / 0% |
+| 10-year factor | 99 / 100 / 100% | 68 / 41 / 0% |
+| EUR/USD | 100 / 100 / 100% | 67 / 34 / 0% |
+| S&P 500 | 57 / 89 / 98% | 0 / 0 / 0% |
+| Silver | 95 / 97 / 100% | 62 / 32 / 0% |
+
+  The correlations set each series' weight in the macro score and its correlation health.
+- *Nothing else in the replay was a malfunction:*
+  - no engine BUY / SELL flag changed on 15m / 30m / 1h / 4h;
+  - no signal bar's entry, stop or target changed;
+  - the look-ahead check (data cut 3 days earlier) gave 0 differences on 15m (7,627 bars) and 1h (4,489 bars). The
+    FRED series cannot be fetched offline, so I2 is covered by its unit test only.
+
+**I1, revised.** The currency rule decides whether a series **counts at a bar**:
+- its votes;
+- its momentum and its other terms in the macro score;
+- its weight where the score already gates a weight on validity (S&P 500, EUR/USD);
+- the count of valid series;
+- its correlation health.
+
+The **correlation history** (each series' bar returns and the correlation windows over them, hence the |correlation|
+weights) is computed exactly as before, from every value not older than `MACRO_STALE_DAYS`. So a non-current bar
+removes the series from the score at that bar and no longer blanks the windows around it. Everything else in Amendment I
+(I2, I3, version, records, procedure) is unchanged. The replay is run again on the revised code and its result added
+below before the merge, under the same decision rule.
