@@ -22,7 +22,7 @@ Every line below was checked after the merge. Where something could not be check
 | **Fast lane** (alerts seconds after the 15m close, own ntfy topic) | Deployed 11:41 UTC: 5 of 5 secrets found, health check passed. Record archive working (`fast-lane-records`). Phone subscribed with instant delivery. **Needs one redeploy** (Actions → fast-lane → `deploy`) to carry the new probability line. Not yet run. |
 | **Measured probability on confirm alerts** (phone ENTRY ELIGIBLE, website card, fast lane after the redeploy) | **Live** on the site and phone path. The chance of each target before the $13 stop is measured on 74,344–77,486 gold entries per target, 2020-04 → 2026-12-02: +$10 56.2% · TP1 +$13 49.9% · +$15 46.4% · TP2 +$20 39.1%. It is stable in every period (+$10: 56.3 / 56.2 / 56.0 / 55.6%). Registered before its one run: `research/registrations/BASE-RATES.json`. |
 | **Break-even and expected result** at the alert's own lot and cost | **Live**. At 0.46 lot, $0.97 / oz: +$10 needs 60.7% (measured 56.2%) for an expected −$48 per trade; TP1 needs 53.7% (measured 49.9%) for −$46 per trade. |
-| **Your broker's commission and swap** in the cost line | **Live** (from your MT5 specification). At 0.46 lot: commission $2.95 per deal; swap −$49.29 a night for a BUY and −$21.58 for a SELL; ×3 on Wednesday night. |
+| **Your broker's commission and swap** in the cost line | **Live** (from your MT5 specification). At 0.46 lot: commission $2.95 per trade (charged once, on opening); swap −$49.29 a night for a BUY and −$21.58 for a SELL; ×3 on Wednesday night. |
 | Engine, configuration, Pine references, forward-test rules | **Unchanged** |
 
 ## 3. Your broker (MT5 specification, 3 Dec)
@@ -32,11 +32,11 @@ Every line below was checked after the merge. Where something could not be check
 | Contract / tick | 100 oz per lot; $1 per $0.01 per lot | VERIFIED: matches the system |
 | Volume | 0.01 – 50, step 0.01 | VERIFIED |
 | Spread | floating; $0.37 at 12:45 UTC (earlier: $0.45–0.52 Asia, about $0.80 New York close) | MEASURED, three readings |
-| Commission | 0.0016% of the deal value per deal: $6.01 per lot per deal at $3,754 | VERIFIED rate. Whether the exit deal is also charged needs one closed deal in History. |
+| Commission | 0.0016% of the opening value, charged once per trade: $6.01 per lot at $3,754 ($0.06 / oz) | VERIFIED on your MT5 history (five positions, nothing charged at the close) |
 | Swap | long −107.151, short −46.917 points per lot per night (−$1.07 / −$0.47 per oz); Wednesday ×3 | VERIFIED. Not in any break-even or backtest. |
 | Sessions | 01:00–24:00 server time (UTC+2) = daily break 22:00–23:00 UTC | VERIFIED: matches the system |
 | Price agreement | MT5 bids 3742.42–3745.40 (12:18:36–12:19:09 UTC) inside Twelve Data's bar 3725.97–3745.69 | agree, within $0.29 of the vendor's high |
-| Slippage, stop and target fills | — | UNVERIFIED (needs broker fills) |
+| Slippage, stop and target fills | four stop exits $0.00–0.07 beyond the stop; one target exactly at its level | MEASURED on your history, n = 5 (entry slippage not visible) |
 
 Full table: `docs/final_audit/BROKER_COST_VALIDATION.md`.
 
@@ -59,5 +59,5 @@ Full table: `docs/final_audit/BROKER_COST_VALIDATION.md`.
 |---|---|---|
 | 1 | Run Actions → fast-lane → `deploy` once, so FAST ENTRY READY carries the probability line | You |
 | 2 | Close (do not merge) draft PR #128: research meant to stay off production, and in conflict with it | You |
-| 3 | One closed XAUUSD deal from MT5 History (commission on both deals? actual slippage?) | You |
+| 3 | ~~One closed XAUUSD deal from MT5 History~~: done (commission once per trade; stop fills $0.00–0.07) | You |
 | 4 | Amendment I: the engine's cost inputs to your broker's figures, stale S&P 500 / VIX votes excluded, the 2s10s display look-ahead removed. Restarts the forward test (B15d → B15e). | Next, on your go-ahead to merge |
