@@ -1,7 +1,7 @@
 // node --test tests/fastlane.test.mjs  (run by tests/test_fastlane.py, which also checks rule.js against the Python rule)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { round2, tradingDay, planAt, evaluate, parseTwelveData, readyText, tier } from "../fastlane/rule.js";
+import { round2, tradingDay, planAt, evaluate, parseTwelveData, readyText, probText, tier } from "../fastlane/rule.js";
 import worker, { Lane } from "../fastlane/worker.js";
 import { sweepCheck, sweepText, sweepCancelText } from "../fastlane/sweep.js";
 
@@ -81,6 +81,22 @@ test("Twelve Data bars parse to epoch seconds in UTC", () => {
                                                      { datetime: "2026-11-24 02:00:00", open: "1", high: "2", low: "0.5", close: "1" }] });
   assert.deepEqual(b.map((x) => x.t), [T0, T0 + 900]);
   assert.equal(parseTwelveData({ status: "error", code: 429 }), null);
+});
+
+test("the READY text carries the measured chance, break-even and expected result from alerts.c1.prob", () => {
+  const PROB = { ref: "BASE-RATES", sl: 13, rates: { 10: [43528, 77486], 13: [38347, 76862], 15: [35345, 76256], 20: [29103, 74344] } };
+  const ev = evaluate(SETUP(), [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5)], C1(), T0 + 2700 + 10);
+  const p = ev.plan, oz = p.lot * 100;
+  const m = readyText(SETUP(), ev, C1({ prob: PROB }), { px: 3987.9, age_sec: 14 });
+  const q10 = 43528 / 77486, r10 = oz * 10 - p.cost_usd, q13 = 38347 / 76862, r13 = oz * 13 - p.cost_usd;
+  const be10 = (100 * p.risk_usd / (p.risk_usd + r10)).toFixed(1), e10 = Math.round(Math.abs(q10 * r10 - (1 - q10) * p.risk_usd));
+  const be13 = (100 * p.risk_usd / (p.risk_usd + r13)).toFixed(1), e13 = Math.round(Math.abs(q13 * r13 - (1 - q13) * p.risk_usd));
+  const line = m.body.split("\n")[2];
+  assert.equal(line, "PROBABILITY before the stop (measured on 74,344-77,486 gold entries per target, 2020-26; no setup tested beats it): " +
+    `+$10 56.2% (break-even ${be10}%, expected -$${e10} per trade if closed there) | TP1 +$13 49.9% (break-even ${be13}%, expected -$${e13} per ` +
+    "trade if closed there) | TP2 +$20 39.1%");
+  assert.equal(probText({ ...p, sl: p.entry + 20 }, C1({ prob: PROB })), "PROBABILITY: not measured for a $20 stop (measured: a $13 stop)");
+  assert.equal(probText(p, C1()), "PROBABILITY: not published in this run");
 });
 
 test("the READY text: entry, plan, deviation against the tolerance, LATE, and what is not yet checked", () => {

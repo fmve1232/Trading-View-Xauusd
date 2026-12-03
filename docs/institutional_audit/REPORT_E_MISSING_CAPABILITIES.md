@@ -188,6 +188,12 @@
 | Implementation risk | Low |
 | Production change | Yes, display only (approval) |
 
+**Update 3 Dec (operator: "confirm alerts with percentage probability based on true facts & figures").** The confirm alerts, the website card and the fast lane now state the **measured** chance of each target before the $13 stop:
+- the rates: +$10 56.2%, TP1 +$13 49.9%, TP2 +$20 39.1%, from 74,000–77,000 gold entries per target (`research/registrations/BASE-RATES.json`);
+- the break-even chance and the expected result at the alert's own cost.
+
+This replaces "UNVERIFIED (geometric 56.5%)" with the measured figure. No model output is shown.
+
 ### G-11 — Freeze key in the mandate (Medium, PROVEN)
 
 Report A1. The operator confirms which key is meant. If it is the old key, rolling back is a production change with its own approval, and a forward-test restart.

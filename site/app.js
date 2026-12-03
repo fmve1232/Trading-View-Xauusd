@@ -820,6 +820,23 @@ function zonesCard(Z) {
     <div class="scroll"><table class="yt"><tr><th>Zone</th><th>Role · state</th><th>Distance</th><th>Width · room</th></tr>${rows}</table></div>
     <p class="muted pa-note">${esc(Z.rules || "")}</p>`;
 }
+// C1 probability (operator 2026-12-03): the MEASURED chance of each target before the $13 stop, as published by
+// quantum/confirm_entry.py (alerts.c1.prob, BASE-RATES); per entry, the break-even and expected result at its own cost
+// (alerts.c1.open[].odds). This card only prints those numbers: it computes no probability of its own.
+function probTxt(P) {
+  if (!P || !P.rates) return "not published in this run";
+  const R = P.rates, n = Object.values(R).map((v) => v[1]);
+  const pc = (k) => (R[k] ? `${f(100 * R[k][0] / R[k][1], 1)}%` : "—");
+  return `+$10 before the stop ${pc("10")} · +$13 ${pc("13")} · +$15 ${pc("15")} · +$20 ${pc("20")} <span class="dim">(measured on ` +
+    `${Math.min(...n).toLocaleString("en-US")}-${Math.max(...n).toLocaleString("en-US")} gold entries per target, 2020-26, ` +
+    `$${f(P.sl, 0)} stop; no setup tested beats it)</span>`;
+}
+function oddsTxt(O) {
+  if (!Array.isArray(O) || !O.length) return "";
+  return O.map((r) => (!isNum(r.rate) ? `${esc(r.label)}: not measured for this stop` :
+    `${esc(r.label)} +$${f(r.dist, 0)}: ${f(100 * r.rate, 1)}%` + (isNum(r.break_even) && isNum(r.expected_usd) ?
+      ` vs break-even ${f(100 * r.break_even, 1)}% → ${r.expected_usd >= 0 ? "+" : "−"}$${f(Math.abs(r.expected_usd), 0)} per trade` : ""))).join(" · ");
+}
 function c1Card(C) {
   if (!C || !C.on) return "";
   const D = C.decision || {}, nowS = Date.now() / 1000;
@@ -850,6 +867,7 @@ function c1Card(C) {
       <div>Latest price at the alert</div><div>${nw ? `${px(nw.px)} <span class="dim">(${nw.live ? "live quote" : "last closed bar"} read ${tfmt(nw.t_px, false)})</span> · left from it: TP1 $${f((p.tp1 - nw.px) * x.dir, 2)}${isNum(p.tp2) ? `, TP2 $${f((p.tp2 - nw.px) * x.dir, 2)}` : ""}, the stop $${f((nw.px - p.sl) * x.dir, 2)}` : "not available in that run"}</div>
       <div>Lot · largest loss</div><div>${f(p.lot, 2)} lot · ${usd0(p.risk_usd)} at the stop, costs included <span class="dim">(budget ${usd0(p.budget)} = ${f(p.risk_pct, 1)}% of ${usd0(p.account)})</span></div>
       ${gapOf(x) ? `<div>Gap risk</div><div class="warn">${esc(gapOf(x).slice(10))}</div>` : ""}
+      ${oddsTxt(x.odds) ? `<div>Chance · break-even · expected</div><div>${oddsTxt(x.odds)}</div>` : ""}
       <div>Net reward · R:R</div><div>${usd0(p.reward_both_usd)} if every target is reached${isNum(p.tp2) ? `, ${usd0(p.reward_tp1_usd)} if TP1 then back to the entry` : ""} · net R:R ${f(p.rr_net, 2)}</div>
       <div>Costs per oz, round trip</div><div>${parts ? `spread $${f(parts.spread, 2)} + slippage $${f(parts.slippage, 2)} + commission $${f(parts.commission, 2)} = ` : ""}$${f(p.size_cost_oz, 2)} = ${usd0(p.cost_usd)} <span class="dim">(${parts ? "research model" : "the higher of your cost and the research model"}; not broker-verified; the feed has no bid / ask)</span></div>
       <div>Valid until</div><div>${tfmt(cf.t + C.fresh_sec)} <span class="dim">(${Math.round(C.fresh_sec / 60)} min after the confirming close; later: NO TRADE on this alert)</span></div>` : `
@@ -863,7 +881,7 @@ function c1Card(C) {
   return `<h4>The phone's decision now</h4>
     <div class="kv"><div>Decision</div><div><span class="pill ${pill}">${esc(word)}</span> ${esc(why)}${!passed && isNum(D.until) ? ` · valid until ${tfmt(D.until)}` : ""}</div>
       <div>Status of every alert</div><div><b class="warn">RECORD — NOT A VALIDATED SIGNAL</b> <span class="dim">(the first line of every phone alert)</span></div>
-      <div>Probability</div><div>none shown: <b>not calibrated</b></div>
+      <div>Probability (measured)</div><div>${probTxt(C.prob)}</div>
       <div>Validation reference</div><div>${val}</div>
       <div>Live record of these entries</div><div>${rec} <span class="dim">(${R.entries || 0} entered, ${R.open || 0} open, ${R.timeout || 0} timed out; descriptive, no verdict)</span></div>
       <div>As of</div><div>${isNum(C.t) ? tfmt(C.t) : "—"} <span class="dim">(the engine run that wrote this page)</span></div></div>
