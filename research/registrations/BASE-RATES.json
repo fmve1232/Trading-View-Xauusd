@@ -1,0 +1,15 @@
+{
+  "id": "BASE-RATES",
+  "title": "Measured chance of each confirm-alert target before the $13 stop on gold, for the phone and website probability line",
+  "created_utc": "2026-12-03",
+  "approved_by_operator": true,
+  "approval": "Operator, 2026-12-03: \"It's better to give me confirm alerts with percentage probability based on true facts & figures\" and \"I asked to update the code and system even you need to upgrade the freeze key or engine or any feature\".",
+  "partitions": ["validation", "holdout"],
+  "kind": "Descriptive measurement, not a strategy trial: no rule, filter or threshold is selected. B33 Part A measured the +$10 race against stops of $5-90; this adds the confirm alert's other targets at its $13 stop.",
+  "data": "The same data as B34 (research/registrations/B34.json): research-data daae39c TD_XAU_USD_5min plus the production store's 5m bars after 2026-11-18 21:40, b33.load (integrity scan, market-closed bars dropped).",
+  "entries": "Every 12th 5-minute bar (one per hour) from the 30-day warm-up end, both directions, market fill at the next 5m open (b32.fill M).",
+  "geometry": "SL 13 x s; TP in {10, 13, 15, 20} x s (s = close / 3600 at the decision bar); b32.race rules: a bar touching both is the stop unless it opened beyond the target; 288-bar (24 h) horizon; a race that hits neither is a timeout and is not counted in the rate.",
+  "reported": "Per target: entries, decided, wins, rate = wins / decided, Wilson 95%, timeouts; per partition (development, validation, oos, fresh) and pooled. The phone and website quote the pooled rate with its sample size; the per-partition rates show its stability.",
+  "production_use": "quantum/confirm_entry.py copies the pooled numbers into BASE_RATES; tests/test_confirm_entry.py checks them against research/results/base_rates_2026-12-03.json. No production code imports research code.",
+  "no_rescue": "One run; nothing is changed after the numbers are read."
+}
