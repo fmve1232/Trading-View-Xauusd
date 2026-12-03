@@ -134,3 +134,20 @@ def test_i2_no_look_ahead_the_row_of_the_bars_own_day_never_changes_its_curve():
     assert np.array_equal(np.nan_to_num(base["curve_2s10s"][same_day]), np.nan_to_num(mut["curve_2s10s"][same_day]))
     later = m.base.index >= row + pd.Timedelta(days=1)
     assert not np.array_equal(np.nan_to_num(base["curve_2s10s"][later]), np.nan_to_num(mut["curve_2s10s"][later]))
+
+
+def test_i1_revision_1_a_non_current_bar_does_not_blank_the_correlations_around_it():
+    """Revision 1: the correlation history keeps every value not older than 5 days. The hourly DXY reads Friday's close
+    for the hour after each weekend reopening, so it does not count there (no vote, no health), but the 120-hour
+    correlation window that spans that hour is still computed. Under I1 as written it was blank on every bar."""
+    m = load_synthetic("15m", bars=3000, seed=11)
+    F = features.compute(m, DEFAULT)
+    tail = slice(-500, None)                                # about five trading days: a weekend reopening is inside
+    off = ~F["dxy_valid"][tail]
+    assert 0 < off.sum() <= 8
+    assert (F["dxy_has"][tail]).all()                       # the value is in the history on every bar
+    for key in ("DXY", "Yld"):
+        long_w = F["corr"][key][2][tail]                    # 120 x 4 chart bars
+        assert np.isfinite(long_w).all(), key
+    assert (F["corr_health"]["DXY"][tail][off] == 0.0).all()
+    assert not (F["dxy_bull"][tail][off].any() or F["dxy_bear"][tail][off].any())

@@ -59,14 +59,22 @@ def test_momentum_scores_rising_yields_against_gold_under_inversion():
     tail = slice(-200, None)
     falling = _F(_with_trend(m, -0.0005))                   # price down 0.05%/h: ROC(10) about -0.5%
     rising = _F(_with_trend(m, +0.0005))
-    assert falling["yld_valid"][tail].all() and rising["yld_valid"][tail].all()
-    assert (falling["yld_momentum"][tail] == -5.0).all()
-    assert (rising["yld_momentum"][tail] == 5.0).all()
-    assert falling["yld_rising"][tail].all() and not falling["yld_falling"][tail].any()   # the votes agree with it
+    # Amendment I (I1): the hour after the weekend reopening reads Friday's close, so the factor does not count there
+    reopen = (m.base.index[tail] >= "2025-02-02 22:00") & (m.base.index[tail] < "2025-02-02 23:00")
+    assert reopen.sum() == 4
+    for F in (falling, rising):
+        assert np.array_equal(F["yld_valid"][tail], ~reopen)
+        assert (F["yld_momentum"][tail][reopen] == 0.0).all()
+        assert not (F["yld_rising"][tail][reopen].any() or F["yld_falling"][tail][reopen].any())
+    cur = ~reopen
+    assert (falling["yld_momentum"][tail][cur] == -5.0).all()
+    assert (rising["yld_momentum"][tail][cur] == 5.0).all()
+    assert falling["yld_rising"][tail][cur].all() and not falling["yld_falling"][tail].any()   # the votes agree with it
     # the old reading (a yield, no inversion) is unchanged: a rising yield is still -5 for gold
     plain = dataclasses.replace(DEFAULT, invert_yield=False)
     yld_up = _F(_with_trend(m, +0.0005), plain)
-    assert (yld_up["yld_momentum"][tail] == -5.0).all() and yld_up["yld_rising"][tail].all()
+    assert (yld_up["yld_momentum"][tail][cur] == -5.0).all() and yld_up["yld_rising"][tail][cur].all()
+    assert (yld_up["yld_momentum"][tail][reopen] == 0.0).all()
 
 
 def test_the_curve_uses_the_yield_level_never_the_futures_price():

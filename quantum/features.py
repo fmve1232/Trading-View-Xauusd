@@ -314,6 +314,7 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
         e = ext(df, kind)
         if e is None:
             F[f"{name}_ok"] = np.zeros(n, dtype=bool)
+            F[f"{name}_has"] = np.zeros(n, dtype=bool)
             for k in ("c1", "e10", "e20", "roc", "rsi"):
                 F[f"{name}_{k}"] = np.full(n, np.nan)
             return
@@ -322,6 +323,8 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
             F[f"{name}_{k}"] = al[k]
         rd = align(close_t, pd.DataFrame({"t": ta.shift(ta.epoch_s(df.index).astype(float), 1)}, index=df.index), ["t"])["t"]
         F[f"{name}_ok"] = macro_current(df, al["_open"], rd, close_epoch) & ~np.isnan(al["c1"])
+        # Amendment I revision 1: the correlation history keeps every value not older than MACRO_STALE_DAYS, as before
+        F[f"{name}_has"] = _valid_age(al["_open"], close_epoch) & ~np.isnan(al["c1"])
         F[f"{name}_open"] = al["_open"]
 
     feed("dxy", m.ext_macro.get("dxy"), "dxy")
@@ -522,9 +525,18 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
         gm = np.full(n, np.nan)
     gold_ret_m = rets(gm, ~np.isnan(gm))
     k_m = max(1, int(3600 // tf_sec))
-    series = {"DXY": (dxc, dxy_valid, -1.0, gold_ret_m, k_m), "Yld": (yc, yld_valid, 1.0 if cfg.invert_yield else -1.0, gold_ret_m, k_m),
-              "Slv": (sc_, slv_valid, 1.0, gold_ret_l, 1), "SPX": (pc, spx_valid, 1.0, gold_ret_l, 1),
-              "EUR": (ec, eur_valid, 1.0, gold_ret_l, 1), "TIPS": (tc, tips_valid, -1.0, gold_ret_m, k_m)}
+    # Amendment I revision 1: each series' returns and correlation windows use every value not older than
+    # MACRO_STALE_DAYS (its *_has flag), as before Amendment I, so one non-current bar no longer blanks every window
+    # around it; whether the series counts at a bar (its health below, its votes, terms and gated weights) is *_valid.
+    def present(nm, two=True):
+        p = F[f"{nm}_has"] & ~np.isnan(F[f"{nm}_e20"])
+        return p & ~np.isnan(F[f"{nm}_e10"]) if two else p
+    series = {"DXY": (dxc, dxy_valid, present("dxy"), -1.0, gold_ret_m, k_m),
+              "Yld": (yc, yld_valid, present("yld"), 1.0 if cfg.invert_yield else -1.0, gold_ret_m, k_m),
+              "Slv": (sc_, slv_valid, present("slv", two=False), 1.0, gold_ret_l, 1),
+              "SPX": (pc, spx_valid, present("spx"), 1.0, gold_ret_l, 1),
+              "EUR": (ec, eur_valid, present("eur"), 1.0, gold_ret_l, 1),
+              "TIPS": (tc, tips_valid, present("tips") & tips_on, -1.0, gold_ret_m, k_m)}
     p_upper = 1.0 - (0.05 / 18.0) / 2.0
     sig = {}
     for L in (cfg.corr_short_len, cfg.corr_med_len, cfg.corr_long_len):
@@ -536,9 +548,9 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
     health = {}
     avg_corr = {}
     stab = {}
-    for key, (x, valid, sign, gr, k) in series.items():
-        rr = rets(x, valid)
-        cs = [np.where(valid, ta.correlation(gr, rr, L * k), np.nan) if L * k <= 4500 else np.full(n, np.nan)
+    for key, (x, valid, has, sign, gr, k) in series.items():
+        rr = rets(x, has)
+        cs = [np.where(has, ta.correlation(gr, rr, L * k), np.nan) if L * k <= 4500 else np.full(n, np.nan)
               for L in (cfg.corr_short_len, cfg.corr_med_len, cfg.corr_long_len)]
         corr[key] = cs
         z = [np.nan_to_num(q, nan=0.0) for q in cs]
