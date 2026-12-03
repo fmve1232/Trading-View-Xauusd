@@ -2921,6 +2921,30 @@
 "entry": 3743.42,
 "D": 11.07,
 "lots": 0.549
+},
+{
+"key": "D|1796320800|-1|VWAP|3747.41",
+"module": "D",
+"dir": -1,
+"kind": "VWAP",
+"lv": 3747.41,
+"order_t": 1796320800,
+"order_close": 1796321700,
+"recorded_utc": 1796323739,
+"timely": false,
+"entry_type": "MARKET",
+"limit": null,
+"market": 3743.42,
+"p_ref": 3743.42,
+"stop": 3754.4922,
+"inval": null,
+"false_break": false,
+"vwap": 3719.46,
+"session": "NEW YORK",
+"ranging": true,
+"vol_ratio": 0.38,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
