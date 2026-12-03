@@ -1541,3 +1541,27 @@ below before the merge, under the same decision rule.
 - **Not covered:** FRED (DGS2, DFII10) cannot be fetched offline, so I2 is covered by
   `tests/test_amendment_i.py` only: that test fails on the previous code, which read the yield row of the bar's own day.
 - **Verdict:** no error, no missing data, no look-ahead. Amendment I with revision 1 ships.
+
+**Amendment I in force (verified 2026-12-03 after the merge of PR #166, `8dd8f592`).**
+- *First site run:* #4637, 21:46:55 → 21:53:54 UTC, **success**.
+  - The unit tests ran in full on the new key: 1,415 passed, 3 skipped.
+  - The first Pages publish attempt failed on GitHub's artifact lookup; the workflow's retry published 20 s later
+    ("Reported success!", 21:53:47 UTC).
+- *Freeze key:* `744b1af2106fd6b4:fd1bc3030895d77e`, `Q7.2-web.11`, frozen 2026-12-03T21:52:08Z, status RESET.
+  - `history` closes `0302b60eab39b86c:478383aa922bb788` (2026-12-02T21:09:34Z → 2026-12-03T21:52:08Z).
+- *Archives:* grown, none shrunk. Every holdout entry left the live files and arrived in `holdout/archive/`, byte
+  for byte:
+
+| Live holdout file | Entries moved to `holdout/archive/` |
+|---|---|
+| 15m H4 | 12 |
+| 1h H4 | 5 |
+| 30m H3 | 1 |
+| 30m H4 | 11 |
+| 5m Control | 1 |
+| 5m H4 | 40 |
+
+- *B15d:* ended at 2026-12-03T21:53:03Z with 0 decided results (no verdict); no trade decided at or after its end.
+- *B15e:* started at the same instant, 2026-12-03T21:53:03Z (`ended_utc` = `started_utc` on both `forward-ledger` and
+  `market-data`).
+- *Fast lane and relay:* unchanged by this merge; no redeploy needed.
