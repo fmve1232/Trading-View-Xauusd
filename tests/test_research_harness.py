@@ -136,7 +136,7 @@ def test_reality_check_pbo_dsr_bh():
 
 def test_harness_is_outside_the_engine():
     assert all("research" not in f for f in holdout.ENGINE_SOURCES)
-    assert holdout.freeze_key(__import__("quantum.config", fromlist=["DEFAULT"]).DEFAULT) == "0302b60eab39b86c:478383aa922bb788"   # Amendment H (web.10); Amendment G's key was 0302b60eab39b86c:944ec2fd008cdde7
+    assert holdout.freeze_key(__import__("quantum.config", fromlist=["DEFAULT"]).DEFAULT) == "744b1af2106fd6b4:b4f7a1c43c345b8a"   # Amendment I (web.11); Amendment H's key was 0302b60eab39b86c:478383aa922bb788
 
 
 def test_purged_folds_never_overlap_label_windows():

@@ -12,7 +12,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 
-ENGINE_VERSION = "Q7.2-web.10"   # Pine QVERSION this engine ports, plus the web build
+ENGINE_VERSION = "Q7.2-web.11"   # Pine QVERSION this engine ports, plus the web build
 SCHEMA_BUILD = 6                 # same schema build as Pine v32 (F-A38 Cornish-Fisher guard)
 
 
@@ -36,9 +36,9 @@ class Config:
     max_dd_pct: float = 12.0
     use_cal_gate: bool = True
     cal_gate_min_p: float = 0.50
-    spread_cost: float = 0.3
+    spread_cost: float = 0.37         # Amendment I (I3, D-20): the operator's broker, 3 Dec 2026 (Pine 0.30)
     slippage_pts: float = 0.2
-    commission_l: float = 7.0
+    commission_l: float = 6.0         # Amendment I (I3, D-20): 0.0016% once per trade = $6.00 at $3,750 (Pine 7.0)
     holdout_ratio: float = 0.20
     use_news_suppress: bool = False
 

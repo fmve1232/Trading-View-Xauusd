@@ -15,11 +15,37 @@ from .config import Config
 from .data.market import Market, align, htf_expr
 from .sessions import calendar
 
-MACRO_STALE_DAYS = 5.0   # a macro value older than this (weekends + a holiday) is invalid
+MACRO_STALE_DAYS = 5.0   # a DAILY / weekly macro value older than this (weekends + a holiday) is invalid
+MACRO_CURRENT_BARS = 2.0  # Amendment I (I1, D-19): an INTRADAY macro series counts only within two of its own bars
 
 
 def _valid_age(open_epoch: np.ndarray, close_epoch: np.ndarray) -> np.ndarray:
     return (~np.isnan(open_epoch)) & ((close_epoch - open_epoch) <= MACRO_STALE_DAYS * 86400)
+
+
+def _bar_sec(df) -> float | None:
+    """The bar length of a series: the median spacing of its timestamps (None when it cannot be told)."""
+    if df is None or len(df) < 3:
+        return None
+    t = np.diff(ta.epoch_s(df.index).astype(float))
+    t = t[t > 0]
+    return float(np.median(t)) if len(t) else None
+
+
+def macro_current(df, al_open: np.ndarray, read_open: np.ndarray, close_epoch: np.ndarray) -> np.ndarray:
+    """Is the macro value a chart bar reads still current when that bar closes?
+
+    `al_open` is the open of the series' bar aligned to the chart bar; `read_open` is the open of the bar before it,
+    whose close (close[1]) is the value read.
+    - Daily or slower series (bar length >= one day): the bar aligned must be at most MACRO_STALE_DAYS old, as before.
+    - Intraday series, Amendment I (I1, D-19): the bar whose close is read must have ended (its open + the series' bar
+      length) within MACRO_CURRENT_BARS of the series' own bars before the chart bar closes. So a cash-session series
+      such as the S&P 500 drops out overnight, at the weekend and on the first bar of its session (which would read the
+      previous session's close), instead of voting with an old value."""
+    sec = _bar_sec(df)
+    if sec is None or sec >= 86400:
+        return _valid_age(al_open, close_epoch)
+    return (~np.isnan(read_open)) & ((close_epoch - (read_open + sec)) <= MACRO_CURRENT_BARS * sec)
 
 
 def _t_inv(p: float, df: int) -> float:
@@ -294,7 +320,8 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
         al = align(close_t, e, list(e.columns))
         for k in e.columns:
             F[f"{name}_{k}"] = al[k]
-        F[f"{name}_ok"] = _valid_age(al["_open"], close_epoch) & ~np.isnan(al["c1"])
+        rd = align(close_t, pd.DataFrame({"t": ta.shift(ta.epoch_s(df.index).astype(float), 1)}, index=df.index), ["t"])["t"]
+        F[f"{name}_ok"] = macro_current(df, al["_open"], rd, close_epoch) & ~np.isnan(al["c1"])
         F[f"{name}_open"] = al["_open"]
 
     feed("dxy", m.ext_macro.get("dxy"), "dxy")
@@ -350,8 +377,11 @@ def _rest(F, m, cfg, c, h, l, o, v, c1, aatr, atr, adx, dip, dim, vwap, bb_basis
         ylev = np.full(n, np.nan)
     F["y10_level"] = ylev
     y2 = m.ext_daily.get("DGS2")
-    y2a = align(close_t, y2, ["close"]) if y2 is not None else {"close": np.full(n, np.nan), "_open": np.full(n, np.nan)}
-    y2v = y2a["close"]
+    # Amendment I (I2): the previous day's value (close[1]), as every other series; aligning "close" read day D's yield,
+    # published at the end of D, on the bars of D (a look-ahead in the 2s10s display).
+    y2a = (align(close_t, pd.DataFrame({"c1": ta.shift(y2["close"].to_numpy(float), 1)}, index=y2.index), ["c1"])
+           if y2 is not None and len(y2) else {"c1": np.full(n, np.nan), "_open": np.full(n, np.nan)})
+    y2v = y2a["c1"]
     y2_valid = ~np.isnan(y2v) & ~np.isnan(ylev) & _valid_age(y2a["_open"], close_epoch)
     curve = np.where(y2_valid, ylev - y2v, np.nan)
     F["y2_valid"] = y2_valid

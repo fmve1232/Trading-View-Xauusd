@@ -21,7 +21,7 @@ def _F(m, cfg=DEFAULT):
 def test_the_registered_inputs():
     assert SYM["us10y"] == "ZN=F" and SYM["us10y_level"] == "^TNX"
     assert DEFAULT.invert_yield is True                      # a futures price moves opposite to the yield
-    assert ENGINE_VERSION == "Q7.2-web.10"   # Amendment H (Amendment G was web.9)
+    assert ENGINE_VERSION == "Q7.2-web.11"   # Amendment I (Amendment G was web.9, H web.10)
 
 
 def _inverse_of_gold_1h(m, minutes=0):

@@ -14,10 +14,10 @@ def test_engine_profile_is_the_frozen_cost_model():
     e = P["engine"]
     assert e["commission"]["rate"] == DEFAULT.commission_l and e["slippage"] == DEFAULT.slippage_pts
     assert e["commission"]["basis"] == "round_turn" and DEFAULT.point_value == cp.CONTRACT_OZ
-    for spread in (0.30, 0.50):                                  # in-session / off-session session spread
+    for spread in (0.37, 0.50):                                  # in-session / off-session session spread
         want = spread + 2.0 * DEFAULT.slippage_pts + DEFAULT.commission_l / DEFAULT.point_value
         assert cp.round_trip_cost_per_oz(e, 4000.0, spread) == pytest.approx(want)
-    assert cp.round_trip_cost_per_oz(e, 4000.0, 0.30) == pytest.approx(0.77)
+    assert cp.round_trip_cost_per_oz(e, 4000.0, 0.37) == pytest.approx(0.83)   # Amendment I: 0.37 + 2 x 0.20 + $6 / 100 oz
 
 
 def test_fixed_and_percentage_commission_by_hand():

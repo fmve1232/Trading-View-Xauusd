@@ -41,4 +41,4 @@ def test_entry_based_reward_risk_formula():
 
 
 def test_keys_unchanged():
-    assert holdout.freeze_key(DEFAULT) == "0302b60eab39b86c:478383aa922bb788"   # Amendment H (web.10); Amendment G's key was 0302b60eab39b86c:944ec2fd008cdde7
+    assert holdout.freeze_key(DEFAULT) == "744b1af2106fd6b4:b4f7a1c43c345b8a"   # Amendment I (web.11); Amendment H's key was 0302b60eab39b86c:478383aa922bb788

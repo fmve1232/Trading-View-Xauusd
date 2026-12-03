@@ -1,7 +1,7 @@
 """Per-account trading-cost profiles for POSITION SIZING on the site (display only).
 
 Outside the freeze key (not in holdout.ENGINE_SOURCES). The engine, the arms and every forward-test ledger keep the
-frozen cost model in config.py: session spread + 2 x 0.20 slippage + $7 per lot round turn. A profile here changes
+frozen cost model in config.py: session spread + 2 x 0.20 slippage + $6 per lot round turn (Amendment I). A profile here changes
 only the lot size and "loss at stop" the Risk & sizing card shows for the account the operator picks.
 
 No rate is VERIFIED until the operator's own MT5 evidence (symbol specification + a closed trade's IN and OUT deals)
@@ -19,8 +19,8 @@ BASES = ("per_side", "round_turn", "open_only", "unconfirmed")
 # commission: type "fixed" = USD per lot; type "pct" = percent of notional (lots x 100 oz x price)
 PROFILES = [
     dict(id="engine", firm="Engine (frozen)", account="Forward-test cost model",
-         commission=dict(type="fixed", rate=7.0, basis="round_turn"), spread=dict(mode="engine", value=None), slippage=0.20,
-         status="FROZEN", source="quantum/config.py (commission_l 7.0, slippage_pts 0.20, spread_cost 0.30)",
+         commission=dict(type="fixed", rate=6.0, basis="round_turn"), spread=dict(mode="engine", value=None), slippage=0.20,
+         status="FROZEN", source="quantum/config.py (commission_l 6.0, slippage_pts 0.20, spread_cost 0.37; Amendment I)",
          note="What every arm and ledger is charged. Changing it needs a pre-registration amendment."),
     dict(id="fp_standard", firm="FundingPips", account="Standard (1-Step / 2-Step / Flex)",
          commission=dict(type="fixed", rate=5.0, basis="unconfirmed"), spread=dict(mode="engine", value=None), slippage=0.20,
