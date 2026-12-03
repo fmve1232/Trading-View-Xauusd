@@ -16772,6 +16772,67 @@
    "overshoot_usd": 27.08,
    "why": "the first 15m close $15 beyond was $27.08 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "t_done": 1796292000
+  },
+  {
+   "key": "SWEEP|15m|1794367800|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794367800,
+   "t_close": 1794368700,
+   "dir": 1,
+   "p0": 4047.67,
+   "what": "sweep at TDL 4047.11",
+   "id": 457,
+   "seen": 1796293112,
+   "backfill": false,
+   "late": true,
+   "repeats": 3,
+   "confirm_at": 4062.67,
+   "invalid_at": 4034.67,
+   "cap_at": 4067.67,
+   "confirm20_at": 4067.67,
+   "status": "CONFIRMED",
+   "bars": 96,
+   "scan_t": null,
+   "t_conf": 1794382200,
+   "entry": 4064.06,
+   "entry_px": 4064.06,
+   "move_usd": 16.39,
+   "sl": 4051.06,
+   "tp1": 4079.06,
+   "tp2": 4084.06,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "INVALIDATED",
+    "scan_t": null
+   },
+   "result": {
+    "T15": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 1.81,
+     "mae": 13.0,
+     "mfe_px": 1.8099999999999454,
+     "mae_px": 13.0,
+     "t": 1794389400,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 1.81,
+     "mae": 13.0,
+     "mfe_px": 1.8099999999999454,
+     "mae_px": 13.0,
+     "t": 1794389400,
+     "scan_t": null
+    }
+   },
+   "t_done": 1794389400,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
