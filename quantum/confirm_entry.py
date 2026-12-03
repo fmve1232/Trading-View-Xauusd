@@ -82,7 +82,7 @@ VALIDATION_BE = 0.527                  # B30's break-even TP1-first rate for thi
 BASE_SL = 13.0
 BASE_RATES = {10.0: (43528, 77486), 13.0: (38347, 76862), 15.0: (35345, 76256), 20.0: (29103, 74344)}
 BASE_REF = "BASE-RATES: gold 2020-26, hourly entries both directions, $13 stop"
-B15_PREFIX = "ENGINE RECORD, NOT YOUR TRADE (the engine test B15d measures the signal from its close; act only on ENTRY ELIGIBLE alerts): "
+B15_PREFIX = "ENGINE RECORD, NOT YOUR TRADE (the engine test B15e measures the signal from its close; act only on ENTRY ELIGIBLE alerts): "
 
 
 def b15_line(x: str) -> str:

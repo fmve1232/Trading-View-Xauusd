@@ -53,8 +53,9 @@ def _num(a) -> np.ndarray:
 
 
 def cost_model(cal: pd.DataFrame) -> np.ndarray:
-    """The engine's session cost model in $ per oz (as research/harness.cost_pts with its defaults): spread 0.30 in a
-    kill zone, London or New York, else 0.50, plus 2 x 0.20 slippage and $7 commission per 100-oz lot."""
+    """The research session cost model in $ per oz (research/harness.cost_pts with its defaults; B31b's registered cost,
+    which was also the engine's until Amendment I moved the engine to the broker's figures): spread 0.30 in a kill zone,
+    London or New York, else 0.50, plus 2 x 0.20 slippage and $7 commission per 100-oz lot."""
     on = cal["in_killzone"].to_numpy(bool) | cal["in_london"].to_numpy(bool) | cal["in_ny"].to_numpy(bool)
     return np.where(on, 0.30, 0.50) + 2 * 0.20 + 7.0 / OZ
 

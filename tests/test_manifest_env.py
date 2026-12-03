@@ -10,7 +10,7 @@ import pandas as pd
 from quantum import holdout, manifest
 from quantum.config import DEFAULT
 
-FROZEN_KEY = "0302b60eab39b86c:478383aa922bb788"   # Amendment H (web.10); Amendment G's key was 0302b60eab39b86c:944ec2fd008cdde7
+FROZEN_KEY = "744b1af2106fd6b4:fd1bc3030895d77e"   # Amendment I (web.11); Amendment H's key was 0302b60eab39b86c:478383aa922bb788
 FROZEN_SOURCES = ("ta.py", "sessions.py", "features.py", "analog.py", "engine.py", "backtest.py",
                   "config.py", "pipeline.py", "data/sources.py", "data/market.py", "data/store.py")
 

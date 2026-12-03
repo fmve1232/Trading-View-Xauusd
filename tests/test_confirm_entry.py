@@ -381,9 +381,15 @@ def test_the_cost_split_is_the_research_models_upper_bound(monkeypatch):
 
     from quantum import config
     from quantum.research import harness as H
+    import inspect
     P, cfg = N.COST_MODEL_PARTS, config.Config()
     assert sum(P.values()) == pytest.approx(N.COST_MODEL_OZ[1]) and set(P) == {"spread", "slippage", "commission"}
-    assert P["slippage"] == pytest.approx(2 * cfg.slippage_pts) and P["commission"] == pytest.approx(cfg.commission_l / 100)
+    rm = {k: v.default for k, v in inspect.signature(H.cost_pts).parameters.items() if k != "index"}   # the research model
+    assert P["slippage"] == pytest.approx(2 * rm["slippage"]) and P["commission"] == pytest.approx(rm["commission_lot"] / 100)
+    # Amendment I moved the ENGINE's inputs to the broker's (spread 0.37, $6 per lot); the research model, the phone plan's
+    # sizing cost and the registered tests keep the figures they were registered with
+    assert (rm["spread_cost"], rm["commission_lot"]) == (0.30, 7.0) and (cfg.spread_cost, cfg.commission_l) == (0.37, 6.0)
+    assert rm["slippage"] == cfg.slippage_pts
     day = H.cost_pts(pd.date_range("2026-11-11", periods=96, freq="15min", tz="UTC"))      # the frozen model over one day
     assert day.max() == pytest.approx(N.COST_MODEL_OZ[1]) and day.min() == pytest.approx(N.COST_MODEL_OZ[0])
     assert day.max() - P["slippage"] - P["commission"] == pytest.approx(P["spread"])       # the off-session spread

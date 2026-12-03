@@ -3,6 +3,7 @@
 Tests 1-22 of the amendment's section 7, written before the engine change. Hand-worked bars; cost per trade is
 spread 0.30 + 2 x 0.20 slippage + $7 / 100 oz = 0.77 points, charged once.
 """
+import dataclasses
 import gzip
 import json
 import math
@@ -23,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "audit", "tools"))
 import gapsim  # noqa: E402  (the reviewed reference implementation: "current" = web.6, "both" = Amendment 14)
 
-COST = 0.30 + 0.40 + 0.07
+COST = 0.30 + 0.40 + 0.06   # the fixture's spread 0.30 + 2 x $0.20 slippage + $6 per lot / 100 oz (Amendment I; $7 before)
+WEB6 = dataclasses.replace(DEFAULT, spread_cost=0.30, commission_l=7.0)   # the cost the Amendment 14 golden numbers used
 
 
 def _res(bars, buy=(), sell=(), sl=95.0, tp1=105.0, tp2=110.0, start="2026-10-05 10:00"):
@@ -219,8 +221,8 @@ def test_15_golden_numbers_on_the_stored_1h_window():
     R = {k: np.array([math.nan if x is None else x for x in d[k]], float) for k in ("exec_buy", "exec_sell", "plan_sl", "plan_tp1", "plan_tp2")}
     R.update(tq=np.zeros(n), cal_p_long=np.full(n, math.nan), cal_p_short=np.full(n, math.nan), plan_ev=np.full(n, math.nan))
     r = SimpleNamespace(F=F, rows=R)
-    new = [t for t in backtest.simulate(r, DEFAULT) if not t.get("open")]
-    old = [t for t in gapsim.simulate(r, DEFAULT, "current") if not t.get("open")]
+    new = [t for t in backtest.simulate(r, WEB6) if not t.get("open")]
+    old = [t for t in gapsim.simulate(r, WEB6, "current") if not t.get("open")]
     assert len(new) == len(old) == 729
     assert sum(t["exit_reason"].endswith("_GAP") for t in new) == 13
     assert sum(t["r"] for t in old) == pytest.approx(-28.5189, abs=1e-3)

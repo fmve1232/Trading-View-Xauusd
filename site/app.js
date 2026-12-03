@@ -2881,9 +2881,9 @@ function renderPlanAlerts() {
         from the bar's close, +$13 / −$13 on 5-minute bars for one trading day. Rules fixed before any data
         (research/registrations/B9-GRAB-FWD.json). It is not a proven signal until the verdict says PROVEN; NOT PROVEN means not confirmed.</p>`;
   })();
-  // B15d-ENGINE-FWD (Amendment H, research/registrations/B15d-ENGINE-FWD.json): the engine's signal alerts, TP1 +$13 before
-  // SL -$13; B15c (ended at Amendment H), B15b (ended at Amendment G) and B15 (ended at Amendment F) keep their final
-  // records, shown apart
+  // B15e-ENGINE-FWD (Amendment I, research/registrations/B15e-ENGINE-FWD.json): the engine's signal alerts, TP1 +$13 before
+  // SL -$13; B15d (ended at Amendment I), B15c (ended at Amendment H), B15b (ended at Amendment G) and B15 (ended at
+  // Amendment F) keep their final records, shown apart
   const engCard = (E) => {
     if (!E) return "";
     const ended = isNum(E.ended_utc);
@@ -2910,7 +2910,7 @@ function renderPlanAlerts() {
         did price reach +$13 before −$13? Rules fixed before any result (${reg}). PROVEN needs the 95% range above
         break-even at a check; until then the signals are unproven, however the running rate looks.`}</p>`;
   };
-  const engHtml = engCard(A.engine_test_d) + engCard(A.engine_test_c) + engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
+  const engHtml = engCard(A.engine_test_e) + engCard(A.engine_test_d) + engCard(A.engine_test_c) + engCard(A.engine_test_b) + engCard(A.engine_test) + shadowCard(A.shadow);
   // SETUP alerts (operator's level rules, research/registrations/B16.json): sweeps / breakouts of PD/PW/PM/today/4h/1h levels
   const SU = A.setups;
   const setHtml = (() => {

@@ -131,7 +131,7 @@ def test_duplicates_missing_and_conflicting_copies_fail(tmp_path):
 def test_protected_state_passes_here_and_fails_on_a_changed_pine_file(tmp_path):
     out = PC.check()
     assert out["verdict"] == "PASS", out
-    assert out["checks"]["freeze_key"]["found"] == "0302b60eab39b86c:478383aa922bb788"
+    assert out["checks"]["freeze_key"]["found"] == "744b1af2106fd6b4:fd1bc3030895d77e"
     assert len(out["checks"]["pine_manifest"]["sha256"]) == 7 and len(out["checks"]["pine_prereg"]["files"]) == 4
     root = tmp_path / "repo"
     for sub in ("artefacts", "audit"):
