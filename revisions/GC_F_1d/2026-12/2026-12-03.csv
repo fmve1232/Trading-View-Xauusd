@@ -1,0 +1,2 @@
+bar_open,run_utc,old_open,old_high,old_low,old_close,new_open,new_high,new_low,new_close,kind,ref_run,n_bars
+2026-12-02 00:00:00+00:00,2026-12-03T03:04:20Z,3687.100098,3688.500000,3671.800049,3674.899902,3633.000000,3706.000000,3594.800049,3679.500000,changed,,
