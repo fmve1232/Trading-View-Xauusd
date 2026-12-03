@@ -426,7 +426,31 @@ def cost_line(p: dict) -> str:
     own = (f" | at your stated ${p['own_cost_oz']:.2f}/oz: ${p['own_cost_oz'] * oz:,.0f}"
            if p.get("own_cost_oz") is not None and abs(p["own_cost_oz"] - c) > EPS else "")
     return (f"COSTS per oz, round trip ({'research model' if parts else 'the higher of your cost and the research model'}; not "
-            f"broker-verified; the feed has no bid / ask): {split}${c:.2f} = ${p['cost_usd']:,.0f} at {p['lot']:g} lot{own}")
+            f"broker-verified; the feed has no bid / ask): {split}${c:.2f} = ${p['cost_usd']:,.0f} at {p['lot']:g} lot{own}"
+            f" | {broker_text(p)}")
+
+
+# The operator's broker, from the MT5 symbol specification the operator sent on 2026-12-03 (XAUUSD, Exchange XCCY):
+# contract 100 oz, tick 0.01 = $1 per lot, volume 0.01-50 step 0.01, market execution, stop level 0, floating spread
+# (37 points = $0.37 seen at 14:45:12 server time = 12:45 UTC), commission "instant by deal volume, in deals: 0.0016 % in
+# USD per lot" (of the deal's value, each deal), swap in points per lot per night: long -107.151, short -46.917, Wednesday
+# counted 3 times; quote session 01:00-24:00 server time (UTC+2), so the rollover is 17:00 New York. Not in the figures above.
+BROKER = {"date": "2026-12-03", "commission_pct": 0.0016, "swap_long_pts": -107.151, "swap_short_pts": -46.917,
+          "point_usd_per_lot": 1.0, "triple": "Wednesday"}
+
+
+def broker_text(p: dict) -> str:
+    """Your broker's commission per deal and swap per night at this lot (BROKER), for the plan's direction."""
+    b, lot = BROKER, p["lot"]
+    buy = p["sl"] < p["entry"]
+    comm = b["commission_pct"] / 100.0 * p["entry"] * 100.0 * lot
+    sw = abs(b["swap_long_pts"] if buy else b["swap_short_pts"]) * b["point_usd_per_lot"] * lot
+    parts = p.get("cost_parts")
+    model = f"; the model above counts ${parts['commission'] * lot * 100.0:,.2f}" if parts else ""
+    return (f"YOUR BROKER (MT5 specification, {b['date']}): commission {b['commission_pct']:g}% of the deal value = "
+            f"${comm:,.2f} per deal at {lot:g} lot (${2 * comm:,.2f} in and out{model}) | swap if held past 17:00 New York: "
+            f"-${sw:,.2f} per night for a {'BUY' if buy else 'SELL'} (x3 on {b['triple']} night: -${3 * sw:,.2f}), "
+            f"not in the break-even below")
 
 
 def valid_line(s: dict) -> str:

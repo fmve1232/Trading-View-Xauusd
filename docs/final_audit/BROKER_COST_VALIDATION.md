@@ -54,3 +54,27 @@ points follow from the arithmetic:
 
 Until these arrive, the cost section of the engineering score counts them as UNVERIFIED, and every expectancy figure
 in this programme carries the label "model cost".
+
+## Update 2026-12-03: the operator's MT5 symbol specification (XAUUSD, Exchange XCCY)
+
+The operator sent four screenshots on 3 Dec: Properties, Swap / Commissions, Margin / Sessions, and a quote. The figures below are read from them; the account balance is not recorded.
+
+| Input | Before | Now | Status |
+|---|---|---|---|
+| Contract size / tick | 100 oz per lot; $1 per $0.01 per lot (assumed) | Contract size 100; tick size 0.01; tick value 1 | **VERIFIED** |
+| Volume | 0.01 step (assumed) | Minimum 0.01, maximum 50, step 0.01 | **VERIFIED** |
+| Execution | — | Market execution; fill policy Fill or Kill / Immediate or Cancel; stop level 0; chart by bid price | **VERIFIED** |
+| Commission | $7 per lot round trip ($0.07 / oz), assumed | "Instant by deal volume, in deals: 0.0016 % in USD per lot": 0.0016% of the deal's value per deal. At $3,754 that is $6.01 per lot per deal, or **$0.12 / oz** if both the entry and exit deals are charged. | **VERIFIED rate**. Whether both deals are charged needs a closed deal in History. |
+| Swap | not modelled | In points per lot per night: **long −107.151 ($1.07 / oz), short −46.917 ($0.47 / oz)**. Wednesday counts 3 nights. | **VERIFIED**. Not in any break-even or backtest. |
+| Spread | $0.30 flat (engine) / $0.18–0.50 by session (research) | Floating. **$0.37** (3754.23 / 3754.60) at 14:45:12 server time = 12:45 UTC, plus the earlier $0.45–0.52 (Asia) and about $0.80 (New York close) | **MEASURED**, three readings |
+| Sessions | daily break 22:00–23:00 UTC (17–18 New York) | Quotes 01:00–24:00 server time (UTC+2); trading from 01:15 on Monday | **VERIFIED**, matches production's market-closed rule |
+| Margin | — | About $25,035 per lot for market buys at $3,754 | **VERIFIED** (at that price) |
+| Slippage, stop and target fills | 2 × $0.20 assumed | — | **UNVERIFIED**; needs broker fills |
+
+**Price agreement.** MT5 bid prices at 12:18:36–12:19:09 UTC (3742.42, 3745.13, 3745.40) lie inside Twelve Data's 12:15–12:20 UTC bar (3725.97–3745.69). The highest MT5 reading is $0.29 below the vendor's high.
+
+**What changed in the alerts** (alerts and display only; freeze key unchanged):
+- The confirm alert's cost line now states the broker's commission per deal and the swap per night at the plan's lot and direction, from `quantum/confirm_entry.BROKER`.
+- The swap is not in the break-even. A BUY of 0.46 lot held past 17:00 New York costs $49.29 a night, and $147.87 on a Wednesday night.
+
+**The engine's cost input is unchanged.** `config.py` still uses $0.30 + 2 × $0.20 + $0.07. It is an engine source, so changing it restarts the forward test under an amendment.

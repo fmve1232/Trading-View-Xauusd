@@ -104,8 +104,12 @@ def test_a_touch_is_not_a_confirmation_and_the_close_recalculates_the_plan_and_r
                         "(live quote read 14:49 UTC): $0.70 toward TP from the entry | left from it: TP1 $12.30, TP2 $19.30, "
                         "the stop $13.70")
     # 46 oz x 0.97 = 44.62; at the stated $0.26/oz: 46 x 0.26 = 11.96
+    # the broker (MT5 specification 3 Dec): 0.0016% x 4012.40 x 100 x 0.46 = $2.95 per deal; swap long 107.151 x 0.46 = $49.29
     assert lines[6] == ("COSTS per oz, round trip (research model; not broker-verified; the feed has no bid / ask): spread $0.50 + "
-                        "slippage $0.40 + commission $0.07 = $0.97 = $45 at 0.46 lot | at your stated $0.26/oz: $12")
+                        "slippage $0.40 + commission $0.07 = $0.97 = $45 at 0.46 lot | at your stated $0.26/oz: $12 | YOUR BROKER "
+                        "(MT5 specification, 2026-12-03): commission 0.0016% of the deal value = $2.95 per deal at 0.46 lot ($5.91 in "
+                        "and out; the model above counts $3.22) | swap if held past 17:00 New York: -$49.29 per night for a BUY (x3 on "
+                        "Wednesday night: -$147.87), not in the break-even below")
     assert lines[7] == ("VALID until 11 Nov 15:05 UTC (20 min after the confirming close; later the price has moved on: NO TRADE on "
                         "this alert) | the record follows the plan for 192 15m bars (48 market hours), then closes it")
     # measured chance (BASE-RATES): +$10 43,528 / 77,486 = 56.2%; +$13 38,347 / 76,862 = 49.9%; +$20 29,103 / 74,344 = 39.1%
@@ -338,6 +342,19 @@ def test_the_measured_probability_is_the_base_rates_results_file():
     assert C1.chance(10.0, 13.0) == (43528, 77486) and C1.chance(10.0, 12.0) is None and C1.chance(11.0, 13.0) is None
 
 
+def test_the_brokers_commission_and_swap_from_the_mt5_specification():
+    """Operator's MT5 symbol specification, 3 Dec: commission 0.0016% of the deal value per deal; swap in points per lot per
+    night, long -107.151, short -46.917, Wednesday x3; 1 point = $0.01 x 100 oz = $1 per lot."""
+    assert C1.BROKER == {"date": "2026-12-03", "commission_pct": 0.0016, "swap_long_pts": -107.151, "swap_short_pts": -46.917,
+                         "point_usd_per_lot": 1.0, "triple": "Wednesday"}
+    buy = {"entry": 3754.60, "sl": 3741.60, "lot": 1.0}
+    t = C1.broker_text(buy)
+    assert "$6.01 per deal at 1 lot ($12.01 in and out)" in t                     # 0.000016 x 375,460 = 6.007
+    assert "-$107.15 per night for a BUY (x3 on Wednesday night: -$321.45)" in t
+    sell = C1.broker_text({"entry": 3754.23, "sl": 3767.23, "lot": 0.46})
+    assert "-$21.58 per night for a SELL (x3 on Wednesday night: -$64.75)" in sell and "the model above" not in sell
+
+
 def test_odds_arithmetic_break_even_and_expected_result():
     p = {"entry": 4000.0, "sl": 3987.0, "tp1": 4013.0, "tp2": 4020.0, "lot": 0.46, "cost_usd": 44.62, "risk_usd": 642.62}
     r10, r1, r2 = C1.odds(p)
@@ -374,8 +391,9 @@ def test_the_cost_split_is_the_research_models_upper_bound(monkeypatch):
     pl = N.plan_cfg()
     assert pl["size_cost_oz"] == pytest.approx(1.20) and pl["cost_parts"] is None and pl["lot"] == 0.44   # 650 / 1420 = 0.457 -> 0.44
     line = C1.cost_line(C1.plan_at(4012.40, 1, pl))
-    assert line == ("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed has no "
-                    "bid / ask): $1.20 = $53 at 0.44 lot")                      # 44 oz x 1.20 = 52.80
+    assert line.startswith("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed "
+                           "has no bid / ask): $1.20 = $53 at 0.44 lot | YOUR BROKER")   # 44 oz x 1.20 = 52.80
+    assert "($5.65 in and out) |" in line                                     # no model split to compare with: none quoted
 
 
 def _entry(i, status, tp1, entered=True):
@@ -427,8 +445,8 @@ def test_a_setup_recorded_before_this_build_still_prints():
     L = C1.eligible_lines(s)
     assert L[5] == ("DATA: price source not recorded, 15m bars | confirming close 4012.40 at 11 Nov 14:30 UTC | latest price: not "
                     "available in this run, check your platform")
-    assert L[6] == ("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed has no "
-                    "bid / ask): $0.97 = $45 at 0.46 lot")
+    assert L[6].startswith("COSTS per oz, round trip (the higher of your cost and the research model; not broker-verified; the feed "
+                           "has no bid / ask): $0.97 = $45 at 0.46 lot | YOUR BROKER (MT5 specification, 2026-12-03)")
     assert L[9].endswith("live record of these entries: none decided yet") and len(L) == 12 and L[11].startswith("GAP RISK")
     assert C1.snapshot(st, T0 + 1800 + 60)["open"][0]["phone"] == L
 
