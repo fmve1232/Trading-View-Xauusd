@@ -31,8 +31,12 @@ it is readable up close but does not catch a visitor's eye. It carries the full 
   - Spot previous close: (1) recorded by the app itself, the last spot quote in the 15 minutes before the 17:00
     New York close, so it is there when the app or screen saver was running at that time; otherwise (2) Yahoo's
     spot gold `XAUUSD=X` previous close, used only when Yahoo's current price is within 0.25% of the live spot
-    (a futures price, about 0.6% above spot, fails this) and from the same session. With neither, the tile
-    shows "live spot" and no change: no previous close is estimated.
+    (a futures price, about 0.6% above spot, fails this) and from the same session; otherwise (3) Stooq's daily
+    XAUUSD bars, the previous bar's close, used only when the latest bar's close is within 0.25% of the live
+    spot and that bar is at most 4 days old. With none, the tile shows "prev close n/a · Y … · S …" with the
+    reason for each outside source: no previous close is estimated.
+  - While the market is closed (daily break, weekend), a quote counts for the session that just ended, so at the
+    weekend both tiles show Friday's price against Thursday's close.
 - **Status line** per price: the source's own quote time and its age. **STALE** (muted amber) when older than
   3 min (spot) or 20 min (futures) during trading hours. **CLOSED** outside gold trading hours: Sunday 18:00 to
   Friday 17:00 New York time, daily break 17:00-18:00. Exchange holidays are not modelled; on a holiday the quote

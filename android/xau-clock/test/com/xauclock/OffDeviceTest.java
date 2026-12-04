@@ -111,6 +111,39 @@ public final class OffDeviceTest {
         ok(!SpotRef.accept(3787.11, t0, 3788.0, t0, Double.NaN), "missing prev close rejected");
         ok(!SpotRef.accept(3787.11, t0, 3788.0, 0, 3750.0), "missing Yahoo time rejected");
 
+        // effective time: closed hours count for the session that just ended
+        ok(Market.lastCloseAtOrBefore(ny(2026, 12, 5, 10, 0)) == ny(2026, 12, 4, 17, 0), "Sat -> last close Fri 17:00");
+        ok(Market.lastCloseAtOrBefore(ny(2026, 12, 7, 9, 0)) == ny(2026, 12, 4, 17, 0), "Mon 09:00 -> last close Fri");
+        ok(Market.lastCloseAtOrBefore(ny(2026, 12, 8, 17, 30)) == ny(2026, 12, 8, 17, 0), "Tue break -> Tue 17:00");
+        ok(Market.effectiveTime(ny(2026, 12, 8, 10, 0)) == ny(2026, 12, 8, 10, 0), "open: time unchanged");
+        ok(Market.sessionOf(Market.effectiveTime(ny(2026, 12, 5, 12, 0))) == 20261204, "Saturday quote counts for Fri session");
+        ok(Market.sessionOf(Market.effectiveTime(ny(2026, 12, 8, 17, 30))) == 20261208, "daily-break quote counts for the day that closed");
+        SpotClose we = new SpotClose();
+        we.onQuote(4290.0, ny(2026, 12, 3, 16, 57));                      // Thu close
+        we.onQuote(4300.0, ny(2026, 12, 4, 12, 0));                       // Fri
+        we.onQuote(4301.0, ny(2026, 12, 5, 9, 0));                        // Saturday, frozen price, new timestamp
+        ok(we.previousCloseFor(ny(2026, 12, 5, 9, 0)) == 4290.0, "weekend: Fri price vs Thu close, like futures");
+        ok(we.previousCloseFor(ny(2026, 12, 6, 18, 30)) == 4301.0, "Sunday open: Mon session vs Fri close (Saturday quote = Fri close)");
+
+        // Stooq daily
+        String csv = "Date,Open,High,Low,Close\n2026-12-02,3700,3720,3690,3710.4\n2026-12-03,3710,3760,3705,3748.9\n2026-12-04,3749,3795,3740,3786.0\n";
+        double[] st;
+        try { st = Parse.stooqDaily(csv); } catch (Exception e) { st = null; }
+        ok(st != null && st[0] == 3786.0 && st[1] == 20261204 && st[2] == 3748.9 && st[3] == 20261203, "Stooq last two rows");
+        String csvV = "Date,Open,High,Low,Close,Volume\r\n2026-12-03,1,2,1,3748.9,0\r\n2026-12-04,1,2,1,3786.0,0\r\n";
+        try { st = Parse.stooqDaily(csvV); } catch (Exception e) { st = null; }
+        ok(st != null && st[2] == 3748.9, "Stooq with Volume column and CRLF");
+        ok(threw(new Runnable() { public void run() { try { Parse.stooqDaily("No data"); } catch (Exception e) { throw new RuntimeException(e); } } }), "Stooq 'No data' rejected");
+        ok(threw(new Runnable() { public void run() { try { Parse.stooqDaily("Exceeded the daily hits limit"); } catch (Exception e) { throw new RuntimeException(e); } } }), "Stooq limit notice rejected");
+        ok(threw(new Runnable() { public void run() { try { Parse.stooqDaily("<html><body>captcha</body></html>"); } catch (Exception e) { throw new RuntimeException(e); } } }), "Stooq HTML rejected");
+        double[] good = {3786.0, 20261204, 3748.9, 20261203};
+        long now4 = ny(2026, 12, 4, 15, 0);
+        ok(SpotRef.acceptDaily(3787.11, now4, good), "Stooq accepted: last close within 0.25%, bar is today");
+        ok(!SpotRef.acceptDaily(3787.11, now4, new double[] {3700.0, 20261204, 3690.0, 20261203}), "Stooq last close 2.3% off rejected");
+        ok(!SpotRef.acceptDaily(3787.11, ny(2026, 12, 12, 15, 0), good), "Stooq bar 8 days old rejected");
+        ok(!SpotRef.acceptDaily(3787.11, now4, new double[] {3786.0, 20261204, 3748.9, 20261204}), "Stooq rows out of order rejected");
+        ok(SpotRef.accept(3787.11, ny(2026, 12, 5, 10, 0), 3787.0, ny(2026, 12, 4, 16, 59), 3750.0), "weekend: Yahoo Fri quote vs Saturday spot accepted");
+
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

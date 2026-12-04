@@ -56,6 +56,29 @@ final class Parse {
         return new double[] {p, ts, pc};
     }
 
+    /**
+     * Stooq daily CSV (Date,Open,High,Low,Close[,Volume]) -> {lastClose, lastYmd, prevClose, prevYmd} from the
+     * last two rows. Anything else (a "No data" page, a limit notice, HTML) is rejected.
+     */
+    static double[] stooqDaily(String body) throws Exception {
+        String[] lines = body.trim().split("\\r?\\n");
+        if (lines.length < 3 || !lines[0].trim().toLowerCase(java.util.Locale.US).startsWith("date,open,high,low,close"))
+            throw new Exception(lines.length == 0 ? "empty" : "not csv");
+        double[] last = stooqRow(lines[lines.length - 1]);
+        double[] prev = stooqRow(lines[lines.length - 2]);
+        return new double[] {last[1], last[0], prev[1], prev[0]};
+    }
+
+    /** "2026-12-04,3750.1,3790.0,3745.2,3787.1" -> {20261204, close}. */
+    private static double[] stooqRow(String line) throws Exception {
+        String[] f = line.trim().split(",");
+        if (f.length < 5 || !f[0].matches("\\d{4}-\\d{2}-\\d{2}")) throw new Exception("bad row");
+        int ymd = Integer.parseInt(f[0].replace("-", ""));
+        double c = Double.parseDouble(f[4]);
+        if (!valid(c)) throw new Exception("bad close");
+        return new double[] {ymd, c};
+    }
+
     private static boolean valid(double v) {
         return v > 0 && !Double.isInfinite(v);   // false for NaN too
     }

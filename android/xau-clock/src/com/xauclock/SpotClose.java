@@ -5,6 +5,7 @@ package com.xauclock;
  * estimated). The close of a session is the last spot quote of that session, accepted only when it is from the
  * final 15 minutes before 17:00 New York; otherwise that session has no recorded close. The previous close is
  * given only for the session immediately before the quote's own session, so an old value is never shown.
+ * Quotes received while the market is closed count for the session that just ended (Market.effectiveTime).
  * Pure Java; the state is saved and restored as a short string.
  */
 final class SpotClose {
@@ -19,6 +20,7 @@ final class SpotClose {
     /** Feed every good spot quote (price, the source's quote time). */
     synchronized void onQuote(double price, long timeMs) {
         if (!(price > 0) || timeMs <= 0) return;
+        timeMs = Market.effectiveTime(timeMs);
         int s = Market.sessionOf(timeMs);
         if (s < curSession) return;                       // out-of-order quote from an older session
         if (s > curSession) roll();
@@ -39,7 +41,7 @@ final class SpotClose {
 
     /** The recorded close of the session before the one that contains timeMs, or NaN. */
     synchronized double previousCloseFor(long timeMs) {
-        int s = Market.sessionOf(timeMs);
+        int s = Market.sessionOf(Market.effectiveTime(timeMs));
         int prev = Market.previousSession(s);
         if (closeSession == prev) return closePrice;
         // The latest session may have ended without a newer quote arriving yet: it qualifies the same way.

@@ -28,15 +28,18 @@ import java.util.concurrent.TimeUnit;
  * Spot previous close, in this order:
  *  1. recorded by this app: the last spot quote before the 17:00 New York close (SpotClose);
  *  2. Yahoo spot gold XAUUSD=X chartPreviousClose, used only when Yahoo's current price is within
- *     0.25% of the live spot (a futures price, ~0.6% above spot, fails this) and from the same session.
- * With neither, the spot change is not shown.
+ *     0.25% of the live spot (a futures price, ~0.6% above spot, fails this) and from the same session;
+ *  3. Stooq daily XAUUSD: the previous daily bar's close, used only when the latest bar's close is within
+ *     0.25% of the live spot and that bar is at most 4 days old.
+ * With none, the spot change is not shown and prevNote says why, in a few words.
  */
 public final class PriceFeed {
 
     public static final class Quote {
         public double price = Double.NaN;
         public double prevClose = Double.NaN;   // previous close (futures: Yahoo; spot: see class comment)
-        public String prevSource = null;         // spot: "recorded" or "Yahoo"
+        public String prevSource = null;         // spot: "recorded", "Yahoo" or "Stooq"
+        public String prevNote = null;           // spot: why there is no previous close, if there is none
         public long sourceTimeMs = 0;            // the source's own quote time
         public long fetchedAtMs = 0;             // when this phone last received a good value
         public long lastAttemptMs = 0;
@@ -76,6 +79,10 @@ public final class PriceFeed {
     private String savedRecorder = null;
     // Yahoo spot reference: {price, quoteTimeMs, prevClose}, or null
     private double[] yahooSpot = null;
+    private String yahooNote = "waiting";
+    // Stooq daily: {lastClose, lastYmd, prevClose, prevYmd}, or null
+    private double[] stooqSpot = null;
+    private String stooqNote = "waiting";
 
     private PriceFeed() {}
 
@@ -155,19 +162,29 @@ public final class PriceFeed {
     private void updateSpotPrev(double price, long t) {
         double pc = recorder.previousCloseFor(t);
         String src = "recorded";
+        String note = null;
         if (Double.isNaN(pc)) {
             pc = Double.NaN;
             src = null;
-            double[] y;
-            synchronized (this) { y = yahooSpot; }
+            double[] y, st;
+            String yn, sn;
+            synchronized (this) { y = yahooSpot; st = stooqSpot; yn = yahooNote; sn = stooqNote; }
             if (y != null && SpotRef.accept(price, t, y[0], (long) y[1], y[2])) {
                 pc = y[2];
                 src = "Yahoo";
+            } else if (st != null && SpotRef.acceptDaily(price, System.currentTimeMillis(), st)) {
+                pc = st[2];
+                src = "Stooq";
+            } else {
+                if (y != null) yn = "check failed";
+                if (st != null) sn = "check failed";
+                note = "Y " + yn + " · S " + sn;
             }
         }
         synchronized (spot) {
             spot.prevClose = pc;
             spot.prevSource = src;
+            spot.prevNote = note;
         }
     }
 
@@ -180,18 +197,36 @@ public final class PriceFeed {
     }
 
     private void pollSpotRef() {
+        String yErr = null;
+        boolean yOk = false;
         for (String url : SPOT_REF_URLS) {
             try {
                 double[] r = Parse.futures(http(url));     // same chart format as GC=F
-                synchronized (this) { yahooSpot = r; }
-                double p; long t;
-                synchronized (spot) { p = spot.price; t = spot.sourceTimeMs > 0 ? spot.sourceTimeMs : spot.fetchedAtMs; }
-                if (!Double.isNaN(p)) { updateSpotPrev(p, t); notifyListeners(); }
-                return;
+                synchronized (this) { yahooSpot = r; yahooNote = "ok"; }
+                yOk = true;
+                break;
             } catch (Throwable e) {
-                // try the next host; on failure keep the previous value (it is re-checked against live spot)
+                yErr = shortErr(e);                      // try the next host
             }
         }
+        if (!yOk) synchronized (this) { yahooSpot = null; yahooNote = yErr; }
+        try {
+            double[] r = Parse.stooqDaily(http(stooqUrl(System.currentTimeMillis())));
+            synchronized (this) { stooqSpot = r; stooqNote = "ok"; }
+        } catch (Throwable e) {
+            synchronized (this) { stooqSpot = null; stooqNote = shortErr(e); }
+        }
+        double p; long t;
+        synchronized (spot) { p = spot.price; t = spot.sourceTimeMs > 0 ? spot.sourceTimeMs : spot.fetchedAtMs; }
+        if (!Double.isNaN(p)) { updateSpotPrev(p, t); notifyListeners(); }
+    }
+
+    /** Stooq daily XAUUSD for the last 14 days. */
+    static String stooqUrl(long nowMs) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        return "https://stooq.com/q/d/l/?s=xauusd&i=d&d1=" + f.format(new java.util.Date(nowMs - 14L * 86_400_000L))
+                + "&d2=" + f.format(new java.util.Date(nowMs + 86_400_000L));
     }
 
     private void pollFut() {

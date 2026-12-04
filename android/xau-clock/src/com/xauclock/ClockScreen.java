@@ -234,7 +234,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
             } else if (futures) {
                 t.change.setText("");
             } else {
-                t.change.setText("live spot");
+                t.change.setText(q.prevNote == null ? "live spot" : "prev close n/a · " + q.prevNote);
                 t.change.setTextColor(P_DIM);
             }
 

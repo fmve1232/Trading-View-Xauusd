@@ -58,6 +58,29 @@ final class Market {
         return ymd(c);
     }
 
+    /** The most recent 17:00 New York close at or before ms (weekdays only; holidays not modelled). */
+    static long lastCloseAtOrBefore(long ms) {
+        Calendar c = Calendar.getInstance(NY);
+        c.setTimeInMillis(ms);
+        c.set(Calendar.HOUR_OF_DAY, 17);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        if (c.getTimeInMillis() > ms) c.add(Calendar.DAY_OF_MONTH, -1);
+        while (c.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+            c.add(Calendar.DAY_OF_MONTH, -1);
+        return c.getTimeInMillis();
+    }
+
+    /**
+     * The moment a quote counts for: itself while the market is open; while it is closed (daily break, weekend),
+     * the last instant of the session that just ended. So on a weekend both spot and futures compare Friday's
+     * price with Thursday's close, as the futures source does.
+     */
+    static long effectiveTime(long ms) {
+        return isOpen(ms) ? ms : lastCloseAtOrBefore(ms) - 1;
+    }
+
     private static int ymd(Calendar c) {
         return c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH);
     }
