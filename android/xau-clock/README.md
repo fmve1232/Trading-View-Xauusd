@@ -18,13 +18,22 @@ Display only. It is not part of the engine, the forward test or the alerts, and 
 
 ## What the screen shows
 
-- **Price**, with ▲/▼ for the direction of the last change.
-- **Futures:** change and % against the previous close that Yahoo reports.
-- **Status line:** the source's own quote time and its age. **STALE** (amber) when the quote is older than 3 min (spot) or 20 min (futures) during trading hours. **CLOSED** outside gold trading hours: Sunday 18:00 to Friday 17:00 New York time, with a daily break at 17:00-18:00. Exchange holidays are not modelled; on a holiday the quote ages to STALE. **retrying (…)** when the last fetch failed; the last good value stays on screen with its own time.
-- **Footer:** futures minus spot, shown only while both quotes are fresh. Yahoo's futures quote can lag, so this is indicative only.
-- The layout moves slightly once a minute to avoid burn-in on OLED screens.
+A large clock and the date. The prices are one small, dark-grey line at the bottom edge, made to be read up close
+by the owner and not to catch a visitor's eye. No label says "gold":
 
-No price is estimated or filled in. Before the first good response the tile shows "—".
+```
+XAU 4,212.35 ▲ 8s    GC 4,240.10 +0.27% 9m
+```
+
+- `XAU`: spot price, ▲/▼ = direction of the last change.
+- `GC`: futures price and % change against the previous close Yahoo reports.
+- `8s`, `9m`: the age of each quote, by the source's own timestamp.
+- `!` after the age: the quote is stale (older than 3 min for spot, 20 min for futures) while the market is open.
+- `?`: the last fetch failed. The last good value stays, with its age.
+- `closed`: outside gold trading hours (Sunday 18:00 to Friday 17:00 New York time, daily break 17:00-18:00).
+  Exchange holidays are not modelled; on a holiday the age grows and `!` appears.
+- `—`: no price received yet. No price is estimated or filled in.
+- The layout moves slightly once a minute to avoid burn-in on OLED screens.
 
 ## Build
 
