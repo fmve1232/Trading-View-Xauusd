@@ -18,21 +18,19 @@ Display only. It is not part of the engine, the forward test or the alerts, and 
 
 ## What the screen shows
 
-A large clock and the date. The prices are one small, dark-grey line at the bottom edge, made to be read up close
-by the owner and not to catch a visitor's eye. No label says "gold":
+A large clock and the date. The gold panel at the bottom is small (about 11 sp) and in dark, muted colours, so
+it is readable up close but does not catch a visitor's eye. It carries the full data:
 
-```
-XAU 4,212.35 ▲ 8s    GC 4,240.10 +0.27% 9m
-```
-
-- `XAU`: spot price, ▲/▼ = direction of the last change.
-- `GC`: futures price and % change against the previous close Yahoo reports.
-- `8s`, `9m`: the age of each quote, by the source's own timestamp.
-- `!` after the age: the quote is stale (older than 3 min for spot, 20 min for futures) while the market is open.
-- `?`: the last fetch failed. The last good value stays, with its age.
-- `closed`: outside gold trading hours (Sunday 18:00 to Friday 17:00 New York time, daily break 17:00-18:00).
-  Exchange holidays are not modelled; on a holiday the age grows and `!` appears.
-- `—`: no price received yet. No price is estimated or filled in.
+- **XAU/USD spot:** price, ▲/▼ for the direction of the last change, "live spot".
+- **Gold futures, COMEX GC:** price, ▲/▼, $ change and % change against the previous close Yahoo reports.
+- **Status line** per price: the source's own quote time and its age. **STALE** (muted amber) when older than
+  3 min (spot) or 20 min (futures) during trading hours. **CLOSED** outside gold trading hours: Sunday 18:00 to
+  Friday 17:00 New York time, daily break 17:00-18:00. Exchange holidays are not modelled; on a holiday the quote
+  ages to STALE. **retrying (…)** when the last fetch failed; the last good value stays with its own time.
+- **Footer:** futures minus spot, shown only while both quotes are fresh (indicative: the futures quote can lag),
+  and "Gold market closed · reopens 18:00 New York" outside trading hours.
+- Spot has no $ change: the spot source sends no previous close, and none is estimated. Before the first good
+  response a price shows "—".
 - The layout moves slightly once a minute to avoid burn-in on OLED screens.
 
 ## Build

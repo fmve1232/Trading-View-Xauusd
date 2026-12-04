@@ -6,10 +6,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.format.DateFormat;
-import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -25,20 +22,21 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * The whole screen: large digital clock and date. Gold prices sit in one small, low-contrast line at the
- * bottom edge, readable by the owner up close but not meant to catch a visitor's eye. No labels say "gold".
+ * The whole screen: large digital clock and date. The gold panel at the bottom carries the same data as
+ * version 1.0 (spot and futures price, tick direction, $ and % change, quote time and age, futures minus
+ * spot, market closed), drawn small and in muted colours so it does not catch a visitor's eye.
  */
 public final class ClockScreen extends FrameLayout implements PriceFeed.Listener {
 
     private static final int C_TEXT = Color.rgb(0xF2, 0xF2, 0xF2);
     private static final int C_DIM = Color.rgb(0x8A, 0x8F, 0x98);
     private static final int C_DATE = Color.rgb(0xB8, 0xBC, 0xC4);
-    // Price line: dark greys and muted tones on black, so it reads as part of the background from a distance.
-    private static final int P_TEXT = Color.rgb(0x5C, 0x60, 0x68);
-    private static final int P_FAINT = Color.rgb(0x3E, 0x41, 0x47);
-    private static final int P_UP = Color.rgb(0x2F, 0x6E, 0x55);
-    private static final int P_DOWN = Color.rgb(0x7A, 0x3A, 0x3C);
-    private static final int P_WARN = Color.rgb(0x7A, 0x62, 0x28);
+    // Price panel: dark greys and muted tones on black.
+    private static final int P_TEXT = Color.rgb(0x6A, 0x6E, 0x76);   // prices
+    private static final int P_DIM = Color.rgb(0x50, 0x54, 0x5A);    // labels, times, notes
+    private static final int P_UP = Color.rgb(0x2F, 0x7A, 0x5C);
+    private static final int P_DOWN = Color.rgb(0x8A, 0x40, 0x42);
+    private static final int P_WARN = Color.rgb(0x8A, 0x6C, 0x2A);
 
     private static final long SPOT_STALE_MS = 3 * 60_000L;
     private static final long FUT_STALE_MS = 20 * 60_000L;   // Yahoo futures quotes can lag by minutes
@@ -50,13 +48,15 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
 
     private final LinearLayout content;
     private final TextView time, secs, ampm, date;
-    private final TextView quotes;
+    private final Tile spotTile, futTile;
+    private final TextView footer;
 
     private boolean use24h;
     private boolean running;
     private long lastShiftMinute = -1;
 
     private final DecimalFormat px = new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.US));
+    private final DecimalFormat chg = new DecimalFormat("+#,##0.00;-#,##0.00", DecimalFormatSymbols.getInstance(Locale.US));
     private final DecimalFormat pct = new DecimalFormat("+0.00'%';-0.00'%'", DecimalFormatSymbols.getInstance(Locale.US));
 
     private final Runnable ticker = new Runnable() {
@@ -101,10 +101,20 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
 
         content.addView(new View(ctx), new LinearLayout.LayoutParams(1, 0, 1f));
 
-        quotes = text(ctx, P_TEXT, Typeface.create("sans-serif", Typeface.NORMAL));
-        quotes.setGravity(Gravity.CENTER);
-        quotes.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        content.addView(quotes, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout prices = new LinearLayout(ctx);
+        prices.setOrientation(LinearLayout.HORIZONTAL);
+        spotTile = new Tile(ctx, "XAU/USD  SPOT");
+        futTile = new Tile(ctx, "GOLD FUTURES  COMEX GC");
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
+        prices.addView(spotTile.root, tp);
+        LinearLayout.LayoutParams tp2 = new LinearLayout.LayoutParams(0, -2, 1f);
+        prices.addView(futTile.root, tp2);
+        content.addView(prices, new LinearLayout.LayoutParams(-1, -2));
+
+        footer = text(ctx, P_DIM, Typeface.create("sans-serif", Typeface.NORMAL));
+        footer.setGravity(Gravity.CENTER);
+        footer.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        content.addView(footer, new LinearLayout.LayoutParams(-1, -2));
 
         if (interactive) {
             setOnClickListener(new OnClickListener() {
@@ -146,12 +156,15 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
         px(secs, clock * 0.24f);
         px(ampm, clock * 0.20f);
         px(date, clock * 0.17f);
-        // Small: about 11 sp on a typical 1080 x 2400 phone; the line must also fit across a portrait screen.
+        // Small: about 11 sp on a typical 1080 x 2400 phone (the size approved in version 1.1).
         float small = Math.min(Math.min(w, ht) * 0.028f, w / 34f);
-        px(quotes, small);
+        spotTile.size(small);
+        futTile.size(small);
+        px(footer, small * 0.85f);
         int pad = (int) (Math.min(w, ht) * 0.04f);
         content.setPadding(pad, pad, pad, (int) (pad * 0.6f));
         date.setPadding(0, 0, 0, (int) (clock * 0.10f));
+        footer.setPadding(0, (int) (small * 0.3f), 0, 0);
         secs.setPadding((int) (clock * 0.06f), 0, 0, (int) (clock * 0.12f));
         ampm.setPadding((int) (clock * 0.06f), 0, 0, 0);
     }
@@ -168,12 +181,20 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
 
         boolean open = Market.isOpen(now);
         PriceFeed f = PriceFeed.get();
-        SpannableStringBuilder b = new SpannableStringBuilder();
-        quote(b, "XAU", f.spot, now, open, SPOT_STALE_MS, false);
-        add(b, "    ", P_FAINT);
-        quote(b, "GC", f.fut, now, open, FUT_STALE_MS, true);
-        if (!open) add(b, "    closed", P_FAINT);
-        quotes.setText(b);
+        renderTile(spotTile, f.spot, now, open, SPOT_STALE_MS, false);
+        renderTile(futTile, f.fut, now, open, FUT_STALE_MS, true);
+
+        // Futures minus spot, only when both are fresh (the futures quote may lag, so this is indicative).
+        String foot;
+        synchronized (f.spot) {
+            synchronized (f.fut) {
+                boolean both = f.spot.has() && f.fut.has()
+                        && age(f.spot, now) < SPOT_STALE_MS && age(f.fut, now) < FUT_STALE_MS;
+                foot = both ? "Futures − spot  " + chg.format(f.fut.price - f.spot.price) : "";
+            }
+        }
+        if (!open) foot = (foot.isEmpty() ? "" : foot + "   ·   ") + "Gold market closed · reopens 18:00 New York";
+        footer.setText(foot);
 
         // Burn-in protection: move the whole layout a little once a minute.
         long minute = now / 60_000L;
@@ -190,37 +211,56 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
         return Math.max(0, now - t);
     }
 
-    /**
-     * One quote: "XAU 4,212.35 ▲ 8s" / "GC 4,240.10 +0.27% 9m".
-     * The age is always shown; "!" marks a stale quote (market open) and "?" a failed last fetch.
-     */
-    private void quote(SpannableStringBuilder b, String code, PriceFeed.Quote q, long now, boolean open,
-                       long staleMs, boolean futures) {
+    private String renderTile(Tile t, PriceFeed.Quote q, long now, boolean open, long staleMs, boolean futures) {
         synchronized (q) {
-            add(b, code + " ", P_FAINT);
             if (!q.has()) {
-                add(b, q.error != null ? "— ?" : "—", q.error != null ? P_WARN : P_FAINT);
-                return;
+                t.price.setText("—");
+                t.price.setTextColor(P_DIM);
+                t.change.setText("");
+                t.status.setTextColor(q.error != null ? P_WARN : P_DIM);
+                t.status.setText(q.error != null ? "unavailable · " + q.error : "connecting…");
+                return null;
             }
-            long a = age(q, now);
-            boolean stale = open && a > staleMs;
-            add(b, px.format(q.price), stale ? P_FAINT : P_TEXT);
+            t.price.setText(px.format(q.price));
+            t.price.setTextColor(P_TEXT);
+            t.arrow.setText(q.tick > 0 ? "▲ " : q.tick < 0 ? "▼ " : "");
+            t.arrow.setTextColor(q.tick > 0 ? P_UP : P_DOWN);
+
             if (futures && !Double.isNaN(q.prevClose) && q.prevClose > 0) {
                 double c = q.price - q.prevClose;
-                add(b, " " + pct.format(c / q.prevClose * 100), c > 0 ? P_UP : c < 0 ? P_DOWN : P_FAINT);
-            } else if (!futures && q.tick != 0) {
-                add(b, q.tick > 0 ? " ▲" : " ▼", q.tick > 0 ? P_UP : P_DOWN);
+                t.change.setText(chg.format(c) + "  " + pct.format(c / q.prevClose * 100) + "  vs prev close");
+                t.change.setTextColor(c > 0 ? P_UP : c < 0 ? P_DOWN : P_DIM);
+            } else if (futures) {
+                t.change.setText("");
+            } else {
+                t.change.setText("live spot");
+                t.change.setTextColor(P_DIM);
             }
-            add(b, " " + ago(a), P_FAINT);
-            if (stale) add(b, "!", P_WARN);
-            if (q.error != null) add(b, "?", P_WARN);
-        }
-    }
 
-    private static void add(SpannableStringBuilder b, String s, int color) {
-        int st = b.length();
-        b.append(s);
-        b.setSpan(new ForegroundColorSpan(color), st, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            long a = age(q, now);
+            long srcT = q.sourceTimeMs > 0 ? q.sourceTimeMs : q.fetchedAtMs;
+            String asOf = new SimpleDateFormat(use24h ? "HH:mm:ss" : "h:mm:ss a", Locale.US).format(new Date(srcT));
+            String s;
+            int col;
+            if (!open) {
+                s = "CLOSED · last " + asOf;
+                col = P_DIM;
+            } else if (a > staleMs) {
+                s = "STALE · " + ago(a) + " old";
+                col = P_WARN;
+                t.price.setTextColor(P_DIM);
+            } else {
+                s = "as of " + asOf + " · " + ago(a) + " ago";
+                col = P_DIM;
+            }
+            if (q.error != null) {
+                s += " · retrying (" + q.error + ")";
+                col = P_WARN;
+            }
+            t.status.setText(s);
+            t.status.setTextColor(col);
+            return s;
+        }
     }
 
     private static String ago(long ms) {
@@ -229,7 +269,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
         long m = s / 60;
         if (m < 60) return m + "m";
         long hr = m / 60;
-        if (hr < 48) return hr + "h";
+        if (hr < 48) return hr + "h " + (m % 60) + "m";
         return (hr / 24) + "d";
     }
 
@@ -247,5 +287,47 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
 
     private static void px(TextView v, float size) {
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+    }
+
+    private static final class Tile {
+        final LinearLayout root;
+        final TextView label, arrow, price, change, status;
+
+        Tile(Context ctx, String name) {
+            root = new LinearLayout(ctx);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setGravity(Gravity.CENTER_HORIZONTAL);
+            label = text(ctx, P_DIM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            label.setText(name);
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            arrow = text(ctx, P_DIM, Typeface.DEFAULT);
+            price = text(ctx, P_TEXT, Typeface.create("sans-serif", Typeface.NORMAL));
+            price.setText("—");
+            row.addView(arrow);
+            row.addView(price);
+            change = text(ctx, P_DIM, Typeface.create("sans-serif", Typeface.NORMAL));
+            status = text(ctx, P_DIM, Typeface.create("sans-serif", Typeface.NORMAL));
+            status.setText("connecting…");
+            status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            change.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            root.addView(label);
+            root.addView(row);
+            root.addView(change);
+            root.addView(status);
+        }
+
+        void size(float p) {
+            px(label, p * 0.80f);
+            px(arrow, p * 0.80f);
+            px(price, p * 1.10f);
+            px(change, p * 0.85f);
+            px(status, p * 0.80f);
+            int pad = (int) (p * 0.25f);
+            root.setPadding(pad, pad, pad, pad);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) root.getLayoutParams();
+            if (lp != null) { lp.setMargins(pad / 2, 0, pad / 2, 0); root.setLayoutParams(lp); }
+        }
     }
 }
