@@ -894,8 +894,8 @@
    "sl": 3625.31,
    "src": "twelvedata:XAU/USD",
    "status": "OPEN",
-   "mfe": 0.0,
-   "mae": 0.0,
+   "mfe": 4.28,
+   "mae": 1.59,
    "id": 31,
    "alert": {
     "t": 1796368719,
