@@ -12,7 +12,11 @@ Display only. It is not part of the engine, the forward test or the alerts, and 
 ## Install
 
 1. Copy `dist/GoldClock.apk` to the phone and open it. Allow "install unknown apps" for the app you opened it from.
-2. **As an app:** open *Gold Clock*. The screen stays on. Tap anywhere to switch between 12- and 24-hour time (this also refreshes the prices).
+2. **As an app:** open *Gold Clock*. While it is open the screen stays on and the phone does not lock on the
+   screen-off timer (window keep-screen-on flag, plus a screen wake lock held only while the clock is in front).
+   If the phone is locked anyway (power button), the clock shows over the lock screen when the screen comes back
+   on; unlocking still needs your PIN. Leaving the app (Home / Back) returns the phone to its normal timer.
+   Keep it on the charger: a screen that never turns off uses the battery quickly. Tap anywhere to switch between 12- and 24-hour time (this also refreshes the prices).
 3. **As the system screen saver:** *Settings → Display → Screen saver* (on some phones: *Daydream*, or under *Advanced*), choose **Gold Clock**, and set *When to start* (e.g. while charging). Touching the screen exits it.
    Some phones (Samsung One UI included) hide or remove the screen-saver setting. On those, open the app while charging instead.
 
