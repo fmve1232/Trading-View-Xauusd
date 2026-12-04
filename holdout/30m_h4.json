@@ -1,1 +1,30 @@
-[]
+[
+{
+"dir": "LONG",
+"entry_time": "2026-12-04T00:30:00+00:00",
+"exit_time": "2026-12-04T02:00:00+00:00",
+"entry_i": 4421,
+"exit_i": 4424,
+"entry": 3743.325,
+"sl": 3722.514,
+"tp1": 3765.769,
+"tp2": 3773.589,
+"exit": 3722.514,
+"exit_reason": "SL",
+"tp1_hit": false,
+"pts": -21.772,
+"gross_pts": -20.812,
+"cost_pts": 0.96,
+"r": -1.0461,
+"bars": 3,
+"tq": 0,
+"p": null,
+"ev": null,
+"session": "ASIAN",
+"regime": "WEAK TR",
+"open": false,
+"recorded_utc": "2026-12-04T02:33:12.196804+00:00",
+"freeze_key": "744b1af2106fd6b4:fd1bc3030895d77e:090418672c210848",
+"price_source": "twelvedata:XAU/USD"
+}
+]
