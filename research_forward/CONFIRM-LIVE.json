@@ -17608,6 +17608,33 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1796373000
+  },
+  {
+   "key": "SWEEP|15m|1794448800|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794448800,
+   "t_close": 1794449700,
+   "dir": 1,
+   "p0": 3984.76,
+   "what": "sweep at PDL 3982.17",
+   "id": 478,
+   "seen": 1796374142,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3999.76,
+   "invalid_at": 3971.76,
+   "cap_at": 4004.76,
+   "confirm20_at": 4004.76,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1794461400,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
