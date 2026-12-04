@@ -1,0 +1,39 @@
+# Gold Clock (Android screen saver)
+
+A full-screen digital clock and date, with live gold prices along the bottom:
+
+| Tile | Source | Refresh |
+|---|---|---|
+| **XAU/USD spot** | `api.gold-api.com/price/XAU` (same feed as the site's live chip) | every 10 s |
+| **Gold futures, COMEX GC** (front month, `GC=F`) | Yahoo Finance chart API | every 30 s |
+
+Display only. It is not part of the engine, the forward test or the alerts, and nothing in `quantum/` or `site/` reads it.
+
+## Install
+
+1. Copy `dist/GoldClock.apk` to the phone and open it. Allow "install unknown apps" for the app you opened it from.
+2. **As an app:** open *Gold Clock*. The screen stays on. Tap anywhere to switch between 12- and 24-hour time (this also refreshes the prices).
+3. **As the system screen saver:** *Settings → Display → Screen saver* (on some phones: *Daydream*, or under *Advanced*), choose **Gold Clock**, and set *When to start* (e.g. while charging). Touching the screen exits it.
+   Some phones (Samsung One UI included) hide or remove the screen-saver setting. On those, open the app while charging instead.
+
+## What the screen shows
+
+- **Price**, with ▲/▼ for the direction of the last change.
+- **Futures:** change and % against the previous close that Yahoo reports.
+- **Status line:** the source's own quote time and its age. **STALE** (amber) when the quote is older than 3 min (spot) or 20 min (futures) during trading hours. **CLOSED** outside gold trading hours: Sunday 18:00 to Friday 17:00 New York time, with a daily break at 17:00-18:00. Exchange holidays are not modelled; on a holiday the quote ages to STALE. **retrying (…)** when the last fetch failed; the last good value stays on screen with its own time.
+- **Footer:** futures minus spot, shown only while both quotes are fresh. Yahoo's futures quote can lag, so this is indicative only.
+- The layout moves slightly once a minute to avoid burn-in on OLED screens.
+
+No price is estimated or filled in. Before the first good response the tile shows "—".
+
+## Build
+
+```sh
+sudo apt-get install android-sdk-platform-23 aapt dalvik-exchange zipalign apksigner python3-pil openjdk-17-jdk-headless
+./build.sh                      # -> dist/GoldClock.apk
+JSON_JAR=json-20240303.jar ./test.sh   # off-device tests of the parsers and the market hours (org.json from Maven Central)
+```
+
+The signing key is `$KEYSTORE` (default `~/.goldclock/release.jks`, created on first build). It is not kept in this
+public repository. An update installs over an older copy only when both are signed with the same key. Otherwise
+uninstall the old one first.
