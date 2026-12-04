@@ -79,6 +79,39 @@ final class Parse {
         return new double[] {ymd, c};
     }
 
+    /**
+     * The website's data/1h.json (GitHub Pages, written by quantum/pipeline.py): meta.price_source and the hourly
+     * chart (chart.t = bar open, epoch s; chart.c = close). Returns {prevClose, lastClose, lastBarOpenMs} where
+     * prevClose is the close of the bar that ends at 17:00 New York of the session before liveTimeMs's session
+     * (NaN if that bar is not in the file), and the price source as text in src[0].
+     */
+    static double[] site1h(String body, long liveTimeMs, String[] src) throws Exception {
+        JSONObject j = new JSONObject(body);
+        String ps = j.getJSONObject("meta").optString("price_source", "");
+        if (src != null && src.length > 0) src[0] = ps;
+        JSONObject ch = j.getJSONObject("chart");
+        JSONArray t = ch.getJSONArray("t");
+        JSONArray c = ch.getJSONArray("c");
+        int n = Math.min(t.length(), c.length());
+        if (n == 0) throw new Exception("no bars");
+        int last = n - 1;
+        while (last >= 0 && c.isNull(last)) last--;
+        if (last < 0) throw new Exception("no closes");
+        int session = Market.sessionOf(Market.effectiveTime(liveTimeMs));
+        long wantOpenS = Market.sessionCloseMs(Market.previousSession(session)) / 1000L - 3600L;
+        double prev = Double.NaN;
+        for (int i = last; i >= 0; i--) {
+            long ti = t.getLong(i);
+            if (ti == wantOpenS) {
+                if (!c.isNull(i)) prev = c.getDouble(i);
+                break;
+            }
+            if (ti < wantOpenS) break;
+        }
+        if (!valid(prev)) prev = Double.NaN;
+        return new double[] {prev, c.getDouble(last), t.getLong(last) * 1000L};
+    }
+
     private static boolean valid(double v) {
         return v > 0 && !Double.isInfinite(v);   // false for NaN too
     }

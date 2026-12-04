@@ -28,15 +28,23 @@ import java.util.Random;
  */
 public final class ClockScreen extends FrameLayout implements PriceFeed.Listener {
 
-    private static final int C_TEXT = Color.rgb(0xF2, 0xF2, 0xF2);
-    private static final int C_DIM = Color.rgb(0x8A, 0x8F, 0x98);
-    private static final int C_DATE = Color.rgb(0xB8, 0xBC, 0xC4);
-    // Price panel: dark greys and muted tones on black.
-    private static final int P_TEXT = Color.rgb(0x6A, 0x6E, 0x76);   // prices
-    private static final int P_DIM = Color.rgb(0x50, 0x54, 0x5A);    // labels, times, notes
-    private static final int P_UP = Color.rgb(0x2F, 0x7A, 0x5C);
-    private static final int P_DOWN = Color.rgb(0x8A, 0x40, 0x42);
-    private static final int P_WARN = Color.rgb(0x8A, 0x6C, 0x2A);
+    // The website's palette (site/style.css :root): --bg, --text, --muted, --dim, --accent, --bull, --bear, --warn.
+    private static final int C_BG = Color.rgb(0x0B, 0x0E, 0x13);      // --bg
+    private static final int C_TEXT = Color.rgb(0xE8, 0xEB, 0xF0);    // --text
+    private static final int C_DIM = Color.rgb(0x8B, 0x95, 0xA5);     // --muted
+    private static final int C_DATE = Color.rgb(0x8B, 0x95, 0xA5);    // --muted
+    // Price panel: the same hues at reduced strength, so it stays discreet.
+    private static final int P_TEXT = mute(0x8B95A5, 0.80f);          // prices: --muted
+    private static final int P_DIM = mute(0x737D8F, 0.70f);           // labels, times: --dim
+    private static final int P_UP = mute(0x22AB94, 0.65f);            // --bull
+    private static final int P_DOWN = mute(0xF7525F, 0.60f);          // --bear
+    private static final int P_WARN = mute(0xFF9800, 0.60f);          // --warn
+
+    /** The colour blended toward the background by (1 - k). */
+    private static int mute(int rgb, float k) {
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        return Color.rgb((int) (0x0B + (r - 0x0B) * k), (int) (0x0E + (g - 0x0E) * k), (int) (0x13 + (b - 0x13) * k));
+    }
 
     private static final long SPOT_STALE_MS = 3 * 60_000L;
     private static final long FUT_STALE_MS = 20 * 60_000L;   // Yahoo futures quotes can lag by minutes
@@ -50,6 +58,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
     private final TextView time, secs, ampm, date;
     private final Tile spotTile, futTile;
     private final TextView footer;
+    private final View rule;
 
     private boolean use24h;
     private boolean running;
@@ -71,7 +80,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
     public ClockScreen(Context ctx, boolean interactive) {
         super(ctx);
         this.interactive = interactive;
-        setBackgroundColor(Color.BLACK);
+        setBackgroundColor(C_BG);
         prefs = ctx.getSharedPreferences("goldclock", Context.MODE_PRIVATE);
         PriceFeed.get().init(ctx);
         use24h = prefs.getBoolean("24h", DateFormat.is24HourFormat(ctx));
@@ -99,6 +108,9 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
 
         date = text(ctx, C_DATE, Typeface.create("sans-serif-light", Typeface.NORMAL));
         content.addView(date, new LinearLayout.LayoutParams(-2, -2));
+        rule = new View(ctx);                                  // the website's gold accent, as a thin rule
+        rule.setBackgroundColor(mute(0xE0B44C, 0.55f));
+        content.addView(rule, new LinearLayout.LayoutParams(1, 2));
 
         content.addView(new View(ctx), new LinearLayout.LayoutParams(1, 0, 1f));
 
@@ -165,6 +177,10 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
         int pad = (int) (Math.min(w, ht) * 0.04f);
         content.setPadding(pad, pad, pad, (int) (pad * 0.6f));
         date.setPadding(0, 0, 0, (int) (clock * 0.10f));
+        LinearLayout.LayoutParams rp = (LinearLayout.LayoutParams) rule.getLayoutParams();
+        rp.width = (int) (clock * 0.9f);
+        rp.height = Math.max(2, (int) (clock * 0.012f));
+        rule.setLayoutParams(rp);
         footer.setPadding(0, (int) (small * 0.3f), 0, 0);
         secs.setPadding((int) (clock * 0.06f), 0, 0, (int) (clock * 0.12f));
         ampm.setPadding((int) (clock * 0.06f), 0, 0, 0);
@@ -304,7 +320,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             arrow = text(ctx, P_DIM, Typeface.DEFAULT);
-            price = text(ctx, P_TEXT, Typeface.create("sans-serif", Typeface.NORMAL));
+            price = text(ctx, P_TEXT, Typeface.MONOSPACE);   // the website shows prices in its --mono face
             price.setText("—");
             row.addView(arrow);
             row.addView(price);

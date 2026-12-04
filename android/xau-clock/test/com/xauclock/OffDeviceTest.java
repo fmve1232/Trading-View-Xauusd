@@ -144,6 +144,28 @@ public final class OffDeviceTest {
         ok(!SpotRef.acceptDaily(3787.11, now4, new double[] {3786.0, 20261204, 3748.9, 20261204}), "Stooq rows out of order rejected");
         ok(SpotRef.accept(3787.11, ny(2026, 12, 5, 10, 0), 3787.0, ny(2026, 12, 4, 16, 59), 3750.0), "weekend: Yahoo Fri quote vs Saturday spot accepted");
 
+        // website data/1h.json
+        long live = ny(2026, 12, 4, 15, 30);                                   // Fri session; previous = Thu
+        long thu16 = ny(2026, 12, 3, 16, 0) / 1000L, thu17 = ny(2026, 12, 3, 17, 0) / 1000L, fri15 = ny(2026, 12, 4, 15, 0) / 1000L;
+        String site = "{\"meta\":{\"price_source\":\"twelvedata:XAU/USD\"},\"chart\":{\"t\":[" + (thu16 - 3600) + "," + thu16 + ","
+                + thu17 + "," + fri15 + "],\"c\":[3740.0,3748.25,3749.0,3786.4]}}";
+        String[] src = new String[1];
+        double[] wr;
+        try { wr = Parse.site1h(site, live, src); } catch (Exception e) { wr = null; }
+        ok(wr != null && wr[0] == 3748.25, "site: close of the 16:00-17:00 NY bar of the previous session");
+        ok(wr != null && wr[1] == 3786.4 && wr[2] == fri15 * 1000L && "twelvedata:XAU/USD".equals(src[0]), "site: last close, time, source");
+        ok(SpotRef.acceptSite("twelvedata:XAU/USD", 3787.11, wr), "site spot source accepted");
+        ok(!SpotRef.acceptSite("yahoo:GC=F", 3787.11, wr), "site futures source rejected");
+        ok(!SpotRef.acceptSite("SYNTHETIC", 3787.11, wr), "site synthetic rejected");
+        ok(SpotRef.acceptSite("yahoo:XAUUSD=X", 3787.11, wr), "site Yahoo spot source accepted");
+        ok(!SpotRef.acceptSite("twelvedata:XAU/USD", 3900.0, wr), "site last close 3% off rejected");
+        String noBar = site.replace("," + thu16 + ",", "," + (thu16 - 7200) + ",");
+        try { wr = Parse.site1h(noBar, live, src); } catch (Exception e) { wr = null; }
+        ok(wr != null && Double.isNaN(wr[0]), "site: missing 16:00 bar -> NaN, never a neighbouring bar");
+        try { wr = Parse.site1h(site, ny(2026, 12, 5, 11, 0), src); } catch (Exception e) { wr = null; }
+        ok(wr != null && wr[0] == 3748.25, "site on Saturday: Fri session, previous close Thu");
+        ok(threw(new Runnable() { public void run() { try { Parse.site1h("<html>404</html>", 1L, null); } catch (Exception e) { throw new RuntimeException(e); } } }), "site 404 page rejected");
+
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

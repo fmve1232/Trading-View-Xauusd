@@ -30,6 +30,18 @@ final class SpotRef {
                 && (int) r[3] < (int) r[1];
     }
 
+    /**
+     * The website's previous close: only when the site's price source is spot XAU/USD (Twelve Data XAU/USD or
+     * Yahoo XAUUSD=X; never GC futures or SYNTHETIC) and its latest hourly close is within 1% of the live spot
+     * (the site's last bar can be up to about an hour old, so the band is wider than for live quotes).
+     */
+    static boolean acceptSite(String priceSource, double livePrice, double[] r) {
+        if (priceSource == null || r == null || !(livePrice > 0) || !(r[0] > 0) || Double.isInfinite(r[0])) return false;
+        boolean spot = priceSource.startsWith("twelvedata:XAU/USD") || priceSource.contains("XAUUSD=X");
+        if (!spot) return false;
+        return r[1] > 0 && Math.abs(r[1] - livePrice) / livePrice <= 0.01;
+    }
+
     static long ymdToUtcMs(int ymd) {
         java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
         c.clear();

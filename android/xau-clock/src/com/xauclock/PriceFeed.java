@@ -26,6 +26,8 @@ import java.util.concurrent.TimeUnit;
  *  FUTURES COMEX GC  https://query1.finance.yahoo.com/v8/finance/chart/GC=F   chart.result[0].meta
  *
  * Spot previous close, in this order:
+ *  0. the website (fmve1232.github.io/Trading-View-Xauusd data/1h.json): the close of the hourly bar ending at
+ *     17:00 New York, only when the site's price source is spot XAU/USD (SpotRef.acceptSite);
  *  1. recorded by this app: the last spot quote before the 17:00 New York close (SpotClose);
  *  2. Yahoo spot gold XAUUSD=X chartPreviousClose, used only when Yahoo's current price is within
  *     0.25% of the live spot (a futures price, ~0.6% above spot, fails this) and from the same session;
@@ -80,6 +82,12 @@ public final class PriceFeed {
     // Yahoo spot reference: {price, quoteTimeMs, prevClose}, or null
     private double[] yahooSpot = null;
     private String yahooNote = "waiting";
+    static final String SITE_1H = "https://fmve1232.github.io/Trading-View-Xauusd/data/1h.json";
+    // website: {prevClose, lastClose, lastBarOpenMs} for siteSession, its price source, and a note
+    private double[] siteSpot = null;
+    private String siteSource = null;
+    private int siteSession = 0;
+    private String siteNote = "waiting";
     // Stooq daily: {lastClose, lastYmd, prevClose, prevYmd}, or null
     private double[] stooqSpot = null;
     private String stooqNote = "waiting";
@@ -160,9 +168,24 @@ public final class PriceFeed {
 
     /** Chooses the spot previous close: the app's own record first, then a cross-checked Yahoo value. */
     private void updateSpotPrev(double price, long t) {
-        double pc = recorder.previousCloseFor(t);
-        String src = "recorded";
+        double pc = Double.NaN;
+        String src = null;
         String note = null;
+        double[] w;
+        String wSrc, wn;
+        int wSess;
+        synchronized (this) { w = siteSpot; wSrc = siteSource; wSess = siteSession; wn = siteNote; }
+        if (w != null) {
+            if (wSess != Market.sessionOf(Market.effectiveTime(t))) wn = "old session";
+            else if (Double.isNaN(w[0])) wn = "no 17:00 bar";
+            else if (wSrc == null || wSrc.contains("GC") || wSrc.startsWith("SYNTH")) wn = "source " + wSrc;
+            else if (!SpotRef.acceptSite(wSrc, price, w)) wn = "check failed";
+            else { pc = w[0]; src = "website"; }
+        }
+        if (Double.isNaN(pc)) {
+            pc = recorder.previousCloseFor(t);
+            src = "recorded";
+        }
         if (Double.isNaN(pc)) {
             pc = Double.NaN;
             src = null;
@@ -178,7 +201,7 @@ public final class PriceFeed {
             } else {
                 if (y != null) yn = "check failed";
                 if (st != null) sn = "check failed";
-                note = "Y " + yn + " · S " + sn;
+                note = "W " + wn + " · Y " + yn + " · S " + sn;
             }
         }
         synchronized (spot) {
@@ -197,6 +220,7 @@ public final class PriceFeed {
     }
 
     private void pollSpotRef() {
+        pollSite();
         String yErr = null;
         boolean yOk = false;
         for (String url : SPOT_REF_URLS) {
@@ -219,6 +243,28 @@ public final class PriceFeed {
         double p; long t;
         synchronized (spot) { p = spot.price; t = spot.sourceTimeMs > 0 ? spot.sourceTimeMs : spot.fetchedAtMs; }
         if (!Double.isNaN(p)) { updateSpotPrev(p, t); notifyListeners(); }
+    }
+
+    /** The website's hourly file: fetched once per session once it has the close (it is ~0.5 MB). */
+    private void pollSite() {
+        long t;
+        synchronized (spot) { t = spot.sourceTimeMs > 0 ? spot.sourceTimeMs : (spot.fetchedAtMs > 0 ? spot.fetchedAtMs : System.currentTimeMillis()); }
+        int session = Market.sessionOf(Market.effectiveTime(t));
+        synchronized (this) {
+            if (siteSpot != null && siteSession == session && !Double.isNaN(siteSpot[0])) return;   // have it
+        }
+        try {
+            String[] src = new String[1];
+            double[] r = Parse.site1h(http(SITE_1H), t, src);
+            synchronized (this) {
+                siteSpot = r;
+                siteSource = src[0];
+                siteSession = session;
+                siteNote = Double.isNaN(r[0]) ? "no 17:00 bar yet" : "ok";
+            }
+        } catch (Throwable e) {
+            synchronized (this) { siteNote = shortErr(e); }
+        }
     }
 
     /** Stooq daily XAUUSD for the last 14 days. */
