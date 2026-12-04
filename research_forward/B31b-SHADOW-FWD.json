@@ -2991,6 +2991,30 @@
 "vol_ratio": 0.38,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1796412600|1|PDH|3776.15",
+"module": "C",
+"dir": 1,
+"kind": "PDH",
+"lv": 3776.15,
+"order_t": 1796412600,
+"order_close": 1796413500,
+"recorded_utc": 1796413726,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3776.15,
+"market": null,
+"p_ref": 3776.15,
+"stop": 3764.0828,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": 1.089,
+"cost": 0.77,
+"status": "PENDING"
 }
 ],
 "days": [
