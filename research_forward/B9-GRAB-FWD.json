@@ -864,8 +864,8 @@
    "tp": 3670.95,
    "sl": 3696.95,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
-   "mfe": 9.47,
+   "status": "TP",
+   "mfe": 14.31,
    "mae": 1.33,
    "id": 30,
    "alert": {
@@ -873,10 +873,23 @@
     "px": 3683.8,
     "t_px": 1796359664,
     "live": true
-   }
+   },
+   "t_res": 1796360400,
+   "bars": 4
   }
  ],
- "checks": [],
+ "checks": [
+  {
+   "n": 30,
+   "tp": 16,
+   "wilson": [
+    0.3614229949695976,
+    0.6976761120463056
+   ],
+   "utc": 1796361524,
+   "proven": false
+  }
+ ],
  "verdict": null,
  "started_utc": 1793836045
 }
