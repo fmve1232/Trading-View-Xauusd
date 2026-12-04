@@ -1,5 +1,7 @@
 package com.xauclock;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -22,12 +24,19 @@ import java.util.concurrent.TimeUnit;
  *
  *  SPOT    XAU/USD   https://api.gold-api.com/price/XAU            {"price":..., "updatedAt":"ISO-8601"}
  *  FUTURES COMEX GC  https://query1.finance.yahoo.com/v8/finance/chart/GC=F   chart.result[0].meta
+ *
+ * Spot previous close, in this order:
+ *  1. recorded by this app: the last spot quote before the 17:00 New York close (SpotClose);
+ *  2. Yahoo spot gold XAUUSD=X chartPreviousClose, used only when Yahoo's current price is within
+ *     0.25% of the live spot (a futures price, ~0.6% above spot, fails this) and from the same session.
+ * With neither, the spot change is not shown.
  */
 public final class PriceFeed {
 
     public static final class Quote {
         public double price = Double.NaN;
-        public double prevClose = Double.NaN;   // futures only (previous settlement per Yahoo)
+        public double prevClose = Double.NaN;   // previous close (futures: Yahoo; spot: see class comment)
+        public String prevSource = null;         // spot: "recorded" or "Yahoo"
         public long sourceTimeMs = 0;            // the source's own quote time
         public long fetchedAtMs = 0;             // when this phone last received a good value
         public long lastAttemptMs = 0;
@@ -49,15 +58,33 @@ public final class PriceFeed {
             "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1m&range=1d",
             "https://query2.finance.yahoo.com/v8/finance/chart/GC=F?interval=1m&range=1d",
     };
+    private static final String[] SPOT_REF_URLS = {
+            "https://query1.finance.yahoo.com/v8/finance/chart/XAUUSD=X?interval=1m&range=1d",
+            "https://query2.finance.yahoo.com/v8/finance/chart/XAUUSD=X?interval=1m&range=1d",
+    };
+    private static final long SPOT_REF_EVERY_S = 5 * 60;
     private static final long SPOT_EVERY_S = 10;
     private static final long FUT_EVERY_S = 30;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Listener> listeners = new ArrayList<>();
     private ScheduledExecutorService exec;
-    private ScheduledFuture<?> spotJob, futJob;
+    private ScheduledFuture<?> spotJob, futJob, refJob;
+
+    private final SpotClose recorder = new SpotClose();
+    private SharedPreferences prefs;
+    private String savedRecorder = null;
+    // Yahoo spot reference: {price, quoteTimeMs, prevClose}, or null
+    private double[] yahooSpot = null;
 
     private PriceFeed() {}
+
+    /** Once, with any context: restores the recorded spot close. */
+    public synchronized void init(Context ctx) {
+        if (prefs != null) return;
+        prefs = ctx.getApplicationContext().getSharedPreferences("goldclock", Context.MODE_PRIVATE);
+        recorder.restore(prefs.getString("spotClose", null));
+    }
 
     /** Reference-counted by listeners: polling runs only while something is on screen. */
     public synchronized void addListener(Listener l) {
@@ -66,6 +93,7 @@ public final class PriceFeed {
             exec = Executors.newSingleThreadScheduledExecutor();
             spotJob = exec.scheduleWithFixedDelay(new Runnable() { public void run() { pollSpot(); } }, 0, SPOT_EVERY_S, TimeUnit.SECONDS);
             futJob = exec.scheduleWithFixedDelay(new Runnable() { public void run() { pollFut(); } }, 0, FUT_EVERY_S, TimeUnit.SECONDS);
+            refJob = exec.scheduleWithFixedDelay(new Runnable() { public void run() { pollSpotRef(); } }, 2, SPOT_REF_EVERY_S, TimeUnit.SECONDS);
         }
     }
 
@@ -74,6 +102,7 @@ public final class PriceFeed {
         if (listeners.isEmpty() && exec != null) {
             spotJob.cancel(true);
             futJob.cancel(true);
+            refJob.cancel(true);
             exec.shutdownNow();
             exec = null;
         }
@@ -111,11 +140,58 @@ public final class PriceFeed {
         synchronized (spot) { spot.lastAttemptMs = System.currentTimeMillis(); }
         try {
             double[] r = Parse.spot(http(SPOT_URL));
+            long t = r[1] > 0 ? (long) r[1] : System.currentTimeMillis();
             accept(spot, r[0], (long) r[1]);
+            recorder.onQuote(r[0], t);
+            persistRecorder();
+            updateSpotPrev(r[0], t);
         } catch (Throwable e) {
             synchronized (spot) { spot.error = shortErr(e); }
         }
         notifyListeners();
+    }
+
+    /** Chooses the spot previous close: the app's own record first, then a cross-checked Yahoo value. */
+    private void updateSpotPrev(double price, long t) {
+        double pc = recorder.previousCloseFor(t);
+        String src = "recorded";
+        if (Double.isNaN(pc)) {
+            pc = Double.NaN;
+            src = null;
+            double[] y;
+            synchronized (this) { y = yahooSpot; }
+            if (y != null && SpotRef.accept(price, t, y[0], (long) y[1], y[2])) {
+                pc = y[2];
+                src = "Yahoo";
+            }
+        }
+        synchronized (spot) {
+            spot.prevClose = pc;
+            spot.prevSource = src;
+        }
+    }
+
+    private void persistRecorder() {
+        String s = recorder.save();
+        if (prefs != null && !s.equals(savedRecorder)) {
+            prefs.edit().putString("spotClose", s).apply();
+            savedRecorder = s;
+        }
+    }
+
+    private void pollSpotRef() {
+        for (String url : SPOT_REF_URLS) {
+            try {
+                double[] r = Parse.futures(http(url));     // same chart format as GC=F
+                synchronized (this) { yahooSpot = r; }
+                double p; long t;
+                synchronized (spot) { p = spot.price; t = spot.sourceTimeMs > 0 ? spot.sourceTimeMs : spot.fetchedAtMs; }
+                if (!Double.isNaN(p)) { updateSpotPrev(p, t); notifyListeners(); }
+                return;
+            } catch (Throwable e) {
+                // try the next host; on failure keep the previous value (it is re-checked against live spot)
+            }
+        }
     }
 
     private void pollFut() {

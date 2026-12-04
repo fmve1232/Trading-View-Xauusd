@@ -21,16 +21,21 @@ Display only. It is not part of the engine, the forward test or the alerts, and 
 A large clock and the date. The gold panel at the bottom is small (about 11 sp) and in dark, muted colours, so
 it is readable up close but does not catch a visitor's eye. It carries the full data:
 
-- **XAU/USD spot:** price, ▲/▼ for the direction of the last change, "live spot".
-- **Gold futures, COMEX GC:** price, ▲/▼, $ change and % change against the previous close Yahoo reports.
+- **XAU/USD spot** and **Gold futures, COMEX GC:** price, ▲/▼ for the direction of the last change, and the $ and %
+  change against the previous close (`+37.80  +1.00%  vs prev close`).
+  - GC previous close: as Yahoo reports it.
+  - Spot previous close: (1) recorded by the app itself, the last spot quote in the 15 minutes before the 17:00
+    New York close, so it is there when the app or screen saver was running at that time; otherwise (2) Yahoo's
+    spot gold `XAUUSD=X` previous close, used only when Yahoo's current price is within 0.25% of the live spot
+    (a futures price, about 0.6% above spot, fails this) and from the same session. With neither, the tile
+    shows "live spot" and no change: no previous close is estimated.
 - **Status line** per price: the source's own quote time and its age. **STALE** (muted amber) when older than
   3 min (spot) or 20 min (futures) during trading hours. **CLOSED** outside gold trading hours: Sunday 18:00 to
   Friday 17:00 New York time, daily break 17:00-18:00. Exchange holidays are not modelled; on a holiday the quote
   ages to STALE. **retrying (…)** when the last fetch failed; the last good value stays with its own time.
 - **Footer:** futures minus spot, shown only while both quotes are fresh (indicative: the futures quote can lag),
   and "Gold market closed · reopens 18:00 New York" outside trading hours.
-- Spot has no $ change: the spot source sends no previous close, and none is estimated. Before the first good
-  response a price shows "—".
+- Before the first good response a price shows "—".
 - The layout moves slightly once a minute to avoid burn-in on OLED screens.
 
 ## Build
@@ -38,7 +43,7 @@ it is readable up close but does not catch a visitor's eye. It carries the full 
 ```sh
 sudo apt-get install android-sdk-platform-23 aapt dalvik-exchange zipalign apksigner python3-pil openjdk-17-jdk-headless
 ./build.sh                      # -> dist/GoldClock.apk
-JSON_JAR=json-20240303.jar ./test.sh   # off-device tests of the parsers and the market hours (org.json from Maven Central)
+JSON_JAR=json-20240303.jar ./test.sh   # off-device tests: parsers, market hours, sessions, spot close (org.json from Maven Central)
 ```
 
 The signing key is `$KEYSTORE` (default `~/.goldclock/release.jks`, created on first build). It is not kept in this

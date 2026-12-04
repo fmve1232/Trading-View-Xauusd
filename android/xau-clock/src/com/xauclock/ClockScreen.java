@@ -23,7 +23,7 @@ import java.util.Random;
 
 /**
  * The whole screen: large digital clock and date. The gold panel at the bottom carries the same data as
- * version 1.0 (spot and futures price, tick direction, $ and % change, quote time and age, futures minus
+ * version 1.0 (spot and futures price, tick direction, $ and % change for both, quote time and age, futures minus
  * spot, market closed), drawn small and in muted colours so it does not catch a visitor's eye.
  */
 public final class ClockScreen extends FrameLayout implements PriceFeed.Listener {
@@ -73,6 +73,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
         this.interactive = interactive;
         setBackgroundColor(Color.BLACK);
         prefs = ctx.getSharedPreferences("goldclock", Context.MODE_PRIVATE);
+        PriceFeed.get().init(ctx);
         use24h = prefs.getBoolean("24h", DateFormat.is24HourFormat(ctx));
 
         content = new LinearLayout(ctx);
@@ -226,7 +227,7 @@ public final class ClockScreen extends FrameLayout implements PriceFeed.Listener
             t.arrow.setText(q.tick > 0 ? "▲ " : q.tick < 0 ? "▼ " : "");
             t.arrow.setTextColor(q.tick > 0 ? P_UP : P_DOWN);
 
-            if (futures && !Double.isNaN(q.prevClose) && q.prevClose > 0) {
+            if (!Double.isNaN(q.prevClose) && q.prevClose > 0) {
                 double c = q.price - q.prevClose;
                 t.change.setText(chg.format(c) + "  " + pct.format(c / q.prevClose * 100) + "  vs prev close");
                 t.change.setTextColor(c > 0 ? P_UP : c < 0 ? P_DOWN : P_DIM);

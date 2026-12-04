@@ -25,4 +25,40 @@ final class Market {
             default:                return hour != 17;     // Mon-Thu: 17:00-17:59 break
         }
     }
+
+    /**
+     * The trading session a moment belongs to, as the New York date (yyyymmdd) of the 17:00 close that ends it.
+     * 17:00 or later rolls to the next day; a Saturday or Sunday session id rolls to Monday.
+     */
+    static int sessionOf(long ms) {
+        Calendar c = Calendar.getInstance(NY);
+        c.setTimeInMillis(ms);
+        if (c.get(Calendar.HOUR_OF_DAY) >= 17) c.add(Calendar.DAY_OF_MONTH, 1);
+        int dow = c.get(Calendar.DAY_OF_WEEK);
+        if (dow == Calendar.SATURDAY) c.add(Calendar.DAY_OF_MONTH, 2);
+        else if (dow == Calendar.SUNDAY) c.add(Calendar.DAY_OF_MONTH, 1);
+        return ymd(c);
+    }
+
+    /** 17:00 New York on the session's date, in epoch ms. */
+    static long sessionCloseMs(int session) {
+        Calendar c = Calendar.getInstance(NY);
+        c.clear();
+        c.set(session / 10000, (session / 100) % 100 - 1, session % 100, 17, 0, 0);
+        return c.getTimeInMillis();
+    }
+
+    /** The session before this one: the previous weekday (holidays are not modelled). */
+    static int previousSession(int session) {
+        Calendar c = Calendar.getInstance(NY);
+        c.clear();
+        c.set(session / 10000, (session / 100) % 100 - 1, session % 100, 12, 0, 0);
+        do { c.add(Calendar.DAY_OF_MONTH, -1); }
+        while (c.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
+        return ymd(c);
+    }
+
+    private static int ymd(Calendar c) {
+        return c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH);
+    }
 }

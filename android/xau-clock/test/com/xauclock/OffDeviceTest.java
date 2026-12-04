@@ -63,6 +63,54 @@ public final class OffDeviceTest {
         ok(!Market.isOpen(ny(2026, 12, 4, 20, 0)), "Friday 20:00 closed");
         ok(Market.isOpen(ny(2026, 7, 8, 3, 0)), "summer (EDT) Wednesday 03:00 open");
 
+        // sessions (New York 17:00 close)
+        ok(Market.sessionOf(ny(2026, 12, 4, 16, 59)) == 20261204, "Fri 16:59 -> Fri session");
+        ok(Market.sessionOf(ny(2026, 12, 4, 17, 0)) == 20261207, "Fri 17:00 -> Mon session");
+        ok(Market.sessionOf(ny(2026, 12, 6, 18, 30)) == 20261207, "Sun 18:30 -> Mon session");
+        ok(Market.sessionOf(ny(2026, 12, 8, 19, 0)) == 20261209, "Tue 19:00 -> Wed session");
+        ok(Market.previousSession(20261207) == 20261204, "Mon's previous session is Fri");
+        ok(Market.previousSession(20261209) == 20261208, "Wed's previous session is Tue");
+        ok(Market.previousSession(20270101) == 20261231, "across the year end");
+        ok(Market.sessionCloseMs(20261204) == ny(2026, 12, 4, 17, 0), "session close is 17:00 NY");
+
+        // recorded spot close
+        SpotClose r = new SpotClose();
+        r.onQuote(4200.0, ny(2026, 12, 8, 10, 0));
+        r.onQuote(4210.5, ny(2026, 12, 8, 16, 58));                      // last quote of Tue, in the window
+        ok(r.previousCloseFor(ny(2026, 12, 8, 18, 5)) == 4210.5, "Tue close available before any Wed quote");
+        r.onQuote(4215.0, ny(2026, 12, 8, 18, 5));                       // Wed session begins
+        ok(r.previousCloseFor(ny(2026, 12, 8, 18, 5)) == 4210.5, "Wed uses Tue close 4210.50");
+        r.onQuote(4230.0, ny(2026, 12, 9, 12, 0));
+        ok(r.previousCloseFor(ny(2026, 12, 9, 12, 0)) == 4210.5, "still Tue close at Wed noon");
+        ok(Double.isNaN(r.previousCloseFor(ny(2026, 12, 10, 12, 0))), "Thu: no recorded Wed close -> NaN (never an older close)");
+        SpotClose g = new SpotClose();
+        g.onQuote(4200.0, ny(2026, 12, 8, 15, 0));                        // app stopped long before the close
+        g.onQuote(4215.0, ny(2026, 12, 8, 19, 0));
+        ok(Double.isNaN(g.previousCloseFor(ny(2026, 12, 8, 19, 0))), "last quote 2 h before the close is not a close");
+        SpotClose w = new SpotClose();
+        w.onQuote(4300.0, ny(2026, 12, 4, 16, 55));                       // Friday close
+        w.onQuote(4320.0, ny(2026, 12, 6, 18, 2));                        // Sunday open, Monday session
+        ok(w.previousCloseFor(ny(2026, 12, 6, 18, 2)) == 4300.0, "weekend: Mon session uses Fri close");
+        SpotClose o = new SpotClose();
+        o.onQuote(4210.5, ny(2026, 12, 8, 16, 58));
+        o.onQuote(4215.0, ny(2026, 12, 8, 18, 5));
+        o.onQuote(4100.0, ny(2026, 12, 8, 16, 59));                       // late, out-of-order quote
+        ok(o.previousCloseFor(ny(2026, 12, 8, 18, 5)) == 4210.5, "out-of-order older quote ignored");
+        SpotClose back = new SpotClose();
+        back.restore(o.save());
+        ok(back.previousCloseFor(ny(2026, 12, 8, 18, 5)) == 4210.5, "save / restore keeps the close");
+        SpotClose bad = new SpotClose();
+        bad.restore("garbage");
+        ok(Double.isNaN(bad.previousCloseFor(ny(2026, 12, 8, 18, 5))), "corrupt saved state -> empty");
+
+        // Yahoo spot cross-check
+        long t0 = ny(2026, 12, 9, 10, 0);
+        ok(SpotRef.accept(3787.11, t0, 3788.0, t0 - 60_000, 3750.0), "Yahoo spot within 0.25% accepted");
+        ok(!SpotRef.accept(3787.11, t0, 3808.70, t0, 3770.9), "futures-like price (+0.57%) rejected");
+        ok(!SpotRef.accept(3787.11, t0, 3788.0, ny(2026, 12, 8, 10, 0), 3750.0), "different session rejected");
+        ok(!SpotRef.accept(3787.11, t0, 3788.0, t0, Double.NaN), "missing prev close rejected");
+        ok(!SpotRef.accept(3787.11, t0, 3788.0, 0, 3750.0), "missing Yahoo time rejected");
+
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
