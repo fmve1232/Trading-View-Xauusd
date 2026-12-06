@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v109  (challenger H1; web F + G)     ║
+// ║  BUILD STAMP — this file last CHANGED in v110  (challenger H1; broker costs)  ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -66,7 +66,9 @@
 //   0.035 pts/side instead of 0.35 -- which is why the P0-CAL-005 gate blocked every entry.
 //   The same cost is now charged as CASH per contract (1 contract = 1 oz, 1 pt = $1/oz):
 //       commission_value = commissionL / pointValue / 2  +  (spreadCost + 2*slippagePts) / 2
-//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side
+//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side   (to v109)
+//   v110 (the website's D-20, Amendment I: the operator's broker, spread $0.37, commission $6 per lot):
+//                        = 6 / 100 / 2 + (0.37 + 0.40) / 2 = 0.03 + 0.385 = 0.415 per side
 //   and slippage = 0. P&L is identical for market fills at any tick size. KNOWN, ACCEPTED:
 //   TradingView applies `slippage` to market/stop fills but not to LIMIT fills, whereas cash
 //   commission applies to every fill -- so TP-limit exits are now charged up to 0.35 pts/oz
@@ -76,7 +78,7 @@
 // These are BROKER-SPECIFIC, not universal truths. $7/lot round turn and 0.2 pts/side are
 // mid-range retail ECN gold figures. Replace with your own fills, rerun the derivation
 // above, and keep BOTH arms identical.
-strategy("XAUUSD Quantum 5.0 — Challenger (fast trend)", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500, max_bars_back=5000, initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1, calc_on_every_tick=false, process_orders_on_close=true, commission_type=strategy.commission.cash_per_contract, commission_value=0.385, slippage=0)
+strategy("XAUUSD Quantum 5.0 — Challenger (fast trend)", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500, max_bars_back=5000, initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1, calc_on_every_tick=false, process_orders_on_close=true, commission_type=strategy.commission.cash_per_contract, commission_value=0.415, slippage=0)
 // ═══════════════════════════════════════════════════════════════════════════════
 // FILE ROLE: CHALLENGER ARM (v31, pre-registered in audit/PREREGISTRATION.md) — FORWARD TEST ONLY.
 // Identical to the Treatment arm except the TREND term of the two entry pre-filters. Canonical
@@ -391,7 +393,7 @@ maxDdPct = input.float(12.0, "Max DD % Before Signal Block", minval=5.0, maxval=
 // boundary; set useCalGate=false to restore the previous behaviour exactly.
 useCalGate = input.bool(true, "Gate entries on calibrated probability", group=grpRisk, tooltip="Vetoes an entry when the CALIBRATED probability in the trade's direction is below the floor below. This is what wires the Platt/WLS calibration -- and through it the weighted evidence score bullScore, where trend, structure, flow, macro and liquidity converge -- into the decision. Before this, both terminated in dashboard strings and gated nothing. INERT until a real Platt fit exists AND the effective OOS sample reaches 10, so a cold engine never blocks trades. IMPORTANT: F-037 still applies. The IS/OOS boundary slides and the history is development-contaminated, so how WELL this probability is calibrated is NOT established. Enabling this means deciding to act on that statistic.")
 calGateMinP = input.float(0.50, "  Min calibrated P in trade direction", minval=0.0, maxval=0.95, step=0.01, group=grpRisk, tooltip="0.50 is the only non-arbitrary default: the natural decision boundary of a probability -- do not take a trade the calibrated model puts below even odds in that direction. Any higher value is a judgement you are making, not a fitted parameter. Raising it above 0.50 also vetoes range-dominant setups, whose calibrated probability is exactly 0.50 in both directions.")
-spreadCost = input.float(0.3, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.1, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
+spreadCost = input.float(0.37, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.01, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
 slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step=0.1, group=grpRisk, tooltip="1-tick slippage ~0.1pts, applied on entry AND exit.")
 // P0-CAL-003 (reviewer item 3): these three are BROKER/INSTRUMENT CONFIGURATION, not
 // universal constants. The defaults are mid-range retail ECN XAUUSD figures and are
@@ -399,7 +401,7 @@ slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step
 // expectancy -> negative-expectancy veto), and the twins' strategy() constants are
 // DERIVED from them, so changing any one here obliges you to recompute the declaration
 // constants per the derivation in the twin headers.
-commissionL = input.float(7.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
+commissionL = input.float(6.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
 
 grpClean = "CHART CLEANUP"
 cleanInstitutional = input.bool(false, "Clean Institutional Appearance", group=grpClean)

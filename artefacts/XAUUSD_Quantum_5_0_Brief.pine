@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v109  (website F + G rules; records) ║
+// ║  BUILD STAMP — this file last CHANGED in v110  (web.11 records; broker costs) ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -66,7 +66,9 @@
 //   0.035 pts/side instead of 0.35 -- which is why the P0-CAL-005 gate blocked every entry.
 //   The same cost is now charged as CASH per contract (1 contract = 1 oz, 1 pt = $1/oz):
 //       commission_value = commissionL / pointValue / 2  +  (spreadCost + 2*slippagePts) / 2
-//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side
+//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side   (to v109)
+//   v110 (the website's D-20, Amendment I: the operator's broker, spread $0.37, commission $6 per lot):
+//                        = 6 / 100 / 2 + (0.37 + 0.40) / 2 = 0.03 + 0.385 = 0.415 per side
 //   and slippage = 0. P&L is identical for market fills at any tick size. KNOWN, ACCEPTED:
 //   TradingView applies `slippage` to market/stop fills but not to LIMIT fills, whereas cash
 //   commission applies to every fill -- so TP-limit exits are now charged up to 0.35 pts/oz
@@ -389,7 +391,7 @@ maxDdPct = input.float(12.0, "Max DD % Before Signal Block", minval=5.0, maxval=
 // boundary; set useCalGate=false to restore the previous behaviour exactly.
 useCalGate = input.bool(true, "Gate entries on calibrated probability", group=grpRisk, tooltip="Vetoes an entry when the CALIBRATED probability in the trade's direction is below the floor below. This is what wires the Platt/WLS calibration -- and through it the weighted evidence score bullScore, where trend, structure, flow, macro and liquidity converge -- into the decision. Before this, both terminated in dashboard strings and gated nothing. INERT until a real Platt fit exists AND the effective OOS sample reaches 10, so a cold engine never blocks trades. IMPORTANT: F-037 still applies. The IS/OOS boundary slides and the history is development-contaminated, so how WELL this probability is calibrated is NOT established. Enabling this means deciding to act on that statistic.")
 calGateMinP = input.float(0.50, "  Min calibrated P in trade direction", minval=0.0, maxval=0.95, step=0.01, group=grpRisk, tooltip="0.50 is the only non-arbitrary default: the natural decision boundary of a probability -- do not take a trade the calibrated model puts below even odds in that direction. Any higher value is a judgement you are making, not a fitted parameter. Raising it above 0.50 also vetoes range-dominant setups, whose calibrated probability is exactly 0.50 in both directions.")
-spreadCost = input.float(0.3, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.1, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
+spreadCost = input.float(0.37, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.01, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
 slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step=0.1, group=grpRisk, tooltip="1-tick slippage ~0.1pts, applied on entry AND exit.")
 // P0-CAL-003 (reviewer item 3): these three are BROKER/INSTRUMENT CONFIGURATION, not
 // universal constants. The defaults are mid-range retail ECN XAUUSD figures and are
@@ -397,7 +399,7 @@ slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step
 // expectancy -> negative-expectancy veto), and the twins' strategy() constants are
 // DERIVED from them, so changing any one here obliges you to recompute the declaration
 // constants per the derivation in the twin headers.
-commissionL = input.float(7.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
+commissionL = input.float(6.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
 
 grpClean = "CHART CLEANUP"
 cleanInstitutional = input.bool(false, "Clean Institutional Appearance", group=grpClean)
@@ -5265,19 +5267,22 @@ bool brCompact = brLayout == "Compact (phone)"
 // v109: the website restarted at web.9 (Amendment G, 2026-11-30 08:23:29 UTC); the current records are empty, so the
 // archived ones (the Amendment F key, 2026-11-15 11:46 -> 2026-11-30 08:23) are typed: 5m is losing (N 471, t -3.85);
 // 15m (N 171, t -1.13), 1h (N 42 < 50) and 4h (N 9) are not.
-brH4Asof = input.string("web.8 F archived, 2026-11-15 to 2026-11-30 08:23 UTC", "H4 record (the one the site's verdict uses): as of", group=grpBrief)
-brH4N5 = input.int(471, "H4 5m: N", minval=0, maxval=100000, group=grpBrief, inline="h45")
-brH4M5 = input.float(-0.1428, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h45")
-brH4S5 = input.float(0.8054, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h45")
-brH4N15 = input.int(171, "H4 15m: N", minval=0, maxval=100000, group=grpBrief, inline="h415")
-brH4M15 = input.float(-0.0698, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h415")
-brH4S15 = input.float(0.8104, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h415")
-brH4N60 = input.int(42, "H4 1h: N", minval=0, maxval=100000, group=grpBrief, inline="h460")
-brH4M60 = input.float(-0.2875, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h460")
-brH4S60 = input.float(0.6878, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h460")
-brH4N240 = input.int(9, "H4 4h: N", minval=0, maxval=100000, group=grpBrief, inline="h4240")
-brH4M240 = input.float(0.5779, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h4240")
-brH4S240 = input.float(0.9159, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h4240")
+// v110: restarts at web.10 (Amendment H, 2026-12-02 21:09) and web.11 (Amendment I, 2026-12-03 21:52 UTC); the verdict
+// reads web.11 OR web.10, neither losing (web.10's 1h t -4.01 has N 5 < 50), so the web.11 records are typed as of the
+// ledger at 2026-12-06 05:46 UTC: 5m N 34, 15m N 13, 1h N 4, 4h N 2.
+brH4Asof = input.string("web.11 live, to 2026-12-06 05:46 UTC", "H4 record (the one the site's verdict uses): as of", group=grpBrief)
+brH4N5 = input.int(34, "H4 5m: N", minval=0, maxval=100000, group=grpBrief, inline="h45")
+brH4M5 = input.float(0.1963, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h45")
+brH4S5 = input.float(1.1070, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h45")
+brH4N15 = input.int(13, "H4 15m: N", minval=0, maxval=100000, group=grpBrief, inline="h415")
+brH4M15 = input.float(0.1760, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h415")
+brH4S15 = input.float(0.9802, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h415")
+brH4N60 = input.int(4, "H4 1h: N", minval=0, maxval=100000, group=grpBrief, inline="h460")
+brH4M60 = input.float(0.6122, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h460")
+brH4S60 = input.float(0.7856, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h460")
+brH4N240 = input.int(2, "H4 4h: N", minval=0, maxval=100000, group=grpBrief, inline="h4240")
+brH4M240 = input.float(0.4230, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h4240")
+brH4S240 = input.float(0.4971, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h4240")
 string brTf = timeframe.period
 int brH4N = brTf == "5" ? brH4N5 : brTf == "15" ? brH4N15 : brTf == "60" ? brH4N60 : brTf == "240" ? brH4N240 : 0
 float brH4M = brTf == "5" ? brH4M5 : brTf == "15" ? brH4M15 : brTf == "60" ? brH4M60 : brTf == "240" ? brH4M240 : na

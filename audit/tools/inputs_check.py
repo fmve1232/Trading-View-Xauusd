@@ -170,6 +170,14 @@ for f, c in FROZEN.items():
 APPROVED = {"Master: accountSize default 10000 -> 25000":
             "v91, B-02 of the independent v90 audit (operator, 2026-10-31: 'Go ahead with B-01, B-02 and C-02'; account "
             "default 25k, as Visuals since v89). Feeds only the lot display; not in the DECISION slice (v91_check 4)."}
+# v110: the website's D-20 (Amendment I, operator approval 2026-12-03; followed here on the operator's choice of 2026-12-06,
+# "Records + costs now"): the engine's costs are the operator's broker's. They feed the cost model (EV, the analog
+# outcomes' net R, the cost displays); since v109 (D-15) the EV blocks nothing, so they reach no veto.
+_D20 = ("v110, the website's D-20 (Amendment I): the operator's broker, spread $0.37 / commission $6 per lot (MT5 quote "
+        "and history, 2026-12-03); strategy() constant re-derived 0.385 -> 0.415 in all four arms")
+for _f in ("Master", "Treatment", "Control", "Challenger"):
+    APPROVED[f"{_f}: spreadCost default 0.3 -> 0.37"] = _D20
+    APPROVED[f"{_f}: commissionL default 7 -> 6"] = _D20
 chg = [c + (f"\n          APPROVED: {APPROVED[c]}" if c in APPROVED else "") for c in chg]
 real = [c for c in chg if ("default" in c and "->" in c or "removed" in c) and "APPROVED:" not in c]
 print(f"{'PASS' if not real else 'FAIL'}  3 frozen: every input default in the five pre-registered files equals the "

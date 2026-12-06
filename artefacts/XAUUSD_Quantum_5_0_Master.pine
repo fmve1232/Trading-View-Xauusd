@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v109  (website F + G rules)          ║
+// ║  BUILD STAMP — this file last CHANGED in v110  (broker costs: D-20)           ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -356,7 +356,7 @@ maxDdPct = input.float(12.0, "Max DD % Before Signal Block", minval=5.0, maxval=
 // boundary; set useCalGate=false to restore the previous behaviour exactly.
 useCalGate = input.bool(true, "Gate entries on calibrated probability", group=grpRisk, tooltip="Vetoes an entry when the CALIBRATED probability in the trade's direction is below the floor below. This is what wires the Platt/WLS calibration -- and through it the weighted evidence score bullScore, where trend, structure, flow, macro and liquidity converge -- into the decision. Before this, both terminated in dashboard strings and gated nothing. INERT until a real Platt fit exists AND the effective OOS sample reaches 10, so a cold engine never blocks trades. IMPORTANT: F-037 still applies. The IS/OOS boundary slides and the history is development-contaminated, so how WELL this probability is calibrated is NOT established. Enabling this means deciding to act on that statistic.")
 calGateMinP = input.float(0.50, "  Min calibrated P in trade direction", minval=0.0, maxval=0.95, step=0.01, group=grpRisk, tooltip="0.50 is the only non-arbitrary default: the natural decision boundary of a probability -- do not take a trade the calibrated model puts below even odds in that direction. Any higher value is a judgement you are making, not a fitted parameter. Raising it above 0.50 also vetoes range-dominant setups, whose calibrated probability is exactly 0.50 in both directions.")
-spreadCost = input.float(0.3, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.1, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
+spreadCost = input.float(0.37, "Spread Cost (points)", minval=0.0, maxval=5.0, step=0.01, group=grpRisk, tooltip="XAUUSD typical spread 0.2-0.5pts. Quoted spread is already the round-trip cost of crossing the book; slippage is applied per side.")
 slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step=0.1, group=grpRisk, tooltip="1-tick slippage ~0.1pts, applied on entry AND exit.")
 // P0-CAL-003 (reviewer item 3): these three are BROKER/INSTRUMENT CONFIGURATION, not
 // universal constants. The defaults are mid-range retail ECN XAUUSD figures and are
@@ -364,7 +364,7 @@ slippagePts = input.float(0.2, "Slippage (points)", minval=0.0, maxval=2.0, step
 // expectancy -> negative-expectancy veto), and the twins' strategy() constants are
 // DERIVED from them, so changing any one here obliges you to recompute the declaration
 // constants per the derivation in the twin headers.
-commissionL = input.float(7.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
+commissionL = input.float(6.0, "Commission per Lot (USD, round turn) [BROKER CONFIG]", minval=0.0, maxval=50.0, step=0.5, group=grpRisk, tooltip="Per-lot commission. 0 for spread-only brokers; ~$5-15 for ECN.")
 
 holdoutRatio = input.float(0.20, "Holdout Ratio (OOS validation)", minval=0.0, maxval=0.5, step=0.05, group=grpRisk)
 useNewsSuppress = input.bool(false, "Suppress Signals on News Events", group=grpRisk, tooltip="Blocks signals during FOMC/NFP windows")

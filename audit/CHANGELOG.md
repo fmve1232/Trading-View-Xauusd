@@ -3894,3 +3894,24 @@ D-16 not followed. `decision_check` veto reference = the website's rule + contro
 `formula_trace` test_tanh -> the EV term is no longer live; `level_check` gate = the calendar-true week, the pre-F1
 block a positive control; `v108_check` control made data-independent; `refactor_check` chain + `fix_v109.master`, arms
 through `fix_v109.unengine` (exact inverse). Every checker passes; A/B hunks unchanged.
+
+# v110 — web.11 records; the operator's broker costs (the website's D-20) (F-A97) (2026-12-06)
+
+**Operator:** "We have updated these sites. Do we need to update our pine files as well?" Website changes since v109:
+- **web.10, Amendment H (D-18):** the website's daily bars are now the New York 17:00 session, which is what the Pine
+  already reads. Nothing to change.
+- **web.11, Amendment I (D-19):** an intraday macro series counts only while current (the S&P 500's overnight / weekend
+  close no longer votes). **Not in this build** (operator: a separate build, so its run-time cost is measured alone).
+- **D-20:** the engine's costs are the operator's broker's: spread $0.37, commission $6 per lot. **Followed.**
+
+**Changes (`fix_v110.py`):** spread default 0.30 -> 0.37 (step 0.01) and commission 7 -> 6 in the Master, the three
+twins (Brief / Diagnostics by rebuild) and Visuals' "as in the Master" inputs; the strategy() cash constant re-derived by
+the twins' own formula, 6/100/2 + (0.37 + 0.40)/2 = 0.415 (was 0.385), in Treatment, OLDGATES, CHALLENGER and H2.
+Records: the verdict reads web.11 OR web.10, neither losing; the web.11 records (ledger 2026-12-06 05:46 UTC) are typed:
+Brief H4 5m N 34, 15m N 13, 1h N 4, 4h N 2; Visuals H4 15m N 13 (5 wins, mean +0.18 R, PF 1.68), H3 1H N 0.
+
+**Visible:** the record banner and the Brief's H4 line show web.11's short records ("too few trades"); cost-based numbers
+(Cst, EV, lots) move slightly. A cost value saved on the chart is kept by TradingView (set 0.37 / 6 by hand if wanted).
+
+**Checks:** `inputs_check` 3 lists the two defaults as APPROVED (D-20); `refactor_check` chain + `fix_v110.master`, arms
+through `fix_v110.untwin`; `brief_trace` 7 / `v86_check` 7 recompute the records. Every checker passes.

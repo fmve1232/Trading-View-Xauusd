@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v108  (H2 VP where it is read)      ║
+// ║  BUILD STAMP — this file last CHANGED in v110  (broker cost constant: D-20)  ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -66,7 +66,9 @@
 //   0.035 pts/side instead of 0.35 -- which is why the P0-CAL-005 gate blocked every entry.
 //   The same cost is now charged as CASH per contract (1 contract = 1 oz, 1 pt = $1/oz):
 //       commission_value = commissionL / pointValue / 2  +  (spreadCost + 2*slippagePts) / 2
-//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side
+//                        = 7 / 100 / 2 + (0.30 + 0.40) / 2 = 0.035 + 0.35 = 0.385 per side   (to v109)
+//   v110 (the website's D-20, Amendment I: the operator's broker, spread $0.37, commission $6 per lot):
+//                        = 6 / 100 / 2 + (0.37 + 0.40) / 2 = 0.03 + 0.385 = 0.415 per side
 //   and slippage = 0. P&L is identical for market fills at any tick size. KNOWN, ACCEPTED:
 //   TradingView applies `slippage` to market/stop fills but not to LIMIT fills, whereas cash
 //   commission applies to every fill -- so TP-limit exits are now charged up to 0.35 pts/oz
@@ -76,7 +78,7 @@
 // These are BROKER-SPECIFIC, not universal truths. $7/lot round turn and 0.2 pts/side are
 // mid-range retail ECN gold figures. Replace with your own fills, rerun the derivation
 // above, and keep BOTH arms identical.
-strategy("XAUUSD Quantum 5.0 — H2 Sweep-to-Value", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500, max_bars_back=5000, initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1, calc_on_every_tick=false, process_orders_on_close=true, commission_type=strategy.commission.cash_per_contract, commission_value=0.385, slippage=0)
+strategy("XAUUSD Quantum 5.0 — H2 Sweep-to-Value", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500, max_bars_back=5000, initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1, calc_on_every_tick=false, process_orders_on_close=true, commission_type=strategy.commission.cash_per_contract, commission_value=0.415, slippage=0)
 // FILE ROLE: H2 ARM (v36, pre-registered in audit/PREREGISTRATION.md amendment A3) — FORWARD TEST
 // ONLY. A self-contained strategy: the H2 sweep-to-value signal (the fenced H2 block,
 // byte-identical to the one in Visuals) traded through the SAME execution layer, cost

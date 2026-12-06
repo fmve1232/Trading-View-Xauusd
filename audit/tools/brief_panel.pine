@@ -33,19 +33,22 @@ bool brCompact = brLayout == "Compact (phone)"
 // v109: the website restarted at web.9 (Amendment G, 2026-11-30 08:23:29 UTC); the current records are empty, so the
 // archived ones (the Amendment F key, 2026-11-15 11:46 -> 2026-11-30 08:23) are typed: 5m is losing (N 471, t -3.85);
 // 15m (N 171, t -1.13), 1h (N 42 < 50) and 4h (N 9) are not.
-brH4Asof = input.string("web.8 F archived, 2026-11-15 to 2026-11-30 08:23 UTC", "H4 record (the one the site's verdict uses): as of", group=grpBrief)
-brH4N5 = input.int(471, "H4 5m: N", minval=0, maxval=100000, group=grpBrief, inline="h45")
-brH4M5 = input.float(-0.1428, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h45")
-brH4S5 = input.float(0.8054, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h45")
-brH4N15 = input.int(171, "H4 15m: N", minval=0, maxval=100000, group=grpBrief, inline="h415")
-brH4M15 = input.float(-0.0698, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h415")
-brH4S15 = input.float(0.8104, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h415")
-brH4N60 = input.int(42, "H4 1h: N", minval=0, maxval=100000, group=grpBrief, inline="h460")
-brH4M60 = input.float(-0.2875, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h460")
-brH4S60 = input.float(0.6878, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h460")
-brH4N240 = input.int(9, "H4 4h: N", minval=0, maxval=100000, group=grpBrief, inline="h4240")
-brH4M240 = input.float(0.5779, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h4240")
-brH4S240 = input.float(0.9159, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h4240")
+// v110: restarts at web.10 (Amendment H, 2026-12-02 21:09) and web.11 (Amendment I, 2026-12-03 21:52 UTC); the verdict
+// reads web.11 OR web.10, neither losing (web.10's 1h t -4.01 has N 5 < 50), so the web.11 records are typed as of the
+// ledger at 2026-12-06 05:46 UTC: 5m N 34, 15m N 13, 1h N 4, 4h N 2.
+brH4Asof = input.string("web.11 live, to 2026-12-06 05:46 UTC", "H4 record (the one the site's verdict uses): as of", group=grpBrief)
+brH4N5 = input.int(34, "H4 5m: N", minval=0, maxval=100000, group=grpBrief, inline="h45")
+brH4M5 = input.float(0.1963, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h45")
+brH4S5 = input.float(1.1070, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h45")
+brH4N15 = input.int(13, "H4 15m: N", minval=0, maxval=100000, group=grpBrief, inline="h415")
+brH4M15 = input.float(0.1760, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h415")
+brH4S15 = input.float(0.9802, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h415")
+brH4N60 = input.int(4, "H4 1h: N", minval=0, maxval=100000, group=grpBrief, inline="h460")
+brH4M60 = input.float(0.6122, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h460")
+brH4S60 = input.float(0.7856, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h460")
+brH4N240 = input.int(2, "H4 4h: N", minval=0, maxval=100000, group=grpBrief, inline="h4240")
+brH4M240 = input.float(0.4230, "mean R", minval=-10.0, maxval=10.0, step=0.0001, group=grpBrief, inline="h4240")
+brH4S240 = input.float(0.4971, "sd R", minval=0.0, maxval=20.0, step=0.0001, group=grpBrief, inline="h4240")
 string brTf = timeframe.period
 int brH4N = brTf == "5" ? brH4N5 : brTf == "15" ? brH4N15 : brTf == "60" ? brH4N60 : brTf == "240" ? brH4N240 : 0
 float brH4M = brTf == "5" ? brH4M5 : brTf == "15" ? brH4M15 : brTf == "60" ? brH4M60 : brTf == "240" ? brH4M240 : na
