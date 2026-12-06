@@ -13644,6 +13644,127 @@
    "mae": 8.809999999999945,
    "bars": 15,
    "path": "5m"
+  },
+  {
+   "id": 374,
+   "tf": "15m",
+   "t": 1796410800,
+   "t_dec": 1796411700,
+   "dir": 1,
+   "entry": 3782.11,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "PDH",
+     3776.15
+    ],
+    [
+     "TDH",
+     3774.38
+    ],
+    [
+     "4HH",
+     3774.38
+    ],
+    [
+     "1HH",
+     3768.75
+    ]
+   ],
+   "zones": [
+    "above value-area high 3765.58"
+   ],
+   "sl": 3769.11,
+   "tp": 3797.11,
+   "checks": {
+    "major": true,
+    "trend": false,
+    "bias": true,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796411929,
+   "result": "TP",
+   "t_res": 1796598600,
+   "mfe": 24.039999999999964,
+   "mae": 5.099999999999909,
+   "bars": 36,
+   "path": "5m"
+  },
+  {
+   "id": 375,
+   "tf": "15m",
+   "t": 1796419800,
+   "t_dec": 1796420700,
+   "dir": 1,
+   "entry": 3790.95,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDH",
+     3789.34
+    ],
+    [
+     "1HH",
+     3789.03
+    ]
+   ],
+   "zones": [
+    "above value-area high 3786.58"
+   ],
+   "sl": 3777.95,
+   "tp": 3805.95,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796420938,
+   "result": "TP",
+   "t_res": 1796598600,
+   "mfe": 15.200000000000273,
+   "mae": 7.559999999999945,
+   "bars": 6,
+   "path": "5m"
+  },
+  {
+   "id": 376,
+   "tf": "15m",
+   "t": 1796420700,
+   "t_dec": 1796421600,
+   "dir": -1,
+   "entry": 3792.39,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "TDH",
+     3792.64
+    ]
+   ],
+   "zones": [
+    "value-area high 3791.16"
+   ],
+   "sl": 3805.39,
+   "tp": 3777.39,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796421807,
+   "result": "SL",
+   "t_res": 1796598600,
+   "mfe": 9.0,
+   "mae": 13.760000000000218,
+   "bars": 3,
+   "path": "5m"
   }
  ],
  "live": {
@@ -13652,12 +13773,12 @@
    31
   ],
   "SWEEP": [
-   101,
+   102,
    40
   ],
   "BREAKOUT": [
-   210,
-   110
+   212,
+   112
   ],
   "4H CONFIRMED": [
    12,
