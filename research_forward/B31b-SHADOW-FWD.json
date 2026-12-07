@@ -3210,6 +3210,30 @@
 "vol_ratio": 0.463,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1796632200|1|EQH|3773.44",
+"module": "C",
+"dir": 1,
+"kind": "EQH",
+"lv": 3773.44,
+"order_t": 1796632200,
+"order_close": 1796633100,
+"recorded_utc": 1796633356,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3773.44,
+"market": null,
+"p_ref": 3773.44,
+"stop": 3762.0462,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": false,
+"vol_ratio": 3.718,
+"cost": 0.77,
+"status": "PENDING"
 }
 ],
 "days": [
