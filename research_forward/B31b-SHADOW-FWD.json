@@ -3233,7 +3233,13 @@
 "ranging": false,
 "vol_ratio": 3.718,
 "cost": 0.77,
-"status": "PENDING"
+"status": "OPEN",
+"fill_t": 1796636700,
+"fill_bar_t": 1796636700,
+"day": "2026-12-07",
+"entry": 3773.44,
+"D": 11.39,
+"lots": 0.534
 }
 ],
 "days": [
