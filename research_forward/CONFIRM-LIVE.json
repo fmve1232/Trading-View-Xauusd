@@ -18496,6 +18496,33 @@
    "verdict": "NO TRADE",
    "reason": "an opposite 15m structure break came first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1796605200|-1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1796605200,
+   "t_close": 1796606100,
+   "dir": -1,
+   "p0": 3764.18,
+   "what": "PDH 3793.19 swept and rejected",
+   "id": 497,
+   "seen": 1796606306,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3749.18,
+   "invalid_at": 3777.18,
+   "cap_at": 3744.18,
+   "confirm20_at": 3744.18,
+   "status": "INVALIDATED",
+   "bars": 1,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796607000
   }
  ]
 }
