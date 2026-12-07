@@ -1,0 +1,113 @@
+{
+ "id": "B36",
+ "title": "Multi-bot research system: eight analytical bots, a frozen orchestrator, an independent challenger and an entry-price study, against the production engine, the best single strategy, matched random entries and the trend baseline, at +$10 / +$15 / +$20",
+ "created_utc": "2026-12-07",
+ "approved_by_operator": true,
+ "approval": "Operator, 2026-12-07: \"I APPROVE PHASES 1-3, subject to the following amendments ... Register B36 before writing or running the implementation ... No retrospective changes to acceptance criteria ... Give this particular research question priority: Can the system identify an executable XAUUSD entry price that produces better net results than immediate market entry? ... This authorization covers Phases 1-3 ONLY ... Production must remain at 8dd8f592\".",
+ "partitions": ["validation", "holdout"],
+ "production": "None. Research branch claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-multibot only; never imported by production (test_integrity). Production stays at 8dd8f592; freeze key 744b1af2106fd6b4:fd1bc3030895d77e, Pine files, alerts and ledgers untouched. No order execution.",
+ "order_of_work": "1 this registration, committed and pushed before any B36 code; 2 code and tests, committed before the run; 3 one run, the only run; 4 results file, one trial-log line per tested unit, documents generated from the results file. Nothing in this file changes after step 1. Negative results are reported as they are; no parameter is tuned after the run.",
+ "standing_verdict": "NOT READY - NO DEMONSTRATED EDGE (docs/forensic_audit/REPORT_H_VERDICT.md). B36 can only keep it or name a candidate for a separately approved forward test; no historical result in B36 can validate anything, because every scored period was read before.",
+
+ "data": {
+  "gold": "research-data 48fd0f87 TD_XAU_USD_5min (Twelve Data mid prices) 2020-03 .. 2026-11-18 21:40, then the production market-data store's XAU_USD_5m; quantum/research/b33.load unchanged.",
+  "eurusd": "research-data TD_EUR_USD_15min (to 2026-11-25).",
+  "not_available_historically": "bid / ask quotes, 1-minute or tick bars, DXY / US10Y / SPX / XAG / GC intraday before 2023-10..2024-07, MGC, the dated US release calendar (official BLS and Federal Reserve archives were not reachable from this session: DATA REQUIRED). These factors are excluded from the historical run and are forward-only.",
+  "data_sources_investigated": "docs/multibot/DATA_SOURCES.md (source, coverage, timestamps, limitations)."
+ },
+
+ "partitions_definition": {
+  "development": "warm-up end (2020-04-15) .. 2023-01-24 02:00 UTC. All fitting, thresholds and choices. Rows whose 24 h horizon reaches past 2023-01-23 02:00 are purged from fitting (24 h purge).",
+  "validation": "2023-01-24 02:00 .. 2024-07-01. PREVIOUSLY READ (22 registrations). Scored once; can reject, never accept.",
+  "oos": "2024-07-01 .. 2026-12-02 22:00. PREVIOUSLY READ. Scored once; can reject, never accept.",
+  "fresh": "2026-12-02 22:00 .. the run. Reported only; no verdict from it (too small).",
+  "dev_cross_validation": "Development split into 4 equal time blocks; forward-chaining (fit on blocks 1..k, score block k+1, k = 1..3) with a 24 h purge before each scored block; pooled out-of-fold predictions are used for every development choice below."
+ },
+
+ "grid": "Every 12th 5-minute bar from the warm-up end (about hourly), both directions: the B35 grid. Decision at the bar's close. Everything a bot reads is closed by then (truncation test).",
+
+ "bots": {
+  "common": "Each bot is an L2 logistic model (lambda 1, quantum/research/b32.logit_fit) of WIN (TP1 +$10 x s before SL $13 x s, s = price / 3600) on its own fixed features, fitted on purged development rows; its output p_bot and logit. Features are direction-applied (x d). 1h = the grid; 4h = every 4th grid close; D = the last completed trading day's close.",
+  "B1_trend": ["align = sum over 5m / 1h / 4h / D of sign(EMA20 - EMA100) x d", "sign(EMA100 - EMA200) on 1h x d", "momentum z = ROC(12 grid points) / (sigma_h x sqrt 12) x d", "exhaustion = (close - EMA20_1h) / ATR_1h x d", "(RSI14_1h - 50) / 50 x d", "K-rule: EMA20 > EMA100 > EMA200 on 1h in the direction and the close is the 20-point closing extreme in the direction (1 / 0)"],
+  "B2_liquidity": ["previous-day high / low sweep (B35 definition) x d", "equal-level sweep: >= 2 confirmed 1h pivot highs (lows) of the last 48 points within 0.1 ATR_1h form a pool; the decision hour trades beyond it by >= 0.1 ATR_1h and closes back inside -> reversal sign x d", "failed breakout: a close beyond the prior 20-point high (low) within the last 3 points, now back inside -> reversal sign x d", "displacement = (close - open of the decision hour) / ATR_1h x d", "post-sweep move: a sweep 1-3 points ago followed by > 0.5 ATR_1h in the reversal direction -> reversal sign x d"],
+  "B3_structure": ["1h structure state from confirmed pivots (2 bars each side, usable 2 points after the pivot): +1 rising highs and lows, -1 falling, 0 otherwise; x d", "BOS in the last point (close beyond the last confirmed swing in the structure's direction) x d", "CHoCH in the last point (close beyond the last confirmed swing against the structure) x d", "retest: within 10 points after a break, price within 0.25 ATR_1h of the broken level -> break sign x d", "4h structure state (pivots on 4h closes) x d"],
+  "B4_volatility_regime": ["log vratio (B35)", "efficiency ratio over 24 points", "HMM P(high variance) (B35, fitted on development)", "HMM predicted-mean sign x d", "CUSUM last-alarm sign x d (B35)", "feasibility f10 = 2 (1 - Phi(10 s / (sigma_h x close x sqrt 24))) (driftless Brownian approximation)"],
+  "B5_macro": ["EUR/USD 1 h change sign x d", "EUR/USD 4 h change sign x d", "release-window proxy: within 30 min of 08:30 New York on a weekday or 14:00 New York on a Wednesday (1 / 0)"],
+  "B5_forward_only": "DXY, US10Y (ZN with inversion), SPX, XAG, GC, the dated calendar: not in the historical run (no development history). Specified for the forward phase only.",
+  "B6_entry": "Not a predictor: the execution simulator of section entry_methods.",
+  "B7_probability": "The orchestrator's probability, Platt-recalibrated on development out-of-fold predictions (logistic of WIN on logit p). Published only with its calibration status; INSUFFICIENT EVIDENCE when the calibration criteria are not met.",
+  "B8_challenger": {"rule": "Any one veto rejects a selected setup; the reasons are logged; no vote, no learning.", "vetoes": {"V1_reopen": "the decision bar is the first bar after a gap of more than 30 minutes (market reopen)", "V2_conflict": "at least 2 of bots 1-5 have p_bot below their development 20th percentile", "V3_abnormal_vol": "hourly EWMA sigma above its development 99th percentile", "V4_infeasible": "f10 below its development 10th percentile", "V5_cost": "modelled round-trip cost above 15% of the $10 x s target", "V6_release_window": "inside the release-window proxy", "V7_duplicate": "not a veto: pairwise correlations of the bots' development logits are reported; a pair above 0.8 is flagged as duplicated evidence"}}
+ },
+
+ "orchestrator": {
+  "inputs": "The logits of bots 1-5. Bot 6 executes, Bot 7 calibrates and Bot 8 vetoes after aggregation. No majority vote anywhere.",
+  "aggregators": {"O1_stacked": "L2 logistic on the five logits", "O2_reliability": "logit p = logit p0 + sum w_i (logit p_i - logit p0) / sum w_i, w_i = max(0, out-of-fold Brier skill of bot i); p0 if every w_i is 0", "O3_bma": "p = sum w_i p_i, w_i proportional to exp(out-of-fold log-likelihood_i - 0.5 k_i ln n)", "O4_regime": "O1 fitted separately in each HMM regime (P(high variance) above / not above 0.5)"},
+  "choice": "The aggregator with the lowest pooled development out-of-fold Brier; ties within 0.0001 go to the simpler, in the order O2, O3, O1, O4.",
+  "selection": "Top quintile: p at or above the 80th percentile of the chosen aggregator's development out-of-fold p. The same rule selects each single bot's arm (its own 80th percentile).",
+  "ensemble_carried_forward_only_if": "on validation AND oos, its Brier skill exceeds the best single bot's by more than 0.0005 AND its selected net R exceeds the best single bot's by more than 0.02 R."
+ },
+
+ "entry_methods": {
+  "signals": "S1 = the selected setups of the ensemble with the veto; S2 = every grid row in both directions (no selection: isolates the entry question). Every method is applied to the same signal, time, direction, levels, costs, waiting limit and sizing.",
+  "methods": {"A_market": "the next 5-minute open", "A5_delay": "market at the open 5 minutes later (entry delay)", "A15_delay": "market at the open 15 minutes later", "B_fixed_pullback": "limit at the decision close -/+ 2 x s", "C_atr_pullback": "limit at the decision close -/+ 0.5 ATR_1h", "D_structure": "limit at the last confirmed 1h swing low (high) + (-) 0.1 ATR_1h, placed only if within 1.5 ATR_1h of the close", "E_liquidity_rejection": "only after a sweep in the decision hour (B2): stop-entry at the decision bar's high (low) + (-) $0.05", "F_breakout_retest": "only after a confirmed swing level was broken in the last 10 points (B3): limit at that level", "G_volatility": "limit at the decision close -/+ 0.5 x hourly $ sigma x sqrt 2", "H_no_entry": "no trade: 0 R"},
+  "waiting": "Orders live for 12 five-minute bars after the decision bar; an unfilled order is a MISSED signal: it stays in the per-signal accounting at 0 R, and the outcome the market entry had is recorded as its missed opportunity. A method that does not apply (no sweep, no break, swing too far) is NOT PLACED and counted the same way.",
+  "levels_primary_anchored": "Stop and targets are fixed at the signal from the market reference ref = the next 5-minute open: SL = ref - 13 s d, TPk = ref + k s d (k = 10, 15, 20). A better fill improves reward and risk; size is recomputed from each fill's own stop distance to the $650 risk including cost (volume step 0.01; minimum 0.01).",
+  "levels_secondary_relative": "SL and TP measured from each method's own fill.",
+  "bid_ask_model": "No historical bid / ask exists in the data: ask = mid + spread / 2, bid = mid - spread / 2, spread by UTC hour from the broker's readings: 22:00-07:00 $0.50 (OBSERVED, median of 6 Asian readings), 07:00-20:00 $0.37 (OBSERVED, 1 reading), 20:00-22:00 $0.80 (OBSERVED, 1 reading). Sensitivity: spread x 1.5 and x 2.",
+  "fills": "Market buy: ask at the open + entry slippage $0.20 (ASSUMED; sensitivity $0 and $0.40). Buy limit L: fills only when a later bar's ask trades through it: mid low <= L - spread / 2 - $0.05; fill at L, or at the open's ask if it gaps below L. Buy stop-entry: max(level, open ask) + $0.20. Sells mirror on the bid.",
+  "exits": "Long TP when bid >= TP (mid high >= TP + spread / 2), filled at max(TP, open bid); long SL when bid <= SL, filled at min(SL, open bid) - $0.07 stop slippage (OBSERVED maximum of 4 fills). A bar touching both, or the fill bar also touching an exit: AMBIGUOUS; primary counts the stop, the upper bound counts the target. Horizon 24 h; a timeout exits at the bid / ask at the last bar's close.",
+  "costs": "Commission 0.0016% of the opening value, once per trade: OBSERVED on the operator's account (5 closed positions); it matches FundedNext's published metals rate, not FundingPips' (docs/multibot/BROKER_VERIFICATION.md). Swap per night held past 17:00 New York: long -$1.07 / oz, short -$0.47 / oz, x3 on Wednesday (DOCUMENTED, symbol specification). Contract 100 oz, tick $0.01 = $1 per lot (DOCUMENTED). Nothing ASSUMED enters a claim without its label.",
+  "metrics": "Per method and signal set: placement rate, fill rate, entry improvement in $ against A, TP1 / TP2 / TP3-first and SL-first among fills, ambiguous share, net R per SIGNAL (missed = 0) and per FILL, missed winners (missed signals whose market entry won), MAE, MFE, holding time; day-clustered 95% intervals."
+ },
+
+ "target_test": "For arms: random (S2), each single bot, ensemble, ensemble + veto, K-rule, trend baseline; market entry; stops 8 / 13 / 20 x s and targets 10 / 15 / 20 x s (9 geometries): target-first, stop-first and ambiguous rates, break-even rate, net R and net $ at the $650 plan, day-clustered 95% intervals, maximum drawdown (observed and day-block Monte Carlo, 2,000 paths), median holding time.",
+
+ "arms": {
+  "1_engine": "RECORDED from B34 engine_signals (the production engine's own signals, OOS + fresh): it is not recomputed on the 2020-26 grid (the engine is not replayable on research data without production infrastructure). Labelled RECORDED.",
+  "2_single_bots": "bots 1-5, each its top quintile",
+  "3_ensemble": "the chosen aggregator's top quintile",
+  "4_ensemble_veto": "3 minus every row Bot 8 vetoes",
+  "5_strongest_individual": "the K-rule (B34's best unit family), rule fires = selected",
+  "6_matched_random": "for any selected set: the rate and net R of all rows in the same stratum (session x direction x volatility tercile) of the same partition (B35 matched_expect)",
+  "7_trend_baseline": "agree24 > 0 (B35 T10)",
+  "8_b35_reference": "RECORDED B35 T11"
+ },
+ "ablation": "Leave-one-bot-out: the chosen aggregator refitted without bot i on development; change in Brier skill and selected net R on validation and oos. Veto on / off (arms 3 vs 4) and each veto rule's vetoed rows: their TP-first rate and net R (the veto's cost).",
+
+ "hypotheses": {
+  "P1": "Arm 4 (ensemble + veto), market entry, $13 / $10: (a) TP-first lift over matched random > 0 AND (b) net R per trade > 0 after costs.",
+  "P2": "The best non-market entry method, chosen on development by net R per signal on S2, beats market entry A on the same signals: paired net R per signal difference > 0 (S2 and S1 both reported; the decision uses S2).",
+  "multiplicity": "Holm across P1a, P1b and P2 at one-sided alpha 0.05, within each scored partition. Secondary families (each bot's lift: 5; each entry method vs A on S2: 8; ablation: 5) get Holm within the family. Everything else is descriptive. Every tested unit is one trial-log line; the programme-level count is reported."
+ },
+
+ "power": {
+  "inputs": "Measured on DEVELOPMENT data only (docs/multibot/evidence/power_inputs.json): base TP-first rate 0.5634; per-trade SD of net R 0.776; intraclass correlation of outcomes within a trading day 0.177 (overlapping hourly trades) and within a week 0.051; 22.6 grid points per trading day.",
+  "formula": "n_eff = (z_{1-alpha} + z_{1-beta})^2 x var / delta^2 with one-sided alpha 0.025 (the first Holm step of a family of 2), power 0.8; design effect DEFF = 1 + (m - 1) x 0.177 + 4m x 0.051 for m selected trades per trading day (day clusters within week clusters).",
+  "results": {"P1a_lift_4pp": "n_eff 1,207; at m = 4 a day DEFF 2.35, raw 2,832, at least 708 trading days", "P1a_lift_6.5pp_break_even": "n_eff 457; at least 268 trading days", "P1b_net_R_0.05": "n_eff 1,891; at least 1,109 trading days", "P1b_net_R_0.10": "n_eff 473; at least 277 trading days", "P2_entry_0.03R": "n_eff 5,252 with the conservative SD of differences = 0.776; the run measures the actual paired SD and the forward requirement is recomputed from it, never lowered by assumption"},
+  "historical_power": "Validation and oos together hold about 45,000 decided rows over about 1,000 trading days (effective about 2,000+): enough to REJECT a lift of a few points or an entry gain of about 0.05 R, never to accept.",
+  "rule": "No claim of sufficient evidence from a count of trades: every forward decision uses the effective sample size computed with the intraclass correlations re-estimated on the forward data itself, and day-clustered intervals."
+ },
+
+ "acceptance_and_rejection": {
+  "bot_predictive_value_historical": "Brier skill lower bound > 0 AND selected lift lower bound > 0 with Holm p < 0.05, on BOTH validation and oos; else NO DEMONSTRATED PREDICTIVE VALUE. Even a pass is a forward-test candidate only.",
+  "ensemble": "Carried forward only by the orchestrator rule above; otherwise the best single bot (if it passes) or nothing.",
+  "entry_optimisation": "IMPROVES NET EXPECTANCY (historical candidate) only if P2 passes with Holm on both validation and oos at 1x cost and its point estimate stays > 0 at 1.5x cost; else NO IMPROVEMENT.",
+  "edge": "P1 (a) and (b) pass with Holm on both partitions at 1x cost, with point estimates > 0 at 1.5x cost: CANDIDATE FOR A FORWARD TEST (never validated); else NO DEMONSTRATED EDGE.",
+  "calibration": "Platt-recalibrated probability: slope 95% interval contains 1, intercept interval contains 0 and Brier skill lower bound > 0 on both partitions: CALIBRATED (HISTORICAL, CONTAMINATED); else NOT CALIBRATED. A probability is never shown as CONFIRMED without forward calibration.",
+  "forward_gate": "Any candidate needs a separate registration and approval (Phase 4), the effective sample sizes above, and docs/forensic_audit/REPORT_G_ROADMAP.md section 1 criteria.",
+  "rejection_is_final": "A failed hypothesis is not re-tested on the same data with other parameters."
+ },
+
+ "tests_before_run": [
+  "truncation: every bot's features and p before a cut are identical without the data after it",
+  "replay: two runs on the same inputs give byte-identical results",
+  "driftless walk: no bot, aggregator or entry method passes any criterion",
+  "planted trend: the trend bot and the ensemble detect it",
+  "fill model: a limit touched but not traded through does not fill; a gap through fills at the open; an unfilled order stays a missed signal at 0 R",
+  "ambiguity: a bar touching both levels is AMBIGUOUS and counted as the stop in the primary result",
+  "veto: a vetoed row never appears in arm 4; the challenger is independent of the majority",
+  "cost: commission 0.0016% of the opening value once; swap only past 17:00 New York, x3 on Wednesday",
+  "planted mutants: look-ahead in a feature, a limit filled on touch, a missed order dropped from the accounting"
+ ],
+ "trial_log": "One line per tested unit (5 bots, 4 aggregators, the ensemble, the ensemble with veto, 10 entry methods, the K-rule, the trend baseline) with this registration id, the code hash and the data hash."
+}
