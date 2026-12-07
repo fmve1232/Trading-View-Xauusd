@@ -18719,6 +18719,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1796663700|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1796663700,
+   "t_close": 1796664600,
+   "dir": -1,
+   "p0": 3750.9,
+   "what": "breakout at TDL 3751.36, 4HL 3751.50, 1HL 3754.54",
+   "id": 504,
+   "seen": 1796664843,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3735.9,
+   "invalid_at": 3763.9,
+   "cap_at": 3730.9,
+   "confirm20_at": 3730.9,
+   "status": "INVALIDATED",
+   "bars": 5,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796669100
   }
  ]
 }
