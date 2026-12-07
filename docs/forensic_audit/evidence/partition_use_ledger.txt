@@ -1,0 +1,50 @@
+B10                          | 2026-11-05       | ["development"]                                                                            | production
+B13                          | 2026-11-05       | ["development", "validation"]                                                              | production
+B14                          | 2026-11-06       | ["development", "validation"]                                                              | production
+B15-ENGINE-FWD               | 2026-11-06       | ["live forward (new data only): alert plans whose signal bar closes at or after the first  | production
+B15b-ENGINE-FWD              | 2026-11-15       | ["live forward (new data only): alert plans whose signal bar closes at or after the first  | production
+B15c-ENGINE-FWD              | 2026-11-30       | ["live forward (new data only): alert plans whose signal bar closes at or after the first  | production
+B15d-ENGINE-FWD              | 2026-12-02       | ["live forward (new data only): alert plans whose signal bar closes at or after the first  | production
+B15e-ENGINE-FWD              | 2026-12-03       | ["live forward (new data only): alert plans whose signal bar closes at or after the first  | production
+B16                          | 2026-11-06       | ["development", "validation"]                                                              | production
+B17                          | 2026-11-06       | ["development", "validation"]                                                              | production
+B18                          | 2026-11-06       | ["development", "validation"]                                                              | production
+B19                          | 2026-11-07T00:30 | ["development", "validation", "holdout"]                                                   | production
+B20                          | 2026-11-07T02:30 | ["development", "validation", "holdout"]                                                   | production
+B21                          | 2026-11-07T04:00 | ["development", "validation", "holdout"]                                                   | production
+B22                          | 2026-11-07T05:00 | ["development", "validation", "holdout"]                                                   | production
+B23                          | 2026-11-07T08:30 | ["validation", "holdout"]                                                                  | production
+B24-CONFIRM-FWD-A1           | None             | -                                                                                          | production
+B24-CONFIRM-FWD-A2           | None             | -                                                                                          | production
+B24-CONFIRM-FWD              | 2026-11-07       | ["live forward only: engine signals whose bar closes after the first site run that carries | production
+B25                          | 2026-11-07       | ["development"]                                                                            | production
+B26                          | 2026-11-08       | ["development"]                                                                            | claude/research-phase-c
+B27                          | 2026-11-08       | ["development"]                                                                            | claude/research-phase-c
+B28                          | 2026-11-08       | ["development"]                                                                            | claude/research-phase-c
+B29                          | 2026-11-08       | ["development"]                                                                            | claude/research-phase-c
+B30                          | 2026-11-15       | ["development", "validation", "holdout"]                                                   | production
+B31                          | 2026-11-15       | ["development", "validation", "holdout"]                                                   | production
+B31b-SHADOW-FWD              | 2026-11-15       | ["live forward only: 15m bars whose order bar closes at or after the first site run that c | production
+B31b-W1                      | 2026-11-15       | ["development", "validation", "holdout"]                                                   | production
+B31b-W12                     | 2026-11-25       | {"selection": "development only (harness.DEV 2020-01-24 .. 2023-01-24)", "descriptive_rece | huvhxscxtl7ysa-y3n4w4-w12-session-sweeps
+B31b-W13                     | 2026-11-25       | {"selection": "development only (2020-01-24 .. 2023-01-24), each study's own scoring perio | uvhxscxtl7ysa-y3n4w4-w13-entry-precision
+B31b-W2                      | 2026-11-16       | ["development", "validation", "holdout"]                                                   | production
+B31b-W3                      | 2026-11-18       | ["development", "validation", "holdout"]                                                   | jaothuvhxscxtl7ysa-y3n4w4-w11-scoreboard
+B31b-W4                      | 2026-11-19T04:13 | {"used": "development only (harness.DEV: 2020-01-24 02:00 to 2023-01-24 02:00 UTC), scored | jaothuvhxscxtl7ysa-y3n4w4-w11-scoreboard
+B31b-W5                      | 2026-11-19T08:25 | {"used": "development only (harness.DEV 2020-01-24 .. 2023-01-24, scored from 45 days afte | jaothuvhxscxtl7ysa-y3n4w4-w11-scoreboard
+B31b-W7                      | 2026-11-19       | {"used": "development only (harness.DEV 2020-01-24 .. 2023-01-24) for the study; live forw | production
+B31b-W8-cost                 | 2026-11-25       | -                                                                                          | huvhxscxtl7ysa-y3n4w4-w12-session-sweeps
+B31b-W8                      | 2026-11-19       | {"selection": "development only (harness.DEV 2020-01-24 .. 2023-01-24)", "validation": "20 | jaothuvhxscxtl7ysa-y3n4w4-w11-scoreboard
+B32-ENTRY                    | 2026-11-29       | {"used": "development only: quantum/research/harness.py DEV, 2020-01-24 02:00 to 2023-01-2 | -01fdjaothuvhxscxtl7ysa-y3n4w4-b32-entry
+B32                          | 2026-11-30       | ["development", "validation", "holdout"]                                                   | production
+B33                          | 2026-12-02       | {"development": "2020-03-16 .. 2023-01-24 02:00 (harness.DEV; first 30 days warm-up)", "va | production
+B34                          | 2026-12-02       | ["validation", "holdout"]                                                                  | production
+B4-RN-V1                     | 2026-11-01       | ["validation"]                                                                             | production
+B5C                          | None             | ["development"]                                                                            | claude/research-phase-c
+B9-GRAB-FWD                  | 2026-11-04       | ["live forward (new data only): GRABs whose bar closes after the first site run that carri | production
+BASE-RATES                   | 2026-12-03       | ["validation", "holdout"]                                                                  | production
+ENTRY-ACC-1                  | 2026-11-29       | -                                                                                          | production
+G3-NEWS                      | 2026-11-28       | ["development"]                                                                            | on-01fdjaothuvhxscxtl7ysa-y3n4w4-g3-news
+G5-SENS                      | 2026-11-27       | ["development"]                                                                            | production
+G6-EXPOSURE                  | 2026-11-28       | ["development"]                                                                            | production
+PHASE_D                      | 2026-11-09       | ["development", "unsealed 2026"]                                                           | claude/research-phase-d
