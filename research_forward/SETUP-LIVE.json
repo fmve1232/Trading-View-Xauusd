@@ -14489,6 +14489,41 @@
    "mae": 4.470000000000255,
    "bars": 2,
    "path": "5m"
+  },
+  {
+   "id": 398,
+   "tf": "15m",
+   "t": 1796743800,
+   "t_dec": 1796744700,
+   "dir": 1,
+   "entry": 3781.68,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3767.76
+    ]
+   ],
+   "zones": [
+    "value-area low 3767.51"
+   ],
+   "sl": 3768.68,
+   "tp": 3796.68,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796744974,
+   "result": "SL",
+   "t_res": 1796748300,
+   "mfe": 0.330000000000382,
+   "mae": 13.779999999999745,
+   "bars": 13,
+   "path": "5m"
   }
  ],
  "live": {
@@ -14497,7 +14532,7 @@
    32
   ],
   "SWEEP": [
-   109,
+   110,
    43
   ],
   "BREAKOUT": [
