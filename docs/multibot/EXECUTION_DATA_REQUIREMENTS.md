@@ -218,3 +218,20 @@ That is now 4 readings in this window (with the earlier one), all about $0.80. T
   - the **Orders** tab, each row expanded: order type and order price; for pending orders, the requested price against the fill;
   - the **Positions** tab rows not yet expanded: their stop and target levels;
   - for market entries, the tick export from desktop MT5.
+
+## 8. What could be collected without the operator's hands (operator, 2026-12-08: "collect everything from the available data")
+
+| Source | Result (checked 2026-12-08) | Category |
+|---|---|---|
+| Production OANDA reference feed (`quantum/reference.py`, bid / ask candles) | **not running**: the 20:49 UTC site run logs "OANDA_API_TOKEN not set" | — |
+| Production MT5 broker feed (`quantum/mt5.py`, MetaApi, investor read-only) | **not running**: the token secret exists, the account-ID secret is empty ("not set"). No `MT5_*` series in the market-data branch, so no broker candles, spreads or ticks were ever stored | — |
+| Dukascopy ticks | blocked from this session; refuses GitHub's cloud addresses (`xcheck-dukascopy.yml`) | — |
+| Twelve Data | mid prices only (used for the server-offset fit) | OBSERVED (vendor) |
+| FundedNext help centre, article 8019672 | **server GMT+3 while US daylight saving is in effect, GMT+2 otherwise**; switch dates not stated | **PUBLISHED**; consistent with the OBSERVED UTC+2 in December |
+| FundedNext XAUUSD spread | no official figure found | — |
+| Third parties on FundedNext spreads | a forum report of a spread frozen at 60 points ($0.60) on a Stellar 2-Step account; a review site's "10–20 cents in London / New York", contradicted by the account's own readings of $0.37–0.38 | **ANECDOTAL**, not used |
+
+**Not obtainable without the account itself.** Order requested prices, stop and target levels, and the broker's tick / M1 history exist only inside the operator's MT5 account. The routes are:
+1. **The operator's screenshots / desktop exports** (sections 5–7).
+2. **MetaApi.** The production code already stores the broker's candles with spread, and the latest bid / ask, on every run once an account ID is set. That needs the operator to connect the account at MetaApi with the investor (read-only) password, never through this project. It also changes what production records, so it needs the operator's approval.
+3. **A read-only probe of the existing MetaApi token**, to see whether an account is already connected there. The permission system refused it without the operator's explicit permission; it was not run and its files were deleted.
