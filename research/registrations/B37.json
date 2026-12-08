@@ -1,0 +1,48 @@
+{
+ "id": "B37",
+ "title": "Method E investigation (execution vs selection vs abstention vs expectancy, against a no-trade baseline), its selection logic tested as a selective framework, and an independent recomputation of B36",
+ "created_utc": "2026-12-08",
+ "approved_by_operator": true,
+ "approval": "Operator, 2026-12-08: \"PHASE 4 PRODUCTION DEPLOYMENT: NOT APPROVED AT THIS STAGE ... I authorize the following additional research and verification work on the existing research branch ... Investigate P2 and Method E ... Separate the following conclusions: A. Better entry-price execution. B. Better signal selection. C. Reduced trading frequency. D. Actual positive net expectancy ... Do not increase its trading frequency merely to improve sample size. Do not change its parameters after examining the current results. Register any new hypothesis before testing ... Independently reproduce B36 ... Keep production at 8dd8f592 ... Stop after completing this verification and submit the evidence for my approval.\"",
+ "production": "None. Research branch claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-multibot only; never imported by production (test_integrity). Production stays at 8dd8f592; freeze key 744b1af2106fd6b4:fd1bc3030895d77e, Pine files, alerts, ledgers untouched. No order execution.",
+ "order_of_work": "1 this registration, committed and pushed before any B37 code; 2 code and tests, committed and pushed before the run; 3 one run, the only run; 4 results file, one trial-log line per tested unit, a report generated from the results file. Nothing in this file changes after step 1. No parameter of B36 or of method E is changed. Negative results are reported as they are.",
+ "what_was_seen_before_this_registration": "B36's aggregate results, including for method E on validation and oos: fill rate 5.3% / 4.8%, net R per signal -0.009 / -0.006, net R per fill -0.174 / -0.133, the per-signal difference against A +0.120 / +0.072, and (by arithmetic on those aggregates) A's mean on E's filled signals -0.121 / -0.031. Every B37 test therefore runs on data already read: it can REJECT, it can never VALIDATE.",
+ "data": "Exactly B36's inputs: research-data 48fd0f87 TD_XAU_USD_5min + the production store snapshot used by B36 (quantum/research/b33.load), TD_EUR_USD_15min. The run stops if the data hash is not B36's ddf82fb7151572f8.",
+ "partitions": "B36's: development (to 2023-01-24 02:00), validation (to 2024-07-01), oos (to 2026-12-02 22:00), fresh (after; reported only). Scored: validation and oos, both CONTAMINATED.",
+ "method_E_fixed": {
+  "definition": "B36 entry method E, unchanged: placed only when the decision hour holds a sweep in the signal's direction (B36 sweep_any = d: the B35 previous-day sweep, else B36's equal-level sweep); a stop-entry at the 5-minute decision bar's high + $0.05 (long) / low - $0.05 (short), live for 12 five-minute bars, triggered when the ask (bid) reaches the level, filled at max(level, open ask) + $0.20 (sells mirror); SL and TPs anchored to ref = the next 5-minute open (SL = ref - 13 s d, TP1 = ref + 10 s d); B36's exits, bid / ask model, costs and $650 sizing.",
+  "placement_condition": "observable at the decision bar's close (before any outcome)",
+  "fill_condition": "observable at the fill (the moment E's own trade starts; before its outcome); NOT observable at market entry A's entry time (A enters at the next open, before the trigger)"
+ },
+ "tests": {
+  "E1_execution": "A. Better entry-price execution. On E-filled signals: paired difference R_E - R_A (same signal, same anchored levels, A = market at the next open). Also the entry price difference d x (fill_A - fill_E) in $ / oz. One-sided test of mean > 0.",
+  "E2_decomposition": "C. Reduced trading frequency. Exact identity per partition: mean over all signals of (R_E - R_A) = (1/N) sum over E-filled (R_E - R_A) [fill term] + (1/N) sum over not-filled (0 - R_A) [abstention term]. Each term with a day-clustered 95% interval. Descriptive (an identity, no verdict).",
+  "E3a_vs_no_trade": "D. Per signal: R_E (missed or unplaced = 0) against the NO-TRADE baseline H (0 R on every signal). One-sided test of mean > 0.",
+  "E3b_per_fill": "D. Per trade: R_E over E-filled signals. One-sided test of mean > 0.",
+  "E4a_selection_lift": "B. Better signal selection, tradable form: the market entry A (decision time) on E-PLACED signals (placement is observable at the decision), TP-first lift over matched random (all rows of the same partition and stratum; stratum = B36's session x direction x development volatility tercile). One-sided test of lift > 0.",
+  "E4b_selection_net_r": "B. As E4a, the excess net R of A on E-placed signals over matched random. One-sided test of excess > 0.",
+  "E5_fill_vs_matched": "B (E's own trades). R_E on each E-filled signal minus the matched-random market-entry net R of its stratum. One-sided test of mean > 0.",
+  "E6_characteristics": "Descriptive only, no test and no subgroup selection: for all, placed and filled rows, the shares and outcomes (R_A, R_E) by session, direction, volatility tercile, sweep source (previous-day only / equal-level only / both), calendar year, bars to trigger, and the decision bar's range in s. A subgroup that looks favourable is NOT a finding; it could only become a hypothesis of a new registration tested forward.",
+  "E7_reproducibility": "Reproducible on unseen data: fresh-partition counts and outcomes, reported only (no verdict). Forward sample size for a test of E's per-fill net R > 0 (effects +0.05 R and +0.10 R; one-sided alpha 0.025; power 0.8), from DEVELOPMENT-ONLY inputs: E fills per trading day, per-fill SD of R_E, intraclass correlation of R_E within a trading day; design effect 1 + (m - 1) ICC.",
+  "E8_costs": "Absolute R_E per fill and per signal, and R_A on the same signals, at: cost 0 (gross, no spread, slippage, commission or swap), 1x, 1.5x (spread, slippages, commission), spread x1.5, spread x2, entry slippage $0 and $0.40. Descriptive; 1x and 1.5x enter the D rule."
+ },
+ "statistics": "Day-clustered bootstrap, 2,000 resamples, seed 37; one-sided p = share of resampled means <= 0. Holm across the family {E1, E3a, E3b, E4a, E4b, E5} within each scored partition.",
+ "acceptance_and_rejection": {
+  "A_better_execution": "E1 Holm p < 0.05 and 95% lower bound > 0 on validation AND oos; else NOT DEMONSTRATED.",
+  "B_better_selection": "E4a AND E4b Holm p < 0.05 with lower bounds > 0 on validation AND oos; else NOT DEMONSTRATED. E5 is reported beside it.",
+  "C_reduced_frequency": "Reported as measured: the abstention term and its share of the per-signal difference against A.",
+  "D_positive_expectancy": "E3a AND E3b Holm p < 0.05 on validation AND oos at 1x cost, with point estimates > 0 at 1.5x cost; else NO POSITIVE NET EXPECTANCY.",
+  "selective_framework": "CANDIDATE FOR A SEPARATELY REGISTERED FORWARD TEST only if B AND D both pass; else NO SELECTIVE EDGE. Even a pass is on contaminated data and validates nothing.",
+  "forward_shadow_recorder": "Justified by B37 only if the selective framework is a candidate; otherwise NOT JUSTIFIED ON THIS EVIDENCE.",
+  "rejection_is_final": "A failed test is not repeated on these data with other parameters, subgroups or frequencies."
+ },
+ "verification_of_B36": {
+  "purpose": "Recompute B36's key results from its committed records and inputs with code written separately from quantum/research/b36.py, and compare with research/results/b36_2026-12-07.json.",
+  "independent": "the market-entry and stop-entry execution simulator, the outcome labels, net R, sizing, commission and swap; the previous-day sweep; Brier skill, AUC, TP-first rates, lift and matched expectation, day-clustered bootstrap intervals, Holm; the development block edges, O2's out-of-fold and final weights and its selection threshold; selection counts; the no-trade comparisons.",
+  "shared_not_independent": "the data loader (b33.load), the trading-date calendar and release window (b32.build), quantum.ta EMA / ATR, B35's grid features (sigma, vratio, HMM, EUR / USD) and B36's bot features and fitted probabilities (verified by B36's truncation, replay and mutant tests, not here).",
+  "items": ["rows, decided and ambiguous counts per partition", "TP-first and net R of market entry on every row (random_all) per partition", "net R per signal and fill rate of every entry method on S2 per partition (A and E independently simulated; the others from B36's simulator, cross-checked in aggregate)", "P2: E - A per signal, interval and Holm", "no-trade comparisons: every method per signal against 0", "Brier skill and AUC of bots 1-5, the four aggregators and the calibrated p per partition", "selection counts of every probability arm against its JSON threshold", "O2 weights (out-of-fold, final) and the ensemble threshold", "P1 inputs (arm 4 selected rows) and the primary Holm", "bot-family Holm"],
+  "tolerances": "Counts: exact. Quantities computed from the same per-row inputs (rates, means, Brier skill, AUC, thresholds, Holm): |difference| <= 1e-9. Independently simulated outcomes: per-row outcome and R equal (|dR| <= 1e-9) on at least 99.9% of rows, partition means within 0.0005 R. Bootstrap intervals (independent resampling): each endpoint within 20% of the B36 interval's width. Anything outside is NOT REPRODUCED and reported with the difference.",
+  "report_check": "Every B36 headline claim is classified in three separate columns: registered acceptance, statistical significance, economic significance (sign and size of net R after costs)."
+ },
+ "trial_log": "One line per tested unit: E1, E3a, E3b, E4a, E4b, E5 (6) and the B36 verification (1), with this registration id, the code hash and the data hash."
+}
