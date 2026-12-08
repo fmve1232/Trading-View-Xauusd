@@ -73,6 +73,8 @@ sha256sum -c audit/MANIFEST.sha256
   - The B36 / B37 records are frozen (`docs/multibot/evidence/B36_B37_MANIFEST.sha256`, enforced by `tests/test_research_b36_b37_frozen.py`).
   - No new strategy, bot, parameter search or forward recorder starts without a written research proposal approved by the operator. The current work is limited to the evidence gaps in `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md`.
   - Reduced trading frequency is never reported as improved entry accuracy or profitability. Registered acceptance, statistical significance and economic significance are reported separately.
+  - **Execution data first** (operator 2026-12-08). No new strategy development, parameter optimisation, bot development or forward testing until the operator's actual execution dataset has been reviewed and a new research proposal approved. The order is in `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §6; the tool is `audit/tools/execution_costs.py`, which writes aggregates only.
+  - Never ask for or accept credentials, investor passwords, login IDs or unredacted statements. Raw broker files never enter the public repository.
 - **ONE SYSTEM OF RECORD (operator decision 2026-10-06, `PREREGISTRATION.md` Amendment 6):** only the
   website's forward tests count (§7 arms on 1H and the Amendment 5 H2). The Pine line developed separately
   on branch `claude/xauusd-developed-files-tmnk9g` (builds v33–v41, with its own amendments A1–A6 and its own

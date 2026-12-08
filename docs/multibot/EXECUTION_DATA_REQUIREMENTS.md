@@ -88,9 +88,18 @@ This file adds to `BROKER_VERIFICATION.md` and `DATA_SOURCES.md`.
 **Keep it out of the repository.** The repository is public. Nothing that identifies the account, its balance or its trades is committed.
 - Raw files stay in this session's private scratch space and are deleted after use.
 - Only derived statistics are committed, each with its source and date range. Examples: spread percentiles by UTC hour, slippage distribution, commission per lot.
-- The script that computes them is written after the files' actual format has been seen. It is evidence work, not a strategy.
+- They are computed by `audit/tools/execution_costs.py` (tests: `tests/test_execution_costs.py`). It reads the standard MT5 export formats and writes aggregates only.
+- The first real files are checked against the tool before any figure is used. It is evidence work, not a strategy.
 
-**Checklist.** Black out the account number, balance and equity in every item.
+**Never send** (operator safeguard, 2026-12-08):
+- passwords of any kind (master, investor or broker portal);
+- the login ID / account number;
+- unredacted statements;
+- anything beyond what the execution analysis needs.
+
+The server and company name may be shown: it identifies the firm, not the account.
+
+**Checklist.** Black out the login ID / account number, name, balance and equity in every item.
 1. **Server and company name.** A screenshot of Navigator → Accounts, or of the File → Login window.
 2. **The XAUUSD specification.** The Specification window, every field.
 3. **The server clock.** The time shown in Market Watch at the moment of a screenshot, to fix the server's UTC offset.
@@ -99,3 +108,18 @@ This file adds to `BROKER_VERIFICATION.md` and `DATA_SOURCES.md`.
 6. **Deal history.** History tab, exported for the reconcile step.
 
 Items 1–3 can be screenshots attached in the conversation. For the CSV files (4–6), attach them if the conversation accepts files; otherwise a private route is agreed first. It is never the public repository.
+
+## 6. Order of work (operator, 2026-12-08)
+
+The execution-data gaps are resolved before any new strategy research. Each step names what is measured and how.
+
+| # | Step | Data | How it is measured | Category of the result |
+|---|---|---|---|---|
+| 1 | Exact broker and account specification | screenshots 1–2 | read and recorded | DOCUMENTED (account) |
+| 2 | The broker server's UTC offset | screenshot 3, and the M1 export | the screenshot clock, cross-checked by `execution_costs.py offset`: per week, the whole-hour shift that best aligns the broker's 5-minute returns with our UTC bars, which shows clock changes | OBSERVED |
+| 3 | XAUUSD spreads by session and UTC hour | tick export (and M1 bars) | `execution_costs.py ticks` / `bars`: percentiles tick-weighted and per minute; crossed and zero spreads; gaps | OBSERVED, for the exported span only |
+| 4 | Real slippage on executed trades | deal history + ticks | `execution_costs.py deals`: entry fill against the last quote before it; stop and target exits against the level in MT5's deal comment ("[sl …]", "[tp …]") | OBSERVED, n = the fills traded |
+| 5 | Commission against deal history | deal history | `execution_costs.py deals`: commission ÷ notional per deal, against 0.0016%, and per lot | OBSERVED |
+| 6 | Observed costs separated from modelled ones | 1–5 | a table per input: the value used in B36 / B37 (OBSERVED / DOCUMENTED / ASSUMED) beside the newly observed value and its interval | — |
+
+Nothing in this sequence is a strategy, a parameter search, a bot or a forward test. Any of those needs, after step 6, a written research proposal and the operator's approval.
