@@ -4277,6 +4277,31 @@
 "vol_ratio": 0.496,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1796765400|-1|NYL|3759.54",
+"module": "C",
+"dir": -1,
+"kind": "NYL",
+"lv": 3759.54,
+"order_t": 1796765400,
+"order_close": 1796766300,
+"recorded_utc": 1796766567,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3759.54,
+"market": null,
+"p_ref": 3759.54,
+"stop": 3765.0265999999997,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": true,
+"vol_ratio": 1.011,
+"cost": 0.97,
+"status": "REJECTED",
+"why": "cost"
 }
 ],
 "days": [
