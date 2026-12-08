@@ -123,3 +123,31 @@ The execution-data gaps are resolved before any new strategy research. Each step
 | 6 | Observed costs separated from modelled ones | 1–5 | a table per input: the value used in B36 / B37 (OBSERVED / DOCUMENTED / ASSUMED) beside the newly observed value and its interval | — |
 
 Nothing in this sequence is a strategy, a parameter search, a bot or a forward test. Any of those needs, after step 6, a written research proposal and the operator's approval.
+
+## 7. Observed against modelled: running record
+
+Section 2 stays as the record of what B36 / B37 used; those records are frozen. This section adds each new observation beside it.
+
+**Privacy.** The operator's screenshots and every trade-level detail stay out of the repository: tickets, times, prices, P/L, balance. Only the derived figures below are committed.
+
+### 2026-12-08: MT5 mobile History (positions, 2–7 Dec) and XAUUSD charts M5–H4
+
+| Input | B36 / B37 used | Observed now | Category | Reading |
+|---|---|---|---|---|
+| **Server UTC offset** | UTC+2 (one reading, 3 Dec) | **UTC+2.** Every whole-hour offset from −12 to +12 was tested against 10 fills (2–7 Dec) and the research store's UTC 5-minute bars. At +2, 9 of 10 fills lie within $0.60 of the bar; the next best offset fits 4. The chart countdowns (M5 to H4) agree on one server clock, about 15:01 on 8 Dec. | **OBSERVED** for December | summer (US daylight-saving) offset not yet observed; `execution_costs.py offset` will show any change from M1 exports |
+| **Commission** | 0.0016% of the opening value, once | 3 positions in this screenshot (2 of them after the earlier 2–3 Dec record): each commission equals 0.0016% of the opening value to the cent; none at the close | **OBSERVED**, now 7 positions | confirmed |
+| **Spread 07:00–20:00 UTC** | $0.37 (1 reading) | $0.38 and $0.38 (bid / ask lines on M5 and M15, about 13:01 UTC) | **OBSERVED**, now 3 readings: 0.37, 0.38, 0.38 | consistent; still readings, not a distribution |
+| **Stop slippage** | $0.07 ("maximum of 4 fills") | one new stop exit filled **$0.19** beyond the stop, at a 5-minute bar open. The other stop exit shown ($0.02) is taken to be one of the earlier four; if it is not, n = 6. | **OBSERVED**, now 5 fills: 0.00, 0.02, 0.02, 0.07, 0.19 (mean 0.06, median 0.02, max 0.19) | the model's fixed $0.07 is above the mean and below the new maximum |
+| **Feed against broker** | one comparison: MT5 bids $0.29 below the vendor bar's high | 9 of 10 fills inside the vendor's 5-minute bar (±$0.60); **one stop fill $1.94 beyond the vendor bar's high** | **OBSERVED** | the broker's extremes can exceed the vendor's mid bars, so modelled intrabar outcomes on vendor bars can miss broker stops |
+| Entry slippage | $0.20 ASSUMED | not measurable from these screens (no requested price) | still **ASSUMED** | needs the desktop deal export with ticks (R1, R3) |
+| Asia spread; New York-close spread; target fills | $0.50; $0.80; at level | no new reading | unchanged | — |
+
+**What this changes.**
+- **The frozen B36 / B37 verdicts do not change.** Stop slippage up to $0.19 makes costs slightly higher, not lower, so every negative net R stays negative. Method E is negative even with zero costs.
+- **The bots' and the ensemble's predictive-value verdicts do not depend on costs.** Their labels are the price race, not the money.
+- **Still DATA REQUIRED:**
+  - the server / company name and the full XAUUSD specification;
+  - a spread distribution (ticks or M1 with spread);
+  - entry slippage.
+
+  The CSV exports in section 5 are functions of desktop MT5 (Windows or macOS); the mobile app is not known to offer them.
