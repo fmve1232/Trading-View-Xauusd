@@ -4059,6 +4059,31 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "D|1796733900|1|VWAP|3773.5",
+"module": "D",
+"dir": 1,
+"kind": "VWAP",
+"lv": 3773.5,
+"order_t": 1796733900,
+"order_close": 1796734800,
+"recorded_utc": 1796735034,
+"timely": true,
+"entry_type": "MARKET",
+"limit": null,
+"market": 3772.13,
+"p_ref": 3772.13,
+"stop": 3764.8042,
+"inval": null,
+"false_break": false,
+"vwap": 3779.81,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 1.539,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
