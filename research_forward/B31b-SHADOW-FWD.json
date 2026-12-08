@@ -4156,6 +4156,30 @@
 "vol_ratio": 4.02,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "D|1796740200|-1|VWAP|3791.68",
+"module": "D",
+"dir": -1,
+"kind": "VWAP",
+"lv": 3791.68,
+"order_t": 1796740200,
+"order_close": 1796741100,
+"recorded_utc": 1796742226,
+"timely": true,
+"entry_type": "MARKET",
+"limit": null,
+"market": 3779.93,
+"p_ref": 3779.93,
+"stop": 3800.5804,
+"inval": null,
+"false_break": false,
+"vwap": 3778.85,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 6.734,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
