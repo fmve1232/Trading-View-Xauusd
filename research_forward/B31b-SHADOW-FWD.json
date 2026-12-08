@@ -4180,6 +4180,30 @@
 "vol_ratio": 6.734,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1794853800|-1|LOL|3851.78",
+"module": "C",
+"dir": -1,
+"kind": "LOL",
+"lv": 3851.78,
+"order_t": 1794853800,
+"order_close": 1794854700,
+"recorded_utc": 1796744063,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3851.78,
+"market": null,
+"p_ref": 3851.78,
+"stop": 3858.7931999999996,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": true,
+"vol_ratio": 2.011,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
