@@ -67,3 +67,35 @@ This file adds to `BROKER_VERIFICATION.md` and `DATA_SOURCES.md`.
   - For random market entries the gross expectancy is about zero (B35: TP-first equals the no-edge rate). Their negative net R is the cost itself.
   - So measured costs would change its size, not create an edge.
 - **It cannot:** turn 2020–2026 into fresh validation data. Those periods have been read. Only a registered forward record can validate a result.
+
+## 4. Which gaps can realistically be resolved (operator decision 2026-12-08: the next work is limited to these)
+
+| # | Gap | Resolved by | Realistic? | What it settles | What it cannot settle |
+|---|---|---|---|---|---|
+| G1 | Broker and account type | operator: one screenshot of the server / company name | **yes**, in minutes | which published schedule applies; the basis of the 0.0016% commission | — |
+| G2 | The account's full XAUUSD specification | operator: the Specification window | **yes**, in minutes | contract, commission, swap, sessions and stop level as DOCUMENTED for this account | — |
+| G3 | Actual spread by hour, at rollover and at releases | operator: R1 ticks / R2 M1 bars with spread | **yes, for the span the broker's server returns** (to be checked on export; servers often keep months, rarely years) | replaces the 8 readings with a measured distribution | spreads before the available history (2020–2025 stay modelled) |
+| G4 | Commission | already OBSERVED (5 positions) + DOCUMENTED | **largely resolved**; G1 / G2 close it | — | — |
+| G5 | Entry, stop and target slippage | operator: MT5 deal history, checked with `quantum/manual_ledger.py reconcile` (`docs/MANUAL_LEDGER.md`) | **partly**: only as many fills as have been traded; a few fills give a wide interval | turns the ASSUMED $0.20 into a measured figure, with its interval | a precise distribution from a handful of fills |
+| G6 | Intrabar order (target or stop first inside a 5-minute bar) | R1 ticks | **yes, within the tick span** | removes AMBIGUOUS outcomes there | the read 2020–2026 history |
+| G7 | An independent bid / ask history 2020–2026 | Dukascopy (R4) | **only with approval** (network host or a GitHub workflow; outside the current authorisation) | a full-span ECN proxy | the operator's broker's own fills |
+| G8 | Official US release dates | R5 (`www.bls.gov`, `www.federalreserve.gov`) | **yes, if the two hosts are allowed** | replaces the time-of-day proxy | — |
+| G9 | Longer intraday DXY / US10Y | R6 (Databento, paid) | **only with approval of a paid pull** | macro history before 2023–24 | — |
+| G10 | Fresh validation data | time: a registered forward record | **not by any data request**; needs an approved, registered proposal | the only route to validation | — |
+
+## 5. What to send, and how (privacy)
+
+**Keep it out of the repository.** The repository is public. Nothing that identifies the account, its balance or its trades is committed.
+- Raw files stay in this session's private scratch space and are deleted after use.
+- Only derived statistics are committed, each with its source and date range. Examples: spread percentiles by UTC hour, slippage distribution, commission per lot.
+- The script that computes them is written after the files' actual format has been seen. It is evidence work, not a strategy.
+
+**Checklist.** Black out the account number, balance and equity in every item.
+1. **Server and company name.** A screenshot of Navigator → Accounts, or of the File → Login window.
+2. **The XAUUSD specification.** The Specification window, every field.
+3. **The server clock.** The time shown in Market Watch at the moment of a screenshot, to fix the server's UTC offset.
+4. **Ticks.** View → Symbols → Ticks → XAUUSD, the longest range the server returns → Export (CSV). Note the range.
+5. **M1 bars.** View → Symbols → Bars → XAUUSD, M1, the longest range → Export (CSV).
+6. **Deal history.** History tab, exported for the reconcile step.
+
+Items 1–3 can be screenshots attached in the conversation. For the CSV files (4–6), attach them if the conversation accepts files; otherwise a private route is agreed first. It is never the public repository.

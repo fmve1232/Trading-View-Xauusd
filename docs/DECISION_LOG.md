@@ -1,0 +1,37 @@
+# Project decision log
+
+Operator decisions that govern the project, newest first. Each entry gives the decision, its evidence and what it
+forbids. An entry is changed only by a later operator decision, which is added as a new entry; old entries stay.
+
+## Standing operating decision
+
+**NO VALIDATED EDGE = NO TRADE.**
+- No method has demonstrated positive net expectancy after real execution costs on independent data.
+- Until one does, the operating decision is **NO TRADE**.
+- The objective is unchanged: evidence-based, positive net expectancy after real execution costs.
+
+**In force:**
+- **Production frozen.** Production stays at **8dd8f592** (freeze key `744b1af2106fd6b4:fd1bc3030895d77e`). There is no production change, no deployment, no alert change and no automated MT5 execution; all execution stays manual.
+- **Proposal first.** No new strategy, bot, parameter search or forward recorder starts without a written research proposal approved by the operator.
+- **Honest reporting.** Reduced trading frequency is never reported as improved entry accuracy or profitability.
+- **Three columns.** Registered acceptance, statistical significance and economic significance (net R after costs) are reported separately.
+- **Current work.** The work in progress is limited to the evidence gaps in `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md`:
+  - the broker and account type;
+  - the XAUUSD specification and actual spread / commission;
+  - private MT5 execution history and bid / ask or M1 data;
+  - observed costs separated from assumptions;
+  - which gaps can realistically be resolved.
+
+## Entries
+
+| Date | Decision (operator) | Evidence | Forbids / requires |
+|---|---|---|---|
+| 2026-12-08 | **Method E closed as REJECTED.** No forward shadow recorder, no parameter optimisation; reopened only by a new registered study on genuinely new, independent evidence. **Operating decision: NO VALIDATED EDGE = NO TRADE.** B36 / B37 reports, registrations, code, results and audit trails preserved unchanged. Next work limited to the evidence gaps. | B37 (`docs/multibot/b37/REPORT.md`): E's gain over market entry is abstention (102% / 107%), not better prices or selection; −0.174 / −0.133 R a trade, −0.06 R even gross; below NO TRADE. `research/REJECTIONS.md` | no strategy, bot, parameter search or forward recorder without a written proposal and approval; production frozen at 8dd8f592 |
+| 2026-12-08 | **Phase 4 production deployment NOT APPROVED.** B37 (Method E investigation and independent verification of B36) authorised on the research branch. | B36 (`docs/multibot/b36/README.md`): no bot with demonstrated predictive value; ensemble selected nothing; P1 NO DEMONSTRATED EDGE; P2 passed against market entry only; Bot 7 NOT CALIBRATED | no multi-bot panel, no new production alerts, no automated MT5 execution |
+| 2026-12-07 | **Multi-bot research Phases 1–3 approved** with amendments (register B36 first; missed limit orders stay in the accounting; no rescue tuning; production stays at 8dd8f592). | `docs/multibot/ARCHITECTURE_AND_RESEARCH_DESIGN.md`; `research/registrations/B36.json` | Phase 4 needs separate approval |
+| 2026-12-07 | Forensic audit verdict accepted as the starting point: **NOT READY — NO DEMONSTRATED EDGE.** | `docs/forensic_audit/REPORT_H_VERDICT.md` | no promotion of any strategy without independent evidence |
+
+**Earlier standing decisions** (recorded in `CLAUDE.md` and `audit/PREREGISTRATION.md`):
+- 2026-11-15: the target and working rule.
+- 2026-10-06: one system of record (Amendment 6).
+- 2026-09-27: the Python website is production and the Pine files are the frozen reference.

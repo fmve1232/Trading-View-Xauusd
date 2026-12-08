@@ -68,6 +68,11 @@ sha256sum -c audit/MANIFEST.sha256
 
 ## Non-negotiables carried from the audit
 
+- **OPERATING DECISION (operator 2026-12-08, `docs/DECISION_LOG.md`): NO VALIDATED EDGE = NO TRADE.**
+  - Method E is permanently rejected (`research/REJECTIONS.md`).
+  - The B36 / B37 records are frozen (`docs/multibot/evidence/B36_B37_MANIFEST.sha256`, enforced by `tests/test_research_b36_b37_frozen.py`).
+  - No new strategy, bot, parameter search or forward recorder starts without a written research proposal approved by the operator. The current work is limited to the evidence gaps in `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md`.
+  - Reduced trading frequency is never reported as improved entry accuracy or profitability. Registered acceptance, statistical significance and economic significance are reported separately.
 - **ONE SYSTEM OF RECORD (operator decision 2026-10-06, `PREREGISTRATION.md` Amendment 6):** only the
   website's forward tests count (§7 arms on 1H and the Amendment 5 H2). The Pine line developed separately
   on branch `claude/xauusd-developed-files-tmnk9g` (builds v33–v41, with its own amendments A1–A6 and its own
