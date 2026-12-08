@@ -1,0 +1,69 @@
+# Broker identity and execution-data requirements (2026-12-08)
+
+The operator's instruction (2026-12-08):
+- continue identifying the actual broker and account type;
+- keep assumed costs separate from verified costs;
+- prepare the data requirements for reliable bid / ask and intrabar execution testing.
+
+This file adds to `BROKER_VERIFICATION.md` and `DATA_SOURCES.md`.
+
+## 1. Broker and account type: status
+
+**Status: still DATA REQUIRED.** Nothing seen from this session proves the firm.
+
+| Evidence | Source | Points to |
+|---|---|---|
+| Commission 0.0016% of the opening value, charged once | OBSERVED: the operator's MT5 history (5 positions) and the symbol specification line "Instant by deal volume, in deals: 0.0016% in USD per lot" | FundedNext's published metals rate for its Stellar models; its help article says Stellar Instant charges on the opening price |
+| FundingPips metals commission | Its help centre and third-party listings: **flat per lot** ($5 standard, $7 FP Zero per one listing, $10 swap-free) | none of these is a percentage of notional, so they do not match the account's specification line |
+| FundedNext Stellar Instant on cTrader's listing | third party: $7 per lot (flat) | conflicts with FundedNext's own 0.0016% page; at about $4,375 gold, 0.0016% of 100 oz is $7.00, so the two only *look* similar near that price |
+| A 2026 gold prop-firm comparison | third party, affiliate: 0.0016% of the opening value for FundedNext Stellar (it says the dollar figure is its own calculation) | consistent with the account; not an official source |
+
+**What settles it.** Any one of the following from the operator's MT5 terminal. **No balance, equity or account number is needed; redact them.**
+
+1. **The server and company name.** It appears in Navigator → Accounts, File → Login to Trade Account, or the terminal's title bar (e.g. "<company>-Server").
+2. **The header of an account statement.** History tab → right-click → Report. The first lines carry the company name and the account type; redact everything else.
+3. **The XAUUSD symbol specification, in full.** Market Watch → right-click XAUUSD → Specification. It gives contract size, commission, swap, the trade and quote sessions, and stop level. Most of it is already DOCUMENTED; the full screen confirms it is the same account.
+
+## 2. Cost inputs by category (what B36 / B37 used)
+
+| Input | Value | Category | Used for |
+|---|---|---|---|
+| Commission | 0.0016% of the opening value, once | **OBSERVED** (5 positions) + DOCUMENTED (spec) | every net R |
+| Spread 07:00–20:00 UTC | $0.37 | **OBSERVED**, 1 reading | every net R |
+| Spread 22:00–07:00 UTC | $0.50 (median of 0.52, 0.45, 0.61, 0.49, 0.55, 0.33) | **OBSERVED**, 6 readings | every net R |
+| Spread 20:00–22:00 UTC | $0.80 | **OBSERVED**, 1 reading | every net R |
+| Stop slippage | $0.07 | **OBSERVED** maximum of 4 stop fills | every stop exit |
+| Target fill | at the level | **OBSERVED**, 1 fill | every target exit |
+| Swap | long −$1.07 / oz, short −$0.47 / oz per night, ×3 Wednesday | **DOCUMENTED** (spec) | multi-day holds |
+| Contract | 100 oz; volume 0.01–50, step 0.01 | **DOCUMENTED** | sizing |
+| Entry slippage on market and stop orders | $0.20 | **ASSUMED** (sensitivity $0 and $0.40) | every market / stop entry |
+| Spread distribution beyond the 8 readings, spread at releases, latency, requotes, rejections | unknown | **ASSUMED / NOT MODELLED** | stated as limits |
+
+**Rule.** A profitability statement may rest only on OBSERVED and DOCUMENTED inputs. Every ASSUMED input is named with its sensitivity.
+
+## 3. Data needed for reliable bid / ask and intrabar execution testing
+
+| # | Data | Where from | Fields and format | What it settles | Status |
+|---|---|---|---|---|---|
+| R1 | **The broker's own XAUUSD ticks** (bid and ask) | the operator's MT5: View → Symbols → Ticks → XAUUSD, a date range → Request → Export (CSV) | time in ms (server time; the offset to UTC is recorded), bid, ask, flags | real spreads by minute and around releases; which of TP or SL came first inside a 5-minute bar (the AMBIGUOUS cases); whether a limit is traded through or only touched; realistic stop-entry fills | **DATA REQUIRED** from the operator; the server usually keeps months, not years |
+| R2 | **The broker's M1 bars with spread** | MT5: View → Symbols → Bars → XAUUSD, M1 → Request → Export | time, OHLC (bid), tick volume, spread in points | spread history at minute resolution over a longer span than R1 | **DATA REQUIRED** |
+| R3 | **The operator's executions** | MT5 History → deals: open / close times, requested price (from the order), fill price, commission, swap | CSV; **private**: it stays outside the public repository, and only derived statistics (slippage and spread distributions) are committed | entry slippage (today ASSUMED at $0.20), stop and target slippage, rejections | **DATA REQUIRED**; append-only manual ledger (`docs/MANUAL_LEDGER.md`) when approved |
+| R4 | **Dukascopy XAUUSD ticks** (bid / ask), 2020–2026 | `datafeed.dukascopy.com` (bi5 per hour) | ms ticks, bid / ask / volumes | an independent ECN bid / ask history for the whole research span (not the operator's broker: it approximates, it does not reproduce, the account's costs) | blocked from this session (network policy); reachable from GitHub Actions, which is outside the current authorisation |
+| R5 | **Official US release dates** 2020–2026 (NFP, CPI, FOMC) | `www.bls.gov` news-release archives; `www.federalreserve.gov` FOMC calendars | date, time (ET), release | replaces the weekday 08:30 / Wednesday 14:00 New York proxy | blocked; the operator can add both hosts to the environment's allowed domains |
+| R6 | Longer intraday DXY and US10Y | Databento (ICE DX, CME ZN), paid | 1-minute OHLCV | macro factors before 2023–24 | needs the operator's approval of a paid pull |
+
+**Quality checks before any use** (each one recorded):
+- the server-time to UTC offset, including daylight-saving changes;
+- gaps and duplicate ticks;
+- crossed or zero spreads;
+- spread outliers around rollover (21:00–22:00 UTC) and at releases;
+- the first tick after the weekly reopen;
+- agreement of R1 / R2 mid prices with the Twelve Data bars the research used (the offset already measured is in Report E).
+
+**What this data can and cannot do.**
+- **It can:** replace modelled bid / ask and intrabar order with measured ones, and so tighten every net R and every AMBIGUOUS count.
+- **What it would change, and what it would not.**
+  - For method E the sign does not depend on the cost model: E is negative even gross, with no spread, slippage, commission or swap (B37: −0.061 R / −0.059 R a trade on validation / oos).
+  - For random market entries the gross expectancy is about zero (B35: TP-first equals the no-edge rate). Their negative net R is the cost itself.
+  - So measured costs would change its size, not create an edge.
+- **It cannot:** turn 2020–2026 into fresh validation data. Those periods have been read. Only a registered forward record can validate a result.

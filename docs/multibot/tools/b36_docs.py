@@ -317,12 +317,30 @@ def main_doc(res, scale, trials_n):
           "- The code and tests were pushed before the run: bf941cce. All 13 tests pass, and 10 planted mutants were caught (`docs/multibot/evidence/B36_PRERUN.md`).\n"
           "- Then one run.\n"
           "- No production file, freeze key, Pine file, alert or ledger was changed. Production stays at 8dd8f592.\n\n")
-    s += "## Registered verdicts\n\n" + table(["unit", "verdict"], [
-        *[[ARM_LABEL[f"bot_{b}"], V[f"bot_{b}"]] for b in b36.BOTS],
-        ["ensemble vs best single bot", "CARRIED FORWARD" if V["ensemble_vs_best_bot"]["ensemble_carried_forward"] else "NOT CARRIED FORWARD"],
-        ["P1: ensemble + veto (edge)", V["edge"]],
-        [f"P2: entry optimisation (method {V['entry_optimisation']['method']})", V["entry_optimisation"]["verdict"]],
-        ["Bot 7 calibration", V["calibration"]]])
+    def bot_stat(b):
+        a = [res["arms"][f"bot_{b}"][p] for p in SC]
+        return "Brier skill CI includes 0 on both" if all(x["bss_ci95"][0] <= 0 <= x["bss_ci95"][1] for x in a) else "Brier skill CI excludes 0 somewhere"
+
+    def bot_econ(b):
+        return ", ".join(f"{p} {f(res['arms'][f'bot_{b}'][p].get('net_r_1x'))} R" if res["arms"][f"bot_{b}"][p].get("net_r_1x") is not None
+                         else f"{p}: nothing selected" for p in SC)
+    em = V["entry_optimisation"]["method"]
+    ee = [res["entry"]["S2"][em][p] for p in SC]
+    s += ("## Registered verdicts, with statistical and economic significance kept apart\n\n"
+          "**Three kinds of statement, three columns.**\n"
+          "- A registered acceptance is not a claim of profit.\n"
+          "- Statistical significance is not economic significance.\n"
+          "- Economic significance is net R after modelled costs; NO TRADE is 0 R.\n\n" + table(
+        ["unit", "registered acceptance", "statistical significance", "economic significance (net R after costs)"], [
+            *[[ARM_LABEL[f"bot_{b}"], V[f"bot_{b}"], bot_stat(b), bot_econ(b)] for b in b36.BOTS],
+            ["ensemble vs best single bot", "CARRIED FORWARD" if V["ensemble_vs_best_bot"]["ensemble_carried_forward"] else "NOT CARRIED FORWARD",
+             "p = p₀ on every scored row (Brier skill 0)", "nothing selected"],
+            ["P1: ensemble + veto (edge)", V["edge"], "not testable: arm 4 selected 0 rows", "nothing selected"],
+            [f"P2: entry optimisation (method {em})", V["entry_optimisation"]["verdict"],
+             "significant vs market entry: " + " / ".join(f(res["P2"][p]["mean"]) for p in SC) + " R per signal",
+             f"{em} per signal " + " / ".join(f(x["net_r_per_signal"]["mean"]) for x in ee) + " R (below NO TRADE); per trade "
+             + " / ".join(f(x["net_r_per_fill"]) for x in ee) + " R; the gain is abstention (B37)"],
+            ["Bot 7 calibration", V["calibration"], "p constant on scored rows", "n/a"]]))
     standing = ("NOT READY — NO DEMONSTRATED EDGE" if V["edge"] == "NO DEMONSTRATED EDGE" else
                 "a CANDIDATE FOR A FORWARD TEST only (never validated by contaminated history)")
     s += f"\n**Standing verdict after B36: {standing}.**\n\n"
