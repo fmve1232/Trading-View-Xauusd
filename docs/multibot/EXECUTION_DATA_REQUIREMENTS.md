@@ -204,3 +204,17 @@ That is now 4 readings in this window (with the earlier one), all about $0.80. T
 | 4 | Slippage | **stops: 5 fills** (max $0.19). **Entries: not measurable** without the requested price or ticks. |
 | 5 | Commission | **done**: 0.0016% of the opening value on all 7 positions; DOCUMENTED |
 | 6 | Observed against modelled | this section, kept current |
+
+### 2026-12-08, third set: History → Deals (2–7 Dec)
+
+- **Server offset re-fitted** with the entry fills added: 12 fills. At UTC+2, 11 lie within $0.60 of the vendor's 5-minute bar; the next best offset fits 4. **UTC+2 stands.**
+- **The one fill outside is a stop on the ask, not a clock error.**
+  - It is the close of a short, a buy on the ask. It lies exactly $4.00 above that short's entry six minutes earlier, which is consistent with a stop $4.00 away.
+  - It sits $1.94 above the high of the vendor's mid-price bar.
+  - So the broker's ask went at least about $1.7 beyond anything the vendor's mid data shows. That fits a spread widening or a broker-side quote spike.
+  - **A stop can be hit at the broker when the vendor's bars never reach it.** Mid-price simulations understate such stop-outs. The stop level itself is not on this screen, so this is "consistent with", not confirmed.
+- **Structure.** Every position is one entry deal and one exit deal (no partial closes); all intraday, so no swap. The collapsed deal rows show no commission or requested price.
+- **Still needed to measure entry slippage and more stop slippage:**
+  - the **Orders** tab, each row expanded: order type and order price; for pending orders, the requested price against the fill;
+  - the **Positions** tab rows not yet expanded: their stop and target levels;
+  - for market entries, the tick export from desktop MT5.
