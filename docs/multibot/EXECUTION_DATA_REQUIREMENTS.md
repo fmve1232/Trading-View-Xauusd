@@ -9,7 +9,12 @@ This file adds to `BROKER_VERIFICATION.md` and `DATA_SOURCES.md`.
 
 ## 1. Broker and account type: status
 
-**Status: still DATA REQUIRED.** Nothing seen from this session proves the firm.
+**Status: RESOLVED (2026-12-08). The account is FundedNext, Stellar 2-Step.**
+- **Evidence.** The operator's MT5 account screen shows the account label "FundedNext-STLR 2-Step A…" (truncated on screen) and the server "FundedNext-Serve…". The login ID is not recorded.
+- **Commission basis.** The account's own XAUUSD specification states the commission (section 7), so published schedules are no longer needed for the cost model.
+- **What was wrong earlier.** The frozen `BROKER_VERIFICATION.md` named the firm correctly (FundedNext) and the account type wrongly: Stellar 2-Step, not "probably Stellar Instant". That record stays unchanged as B36's input; the correction is here.
+
+The table below is the evidence as it stood before the account screen.
 
 | Evidence | Source | Points to |
 |---|---|---|
@@ -151,3 +156,51 @@ Section 2 stays as the record of what B36 / B37 used; those records are frozen. 
   - entry slippage.
 
   The CSV exports in section 5 are functions of desktop MT5 (Windows or macOS); the mobile app is not known to offer them.
+
+### 2026-12-08, second set: account screen, full XAUUSD specification, quote details and M1 chart (about 20:34 UTC)
+
+**Broker and account: RESOLVED.** FundedNext, Stellar 2-Step (section 1).
+
+**The XAUUSD specification, DOCUMENTED on the account** (the full screen, replacing the partial list in `BROKER_VERIFICATION.md`):
+
+| Field | Value | Used by B36 / B37 |
+|---|---|---|
+| Exchange / sector / industry | XCCY / Commodities / Precious Metals | — |
+| Digits, tick size, tick value | 2; $0.01; $1 per lot | same |
+| Contract size; calculation | 100 oz; Contracts | same |
+| Spread | Floating | modelled by hour (section 2) |
+| Stop level | 0 | same |
+| Margin and profit currency | USD | — |
+| Chart mode | **by bid price**: MT5 charts and bar exports are bid prices | — |
+| Execution; fill policy; orders | Market Execution; Fill or Kill, Immediate or Cancel; market, limit, stop, stop-limit, stop loss, take profit | same |
+| Volume | 0.01 to 50, step 0.01 | same (50-lot cap) |
+| Swap | in points: long −107.151, short −46.917 (= −$1.07 / −$0.47 per oz); Wednesday ×3, other days ×1 | same |
+| Commission | "Instant by deal volume, in deals", tier 0–1000: 0.0016% in USD per lot | same (OBSERVED on 7 positions) |
+| **Margin** | **Notional value; about $25,118 per lot to buy and $25,113 to sell at the time: 1/15 of notional (leverage 1:15)** | **not modelled** |
+| **Quote sessions (server time, UTC+2 in December)** | Monday–Friday 01:00–24:00 = 23:00 (previous day) – 22:00 UTC | matches the daily break 22:00–23:00 UTC |
+| **Trade sessions** | **Monday–Friday 01:15–24:00 = 23:15 – 22:00 UTC** | **not modelled: there are quotes but no trading from 23:00 to 23:15 UTC** |
+
+**Spread, 20:00–22:00 UTC (New York close).** Three readings at about 20:33–20:35 UTC, all $0.80:
+- the M1 chart's bid and ask lines;
+- the quote details' bid and ask;
+- the margin screen's buy and sell margin, ×15 / 100.
+
+That is now 4 readings in this window (with the earlier one), all about $0.80. The day's bid and ask highs and lows each differ by $0.38. That is indicative only, not counted: the two extremes need not be the same tick.
+
+**What this changes.**
+- **Cost inputs.** Nothing changes for the frozen B36 / B37 records: commission, swap, contract, volume and stop level are as used.
+- **Two constraints the B36 / B37 simulator did not model**, recorded for any future proposal:
+  - **Trading opens 15 minutes after quotes.** An entry between 23:00 and 23:15 UTC (December) cannot be executed at this broker.
+  - **Margin caps position size.** At 1:15 one lot needs about 1/15 of its notional, about $25,000 at $3,767. Sizes the $650 rule produces from very short stop distances (up to the 50-lot cap) are not executable on a normal account balance. Every such case in B36 / B37 was already a rare outlier inside negative results, so no verdict changes.
+- **The account is a 2-Step evaluation account.** Its evaluation rules (loss limits, targets) are FundedNext's published rules. They are not verified here and are not part of the cost model.
+
+**Status of the order of work (section 6).**
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Broker and account specification | **done**: FundedNext Stellar 2-Step; full specification DOCUMENTED |
+| 2 | Server UTC offset | **done for December**: UTC+2 (fills and clocks). The summer offset is not yet observed. |
+| 3 | Spreads by session | **readings only**: London / New York 0.37, 0.38, 0.38; New York close 0.80 ×4; Asia 6 readings (median 0.50). A distribution needs ticks or M1 with spread (desktop MT5). |
+| 4 | Slippage | **stops: 5 fills** (max $0.19). **Entries: not measurable** without the requested price or ticks. |
+| 5 | Commission | **done**: 0.0016% of the opening value on all 7 positions; DOCUMENTED |
+| 6 | Observed against modelled | this section, kept current |
