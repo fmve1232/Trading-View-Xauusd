@@ -19305,6 +19305,33 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1794825900|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794825900,
+   "t_close": 1794826800,
+   "dir": 1,
+   "p0": 3872.95,
+   "what": "sweep at PDL 3868.62, PML 3871.19",
+   "id": 524,
+   "seen": 1796725155,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3887.95,
+   "invalid_at": 3859.95,
+   "cap_at": 3892.95,
+   "confirm20_at": 3892.95,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1794844800,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
