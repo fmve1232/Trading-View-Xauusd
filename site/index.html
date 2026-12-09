@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- the web (desktop) layout on every device, phones included; pinch to zoom (operator 2026-12-09: "make the Web view
+       default for mobile and web ... as I'll zoom in or out in mobile if required"). 1600 px = the operator's screen. -->
+  <meta name="viewport" content="width=1600">
   <meta name="theme-color" content="#0e1117">
   <title>XAUUSD Quantum</title>
   <!-- Installable as an app (site/pwa.js, site/sw.js; operator 2026-11-29). The service worker never caches data/. -->
@@ -65,14 +67,18 @@
     </div>
     <div id="subchart"><div class="legend sublegend"><div class="lrow keys"><span class="lt">Scores</span><span class="lk"><i class="sw solid" style="--c:var(--bull)"></i>Long score</span><span class="lk"><i class="sw solid" style="--c:var(--neutral)"></i>Range</span><span class="lk"><i class="sw solid" style="--c:var(--bear)"></i>Short score</span><span class="lk"><i class="sw bar" style="--c:var(--accent)"></i>Trade quality (bars)</span></div></div></div>
     </div>
-    <aside class="rpanel" id="rpanel" aria-label="Watchlist and gold details"><div class="rp-in" id="rp-in"><span class="spinner"></span></div></aside>
+    <!-- operator 2026-12-09 (marked-up screenshot): the market brief and the gold sentiment (gauge and its details) sit
+         in this panel beside the chart; the gauge card that was under the chart is removed (moved, nothing dropped) -->
+    <aside class="rpanel" id="rpanel" aria-label="Watchlist, gold details, market brief and gold sentiment"><div class="rp-in" id="rp-in">
+      <div id="rp-top"><span class="spinner"></span></div>
+      <section class="brief rp-brief" id="brief" aria-label="Market brief"><span class="spinner"></span></section>
+      <section class="rp-gsw" aria-label="Gold sentiment"><div class="rp-h">Gold sentiment <span class="dim">· what the indicators say for gold · display only</span></div><div class="gs" id="gold-arrows"></div></section>
+    </div></aside>
     </div>
   </section>
-  <section class="card brief" id="brief" aria-label="Market brief"><span class="spinner"></span></section>
   <div class="layout">
     <div class="main-col">
       <section class="card macro-card" aria-label="Macro drivers"><div class="hd"><h3>Macro drivers <span class="dim">· correlation with gold</span></h3><span class="pill">display only</span></div><div class="mgrid" id="macro-panel"><span class="spinner"></span></div></section>
-      <section class="card ga-card" aria-label="Gold sentiment"><div class="hd"><h3>Gold sentiment <span class="dim">· what the indicators say for gold</span></h3><span class="pill">display only</span></div><div class="gs" id="gold-arrows"></div></section>
       <div class="card" id="cal-card"><div class="hd"><h3>Calendar &amp; news <span class="dim">(USD)</span></h3><span class="pill" id="ev-state">—</span></div><div class="bd" id="events"><span class="muted">loading…</span></div></div>
       <div class="card" id="ref-card"><div class="hd"><h3>Price sources <span class="dim">(validation)</span></h3><span class="pill" id="ref-state">—</span></div><div class="bd" id="refs"><span class="muted">loading…</span></div></div>
       <div class="card" id="mt5-card" style="display:none"><div class="hd"><h3>MT5 broker feed <span class="dim" id="mt5-sym"></span></h3><span class="pill" id="mt5-state">—</span></div><div class="bd" id="mt5feed"><span class="muted">loading…</span></div></div>

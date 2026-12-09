@@ -120,6 +120,99 @@ def session_counts(cal) -> np.ndarray:
     return out
 
 
+def struct_label_states(F: dict) -> dict:
+    """Per-bar copy of the engine's structure LABEL states (engine.run, blocks "pivots / BOS" and "CHoCH / MSS"):
+    bos = the close crosses the active pivot level (internal or swing scale) that was not the last one broken;
+    choch / mss = the HH / HL / LH / LL sequence states. The engine computes them on every bar but publishes them for
+    the last bar only (dashboard.struct); its BOS EVENT also needs a strong body, volume, the ADX gate and a buffer.
+    TradingView's Visuals (v95 SX block) labels the chart from these states, so the website draws them too (operator
+    2026-12-09). Display only: no engine input, vote or gate reads this. tests/test_struct_labels.py compares every
+    state with the engine's own last-bar flags on truncated runs."""
+    c, v, vs, aa = (F[k].tolist() for k in ("c", "v", "vol_sma20", "aatr"))
+    phs, pls, sphs, spls = (F[k].tolist() for k in ("piv_hi", "piv_lo", "swing_piv_hi", "swing_piv_lo"))
+    n = len(c)
+    out = {k: np.zeros(n, dtype=bool) for k in ("bos_b", "bos_s", "choch_b", "choch_s", "mss_b", "mss_s")}
+    isn = lambda x: x is None or x != x                                          # noqa: E731
+    ne = lambda a, b: (not isn(a)) and (not isn(b)) and a != b                  # noqa: E731 (Pine a != b)
+    nan = float("nan")
+    ar = asu = lbr = lbs = sar = sas = slbr = slbs = nan
+    pbr = pbs = psbr = psbs = par = pas = psar = psas = nan
+    sh1 = sh2 = sh3 = sl1 = sl2 = sl3 = nan
+    seq_last = -999
+    for i in range(n):
+        ci, vi, a = c[i], v[i], aa[i]
+        c1 = c[i - 1] if i > 0 else nan
+        ph, pl = phs[i], pls[i]
+        brs, bss = ar, asu
+        if not isn(ph):
+            if not isn(ar):
+                lbr = ar
+            ar = ph
+        if not isn(pl):
+            if not isn(asu):
+                lbs = asu
+            asu = pl
+        sph, spl = sphs[i], spls[i]
+        sbrs, sbss = sar, sas
+        if not isn(sph):
+            if not isn(sar):
+                slbr = sar
+            sar = sph
+        if not isn(spl):
+            if not isn(sas):
+                slbs = sas
+            sas = spl
+
+        def up(snap, prev, lb):
+            return (not isn(snap)) and ci > snap and c1 <= prev and ne(snap, lb)
+
+        def dn(snap, prev, lb):
+            return (not isn(snap)) and ci < snap and c1 >= prev and ne(snap, lb)
+        out["bos_b"][i] = up(brs, pbr, lbr) or up(sbrs, psbr, slbr)
+        out["bos_s"][i] = dn(bss, pbs, lbs) or dn(sbss, psbs, slbs)
+        pbr, pbs, psbr, psbs = brs, bss, sbrs, sbss
+        vol_ok = vi > vs[i]
+        if not isn(ar) and ci > ar and c1 <= par and vol_ok:
+            lbr, ar = ar, nan
+        if not isn(asu) and ci < asu and c1 >= pas and vol_ok:
+            lbs, asu = asu, nan
+        if not isn(sar) and ci > sar and c1 <= psar and vol_ok:
+            slbr, sar = sar, nan
+        if not isn(sas) and ci < sas and c1 >= psas and vol_ok:
+            slbs, sas = sas, nan
+        par, pas, psar, psas = ar, asu, sar, sas
+        if not isn(ph) or not isn(pl):
+            if not isn(ph):
+                sh3, sh2, sh1 = sh2, sh1, ph
+            if not isn(pl):
+                sl3, sl2, sl1 = sl2, sl1, pl
+            seq_last = i
+        valid = not any(isn(x) for x in (sh1, sh2, sh3, sl1, sl2, sl3))
+        hl_, lh_ = valid and sl1 > sl2, valid and sh1 < sh2
+        space, pad = (i - seq_last) >= 3, a * 0.5
+        ok_b, ok_s = hl_ and abs(sl1 - sl2) >= pad, lh_ and abs(sh1 - sh2) >= pad
+        prior_bull, prior_bear = valid and sh2 > sh3 and sl2 > sl3, valid and sh2 < sh3 and sl2 < sl3
+        cb = prior_bear and hl_ and space and ok_b
+        cs = prior_bull and lh_ and space and ok_s
+        out["choch_b"][i], out["choch_s"][i] = cb, cs
+        out["mss_b"][i] = cb and (valid and sh1 > sh2) and space and ok_b
+        out["mss_s"][i] = cs and (valid and sl1 < sl2) and space and ok_s
+    return out
+
+
+def tv_struct_labels(st: dict, s: int = 0) -> list:
+    """The labels TradingView's Visuals draws (v95 f_v101Struct): on a bar with a BOS state, or the first bar of a CHoCH /
+    MSS state, one label per side: MSS, else CHoCH, else BOS. [bar index - s, dir, kind] from bar s on."""
+    out = []
+    for i in range(max(s, 0), len(st["bos_b"])):
+        for d, b, ch, ms in ((1, "bos_b", "choch_b", "mss_b"), (-1, "bos_s", "choch_s", "mss_s")):
+            ev_ch = bool(st[ch][i]) and not (i > 0 and st[ch][i - 1])
+            ev_ms = bool(st[ms][i]) and not (i > 0 and st[ms][i - 1])
+            if st[b][i] or ev_ch or ev_ms:
+                out.append([i - s, d, "MSS" if ev_ms else "CHoCH" if ev_ch else "BOS"])
+    return out
+
+
 def churn(events: list[dict], c: np.ndarray, n_bars: int = CHURN_BARS) -> dict:
     """Pine Visuals v86 CHURN: direction changes between consecutive structure breaks (the engine's BOS / CHoCH / MSS,
     one direction per bar, bearish first as in Pine) on the last `n_bars` bars, and Kaufman's efficiency ratio."""
@@ -607,6 +700,8 @@ def build(market, res, res_ctrl, cfg, man: dict, now: datetime | None = None, st
         "ob_bull_lo": _arr(R["ob_bull_lo"], 2, s), "ob_bull_hi": _arr(R["ob_bull_hi"], 2, s),     # SETUP alerts (B16)
         "ob_bear_lo": _arr(R["ob_bear_lo"], 2, s), "ob_bear_hi": _arr(R["ob_bear_hi"], 2, s),
         "session": [str(x) for x in F["session_label"][s:]],
+        # TradingView's BOS / CHoCH / MSS labels (Visuals v95), [bar offset, dir, kind]: display only (struct_label_states)
+        "tv_struct": tv_struct_labels(struct_label_states(F), s),
     }
     if market.tf == "15m":   # B31b-SHADOW-FWD (quantum/shadow.py) reads these engine rows; display path, outside the freeze key
         chart.update({"atr": _arr(F["atr"], 3, s), "aatr": _arr(F["aatr"], 3, s), "vwap_lo2": _arr(F["vwap_lo2"], 2, s),

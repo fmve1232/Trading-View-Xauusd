@@ -42,7 +42,9 @@ INSTRUMENTS = [   # key, label, Yahoo symbol, textbook sign of its move for gold
     ("WTI", "WTI crude oil", "CL=F", +1, "$", 2),
     ("BTC", "Bitcoin", "BTC-USD", 0, "$", 0),         # no established relation with gold: measured r only
     ("NAS100", "Nasdaq 100 futures", "NQ=F", 0, "", 2),   # TradingView's NAS100 (a CFD) trades round the clock as these do;
-]                                                     # no established relation with gold: measured r only
+                                                      # no established relation with gold: measured r only
+    ("GC1", "Gold futures (COMEX)", "GC=F", +1, "$", 2),  # TradingView GC1!: the front month, delayed; moves with spot
+]
 # Pine v65 "five gold drivers" (Amendment 9 section 3): the three DAILY ones, from FRED (no key). Direction as Pine reads
 # them: the last observation vs its EMA10 / EMA20 ("rising" = last > EMA10 > EMA20); no intraday correlation.
 DAILY = [   # key, label, FRED id, textbook sign of a RISE for gold, unit, decimals
@@ -112,6 +114,22 @@ def implication(change: float | None, corr: float | None, textbook: int) -> dict
     return {"gold": int(np.sign(change) * textbook), "basis": "textbook relation (measured r weak)"}
 
 
+def prev_close(c: pd.Series) -> tuple[float | None, int | None]:
+    """The last close before the latest 17:00 New York rollover at or before the last bar: TradingView's "change from
+    the last daily close" (gold's daily bar and the engine's trading day roll there too). Bars are indexed by their open,
+    so the session's close is the close of the last bar that opened before 17:00; a weekend falls back to Friday."""
+    if c is None or not len(c):
+        return None, None
+    lt = c.index[-1].tz_convert("America/New_York")
+    roll = lt.normalize() + pd.Timedelta(hours=17)
+    if lt < roll:
+        roll -= pd.Timedelta(days=1)
+    prior = c[c.index < roll.tz_convert("UTC")]
+    if not len(prior):
+        return None, None
+    return float(prior.iloc[-1]), int(prior.index[-1].timestamp())
+
+
 def item(key, label, sym, textbook, unit, dec, df: pd.DataFrame | None, gold: pd.Series | None, err: str = "") -> dict:
     out = {"key": key, "label": label, "symbol": sym, "unit": unit, "dec": dec, "textbook": textbook, "ok": False, "note": err}
     if df is None or df.empty:
@@ -125,6 +143,8 @@ def item(key, label, sym, textbook, unit, dec, df: pd.DataFrame | None, gold: pd
     sp = c.tail(SPARK_BARS)
     dg = max(4, dec + 2)          # keep the instrument's precision (JPY/USD is about 0.0065)
     gs = gold.reindex(sp.index, method="ffill") if gold is not None else None
+    pc, pct_ = prev_close(c)
+    out.update(prev_close=None if pc is None else round(pc, dg), prev_close_t=pct_)
     out.update(ok=True, last=round(float(c.iloc[-1]), dg), t=int(last_t.timestamp()), ref=round(ref, dg), change=round(chg, dg),
                change_pct=round(chg / ref * 100, 3) if ref else None, corr=None if corr is None else round(corr, 3), corr_n=nret,
                spark={"t": [int(x.timestamp()) for x in sp.index], "v": [round(float(v), dg) for v in sp.values],
