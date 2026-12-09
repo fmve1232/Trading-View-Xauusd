@@ -15146,6 +15146,111 @@
    "mae": 15.5,
    "bars": 4,
    "path": "5m"
+  },
+  {
+   "id": 415,
+   "tf": "15m",
+   "t": 1796832000,
+   "t_dec": 1796832900,
+   "dir": -1,
+   "entry": 3787.32,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "4HH",
+     3788.8
+    ]
+   ],
+   "zones": [
+    "value-area high 3787.86"
+   ],
+   "sl": 3800.32,
+   "tp": 3772.32,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796833142,
+   "result": "TP",
+   "t_res": 1796842800,
+   "mfe": 37.789999999999964,
+   "mae": 5.779999999999745,
+   "bars": 34,
+   "path": "5m"
+  },
+  {
+   "id": 416,
+   "tf": "15m",
+   "t": 1796833800,
+   "t_dec": 1796834700,
+   "dir": 1,
+   "entry": 3785.91,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3784.31
+    ]
+   ],
+   "zones": [
+    "POC 3781.88 (15m engine profile, last 100 bars, GC futures volume)"
+   ],
+   "sl": 3772.91,
+   "tp": 3800.91,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": true,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796834955,
+   "result": "SL",
+   "t_res": 1796842800,
+   "mfe": 7.190000000000055,
+   "mae": 36.379999999999654,
+   "bars": 28,
+   "path": "5m"
+  },
+  {
+   "id": 417,
+   "tf": "15m",
+   "t": 1796837400,
+   "t_dec": 1796838300,
+   "dir": 1,
+   "entry": 3785.25,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3782.15
+    ]
+   ],
+   "zones": [
+    "POC 3779.88 (15m engine profile, last 100 bars, GC futures volume)"
+   ],
+   "sl": 3772.25,
+   "tp": 3800.25,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796838559,
+   "result": "SL",
+   "t_res": 1796842800,
+   "mfe": 7.0,
+   "mae": 35.7199999999998,
+   "bars": 16,
+   "path": "5m"
   }
  ],
  "live": {
@@ -15154,8 +15259,8 @@
    33
   ],
   "SWEEP": [
-   114,
-   45
+   117,
+   46
   ],
   "BREAKOUT": [
    233,

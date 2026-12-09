@@ -77,6 +77,21 @@
    "late": false,
    "move_alert": -1.32,
    "session": "New York"
+  },
+  {
+   "id": 41,
+   "tf": "1h",
+   "dir": 1,
+   "entry": 3785.38,
+   "t_dec": 1796842800,
+   "status": "SL",
+   "result": "SL",
+   "t_res": 1796842800,
+   "tp2_result": null,
+   "path": "5m",
+   "late": true,
+   "move_alert": -26.53,
+   "session": "New York"
   }
  ],
  "excluded": 0,
