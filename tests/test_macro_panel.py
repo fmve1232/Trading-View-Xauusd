@@ -57,7 +57,9 @@ def test_build_reports_each_instrument_and_never_raises(tmp_path):
         return pd.Series(1.8 + np.arange(80) * 0.01, index=idx)                   # steadily rising
     out = macro_panel.build(str(chart), fetch=fetch, fetch_daily=fred)
     keys = {it["key"]: it for it in out["items"]}
-    assert set(keys) == {"DXY", "EURUSD", "JPYUSD", "US10Y", "WTI", "BTC", "REALYLD", "BREAKEVEN", "US2Y"}
+    assert set(keys) == {"DXY", "EURUSD", "JPYUSD", "US10Y", "WTI", "BTC", "NAS100", "REALYLD", "BREAKEVEN", "US2Y"}
+    assert keys["NAS100"]["symbol"] == "NQ=F" and keys["NAS100"]["textbook"] == 0     # measured r only, as Bitcoin
+    assert out["gold"] == {"perf": None, "volume": None, "note": "no store"}             # no --store: the panel says so
     ry = keys["REALYLD"]
     assert ry["ok"] and ry["daily"] and ry["trend"] == 1 and ry["gold"] == -1 and ry["corr"] is None   # real yield rising: gold down
     assert keys["US2Y"]["gold"] == -1 and not keys["BREAKEVEN"]["ok"] and "fred down" in keys["BREAKEVEN"]["note"]
@@ -93,3 +95,46 @@ def test_live_bridge_anchors_on_the_last_completed_bar():
     assert L["ok"] and L["anchor_v"] == round(float(y["close"].iloc[-2]), 5)
     assert L["anchor_t"] == int(y.index[-2].timestamp()) + 900
     assert macro_panel.live_bridge(y, "ZN=F", lambda s, i, r: (_ for _ in ()).throw(OSError("blocked")))["ok"] is False
+
+
+def _store(tmp_path, name, df):
+    d = tmp_path / name.replace("/", "_").replace("=", "_")
+    d.mkdir(parents=True, exist_ok=True)
+    for (y, m), part in df.groupby([df.index.year, df.index.month]):
+        part.to_csv(d / f"{y:04d}-{m:02d}.csv")
+
+
+def test_gold_block_reference_closes_and_session_volume_by_hand(tmp_path):
+    """Operator 2026-12-09: the right panel's performance tiles and volume, as TradingView shows them. Hand-made store:
+    daily closes = 1000 + day number (weekend quotes included, as the vendor prints them, and dropped); hourly COMEX
+    volume of 10 per bar, so a full session (23 bars) is 230."""
+    days = pd.date_range("2024-12-01", "2026-12-09", freq="D", tz="UTC")
+    close = pd.Series(1000.0 + np.arange(len(days)), index=days)
+    d1 = pd.DataFrame({"open": close, "high": close, "low": close, "close": close, "volume": 0.0})
+    _store(tmp_path, "XAU/USD_1d", d1)
+    # COMEX hourly: every hour except the daily 17:00 New York break and the weekend (Friday 17:00 to Sunday 18:00
+    # New York), so every whole session is 23 bars (DST handled by New York time)
+    h = pd.date_range("2026-10-01 00:00", "2026-12-09 06:00", freq="h", tz="UTC")
+    ny = h.tz_convert("America/New_York")
+    live = (ny.hour != 17) & ~((ny.dayofweek == 4) & (ny.hour >= 17)) & (ny.dayofweek != 5) & ~((ny.dayofweek == 6) & (ny.hour < 18))
+    h = h[live]
+    _store(tmp_path, "GC=F_60m", pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 10.0}, index=h))
+    g = macro_panel.gold_block(str(tmp_path))
+    by_date = {str(t.date()): 1000.0 + i for i, t in enumerate(days)}
+    R = g["perf"]["refs"]
+    assert g["perf"]["session"] == "2026-12-09"                       # a Wednesday
+    assert R["1W"] == {"date": "2026-12-01", "close": by_date["2026-12-01"]}     # the last session before 2 Dec
+    assert R["1M"] == {"date": "2026-11-06", "close": by_date["2026-11-06"]}     # before Mon 9 Nov: Friday (no weekend quote)
+    assert R["YTD"] == {"date": "2025-12-31", "close": by_date["2025-12-31"]}
+    assert R["1Y"] == {"date": "2025-12-08", "close": by_date["2025-12-08"]}
+    assert R["6M"]["date"] == "2026-06-08" and R["3M"]["date"] == "2026-09-08"
+    v = g["volume"]
+    # 9 Dec's session so far: 18:00 New York on 8 Dec (23:00 UTC) .. 06:00 UTC = 8 bars of 10
+    assert v["session"] == "2026-12-09" and v["today"] == 80
+    assert v["n"] == 30 and v["avg30"] == 230                         # the 30 sessions before: 23 bars each
+    assert "COMEX" in v["source"]
+
+
+def test_gold_block_without_history_reports_none(tmp_path):
+    g = macro_panel.gold_block(str(tmp_path))
+    assert g["perf"] is None and g["volume"] is None

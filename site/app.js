@@ -93,8 +93,9 @@ function showTab(t) {
 }
 const TOGGLES = [["dash", "Dashboard"], ["ema", "EMA 20/100/200"], ["vwap", "VWAP D/W/M"], ["bb", "Bollinger"], ["levels", "Levels"], ["zones", "OB / FVG"],
   ["sr", "S/R"], ["vp", "Value area"], ["signals", "Signals"], ["structure", "BOS / CHoCH"], ["sweeps", "Sweeps"], ["plan", "Plan"], ["cone", "Vol cone"], ["h2", "H2 signals"], ["h3", "H3 signals"],
-  ["delta", "Δ volume"], ["sess", "Sessions"]];
+  ["delta", "Δ volume"], ["sess", "Sessions"], ["panel", "Watchlist"]];
 if (S.toggles.h2 === undefined) S.toggles.h2 = true;   // added after viewers saved their toggles
+if (S.toggles.panel === undefined) S.toggles.panel = true;   // the right panel (operator 2026-12-09), shown by default
 if (S.toggles.h3 === undefined) S.toggles.h3 = true;
 // tv-layout (operator 27 Nov 2026): the TradingView chart as sent: dashboard table over the chart, Bollinger ±2σ,
 // numbered S/R, per-bar volume delta and the session backgrounds on by default once (each stays a toggle)
@@ -117,6 +118,7 @@ $("#toolbar").onclick = (e) => {
   btn.classList.toggle("on", S.toggles[k]); renderChart();
   if (k === "dash") placeDash();
   if (k === "plan") renderPlanStrip();
+  if (k === "panel") showRPanel();
 };
 
 /* ---------- data ---------- */
@@ -421,6 +423,7 @@ async function loadEvents() {
   try { S.events = await getJSON("data/events.json"); } catch (e) { S.events = null; }
   renderEvents();
   renderGuard();
+  renderRPanel();
 }
 const until = (sec) => (sec < 3600 ? Math.max(1, Math.round(sec / 60)) + " min" : sec < 86400 ? (sec / 3600).toFixed(1) + " h" : (sec / 86400).toFixed(1) + " d");
 function renderEvents() {
@@ -564,7 +567,7 @@ function panelMove(it) {                            // the panel's change, live 
   if (lv && isNum(lv.v)) return { chg: lv.v - it.ref, dir: null };
   return { chg: it.change, dir: lv && isNum(lv.dir) ? lv.dir : null };
 }
-async function loadMacroPanel() { try { S.macroPanel = await getJSON("data/macro_panel.json"); } catch (e) { S.macroPanel = null; } renderMacroPanel(); renderGoldArrows(); }
+async function loadMacroPanel() { try { S.macroPanel = await getJSON("data/macro_panel.json"); } catch (e) { S.macroPanel = null; } renderMacroPanel(); renderGoldArrows(); renderRPanel(); }
 /* ---------- collapsible research cards: one line by default, the full rule check on click ---------- */
 document.querySelectorAll(".card.fold").forEach((card) => {
   const hd = card.querySelector(".hd"), key = "fold:" + card.id;
@@ -623,6 +626,8 @@ function renderGoldArrows() {
       <div class="gs-list">${list}</div>
       <div class="gs-note dim">Each indicator counts once, as up, down or neutral for gold. Indicators marked “context” are outside drivers, shown for context only.</div></details>`;
   const det = el.querySelector(".gs-more"); det.addEventListener("toggle", () => { S.gsOpen = det.open; });
+  S.gs = { gauge, label: allL, cls: allC, up: all.up, dn: all.dn, nt: all.nt, n: all.n, total: rows.length };
+  updRPanelGauge();
 }
 function spark(it, gold) {
   const v = it.spark && it.spark.v; if (!v || v.length < 2) return "";
@@ -679,6 +684,108 @@ function renderMacroPanel() {
       ${dirOnly !== null ? `<div class="dim mnote">live: T-note ${dirOnly > 0 ? "falling → yield rising" : dirOnly < 0 ? "rising → yield falling" : "flat"}</div>` : ""}
     </div>`;
   }).join("") + `<div class="mp-key dim">24 h change · 2-day 15-minute line in colour, gold dashed grey · <span class="bull">green = supports gold up</span> · <span class="bear">red = supports gold down</span> · r = correlation of 15-minute returns with gold over the last day</div>`;
+  updRPanelWatch();
+}
+
+/* ---------- the right panel (operator 2026-12-09: "Add the right panel ... just like TradingView"): watchlist, gold
+   details, the latest headline, performance and the gold sentiment gauge. DISPLAY ONLY: the header's price and change,
+   the macro panel's values (live where the relay streams them, else its 15-minute data), the gauge computed below,
+   and gold's reference closes and COMEX volume from macro_panel.json (`gold`). Nothing here votes, gates or signals;
+   a missing value is "—", never filled in. ---------- */
+const RP_WATCH = [["JPYUSD", "JPYUSD"], ["EURUSD", "EURUSD"], ["US10Y", "US10Y"], ["DXY", "DXY"], ["NAS100", "NAS100"]];
+const RP_PERF = ["1W", "1M", "3M", "6M", "YTD", "1Y"];
+const kfmt = (x) => (!isNum(x) ? "—" : Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + "M" : Math.abs(x) >= 1e3 ? (x / 1e3).toFixed(2) + "K" : String(Math.round(x)));
+const nfmt = (x, d) => (isNum(x) ? x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
+const sgc = (x) => (isNum(x) && x > 0 ? "bull" : isNum(x) && x < 0 ? "bear" : "");
+// a macro instrument's value now, as its macro-panel box shows it: live (relay) where streamed, else its 15-minute data
+function macroNow(it) {
+  if (!it) return null;
+  if (!it.ok) { const lv0 = liveMacro(it.key); return lv0 && isNum(lv0.v) ? { last: lv0.v, chg: null, pct: null, live: true } : null; }
+  if (it.daily) return { last: it.last, chg: it.change, pct: it.ref ? it.change / it.ref * 100 : null, live: false };
+  const lv = liveMacro(it.key, it);
+  const live = !!(lv && isNum(lv.v)), last = live ? lv.v : it.last, chg = live ? lv.v - it.ref : it.change;
+  return { last, chg, pct: it.ref && isNum(chg) ? chg / it.ref * 100 : null, live, est: !!(lv && lv.est) };
+}
+function showRPanel() { const t = $("#terminal"); if (t) t.classList.toggle("no-rpanel", S.toggles.panel === false); }
+function rpRow(sym, tip, last, chg, pct, dec, tag, sel) {
+  return `<div class="rp-row${sel ? " sel" : ""}" title="${esc(tip)}"><span class="s">${esc(sym)}${tag ? `<i>${tag}</i>` : ""}</span>` +
+    `<span class="n">${nfmt(last, dec)}</span><span class="n ${sgc(chg)}">${isNum(chg) ? (chg > 0 ? "+" : "") + nfmt(chg, dec) : "—"}</span>` +
+    `<span class="n ${sgc(pct)}">${isNum(pct) ? fs(pct, 2) + "%" : "—"}</span></div>`;
+}
+function rpWatchHtml(D) {
+  const q = goldQuote(D), items = (S.macroPanel && S.macroPanel.items) || [];
+  const gold = rpRow("XAUUSD", "Gold spot (the header's price): change since the previous 17:00 New York close", q.p, q.chg, q.pct, 2, q.live ? "live" : "", true);
+  return gold + RP_WATCH.map(([k, sym]) => {
+    const it = items.find((x) => x.key === k), m = macroNow(it);
+    const tip = it ? `${it.label} · ${it.symbol} · change over 24 hours${m && m.live ? (m.est ? " · live estimate" : " · live") : " · 15-minute data"}` : "not published yet";
+    return rpRow(sym, tip, m && m.last, m && m.chg, m && m.pct, it ? it.dec : 2, m && m.live ? (m.est ? "est" : "live") : "", false);
+  }).join("");
+}
+function updRPanelWatch() { const el = $("#rp-watch"), D = S.data; if (el && D) el.innerHTML = rpWatchHtml(D); }
+function rpPerfHtml(D) {
+  const G = S.macroPanel && S.macroPanel.gold, P = G && G.perf, p = goldQuote(D).p;
+  return RP_PERF.map((k) => {
+    const r = P && P.refs && P.refs[k], v = r && isNum(r.close) && r.close && isNum(p) ? (p / r.close - 1) * 100 : null;
+    const tip = r ? `${k}: the price now against the close of ${r.date} (${nfmt(r.close, 2)}), the last New York session before the period` : `${k}: no history`;
+    return `<div class="rp-pf ${sgc(v)}" title="${esc(tip)}"><b>${isNum(v) ? fs(v, 2) + "%" : "—"}</b><span>${k}</span></div>`;
+  }).join("");
+}
+function updRPanelGold() {
+  const D = S.data; if (!D || !$("#rp-px")) return;
+  const q = goldQuote(D);
+  $("#rp-px").textContent = nfmt(q.p, 2);
+  const ce = $("#rp-chg"); ce.textContent = isNum(q.chg) ? `${q.chg >= 0 ? "+" : ""}${nfmt(q.chg, 2)}  ${fs(q.pct, 2)}%` : "—"; ce.className = "rp-chg " + sgc(q.chg);
+  const sess = (D.dashboard.session && D.dashboard.session.label) || "";
+  const mk = $("#rp-mkt"); mk.textContent = q.closed ? "Market closed" : `Market open · ${QSESS[sess] || sess.toLowerCase() || "—"}`; mk.className = "rp-mkt " + (q.closed ? "closed" : "open");
+  $("#rp-perf").innerHTML = rpPerfHtml(D);
+  updRPanelWatch();
+}
+// the gauge below the chart (renderGoldArrows), shown here as well: the same SVG and the same counts
+function rpGaugeHtml() {
+  const g = S.gs; if (!g) return '<span class="dim">Appears with the data.</span>';
+  return `${g.gauge}<div class="gl ${g.cls}">${esc(g.label)}</div><div class="rp-k">${g.up} up · ${g.dn} down · ${g.nt} neutral · ${g.n} of ${g.total} with data</div><a class="rp-more" href="#gold-arrows">Details ›</a>`;
+}
+function updRPanelGauge() { const el = $("#rp-gauge"); if (el) el.innerHTML = rpGaugeHtml(); }
+function renderRPanel() {
+  const el = $("#rp-in"), D = S.data; if (!el || !D) return;
+  showRPanel();
+  const G = S.macroPanel && S.macroPanel.gold, V = G && G.volume, M = D.meta;
+  const src = M.synthetic ? "SYNTHETIC" : String(M.price_source || "").replace("twelvedata:", "Twelve Data ").replace("yahoo:", "Yahoo ");
+  const vr = V && V.avg30 > 0 ? Math.min(V.today / V.avg30, 1) : 0;
+  const vol = V ? `<div class="rp-vol" title="${esc(`${V.source}: this session (${V.session}) so far, as of ${tfmt(V.asof)}, against the mean of the previous ${V.n} sessions. Spot gold has no traded volume; TradingView's OANDA chart shows tick counts instead, so the numbers differ.`)}">
+      <div><span class="rp-k">Volume</span><b>${kfmt(V.today)}</b></div><div class="r"><span class="rp-k">Avg. volume (30D)</span><b>${kfmt(V.avg30)}</b></div>
+      <div class="rp-vbar"><span style="width:${(vr * 100).toFixed(1)}%"></span></div></div>`
+    : `<div class="rp-vol"><span class="rp-k">Volume</span> <span class="dim">not published yet</span></div>`;
+  const E = S.events, now = Date.now() / 1000, hl = E && Array.isArray(E.headlines) ? E.headlines[0] : null;
+  const nx = E && Array.isArray(E.events) ? E.events.find((e) => e.t > now && e.impact === "High") : null;
+  const safe = (u) => (/^https?:\/\//.test(u || "") ? u : "");
+  const news = hl ? `<div class="rp-news"><div class="rp-k">News · ${esc(ago(hl.t * 1000))} · ${esc(hl.source || "")}</div>` +
+      (safe(hl.link) ? `<a href="${esc(safe(hl.link))}" target="_blank" rel="noopener noreferrer nofollow">${esc(hl.title)}</a>` : `<span>${esc(hl.title)}</span>`) +
+      `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`
+    : `<div class="rp-news"><div class="rp-k">News</div><span class="dim">${E ? "No gold / USD / rates headline in the last 48 h." : "Not published yet."}</span>` +
+      `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`;
+  const sc = el.scrollTop;
+  el.innerHTML = `<div class="rp-hd"><b>Watchlist</b><span class="dim">gold &amp; macro · display only</span></div>
+    <div class="rp-cols"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
+    <div class="rp-sec">▾ GOLD &amp; MACRO</div>
+    <div id="rp-watch">${rpWatchHtml(D)}</div>
+    <div class="rp-note dim">Gold: since the 17:00 New York close · others: 24 hours · <i>live</i> = streaming, otherwise 15-minute data</div>
+    <div class="rp-det">
+      <div class="rp-sym"><span class="au">Au</span><b>XAUUSD</b></div>
+      <div class="rp-desc">Gold Spot / U.S. Dollar · ${esc(src)}</div>
+      <div class="rp-desc dim">Commodity · Spot</div>
+      <div class="rp-pxl"><span id="rp-px" class="rp-px">—</span><small>USD</small></div>
+      <div id="rp-chg" class="rp-chg">—</div>
+      <div id="rp-mkt" class="rp-mkt">—</div>
+      ${vol}
+      ${news}
+      <div class="rp-h">Performance</div>
+      <div class="rp-perf" id="rp-perf"></div>
+      <div class="rp-h">Gold sentiment</div>
+      <div class="rp-gauge" id="rp-gauge" title="The gold sentiment summary below the chart: each indicator once, as up, down or neutral for gold. A summary, not the model's decision.">${rpGaugeHtml()}</div>
+    </div>`;
+  el.scrollTop = sc;
+  updRPanelGold();
 }
 
 /* ---------- quote header (display only) ---------- */
@@ -691,15 +798,22 @@ function prevDayClose(D) {
   for (let i = ch.t.length - 2; i >= 0; i--) if (day(ch.t[i]) !== last) return ch.c[i];
   return null;
 }
-let QPREV = null;
-function renderQuote() {
-  const D = S.data, pxEl = $("#q-px"), chEl = $("#q-chg"), mk = $("#q-mkt"); if (!D || !pxEl) return;
+// The header's price: the live quote while the market is open, else the engine's last (or forming) close; the change
+// against the previous trading day's close. The right panel shows the same numbers.
+function goldQuote(D) {
   const closed = marketClosed(new Date());
   const fb = D.meta && D.meta.forming;
   const eng = fb && isNum(fb.c) ? fb.c : D.dashboard.close;
   const live = !closed && LIVE.px !== null && !LIVE.err ? LIVE.px : null;
-  const p = isNum(live) ? live : eng;
-  const pc = prevDayClose(D);
+  const p = isNum(live) ? live : eng, pc = prevDayClose(D), chg = isNum(p) && isNum(pc) ? p - pc : null;
+  return { p, pc, chg, pct: isNum(chg) && pc ? chg / pc * 100 : null, closed, live: isNum(live) };
+}
+const QSESS = { ASIAN: "Asia", LONDON: "London", NY: "New York", "LON-KZ": "London killzone", "LON-FIX": "London fix",
+  "LON-CL": "London close", "NY-KZ": "New York killzone", KZ: "killzone", OFF: "off-session" };
+let QPREV = null;
+function renderQuote() {
+  const D = S.data, pxEl = $("#q-px"), chEl = $("#q-chg"), mk = $("#q-mkt"); if (!D || !pxEl) return;
+  const { p, pc, closed } = goldQuote(D);
   pxEl.textContent = isNum(p) ? p.toFixed(2) : "—";   // the feed price (the MT5 offset applies to plan levels only)
   pxEl.classList.remove("up", "dn");
   if (isNum(QPREV) && isNum(p) && p !== QPREV) pxEl.classList.add(p > QPREV ? "up" : "dn");
@@ -710,12 +824,11 @@ function renderQuote() {
     chEl.className = d >= 0 ? "bull" : "bear";
   } else { chEl.textContent = "—"; chEl.className = "muted"; }
   const sess = (D.dashboard.session && D.dashboard.session.label) || "";
-  const SESS = { ASIAN: "Asia", LONDON: "London", NY: "New York", "LON-KZ": "London killzone", "LON-FIX": "London fix",
-    "LON-CL": "London close", "NY-KZ": "New York killzone", KZ: "killzone", OFF: "off-session" };
-  mk.textContent = closed ? "Market closed" : `Open · ${SESS[sess] || sess.toLowerCase() || "—"}`;
+  mk.textContent = closed ? "Market closed" : `Open · ${QSESS[sess] || sess.toLowerCase() || "—"}`;
   mk.className = "mkt " + (closed ? "closed" : "open");
   mk.title = closed ? "Spot gold is shut Friday 17:00 to Sunday 18:00 New York and daily 17:00-18:00." : `Session of the last closed ${D.meta.tf} bar (engine label ${sess}).`;
   updDashPrice();
+  updRPanelGold();
 }
 function renderHeader() {
   const D = S.data; if (!D) return;
@@ -3080,7 +3193,7 @@ function renderAll() {
   renderHeader(); renderSide(); renderChart();
   const safe = (fn) => { try { fn(); } catch (e) { console.error(e); } };
   safe(renderBbg); safe(renderDash); safe(renderPlanStrip);
-  safe(renderPlanAlerts); safe(renderConfirm); safe(renderBrief); safe(renderH5); safe(renderH6); safe(renderGoldArrows); safe(renderStrip); safe(renderH2); safe(renderH3); safe(renderOverview); safe(renderEvents); safe(renderReference); safe(renderMt5); safe(renderGuard); safe(renderLive); safe(renderMacro); safe(renderLiquidity); safe(renderAnalog); safe(renderBacktest); safe(renderDiagnostics); renderMethod();
+  safe(renderPlanAlerts); safe(renderConfirm); safe(renderBrief); safe(renderH5); safe(renderH6); safe(renderGoldArrows); safe(renderRPanel); safe(renderStrip); safe(renderH2); safe(renderH3); safe(renderOverview); safe(renderEvents); safe(renderReference); safe(renderMt5); safe(renderGuard); safe(renderLive); safe(renderMacro); safe(renderLiquidity); safe(renderAnalog); safe(renderBacktest); safe(renderDiagnostics); renderMethod();
   showTab(S.tab);
 }
 load();
