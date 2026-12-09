@@ -20729,6 +20729,33 @@
    "verdict": "NO TRADE",
    "reason": "an opposite 15m structure break came first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "ENG|30m|1796806800|1",
+   "kind": "ENG",
+   "tf": "30m",
+   "t": 1796806800,
+   "t_close": 1796808600,
+   "dir": 1,
+   "p0": 3777.71,
+   "what": "engine 30m signal, TQ 61",
+   "id": 562,
+   "seen": 1796808842,
+   "backfill": false,
+   "late": false,
+   "repeats": 6,
+   "confirm_at": 3792.71,
+   "invalid_at": 3764.71,
+   "cap_at": 3797.71,
+   "confirm20_at": 3797.71,
+   "status": "INVALIDATED",
+   "bars": 11,
+   "verdict": "NO TRADE",
+   "reason": "an opposite 15m structure break came first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "an opposite 15m structure break came first",
+   "t_done": 1796818500
   }
  ]
 }
