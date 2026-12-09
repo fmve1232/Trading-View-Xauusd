@@ -15469,6 +15469,45 @@
    "mae": 6.960000000000036,
    "bars": 1,
    "path": "5m"
+  },
+  {
+   "id": 424,
+   "tf": "15m",
+   "t": 1796849100,
+   "t_dec": 1796850000,
+   "dir": 1,
+   "entry": 3849.06,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDH",
+     3819.25
+    ],
+    [
+     "4HH",
+     3816.79
+    ]
+   ],
+   "zones": [
+    "above value-area high 3793.28"
+   ],
+   "sl": 3836.06,
+   "tp": 3864.06,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796850237,
+   "result": "SL",
+   "t_res": 1796850600,
+   "mfe": 3.400000000000091,
+   "mae": 13.529999999999745,
+   "bars": 3,
+   "path": "5m"
   }
  ],
  "live": {
@@ -15481,7 +15520,7 @@
    48
   ],
   "BREAKOUT": [
-   235,
+   236,
    120
   ],
   "4H CONFIRMED": [
