@@ -20846,6 +20846,33 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1794929400|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1794929400,
+   "t_close": 1794930300,
+   "dir": 1,
+   "p0": 3890.69,
+   "what": "PML 3871.19 swept and rejected",
+   "id": 570,
+   "seen": 1796828648,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3905.69,
+   "invalid_at": 3877.69,
+   "cap_at": 3910.69,
+   "confirm20_at": 3910.69,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1794931200,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
