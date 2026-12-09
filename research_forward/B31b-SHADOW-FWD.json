@@ -4618,6 +4618,30 @@
 "vol_ratio": 0.787,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "B|1794903300|-1|ASH|3874.32",
+"module": "B",
+"dir": -1,
+"kind": "ASH",
+"lv": 3874.32,
+"order_t": 1794903300,
+"order_close": 1794904200,
+"recorded_utc": 1796824141,
+"timely": false,
+"entry_type": "FVG",
+"limit": 3868.82,
+"market": null,
+"p_ref": 3868.82,
+"stop": 3880.5442000000003,
+"inval": 3879.26,
+"false_break": false,
+"vwap": null,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": null,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
