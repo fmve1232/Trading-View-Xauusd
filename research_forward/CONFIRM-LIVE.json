@@ -20702,6 +20702,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1794889800|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1794889800,
+   "t_close": 1794890700,
+   "dir": 1,
+   "p0": 3871.57,
+   "what": "PML 3871.19 swept and rejected",
+   "id": 565,
+   "seen": 1796812463,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3886.57,
+   "invalid_at": 3858.57,
+   "cap_at": 3891.57,
+   "confirm20_at": 3891.57,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "an opposite 15m structure break came first",
+   "t_done": 1794904200,
+   "verdict": "NO TRADE",
+   "reason": "an opposite 15m structure break came first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
