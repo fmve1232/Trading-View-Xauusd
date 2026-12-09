@@ -1,5 +1,6 @@
-"""Macro panel for the site: DXY, EUR/USD, JPY/USD, the US 10-year yield, WTI oil and Bitcoin beside gold, plus the
-daily real 10Y yield, 10Y breakeven and US 2Y yield (FRED).
+"""Macro panel for the site: DXY, EUR/USD, JPY/USD, the US 10-year yield, WTI oil, Bitcoin and the Nasdaq 100 beside
+gold, plus the daily real 10Y yield, 10Y breakeven and US 2Y yield (FRED), and gold's own reference closes (performance)
+and COMEX futures volume for the chart's right panel (operator 2026-12-09: the panel "just like TradingView").
 DISPLAY ONLY: outside `holdout.ENGINE_SOURCES`; the engine never reads `site/data/macro_panel.json`.
 
 For each instrument: the last price, the 24-hour change, a 15-minute sparkline (last 2 days), the
@@ -12,6 +13,12 @@ Live US 10Y yield: no free feed streams the yield, only the 10-year T-note price
 last 5 days); the site shows yield = ^TNX at the last completed bar + beta x the T-note's move since then.
 Gold is the engine's own 15-minute series (`site/data/15m.json`), so both sides share a clock.
 A failed source is reported per instrument and never fails the run.
+
+Gold (`--store`, read only): the reference closes for the performance tiles (1W 1M 3M 6M YTD 1Y) are the engine's own
+price series (Twelve Data XAU/USD) on the New York 17:00 session (`market.ny_daily`, D-18: the hourly store where it
+reaches, the vendor's daily bars before); the page divides the current price by them. Volume is COMEX gold futures
+(Yahoo GC=F hourly, the engine's volume source; spot gold has no traded volume), summed per New York session: the
+session so far against the mean of the previous 30 sessions with volume.
 """
 from __future__ import annotations
 
@@ -24,6 +31,8 @@ import numpy as np
 import pandas as pd
 
 from .data import sources
+from .data import store as dstore
+from .data.market import ny_daily
 
 INSTRUMENTS = [   # key, label, Yahoo symbol, textbook sign of its move for gold, unit, decimals
     ("DXY", "US Dollar Index", "DX-Y.NYB", -1, "", 2),
@@ -32,7 +41,8 @@ INSTRUMENTS = [   # key, label, Yahoo symbol, textbook sign of its move for gold
     ("US10Y", "US 10Y yield", "^TNX", -1, "%", 3),
     ("WTI", "WTI crude oil", "CL=F", +1, "$", 2),
     ("BTC", "Bitcoin", "BTC-USD", 0, "$", 0),         # no established relation with gold: measured r only
-]
+    ("NAS100", "Nasdaq 100 futures", "NQ=F", 0, "", 2),   # TradingView's NAS100 (a CFD) trades round the clock as these do;
+]                                                     # no established relation with gold: measured r only
 # Pine v65 "five gold drivers" (Amendment 9 section 3): the three DAILY ones, from FRED (no key). Direction as Pine reads
 # them: the last observation vs its EMA10 / EMA20 ("rising" = last > EMA10 > EMA20); no intraday correlation.
 DAILY = [   # key, label, FRED id, textbook sign of a RISE for gold, unit, decimals
@@ -49,6 +59,11 @@ BRIDGE_BARS = 480                # 5 days of 15-minute changes
 BRIDGE_ROLL = 1.0                # a T-note move above 1 point in 15 minutes is a contract roll, not a trade
 BRIDGE_BETA = (-0.30, -0.03)     # plausible yield-% per T-note point (duration about 6-8); outside it, no estimate
 BRIDGE_R2 = 0.5
+PERF = (("1W", {"days": 7}), ("1M", {"months": 1}), ("3M", {"months": 3}), ("6M", {"months": 6}), ("YTD", None),
+        ("1Y", {"years": 1}))    # TradingView's performance periods; YTD = the last close of the previous year
+VOL_SESSIONS = 30                # TradingView's "Avg. volume (30D)"
+GOLD_PRICE = ("XAU/USD_1d", "XAU/USD_60m")   # the engine's store series (Twelve Data spot)
+GOLD_VOLUME = "GC=F_60m"                     # COMEX gold futures, the engine's volume source
 
 
 def _gold(chart_path: str) -> pd.Series | None:
@@ -156,7 +171,46 @@ def daily_item(key, label, sid, textbook, unit, dec, s: pd.Series | None, err: s
     return out
 
 
-def build(chart_path: str, fetch=sources.yahoo, fetch_daily=sources.fred) -> dict:
+def _ny_date(idx: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """The engine's trading-day rule: a bar belongs to the date of its New York open time + 7 hours."""
+    return (idx.tz_convert("America/New_York") + pd.Timedelta(hours=7)).normalize().tz_localize(None)
+
+
+def gold_block(store_dir: str | None) -> dict:
+    """Reference closes for the performance tiles and the session volume against its 30-session mean (read only)."""
+    out = {"perf": None, "volume": None, "note": ""}
+    if not store_dir:
+        out["note"] = "no store"
+        return out
+    d1, h1 = dstore.load(store_dir, GOLD_PRICE[0]), dstore.load(store_dir, GOLD_PRICE[1])
+    if d1 is not None and len(d1):
+        d = ny_daily(d1, h1)
+        c = pd.Series(d["close"].astype(float).to_numpy(), index=_ny_date(d.index)).dropna()
+        c = c[~c.index.duplicated(keep="last")].sort_index()
+        c = c[c.index.dayofweek < 5]          # trading sessions only (the vendor also prints flat weekend quotes)
+        today = c.index[-1]
+        refs = {}
+        for k, off in PERF:   # the last close BEFORE the period starts (TradingView's 1W / 1M on 9 Dec: Dec 1, Nov 6)
+            start = pd.Timestamp(year=today.year, month=1, day=1) if off is None else today - pd.DateOffset(**off)
+            prior = c[c.index < start]
+            refs[k] = {"date": str(prior.index[-1].date()), "close": round(float(prior.iloc[-1]), 2)} if len(prior) else None
+        out["perf"] = {"session": str(today.date()), "last": round(float(c.iloc[-1]), 2), "refs": refs,
+                       "source": "Twelve Data XAU/USD (the engine's series), New York 17:00 sessions"}
+    v = dstore.load(store_dir, GOLD_VOLUME)
+    if v is not None and len(v) and "volume" in v:
+        vs = v["volume"].astype(float).fillna(0.0)
+        per = vs.groupby(_ny_date(vs.index)).sum()
+        per = per[per.index.dayofweek < 5]
+        prev = per.iloc[:-1]
+        prev = prev[prev > 0].tail(VOL_SESSIONS)
+        if len(per) and len(prev):
+            out["volume"] = {"session": str(per.index[-1].date()), "today": int(per.iloc[-1]), "avg30": int(round(float(prev.mean()))),
+                             "n": int(len(prev)), "asof": int(vs.index[-1].timestamp()),
+                             "source": "COMEX gold futures (Yahoo GC=F hourly), summed per New York session"}
+    return out
+
+
+def build(chart_path: str, fetch=sources.yahoo, fetch_daily=sources.fred, store_dir: str | None = None) -> dict:
     gold = _gold(chart_path)
     items = []
     for key, label, sym, tb, unit, dec in INSTRUMENTS:
@@ -173,7 +227,11 @@ def build(chart_path: str, fetch=sources.yahoo, fetch_daily=sources.fred) -> dic
             items.append(daily_item(key, label, sid, tb, unit, dec, fetch_daily(sid)))
         except Exception as e:  # noqa: BLE001 - reported per instrument
             items.append(daily_item(key, label, sid, tb, unit, dec, None, sources.redact(f"{type(e).__name__}: {e}")[:160]))
-    return {"generated_ts": int(time.time()), "gold_bars": 0 if gold is None else int(len(gold)), "items": items,
+    try:
+        gb = gold_block(store_dir)
+    except Exception as e:  # noqa: BLE001 - the panel says unavailable; never fails the run
+        gb = {"perf": None, "volume": None, "note": sources.redact(f"{type(e).__name__}: {e}")[:160]}
+    return {"generated_ts": int(time.time()), "gold_bars": 0 if gold is None else int(len(gold)), "items": items, "gold": gb,
             "note": "Display only. 15-minute bars from Yahoo; correlations of 15-minute returns with the engine's gold series over the last day."}
 
 
@@ -181,12 +239,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--chart", default="site/data/15m.json")
+    ap.add_argument("--store", default=None, help="market-data store dir (read only): gold's reference closes and volume")
     a = ap.parse_args()
-    out = build(a.chart)
+    out = build(a.chart, store_dir=a.store)
     with open(a.out, "w") as f:
         json.dump(out, f, separators=(",", ":"))
     for it in out["items"]:
         print(f"{it['key']}: {'ok' if it['ok'] else 'FAIL ' + it['note']} last={it.get('last')} r={it.get('corr')} gold={it.get('gold')}")
+    g = out["gold"]
+    print(f"gold: perf {'ok' if g['perf'] else 'none'} volume {'ok' if g['volume'] else 'none'} {g['note']}")
 
 
 if __name__ == "__main__":

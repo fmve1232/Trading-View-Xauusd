@@ -53,6 +53,10 @@
        line's strip over the chart, the plan strip at its foot. Every other panel follows below it. Display only. -->
   <section class="terminal" id="terminal" aria-label="Chart and engine dashboard">
     <div class="toolbar" id="toolbar"></div>
+    <!-- the chart and, on its right, the panel TradingView keeps there (operator 2026-12-09): watchlist, gold details,
+         news, performance and the gold sentiment gauge (site/app.js renderRPanel). Display only. -->
+    <div class="tv-body" id="tv-body">
+    <div class="tv-main">
     <div class="tv-pane" id="tv-pane">
       <div class="legend" id="legend" aria-live="off"></div>
       <div class="tvdash" id="tvdash" aria-label="Engine dashboard"></div>
@@ -60,6 +64,9 @@
       <div class="tvplan" id="tvplan" aria-label="Engine plan strip"></div>
     </div>
     <div id="subchart"><div class="legend sublegend"><div class="lrow keys"><span class="lt">Scores</span><span class="lk"><i class="sw solid" style="--c:var(--bull)"></i>Long score</span><span class="lk"><i class="sw solid" style="--c:var(--neutral)"></i>Range</span><span class="lk"><i class="sw solid" style="--c:var(--bear)"></i>Short score</span><span class="lk"><i class="sw bar" style="--c:var(--accent)"></i>Trade quality (bars)</span></div></div></div>
+    </div>
+    <aside class="rpanel" id="rpanel" aria-label="Watchlist and gold details"><div class="rp-in" id="rp-in"><span class="spinner"></span></div></aside>
+    </div>
   </section>
   <section class="card brief" id="brief" aria-label="Market brief"><span class="spinner"></span></section>
   <div class="layout">

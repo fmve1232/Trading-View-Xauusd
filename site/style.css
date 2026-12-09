@@ -809,3 +809,72 @@ header.top { padding: 4px 10px; gap: 6px 12px; }
   .tvd-col > .s { font-size: 9.5px; }
   .tvd-col > .h, .tvd-tile > .h, .tvd-tile > .v { font-size: 9.5px; }   /* a phone: readable before identical */
 }
+
+/* ═══ The right panel (operator 2026-12-09: "Add the right panel ... just like TradingView"): watchlist, gold details,
+   the latest headline, performance and the gold sentiment gauge. Beside the chart on a wide screen (it scrolls on its
+   own and never stretches the chart), under the chart on a narrower one; the toolbar's "Watchlist" hides it.
+   TradingView's UI font and spacing. Display only. ══════════════════════════════════════════════════════════════════ */
+.tv-body { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tv-main { min-width: 0; }
+.rpanel { --tv-font: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif;
+  background: var(--tv-bg); border-top: 1px solid var(--line); color: var(--text); font: 400 13px/1.35 var(--tv-font); min-width: 0; }
+.terminal.no-rpanel .rpanel { display: none; }
+@media (min-width: 1360px) {
+  .tv-body { grid-template-columns: minmax(0, 1fr) 300px; }
+  .terminal.no-rpanel .tv-body { grid-template-columns: minmax(0, 1fr); }
+  .rpanel { position: relative; border-top: 0; border-left: 1px solid var(--line); }
+  .rp-in { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+.rp-in { padding-bottom: 10px; }
+.rp-hd { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px 8px; }
+.rp-hd b { font-size: 15px; font-weight: 600; }
+.rp-hd .dim { font-size: 11px; }
+.rp-cols, .rp-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 6px; padding: 0 12px; align-items: center; }
+.rp-cols { color: var(--muted); font-size: 12px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.rp-cols span:not(:first-child), .rp-row .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-sec { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; padding: 7px 12px 3px; }
+.rp-row { min-height: 30px; font-size: 13px; }
+.rp-row.sel { background: color-mix(in srgb, var(--text) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent); border-radius: 4px; margin: 0 4px; padding: 0 8px; }
+.rp-row .s { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-row .s i { font-style: normal; font-weight: 600; font-size: 8.5px; letter-spacing: 0.03em; color: var(--bull); margin-left: 4px; vertical-align: 2px; }
+.rp-row .bull, .rp-chg.bull { color: var(--bull); } .rp-row .bear, .rp-chg.bear { color: var(--bear); }
+.rp-note { font-size: 10.5px; line-height: 1.3; padding: 5px 12px 9px; }
+.rp-det { padding: 12px; border-top: 4px solid var(--bg); }
+.rp-sym { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.rp-sym .au { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #f3d27a, #c9962b); color: #2a1d00; font: 700 11px/1 var(--sans); }
+.rp-desc { font-size: 12.5px; margin-top: 5px; }
+.rp-pxl { display: flex; align-items: baseline; gap: 6px; margin-top: 12px; }
+.rp-px { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.rp-pxl small { font-size: 12px; color: var(--muted); }
+.rp-chg { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre; }
+.rp-mkt { font-size: 12.5px; margin-top: 3px; }
+.rp-mkt::before { content: "●"; margin-right: 5px; }
+.rp-mkt.open { color: var(--bull); } .rp-mkt.closed { color: var(--bear); }
+.rp-k { color: var(--muted); font-size: 11.5px; }
+.rp-vol { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 14px; }
+.rp-vol .r { text-align: right; }
+.rp-vol b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-vbar { grid-column: 1 / -1; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent); }
+.rp-vbar span { display: block; height: 100%; background: #2962ff; }
+.rp-news { margin-top: 14px; padding: 10px 11px; border-radius: 6px; background: color-mix(in srgb, #7e57c2 20%, var(--tv-bg)); line-height: 1.35; }
+.rp-news a:not(.rp-more), .rp-news > span { display: block; margin: 3px 0; color: var(--text); text-decoration: none; font-size: 13px; }
+.rp-news a:not(.rp-more):hover { text-decoration: underline; }
+.rp-more { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--muted); text-decoration: none; }
+.rp-more:hover { color: var(--text); }
+.rp-h { margin: 16px 0 7px; font-size: 14px; font-weight: 600; }
+.rp-perf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.rp-pf { border-radius: 6px; padding: 7px 4px 6px; text-align: center; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.rp-pf b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-pf span { font-size: 11px; color: var(--muted); }
+.rp-pf.bull { background: color-mix(in srgb, var(--bull) 15%, transparent); } .rp-pf.bull b { color: var(--bull); }
+.rp-pf.bear { background: color-mix(in srgb, var(--bear) 15%, transparent); } .rp-pf.bear b { color: var(--bear); }
+.rp-gauge { text-align: center; }
+.rp-gauge .gs-gauge { width: 190px; margin: 0 auto; }
+.rp-gauge .gl { font-size: 16px; font-weight: 600; margin-top: -2px; }
+.rp-gauge .gl.bull { color: var(--bull); } .rp-gauge .gl.bear { color: var(--bear); }
+/* under the chart (narrower screens): the watchlist and the details side by side where they fit */
+@media (min-width: 700px) and (max-width: 1359px) {
+  .rp-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .rp-in > .rp-hd, .rp-in > .rp-cols, .rp-in > .rp-sec, .rp-in > #rp-watch, .rp-in > .rp-note { grid-column: 1; }
+  .rp-in > .rp-det { grid-column: 2; grid-row: 1 / span 6; border-top: 0; border-left: 1px solid var(--line); }
+}
