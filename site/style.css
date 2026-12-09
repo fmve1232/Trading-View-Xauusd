@@ -870,13 +870,31 @@ header.top { padding: 4px 10px; gap: 6px 12px; }
 .rp-pf span { font-size: 11px; color: var(--muted); }
 .rp-pf.bull { background: color-mix(in srgb, var(--bull) 15%, transparent); } .rp-pf.bull b { color: var(--bull); }
 .rp-pf.bear { background: color-mix(in srgb, var(--bear) 15%, transparent); } .rp-pf.bear b { color: var(--bear); }
-.rp-gauge { text-align: center; }
-.rp-gauge .gs-gauge { width: 190px; margin: 0 auto; }
-.rp-gauge .gl { font-size: 16px; font-weight: 600; margin-top: -2px; }
-.rp-gauge .gl.bull { color: var(--bull); } .rp-gauge .gl.bear { color: var(--bear); }
+/* the market brief in the panel (operator 2026-12-09: moved beside the chart): no card frame, one tile per row beside the
+   chart, the brief's own wider grid when the panel sits under the chart */
+.rpanel .brief { margin: 0; border: 0; border-radius: 0; box-shadow: none; border-top: 4px solid var(--bg); background: var(--tv-bg); }
+.rpanel .brief .bhd { padding: 8px 12px; gap: 2px 8px; }
+.rpanel .bt { background: var(--tv-bg); padding: 9px 12px 9px 14px; }
+.rpanel .bt.act { background: linear-gradient(180deg, color-mix(in srgb, var(--warn) 9%, var(--tv-bg)), var(--tv-bg)); }
+.rpanel .bt.act.bull { background: linear-gradient(180deg, color-mix(in srgb, var(--bull) 12%, var(--tv-bg)), var(--tv-bg)); }
+.rpanel .bt.act.bear { background: linear-gradient(180deg, color-mix(in srgb, var(--bear) 12%, var(--tv-bg)), var(--tv-bg)); }
+/* the gold sentiment in the panel: the gauge over its label, the three categories and every indicator on demand */
+.rp-gsw { border-top: 4px solid var(--bg); padding-top: 2px; }
+.rp-gsw > .rp-h { margin: 10px 12px 2px; }
+.rp-gsw > .rp-h .dim { font-size: 11px; font-weight: 400; }
+.rpanel .gs { background: transparent; }
+.rpanel .gs-top { padding: 4px 12px 8px; }
+.rpanel .gs-more summary, .rpanel .gs-note { padding-left: 12px; padding-right: 12px; }
+@media (min-width: 1360px) {
+  .rpanel .bgrid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "trend" "heading" "liq" "target" "act" "plan"; }
+  .rpanel .bt .bv { font-size: 16px; }
+  .rpanel .bt.plan .bv { font-size: 15px; }
+  .rpanel .gs-overall { flex-direction: column; gap: 2px; text-align: center; }
+  .rpanel .gs-list { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 2px 12px 10px; }
+}
 /* under the chart (narrower screens): the watchlist and the details side by side where they fit */
 @media (min-width: 700px) and (max-width: 1359px) {
-  .rp-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .rp-in > .rp-hd, .rp-in > .rp-cols, .rp-in > .rp-sec, .rp-in > #rp-watch, .rp-in > .rp-note { grid-column: 1; }
-  .rp-in > .rp-det { grid-column: 2; grid-row: 1 / span 6; border-top: 0; border-left: 1px solid var(--line); }
+  #rp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  #rp-top > .rp-hd, #rp-top > .rp-cols, #rp-top > .rp-sec, #rp-top > #rp-watch, #rp-top > .rp-note { grid-column: 1; }
+  #rp-top > .rp-det { grid-column: 2; grid-row: 1 / span 6; border-top: 0; border-left: 1px solid var(--line); }
 }

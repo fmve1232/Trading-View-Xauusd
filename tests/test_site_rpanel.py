@@ -35,8 +35,13 @@ const liveMacro = () => null;
 
 def test_the_panel_sits_beside_the_chart_in_the_terminal():
     html = _read("site", "index.html")
-    term = html[html.index('<section class="terminal"'):html.index("</section>", html.index('<section class="terminal"'))]
+    term = html[html.index('<section class="terminal"'):html.index('<div class="layout">')]      # the panel nests sections
     assert term.index('class="tv-body"') < term.index('class="tv-main"') < term.index('id="tv-pane"') < term.index('id="rpanel"')
+    # operator 2026-12-09 (marked-up screenshot): the market brief and the gold sentiment sit in the panel, after its own
+    # part; the gauge card under the chart is gone, its gauge and details are the panel's (moved, nothing dropped)
+    panel = term[term.index('id="rpanel"'):]
+    assert panel.index('id="rp-top"') < panel.index('id="brief"') < panel.index('id="gold-arrows"')
+    assert html.count('id="brief"') == 1 and html.count('id="gold-arrows"') == 1 and "ga-card" not in html
     css = _read("site", "style.css")
     assert ".tv-body { grid-template-columns: minmax(0, 1fr) 300px; }" in css                 # wide: beside the chart
     assert ".rp-in { position: absolute; inset: 0; overflow-y: auto;" in css                 # scrolls; never stretches it
@@ -50,9 +55,9 @@ def test_the_watchlist_is_tradingviews_and_gold_uses_the_headers_numbers():
     assert '["panel", "Watchlist"]' in s and "if (S.toggles.panel === undefined) S.toggles.panel = true;" in s
     q = s[s.index("function renderQuote("):s.index("function renderHeader(")]
     assert "goldQuote(D)" in q and "updRPanelGold();" in q          # the header and the panel share one quote
-    r = s[s.index("function rpGaugeHtml("):s.index("/* ---------- quote header")]
+    r = s[s.index("function renderRPanel("):s.index("/* ---------- quote header")]
     assert 'rel="noopener noreferrer nofollow"' in r and "/^https?:\\/\\//.test(u" in r      # publisher links only
-    assert 'href="#cal-card"' in r and 'href="#gold-arrows"' in r
+    assert 'href="#cal-card"' in r and 'const el = $("#rp-top")' in r      # the panel's own part; brief and gauge follow
 
 
 @node

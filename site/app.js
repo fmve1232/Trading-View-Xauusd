@@ -626,8 +626,6 @@ function renderGoldArrows() {
       <div class="gs-list">${list}</div>
       <div class="gs-note dim">Each indicator counts once, as up, down or neutral for gold. Indicators marked “context” are outside drivers, shown for context only.</div></details>`;
   const det = el.querySelector(".gs-more"); det.addEventListener("toggle", () => { S.gsOpen = det.open; });
-  S.gs = { gauge, label: allL, cls: allC, up: all.up, dn: all.dn, nt: all.nt, n: all.n, total: rows.length };
-  updRPanelGauge();
 }
 function spark(it, gold) {
   const v = it.spark && it.spark.v; if (!v || v.length < 2) return "";
@@ -756,14 +754,10 @@ function updRPanelGold() {
   $("#rp-perf").innerHTML = rpPerfHtml(D);
   updRPanelWatch();
 }
-// the gauge below the chart (renderGoldArrows), shown here as well: the same SVG and the same counts
-function rpGaugeHtml() {
-  const g = S.gs; if (!g) return '<span class="dim">Appears with the data.</span>';
-  return `${g.gauge}<div class="gl ${g.cls}">${esc(g.label)}</div><div class="rp-k">${g.up} up · ${g.dn} down · ${g.nt} neutral · ${g.n} of ${g.total} with data</div><a class="rp-more" href="#gold-arrows">Details ›</a>`;
-}
-function updRPanelGauge() { const el = $("#rp-gauge"); if (el) el.innerHTML = rpGaugeHtml(); }
+// The panel's own part (watchlist, XAUUSD details, news, performance) renders into #rp-top; the market brief (#brief,
+// renderBrief) and the gold sentiment with its details (#gold-arrows, renderGoldArrows) follow it in the same panel.
 function renderRPanel() {
-  const el = $("#rp-in"), D = S.data; if (!el || !D) return;
+  const el = $("#rp-top"), sc0 = $("#rp-in"), D = S.data; if (!el || !D) return;
   showRPanel();
   const G = S.macroPanel && S.macroPanel.gold, V = G && G.volume, M = D.meta;
   const src = M.synthetic ? "SYNTHETIC" : String(M.price_source || "").replace("twelvedata:", "Twelve Data ").replace("yahoo:", "Yahoo ");
@@ -780,7 +774,7 @@ function renderRPanel() {
       `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`
     : `<div class="rp-news"><div class="rp-k">News</div><span class="dim">${E ? "No gold / USD / rates headline in the last 48 h." : "Not published yet."}</span>` +
       `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`;
-  const sc = el.scrollTop;
+  const sc = sc0 ? sc0.scrollTop : 0;
   el.innerHTML = `<div class="rp-hd"><b>Watchlist</b><span class="dim">gold &amp; macro · display only</span></div>
     <div class="rp-cols"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
     <div class="rp-sec">▾ GOLD &amp; MACRO</div>
@@ -798,10 +792,8 @@ function renderRPanel() {
       ${news}
       <div class="rp-h">Performance</div>
       <div class="rp-perf" id="rp-perf"></div>
-      <div class="rp-h">Gold sentiment</div>
-      <div class="rp-gauge" id="rp-gauge" title="The gold sentiment summary below the chart: each indicator once, as up, down or neutral for gold. A summary, not the model's decision.">${rpGaugeHtml()}</div>
     </div>`;
-  el.scrollTop = sc;
+  if (sc0) sc0.scrollTop = sc;
   updRPanelGold();
 }
 
