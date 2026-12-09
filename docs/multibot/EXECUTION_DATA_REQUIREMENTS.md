@@ -235,3 +235,39 @@ That is now 4 readings in this window (with the earlier one), all about $0.80. T
 1. **The operator's screenshots / desktop exports** (sections 5–7).
 2. **MetaApi.** The production code already stores the broker's candles with spread, and the latest bid / ask, on every run once an account ID is set. That needs the operator to connect the account at MetaApi with the investor (read-only) password, never through this project. It also changes what production records, so it needs the operator's approval.
 3. **A read-only probe of the existing MetaApi token**, to see whether an account is already connected there. The permission system refused it without the operator's explicit permission; it was not run and its files were deleted.
+
+## 9. Technical specification for future execution-data collection (prompt Part 4; NOT STARTED: needs separate authorisation)
+
+**One record per order.** It is kept privately, outside the public repository. Only aggregates are committed.
+
+| Field | Definition | Source (zero cost) |
+|---|---|---|
+| `decision_utc_ms` | the time the signal was decided (bar close), in UTC milliseconds | the research or engine record |
+| `decision_bid`, `decision_ask`, `decision_spread` | the broker quote at the decision time | the tick export (R-A): the last tick at or before the decision |
+| `order_type` | market / limit / stop / stop-limit | the MT5 order history |
+| `requested_price` | the order's price (pending) or the quote at send (market) | order history; the Journal for market orders |
+| `sl_at_placement`, `tp_at_placement` | the levels sent with the order | order history |
+| `send_server_ms`, `fill_server_ms`, `server_utc_offset_h` | broker server times and the offset in force (UTC+2 winter / UTC+3 summer, observed) | the Journal; deal history; offset per `execution_costs.py offset` |
+| `fill_price`, `fill_spread` | the deal price and the spread at the fill | deal history; tick export |
+| `entry_slippage` | signed, adverse positive: buy = fill − ask at send; sell = bid at send − fill | derived |
+| `latency_ms` | fill − send | the Journal |
+| `rejections`, `requotes` | return codes and count | the Journal |
+| `exit_reason`, `exit_price`, `exit_vs_level` | SL / TP / manual; exit fill vs the level (adverse positive) | deal history (comment "[sl …]" / "[tp …]") |
+| `commission`, `swap` | as charged | deal history |
+| `tick_window` | bid / ask ticks from 60 s before the decision to the exit | the tick export; kept privately, never committed |
+
+**Integrity checks.**
+- UTC offset verified per week.
+- Duplicate deals and in / out pairing checked.
+- Commission recomputed as 0.0016% of the opening value.
+- Crossed or zero spreads flagged.
+- Ticks around the weekly reopen and the 23:00–23:15 UTC no-trading window flagged.
+
+**Aggregates committed.**
+- Spread percentiles by UTC hour and session.
+- Slippage distributions (entry, stop, target).
+- Latency percentiles.
+- Rejection rate.
+- The share of broker stop touches not reached by the vendor's bars.
+
+**Tool.** `audit/tools/execution_costs.py` (tested; aggregates only).
