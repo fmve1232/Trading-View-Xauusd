@@ -2135,18 +2135,20 @@ function renderPlanStrip() {
 }
 // Wide screens: the table floats over the chart and the price scale starts below it; narrow screens: it stacks above.
 const DASH_WIDE = matchMedia("(min-width: 1100px)");
+// web view (operator 2026-12-09): the dashboard floats over the chart as at 1600 px, whatever width the browser reports
+const dashWide = () => document.documentElement.classList.contains("web-view") || DASH_WIDE.matches;
 function placeDash() {
   const pane = $("#tv-pane"), dash = $("#tvdash"), plan = $("#tvplan"); if (!pane || !dash) return;
   const on = S.toggles.dash !== false;
   dash.classList.toggle("hidden", !on);
-  pane.classList.toggle("overlay", DASH_WIDE.matches);
+  pane.classList.toggle("overlay", dashWide());
   // the chart fills the screen below everything above it, whatever its height (a header that wraps on a narrower
   // screen included); an opened terminal detail is left out, so opening it does not shrink the chart (operator 2026-12-01)
   const det = $("#bbg-detail"), chTop = Math.ceil($("#chart").getBoundingClientRect().top + window.scrollY - (det && det.offsetParent ? det.offsetHeight : 0));
   // the chart's height never moves its top, so updating on every change cannot loop
   if (chTop > 0 && placeDash.top !== chTop) { placeDash.top = chTop; document.documentElement.style.setProperty("--chart-top", `${chTop}px`); }
   if (!C || !C.main) return;
-  const H = $("#chart").clientHeight || 1, wide = DASH_WIDE.matches;
+  const H = $("#chart").clientHeight || 1, wide = dashWide();
   // the price scale starts 6 px under the table and ends just above the plan strip (operator 2026-12-01: no empty space)
   const top = wide && on && dash.offsetHeight ? Math.min(0.5, (dash.offsetTop + dash.offsetHeight + 6) / H) : 0.08;
   const bot = wide && plan && plan.offsetHeight ? Math.min(0.2, (plan.offsetHeight + 12) / H) : 0.06;
