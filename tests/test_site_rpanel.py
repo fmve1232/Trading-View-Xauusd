@@ -45,7 +45,7 @@ def test_the_panel_sits_beside_the_chart_in_the_terminal():
 
 def test_the_watchlist_is_tradingviews_and_gold_uses_the_headers_numbers():
     s = _read("site", "app.js")
-    assert 'const RP_WATCH = [["JPYUSD", "JPYUSD"], ["EURUSD", "EURUSD"], ["US10Y", "US10Y"], ["DXY", "DXY"], ["NAS100", "NAS100"]];' in s
+    assert 'const RP_WATCH = [["GC1", "GC1!"], ["JPYUSD", "JPYUSD"], ["EURUSD", "EURUSD"], ["US10Y", "US10Y"], ["DXY", "DXY"], ["NAS100", "NAS100"]];' in s
     assert 'const RP_PERF = ["1W", "1M", "3M", "6M", "YTD", "1Y"];' in s
     assert '["panel", "Watchlist"]' in s and "if (S.toggles.panel === undefined) S.toggles.panel = true;" in s
     q = s[s.index("function renderQuote("):s.index("function renderHeader(")]
@@ -78,8 +78,23 @@ def test_watchlist_rows_never_fill_a_gap():
       { key: "EURUSD", label: "EUR / USD", symbol: "EURUSD=X", ok: true, last: 1.08578, ref: 1.08743, change: -0.00165, dec: 5 },
       { key: "NAS100", label: "Nasdaq 100 futures", symbol: "NQ=F", ok: false, dec: 2 } ] }; return rpWatchHtml({}); })()""")
     rows = out.split('<div class="rp-row')[1:]
-    assert [r.split('<span class="s">')[1].split("<")[0] for r in rows] == ["XAUUSD", "JPYUSD", "EURUSD", "US10Y", "DXY", "NAS100"]
+    assert [r.split('<span class="s">')[1].split("<")[0] for r in rows] == ["XAUUSD", "GC1!", "JPYUSD", "EURUSD", "US10Y", "DXY", "NAS100"]
     assert "3,752.88" in rows[0] and "-6.34" in rows[0] and "-0.17%" in rows[0] and " sel" in rows[0].split(">")[0]
-    assert "1.08578" in rows[2] and "-0.00165" in rows[2] and "-0.15%" in rows[2]        # -0.00165 / 1.08743 = -0.152 %
-    for r in (rows[1], rows[3], rows[4], rows[5]):                                        # not published / failed: dashes
+    assert "1.08578" in rows[3] and "-0.00165" in rows[3] and "-0.15%" in rows[3]        # no prev_close: the 24 h change
+    for r in (rows[1], rows[2], rows[4], rows[5], rows[6]):                               # not published / failed: dashes
         assert r.count(">—<") == 3
+
+
+@node
+def test_change_is_from_the_last_daily_close_like_tradingview():
+    # DXY 104.74 now, 104.85 at the last 17:00 New York close (and 104.60 24 h ago): -0.11, -0.10 %
+    out = _run("""(() => { S.macroPanel = { items: [
+      { key: "DXY", label: "US Dollar Index", symbol: "DX-Y.NYB", ok: true, last: 104.74, ref: 104.60, change: 0.14,
+        prev_close: 104.85, prev_close_t: 1, dec: 2 },
+      { key: "GC1", label: "Gold futures (COMEX)", symbol: "GC=F", ok: true, last: 3776.70, ref: 3770, change: 6.7,
+        prev_close: 3764.40, prev_close_t: 1, dec: 2 } ] };
+      return [rpWatchHtml({}), rpFutHtml({})]; })()""")
+    rows = out[0].split('<div class="rp-row')[1:]
+    assert "104.74" in rows[5] and "-0.11" in rows[5] and "-0.10%" in rows[5] and "the last daily close" in rows[5]
+    assert "3,776.70" in rows[1] and "+12.30" in rows[1] and "+0.33%" in rows[1]           # 3776.70 - 3764.40
+    assert "<b>3,776.70</b>" in out[1] and "+$23.82 over spot" in out[1]                    # 3776.70 - 3752.88

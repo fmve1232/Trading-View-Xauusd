@@ -692,19 +692,23 @@ function renderMacroPanel() {
    the macro panel's values (live where the relay streams them, else its 15-minute data), the gauge computed below,
    and gold's reference closes and COMEX volume from macro_panel.json (`gold`). Nothing here votes, gates or signals;
    a missing value is "—", never filled in. ---------- */
-const RP_WATCH = [["JPYUSD", "JPYUSD"], ["EURUSD", "EURUSD"], ["US10Y", "US10Y"], ["DXY", "DXY"], ["NAS100", "NAS100"]];
+const RP_WATCH = [["GC1", "GC1!"], ["JPYUSD", "JPYUSD"], ["EURUSD", "EURUSD"], ["US10Y", "US10Y"], ["DXY", "DXY"], ["NAS100", "NAS100"]];
 const RP_PERF = ["1W", "1M", "3M", "6M", "YTD", "1Y"];
 const kfmt = (x) => (!isNum(x) ? "—" : Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + "M" : Math.abs(x) >= 1e3 ? (x / 1e3).toFixed(2) + "K" : String(Math.round(x)));
 const nfmt = (x, d) => (isNum(x) ? x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const sgc = (x) => (isNum(x) && x > 0 ? "bull" : isNum(x) && x < 0 ? "bear" : "");
-// a macro instrument's value now, as its macro-panel box shows it: live (relay) where streamed, else its 15-minute data
+// a macro instrument's value now, as its macro-panel box shows it: live (relay) where streamed, else its 15-minute data.
+// The change is from the last daily close (the close before the latest 17:00 New York rollover, macro_panel.prev_close),
+// as TradingView's watchlist shows it (operator 2026-12-09); without one (an older file), the 24-hour change, said so.
 function macroNow(it) {
   if (!it) return null;
   if (!it.ok) { const lv0 = liveMacro(it.key); return lv0 && isNum(lv0.v) ? { last: lv0.v, chg: null, pct: null, live: true } : null; }
-  if (it.daily) return { last: it.last, chg: it.change, pct: it.ref ? it.change / it.ref * 100 : null, live: false };
+  if (it.daily) return { last: it.last, chg: it.change, pct: it.ref ? it.change / it.ref * 100 : null, live: false, since: "prev obs." };
   const lv = liveMacro(it.key, it);
-  const live = !!(lv && isNum(lv.v)), last = live ? lv.v : it.last, chg = live ? lv.v - it.ref : it.change;
-  return { last, chg, pct: it.ref && isNum(chg) ? chg / it.ref * 100 : null, live, est: !!(lv && lv.est) };
+  const live = !!(lv && isNum(lv.v)), last = live ? lv.v : it.last;
+  const base = isNum(it.prev_close) && it.prev_close ? it.prev_close : it.ref, chg = isNum(last) && isNum(base) ? last - base : null;
+  return { last, chg, pct: base && isNum(chg) ? chg / base * 100 : null, live, est: !!(lv && lv.est),
+    since: isNum(it.prev_close) && it.prev_close ? "the last daily close" : "24 hours ago" };
 }
 function showRPanel() { const t = $("#terminal"); if (t) t.classList.toggle("no-rpanel", S.toggles.panel === false); }
 function rpRow(sym, tip, last, chg, pct, dec, tag, sel) {
@@ -717,11 +721,23 @@ function rpWatchHtml(D) {
   const gold = rpRow("XAUUSD", "Gold spot (the header's price): change since the previous 17:00 New York close", q.p, q.chg, q.pct, 2, q.live ? "live" : "", true);
   return gold + RP_WATCH.map(([k, sym]) => {
     const it = items.find((x) => x.key === k), m = macroNow(it);
-    const tip = it ? `${it.label} · ${it.symbol} · change over 24 hours${m && m.live ? (m.est ? " · live estimate" : " · live") : " · 15-minute data"}` : "not published yet";
+    const tip = it ? `${it.label} · ${it.symbol} · change since ${m ? m.since : "the last daily close"}${m && m.live ? (m.est ? " · live estimate" : " · live") : " · 15-minute data"}` : "not published yet";
     return rpRow(sym, tip, m && m.last, m && m.chg, m && m.pct, it ? it.dec : 2, m && m.live ? (m.est ? "est" : "live") : "", false);
   }).join("");
 }
-function updRPanelWatch() { const el = $("#rp-watch"), D = S.data; if (el && D) el.innerHTML = rpWatchHtml(D); }
+// COMEX gold futures beside spot in the XAUUSD box: the futures price, its change from the last daily close and its
+// premium over the spot price now (futures carry interest to delivery, so they trade above spot)
+function rpFutHtml(D) {
+  const it = ((S.macroPanel && S.macroPanel.items) || []).find((x) => x.key === "GC1"), m = macroNow(it), p = goldQuote(D).p;
+  if (!m || !isNum(m.last)) return `<span class="rp-k">Futures GC1!</span> <span class="dim">not published yet</span>`;
+  const basis = isNum(p) ? m.last - p : null;
+  return `<span class="rp-k">Futures GC1!</span> <b>${nfmt(m.last, 2)}</b> <span class="${sgc(m.chg)}">${isNum(m.chg) ? (m.chg > 0 ? "+" : "") + nfmt(m.chg, 2) : "—"} ${isNum(m.pct) ? fs(m.pct, 2) + "%" : ""}</span>` +
+    ` <span class="dim">· ${isNum(basis) ? (basis >= 0 ? "+" : "−") + "$" + nfmt(Math.abs(basis), 2) + " over spot" : ""} · 15-minute data</span>`;
+}
+function updRPanelWatch() {
+  const el = $("#rp-watch"), D = S.data; if (el && D) el.innerHTML = rpWatchHtml(D);
+  const fe = $("#rp-fut"); if (fe && D) fe.innerHTML = rpFutHtml(D);
+}
 function rpPerfHtml(D) {
   const G = S.macroPanel && S.macroPanel.gold, P = G && G.perf, p = goldQuote(D).p;
   return RP_PERF.map((k) => {
@@ -769,7 +785,7 @@ function renderRPanel() {
     <div class="rp-cols"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
     <div class="rp-sec">▾ GOLD &amp; MACRO</div>
     <div id="rp-watch">${rpWatchHtml(D)}</div>
-    <div class="rp-note dim">Gold: since the 17:00 New York close · others: 24 hours · <i>live</i> = streaming, otherwise 15-minute data</div>
+    <div class="rp-note dim">Change from the last daily close (17:00 New York), as TradingView · <i>live</i> = streaming, otherwise 15-minute data</div>
     <div class="rp-det">
       <div class="rp-sym"><span class="au">Au</span><b>XAUUSD</b></div>
       <div class="rp-desc">Gold Spot / U.S. Dollar · ${esc(src)}</div>
@@ -777,6 +793,7 @@ function renderRPanel() {
       <div class="rp-pxl"><span id="rp-px" class="rp-px">—</span><small>USD</small></div>
       <div id="rp-chg" class="rp-chg">—</div>
       <div id="rp-mkt" class="rp-mkt">—</div>
+      <div id="rp-fut" class="rp-fut" title="COMEX gold futures, the front month (Yahoo GC=F, delayed): the price, its change from the last daily close and its premium over the spot price now"></div>
       ${vol}
       ${news}
       <div class="rp-h">Performance</div>
@@ -2145,12 +2162,57 @@ new ResizeObserver(() => placeDash()).observe(document.querySelector("#tv-pane")
 let C = null;
 // pixels per bar now (after any zoom): the pane width over the visible logical range
 const barPx = (ts, W) => { const r = ts.getVisibleLogicalRange(); return r && r.to > r.from ? W / (r.to - r.from) : 6; };
+/* ---------- TradingView's sweep crosses (operator 2026-12-09: "Add the TradingView chart markers like BOS and sweep
+   crosses"). The Visuals script's own detector (v110 lines 623-673), display only: a pivot is a high (low) strictly above
+   (below) the 5 bars on each side, as quantum/ta.pivothigh, known 5 bars later; a closed bar whose high trades above the
+   last known pivot high and closes back below it is a sweep of it (✕ at the bar's high), and the mirror for lows. The last
+   pivot is not consumed: each bar that does it is marked. Not the engine's SWEEP (previous day / week / month pools) and
+   not the phone's 15m sweep monitor; neither is changed. ---------- */
+function pivotSweeps(h, l, c, len = 5) {
+  const n = Math.min(h.length, l.length, c.length), out = [];
+  let lastPH = null, lastPL = null;
+  for (let i = 0; i < n; i++) {
+    const j = i - len;
+    if (j - len >= 0) {
+      let okH = isNum(h[j]), okL = isNum(l[j]);
+      for (let k = j - len; k <= j + len && (okH || okL); k++) {
+        if (k === j) continue;
+        if (!isNum(h[k]) || !(h[j] > h[k])) okH = false;
+        if (!isNum(l[k]) || !(l[j] < l[k])) okL = false;
+      }
+      if (okH) lastPH = h[j];
+      if (okL) lastPL = l[j];
+    }
+    if (lastPH !== null && isNum(h[i]) && isNum(c[i]) && h[i] > lastPH && c[i] < lastPH) out.push({ i, dir: -1, px: h[i], lvl: lastPH });
+    if (lastPL !== null && isNum(l[i]) && isNum(c[i]) && l[i] < lastPL && c[i] > lastPL) out.push({ i, dir: 1, px: l[i], lvl: lastPL });
+  }
+  return out;
+}
+// The structure labels TradingView draws (Visuals v95 SX block, from the Master's own structure states): a bar with a BOS
+// state or the first bar of a CHoCH / MSS state, one label per side (MSS, else CHoCH, else BOS), the last 25 kept
+// (structKeep). The payload's chart.tv_struct carries them (report.tv_struct_labels: the engine's per-bar label states,
+// checked bar by bar against the engine); an older payload falls back to the engine's BOS / CHoCH / MSS events, which
+// are fewer (its BOS event also needs a strong body, volume and the ADX gate).
+const STRUCT_RANK = { MSS: 3, CHoCH: 2, BOS: 1 };
+function structLabels(D, keep = 25) {
+  const ch = D && D.chart, ts = ch && ch.t;
+  if (ch && Array.isArray(ch.tv_struct) && Array.isArray(ts))
+    return ch.tv_struct.filter((x) => isNum(ts[x[0]])).map((x) => ({ t: ts[x[0]], dir: x[1], type: x[2] })).slice(-keep)
+      .map((x) => ({ ...x, text: `${x.type}${x.dir > 0 ? "▲" : "▼"}` }));
+  const markers = D && D.markers, by = new Map();
+  for (const m of markers || []) {
+    if (!STRUCT_RANK[m.type] || (m.dir !== 1 && m.dir !== -1)) continue;
+    const k = `${m.t}:${m.dir}`, o = by.get(k);
+    if (!o || STRUCT_RANK[m.type] > STRUCT_RANK[o.type]) by.set(k, { t: m.t, dir: m.dir, type: m.type });
+  }
+  return [...by.values()].sort((a, b) => a.t - b.t || a.dir - b.dir).slice(-keep).map((x) => ({ ...x, text: `${x.type}${x.dir > 0 ? "▲" : "▼"}` }));
+}
 /* ---------- chart labels layer: level segments with end tags, and event labels (display only) ----------
    Levels run from the bar where they formed to the current candle and carry their name at that end;
    overlay lines (EMAs, VWAPs, bands) are named at their last point; BOS / CHoCH / MSS / sweep / signal
    events get a filled label above (bearish) or below (bullish) the bar, stacked so they never overlap. */
 class LabelsPrimitive {
-  constructor() { this.segs = []; this.ends = []; this.events = []; this.hl = new Map(); this.lastT = null; this.deltas = []; }
+  constructor() { this.segs = []; this.ends = []; this.events = []; this.hl = new Map(); this.lastT = null; this.deltas = []; this.xs = []; }
   attached({ chart, series, requestUpdate }) { this.chart = chart; this.series = series; this.req = requestUpdate; }
   detached() {}
   set(o) { Object.assign(this, o); this.req && this.req(); }
@@ -2206,21 +2268,42 @@ class LabelsPrimitive {
       }
       ctx.textAlign = "start";
     }
-    // 3 event labels above / below their bar, in lanes so they do not collide
+    // 2c TradingView's sweep crosses: a magenta ✕ at the swept wick (Visuals plotshape xcross, location.absolute, size tiny)
+    if (this.xs.length) {
+      ctx.strokeStyle = "#E040FB"; ctx.lineWidth = 1.6 * hr; const r = 3.5;
+      for (const g of this.xs) {
+        const xb = ts.timeToCoordinate(g.t); if (xb === null || xb < -10 || xb > W + 10) continue;
+        const y = se.priceToCoordinate(g.px); if (y === null) continue;
+        ctx.beginPath(); ctx.moveTo((xb - r) * hr, (y - r) * vr); ctx.lineTo((xb + r) * hr, (y + r) * vr);
+        ctx.moveTo((xb + r) * hr, (y - r) * vr); ctx.lineTo((xb - r) * hr, (y + r) * vr); ctx.stroke();
+      }
+    }
+    // 3 event labels above / below their bar, in lanes so they do not collide. TradingView's structure labels (e.tv) sit
+    // as it draws them: a small solid box with white text, bullish above the bar and bearish below, pointing at the bar.
     const placed = { up: [], dn: [] };
     for (const e of this.events) {
       const xb = ts.timeToCoordinate(e.t); if (xb === null || xb < -40 || xb > W + 40) continue;
       const hl = this.hl.get(e.t); if (!hl) continue;
-      const above = e.dir < 0, base = se.priceToCoordinate(above ? hl[0] : hl[1]); if (base === null) continue;
-      ctx.font = font(10.5, 700);
-      const w = ctx.measureText(e.text).width / hr + 10, x0 = xb - w / 2;
+      const above = e.above !== undefined ? e.above : e.dir < 0, base = se.priceToCoordinate(above ? hl[0] : hl[1]); if (base === null) continue;
+      ctx.font = e.tv ? font(9, 600) : font(10.5, 700);
+      const w = ctx.measureText(e.text).width / hr + (e.tv ? 8 : 10), x0 = xb - w / 2, bh = e.tv ? 14 : 18;
       // place the label clear of every label already drawn (true box collision), moving away from the bar
       const boxes = placed[above ? "up" : "dn"].concat(placed[above ? "dn" : "up"]);
-      let y = above ? base - 22 : base + 22, tries = 0;
-      const hit = (yy) => boxes.some((r) => x0 < r.x1 + 3 && x0 + w > r.x0 - 3 && Math.abs(yy - r.y) < 18);
-      while (tries < 3 && hit(y)) { y += above ? -18 : 18; tries++; }
+      const gap = e.tv ? 13 : 22;
+      let y = above ? base - gap : base + gap, tries = 0;
+      const hit = (yy) => boxes.some((r) => x0 < r.x1 + 3 && x0 + w > r.x0 - 3 && Math.abs(yy - r.y) < bh);
+      while (tries < 3 && hit(y)) { y += above ? -bh : bh; tries++; }
       if (hit(y)) continue;                                             // too crowded: the shape and the legend still show it
       placed[above ? "up" : "dn"].push({ x0, x1: x0 + w, y });
+      if (e.tv) {
+        const h = 14, top = y - h / 2;
+        ctx.fillStyle = e.color; ctx.beginPath(); ctx.roundRect(x0 * hr, top * vr, w * hr, h * vr, 2 * hr); ctx.fill();
+        // the pointer: down from a label above the bar, up from one below (label_down / label_up)
+        const tipY = above ? top + h + 4 : top - 4, baseY = above ? top + h : top;
+        ctx.beginPath(); ctx.moveTo((xb - 4) * hr, baseY * vr); ctx.lineTo((xb + 4) * hr, baseY * vr); ctx.lineTo(xb * hr, tipY * vr); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(e.text, xb * hr, y * vr + 0.5 * vr); ctx.textAlign = "start";
+        continue;
+      }
       // a hairline from the label to its bar
       ctx.strokeStyle = e.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 1 * hr; ctx.beginPath();
       ctx.moveTo(xb * hr, (above ? y + 8 : y - 8) * vr); ctx.lineTo(xb * hr, (above ? base - 4 : base + 4) * vr); ctx.stroke(); ctx.globalAlpha = 1;
@@ -2417,8 +2500,7 @@ function renderChart() {
       ev.push({ t: m.t, dir: m.dir, text: `${m.dir > 0 ? "BUY" : "SELL"} · TQ ${m.tq}`, color: m.dir > 0 ? css("--candle-up") : css("--candle-dn"), solid: true }); }
     else if (m.type === "VETO" && T.signals) { mk.push({ time: m.t, position: m.dir > 0 ? "belowBar" : "aboveBar", color: css("--warn"), shape: "circle", size: 0.5 }); tag(m.t, `veto ${m.dir > 0 ? "▲" : "▼"} ${m.why}`); }
     else if (m.type === "TRACK_EXIT" && T.signals) mk.push({ time: m.t, position: "inBar", color: (m.r || 0) >= 0 ? css("--bull") : css("--bear"), shape: "square", text: `${fs(m.r, 1)}R` });
-    else if ((m.type === "BOS" || m.type === "CHoCH" || m.type === "MSS") && T.structure) { mk.push({ time: m.t, position: m.dir > 0 ? "belowBar" : "aboveBar", color: m.dir > 0 ? css("--bull") + "cc" : css("--bear") + "cc", shape: "circle", size: 0.5 });
-      ev.push({ t: m.t, dir: m.dir, text: `${m.type} ${m.dir > 0 ? "▲" : "▼"}`, color: m.dir > 0 ? css("--bull") : css("--bear") }); }
+    else if ((m.type === "BOS" || m.type === "CHoCH" || m.type === "MSS") && T.structure) tag(m.t, `${m.type} ${m.dir > 0 ? "▲" : "▼"} (${STRUCT[m.type] || ""})`);
     else if (m.type === "SWEEP" && T.sweeps) { mk.push({ time: m.t, position: m.dir > 0 ? "belowBar" : "aboveBar", color: "#e040fb", shape: "circle", size: 0.4 }); tag(m.t, `sweep ${m.dir > 0 ? "▲" : "▼"}`);
       ev.push({ t: m.t, dir: m.dir, text: m.dir > 0 ? "Sweep SSL" : "Sweep BSL", color: "#d55181" }); }
   }
@@ -2431,6 +2513,8 @@ function renderChart() {
     mk.push({ time: x.time, position: x.dir > 0 ? "belowBar" : "aboveBar", color: "#e040fb", shape: "circle", size: 0.4 });
     tag(x.time, x.tag); ev.push({ t: x.time, dir: x.dir, text: x.text, color: "#d55181" });
   }
+  // TradingView's structure labels (Visuals v95): solid #00D084 / #FF4D4D at 80 %, bullish above the bar, the last 25
+  if (T.structure) for (const x of structLabels(D)) ev.push({ t: x.t, dir: x.dir, text: x.text, color: x.dir > 0 ? "#00D084cc" : "#FF4D4Dcc", above: x.dir > 0, tv: true });
   mk.sort((a, b) => a.time - b.time);
   if (T.h2 && D.h2 && Array.isArray(D.h2.signals)) {                     // arm H2 (toggle on by default)
     const t0 = D.chart.t[0];
@@ -2526,7 +2610,10 @@ function renderChart() {
     const v = ch.v[k]; if (!(v > 0) || !isNum(ch.c[k]) || !isNum(ch.o[k]) || ch.c[k] === ch.o[k]) continue;
     deltas.push({ t: t[k], low: ch.l[k], v: ch.c[k] > ch.o[k] ? v : -v });
   }
-  C.labels.set({ segs, ends, events: evs, hl, lastT: curT, bg: css("--tv-bg") || css("--card"), deltas, up: css("--bull"), dn: css("--bear") });
+  // TradingView's ✕ (the Visuals' pivot sweeps) on the closed bars, with the swept pivot in the hover legend
+  const xs = T.sweeps ? pivotSweeps(ch.h, ch.l, ch.c).map((g) => ({ t: t[g.i], px: g.px, dir: g.dir, lvl: g.lvl })) : [];
+  for (const g of xs) tag(g.t, `✕ pivot sweep ${g.dir < 0 ? "HIGH" : "LOW"} ${px(g.lvl)}`);
+  C.labels.set({ segs, ends, events: evs, hl, lastT: curT, bg: css("--tv-bg") || css("--card"), deltas, up: css("--bull"), dn: css("--bear"), xs });
   // sub pane
   C.subS.bull.setData(series(t, ch.bull)); C.subS.bear.setData(series(t, ch.bear)); C.subS.range.setData(series(t, ch.range));
   C.subS.tq.setData(series(t, ch.tq));

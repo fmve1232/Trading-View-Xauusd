@@ -57,7 +57,8 @@ def test_build_reports_each_instrument_and_never_raises(tmp_path):
         return pd.Series(1.8 + np.arange(80) * 0.01, index=idx)                   # steadily rising
     out = macro_panel.build(str(chart), fetch=fetch, fetch_daily=fred)
     keys = {it["key"]: it for it in out["items"]}
-    assert set(keys) == {"DXY", "EURUSD", "JPYUSD", "US10Y", "WTI", "BTC", "NAS100", "REALYLD", "BREAKEVEN", "US2Y"}
+    assert set(keys) == {"DXY", "EURUSD", "JPYUSD", "US10Y", "WTI", "BTC", "NAS100", "GC1", "REALYLD", "BREAKEVEN", "US2Y"}
+    assert keys["GC1"]["symbol"] == "GC=F" and keys["GC1"]["unit"] == "$"
     assert keys["NAS100"]["symbol"] == "NQ=F" and keys["NAS100"]["textbook"] == 0     # measured r only, as Bitcoin
     assert out["gold"] == {"perf": None, "volume": None, "note": "no store"}             # no --store: the panel says so
     ry = keys["REALYLD"]
@@ -66,6 +67,7 @@ def test_build_reports_each_instrument_and_never_raises(tmp_path):
     assert not keys["WTI"]["ok"] and "blocked" in keys["WTI"]["note"]
     d = keys["DXY"]
     assert d["ok"] and len(d["spark"]["v"]) == 192 and len(d["spark"]["gold"]) == 192 and d["gold"] in (-1, 0, 1)
+    assert d["prev_close"] is not None and d["prev_close_t"] < d["t"]                       # the last daily close
     assert abs(d["change"] - (d["last"] - d["ref"])) < 1e-3
 
 
@@ -138,3 +140,18 @@ def test_gold_block_reference_closes_and_session_volume_by_hand(tmp_path):
 def test_gold_block_without_history_reports_none(tmp_path):
     g = macro_panel.gold_block(str(tmp_path))
     assert g["perf"] is None and g["volume"] is None
+
+
+def test_prev_close_is_the_last_close_before_the_new_york_rollover_by_hand():
+    """TradingView's change "from the last daily close" (operator 2026-12-09). 15-minute bars, value = the bar's number."""
+    idx = pd.date_range("2026-12-07 00:00", "2026-12-08 12:00", freq="15min", tz="UTC")   # Mon .. Tue 07:00 New York
+    c = pd.Series(np.arange(len(idx), dtype=float), index=idx)
+    v, t = macro_panel.prev_close(c)
+    k = int(np.flatnonzero(idx == pd.Timestamp("2026-12-07 21:45", tz="UTC"))[0])      # Mon 16:45 New York, the last bar
+    assert v == float(k) and t == int(idx[k].timestamp())                              # opening before 17:00 (22:00 UTC)
+    # a Sunday-evening reopen (18:00 New York = 23:00 UTC): Friday's 16:45 bar is the last daily close
+    wk = pd.date_range("2026-12-04 20:00", "2026-12-04 21:45", freq="15min", tz="UTC").append(
+        pd.date_range("2026-12-06 23:00", "2026-12-06 23:30", freq="15min", tz="UTC"))
+    v2, t2 = macro_panel.prev_close(pd.Series(np.arange(len(wk), dtype=float), index=wk))
+    assert v2 == 7.0 and t2 == int(pd.Timestamp("2026-12-04 21:45", tz="UTC").timestamp())
+    assert macro_panel.prev_close(pd.Series(dtype=float)) == (None, None)
