@@ -20621,6 +20621,33 @@
     }
    },
    "t_done": 1796806800
+  },
+  {
+   "key": "SWEEP|15m|1794887100|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794887100,
+   "t_close": 1794888000,
+   "dir": -1,
+   "p0": 3870.36,
+   "what": "sweep at 4HH 3871.78",
+   "id": 560,
+   "seen": 1796807933,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3855.36,
+   "invalid_at": 3883.36,
+   "cap_at": 3850.36,
+   "confirm20_at": 3850.36,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1794893400,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
