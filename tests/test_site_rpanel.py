@@ -103,3 +103,11 @@ def test_change_is_from_the_last_daily_close_like_tradingview():
     assert "104.74" in rows[5] and "-0.11" in rows[5] and "-0.10%" in rows[5] and "the last daily close" in rows[5]
     assert "3,776.70" in rows[1] and "+12.30" in rows[1] and "+0.33%" in rows[1]           # 3776.70 - 3764.40
     assert "<b>3,776.70</b>" in out[1] and "+$23.82 over spot" in out[1]                    # 3776.70 - 3752.88
+
+
+def test_a_side_file_that_failed_to_load_is_fetched_again():
+    """Operator's phone, 2026-12-09 12:01 UTC: the watchlist, volume, performance and news were empty although the build
+    had published macro_panel.json and events.json; one failed request kept them empty until the next engine run."""
+    s = _read("site", "app.js")
+    loop = s[s.index('const ix = await getJSON("data/index.json");'):s.index("}, 20000);")]
+    assert "if (S.data && !S.macroPanel) loadMacroPanel();" in loop and "if (S.data && !S.events) loadEvents();" in loop
