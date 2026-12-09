@@ -4399,6 +4399,31 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1794911400|-1|ASL|3859.81",
+"module": "C",
+"dir": -1,
+"kind": "ASL",
+"lv": 3859.81,
+"order_t": 1794911400,
+"order_close": 1794912300,
+"recorded_utc": 1796806153,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3859.81,
+"market": null,
+"p_ref": 3859.81,
+"stop": 3867.5934,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 1.025,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
