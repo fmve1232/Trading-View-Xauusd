@@ -157,7 +157,14 @@ setInterval(async () => {
   try {
     const ix = await getJSON("data/index.json");
     if (!S.index || ix.generated_utc !== S.index.generated_utc) load();
-    else renderHeader();
+    else {
+      renderHeader();
+      // a side file that failed to load (a dropped request, or read while Pages was switching to a new build) is
+      // fetched again here, so the right panel's watchlist, volume, performance and news return within 20 s instead
+      // of staying empty until the next engine run (operator's phone, 2026-12-09 12:01 UTC)
+      if (S.data && !S.macroPanel) loadMacroPanel();
+      if (S.data && !S.events) loadEvents();
+    }
   } catch (e) { /* offline: keep what we have */ }
 }, 20000);   // a new engine run is picked up within 20 s of being published, without a page reload
 
