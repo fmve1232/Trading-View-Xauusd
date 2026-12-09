@@ -1,9 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="web-view">
 <head>
   <meta charset="utf-8">
   <!-- the web (desktop) layout on every device, phones included; pinch to zoom (operator 2026-12-09: "make the Web view
-       default for mobile and web ... as I'll zoom in or out in mobile if required"). 1600 px = the operator's screen. -->
+       default for mobile and web ... as I'll zoom in or out in mobile if required"). 1600 px = the operator's screen.
+       A phone in Chrome's "Desktop site" mode can lay the page out about 980 px wide whatever this tag says, so the page
+       itself also forces it: <html class="web-view"> makes the page 1600 px wide and every width rule act as at 1600 px
+       (site/style.css; audit/tools/webview_css.py). -->
   <meta name="viewport" content="width=1600">
   <meta name="theme-color" content="#0e1117">
   <title>XAUUSD Quantum</title>
