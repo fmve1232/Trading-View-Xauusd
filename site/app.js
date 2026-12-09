@@ -1789,6 +1789,12 @@ function renderDash() {
   const price = dashPrice(D), pc = prevBarClose(D);
   const cls = (x) => (x > 0 ? "bull" : x < 0 ? "bear" : "");
   const sp = (c, t, title) => `<span class="${c}"${title ? ` title="${esc(title)}"` : ""}>${t}</span>`;
+  // TradingView table colours (operator 2026-12-09: the dashboard identical to TradingView's): each cell takes ONE text
+  // colour and an optional tint, by the rules the TradingView line's Master (v110, tcb() calls) and Visuals strip use.
+  // c-*: text (#00C853 bull, #FF5252 bear, #FFC107 warn, #9E9E9E neutral); t15-* / t12-*: the cell tint at 15 % / 12 %
+  // (Pine color.new(c, 85) / (c, 88)); t45-*: the structure cell (cBloomBull_D / cBloomBear_D). Display only.
+  const tvC = (x) => (x > 0 ? "c-bull" : x < 0 ? "c-bear" : "c-neut");
+  const tvV = (up, dn) => (up ? 1 : dn ? -1 : 0);
   // ---- MARKET
   const tfa = [["5M", "5M"], ["15M", "15M"], ["1H", "1H"], ["4H", "4H"], ["1D", "1D"]].map(([k, g]) => { const x = gaDir(D, g); return `${k}${sp(cls(x), tri(x))}`; }).join(" ");
   // Master _sessTicks: by session MEMBERSHIP, New York first (the London / New York overlap is "NY"); the engine's label
@@ -1836,6 +1842,8 @@ function renderDash() {
   const msS = st.mss_bull ? "MSS▲" : st.mss_bear ? "MSS▼" : "MSS—";
   const stAct = st.mss_bull || st.mss_bear ? msS : st.choch_bull || st.choch_bear ? chS : bosS;
   const stCls = st.mss_bull || st.choch_bull || st.bos_label_bull ? "bull" : st.mss_bear || st.choch_bear || st.bos_label_bear ? "bear" : "";
+  // Master _structActiveCol / _structActiveBg: the MSS if one is active, else the CHoCH, else the BOS (each bull / bear / none)
+  const stDir = st.mss_bull || st.mss_bear ? tvV(st.mss_bull, st.mss_bear) : st.choch_bull || st.choch_bear ? tvV(st.choch_bull, st.choch_bear) : tvV(st.bos_label_bull, st.bos_label_bear);
   const str1 = sp(stCls, `${bosS} ${chS} ${msS}`);
   const str2 = `${sp(stCls, stAct + ct)}\n${sp(st.bull_act ? "bull" : st.bear_act ? "bear" : "dimx", esc(structStr(st)), "The engine's active structure and its age in bars")}${st.disp_up ? `\n${sp("bull", "DISP▲")}` : st.disp_dn ? `\n${sp("bear", "DISP▼")}` : ""}`;
   // ---- LIQUIDITY (Master: nearest PDH / PWH / PMH above the close, PDL / PWL / PML below)
@@ -1861,7 +1869,14 @@ function renderDash() {
   const cr = mac.avg_corr_health;
   const ma2 = `Corr EUR${arrow(mac.EURUSD)} XAG${arrow(mac.XAG)} SPX${arrow(mac.SPX, true)} TIP${mac.tips_on === false ? '<span class="dim" title="off: same feed as 10Y">—</span>' : arrow(mac.TIPS)} CR${isNum(cr) ? Math.trunc(cr) : "—"}%\n` +
     `${sp(cls(isNum(ms) ? (ms >= 15 ? 1 : ms <= -15 ? -1 : 0) : 0), `Macro ${esc((mm.label || "—").toLowerCase())} ${fs(ms, 0)}`)}${dow ? `\n${sp("", dow, "Day-of-week bull share, % (the engine's decayed counts; a heuristic, not tested)")}` : ""}`;
-  const mtint1 = m1d > 0 ? "tint-bull" : m1d < 0 ? "tint-bear" : "tint-amb", mtint2 = isNum(cr) ? (cr >= 60 ? "tint-bull" : cr <= 40 ? "tint-bear" : "tint-amb") : "";
+  // TradingView line (Master v110): row 1 text = the DXY + 10Y vote (_dxyYldCol), tint = the macro verdict (_macroBg:
+  // BULL green, BEAR red, N/A grey, else amber) at 15 %; row 2 text = the EUR + silver + S&P + TIPS vote (_macro2Col; the
+  // S&P counts for gold when it falls, as there), tint = correlation health (_crCol: >= 60 green, >= 40 amber, else red) at 12 %
+  const xg = mac.XAG && isNum(mac.XAG.value) && isNum(mac.XAG.ema20) ? Math.sign(mac.XAG.value - mac.XAG.ema20) : 0;
+  const m2v = gd(mac.EURUSD) + xg - gd(mac.SPX) + gd(mac.TIPS);
+  const mlab = mm.label || "N/A";
+  const mtint1 = `${tvC(m1d)} t15-${mlab === "BULL" ? "bull" : mlab === "BEAR" ? "bear" : mlab === "N/A" ? "neut" : "warn"}`;
+  const mtint2 = `${tvC(m2v)} t12-${isNum(cr) ? (cr >= 60 ? "bull" : cr >= 40 ? "warn" : "bear") : "neut"}`;
   // ---- RISK (fixed risk % of the account only, IA-13; nothing is sized without a signal)
   const k = d.kelly || {}, acct = S.account || ACCT_DEFAULT, rpct = riskPctFixed();
   const costPts = isNum(k.cost_pts) ? k.cost_pts : d.checks && d.checks.cost_pts;
@@ -1883,7 +1898,7 @@ function renderDash() {
   const waitish = dec === "WAIT" || dec === "NO TRADE" || dec === "WARMUP";
   const decBox = dec === "RISK LOCK" ? esc((d.risk && d.risk.lock_str) || dec) : waitish ? `${esc(decL)} TQ${d.trade_quality}${esc(d.tq_grade || "")}<br>BIAS ${esc(d.bias_label)}${d.blk_why ? " · " + esc(d.blk_why) : ""}`
     : `${esc(decL)} ${grade(d.confidence)} TQ${d.trade_quality}${esc(d.tq_grade || "")}`;
-  const decCls = dec === "BUY" ? "buy" : dec === "SELL" ? "sell" : dec === "NO TRADE" ? "nt" : dec === "RISK LOCK" ? "lock" : "";
+  const decCls = dec === "BUY" ? "buy" : dec === "SELL" ? "sell" : "";      // Master _dirBg: BUY green, SELL red, else grey
   const agree = sig ? ["5M", "15M", "1H", "4H", "1D"].filter((g) => gaDir(D, g) === (dec === "BUY" ? 1 : -1)).length : 0;
   const H2 = D.h2 && !D.h2.error ? D.h2 : null, hs = H2 && H2.last_signal;
   // H2 (research arm): its levels only while the signal is live; a stale one keeps its date and outcome only
@@ -1891,9 +1906,21 @@ function renderDash() {
   const h2l = hs ? `\nH2 last ${hs.dir === "LONG" ? "BUY" : "SELL"} ${tfmt(hs.t)} ${h2stale ? `○ stale${hs.status.outcome ? " · " + esc(hs.status.outcome) : ""}` : "● live"}` +
     (h2stale ? "" : `\nentry ${px(hs.entry)} SL ${px(hs.sl)}\nTP1 ${px(hs.tp1)} · TP2 ${px(hs.tp2)}`) : "";
   const dc2 = `RR 1:${f(p.rr2, 1)}${sig && lotsFixed > 0 ? ` $${Math.round(acct * rpct / 100)} ${f(lotsFixed, 2)}L` : ""}\n${esc(d.decision_log || "")}\nAgree ${Math.trunc(agree / 5 * 100)}%${h2l}`;
+  // per-cell colour and tint, as the TradingView line's Master sets them (tcb() text_color / bgcolor)
+  const mcs = d.mtf && d.mtf.conf_score, sl = se.label;
+  const mktC2 = `${tvC(isNum(mcs) ? (mcs > 20 ? 1 : mcs < -20 ? -1 : 0) : 0)} t12-${sl === "LONDON" || sl === "NY" ? "bull" : sl === "ASIAN" ? "warn" : "neut"}`;
+  const biasC = isBull ? "c-bull" : isBear ? "c-bear" : "c-warn";
+  const sigC1 = dom === "bull" ? "c-bull" : dom === "bear" ? "c-bear" : "c-neut";
+  const sigC2 = evOn && a.ev_label > 0 ? "c-evup" : evOn && a.ev_label < 0 ? "c-evdn" : "c-gray";
+  const dest = lq.dest || "", lqC2 = /^(PDL|PWL|PML|EQL)$/.test(dest) ? "c-bull" : /^(PDH|PWH|PMH|EQH)$/.test(dest) ? "c-bear" : "c-neut";
+  const atp = reg.atr_pct, rkC1 = isNum(atp) ? (atp > 75 ? "c-warn" : atp < 25 ? "c-bull" : "c-neut") : "c-neut";
+  const pf = a.profit_factor, rkC2 = isNum(pf) ? (pf >= 1.5 ? "c-evup" : pf >= 1.0 ? "c-pfmid" : "c-evdn") : "c-gray";
+  const h2Now = hs && !h2stale && Array.isArray(ch.t) && hs.t === ch.t[n - 1] ? (hs.dir === "LONG" ? 1 : -1) : 0;
   const cols = [
-    ["MARKET", mkt1, mkt2], ["BIAS", bias1, bias2], ["SIGNAL", sig1, sig2], ["STRUCTURE", str1, str2], ["LIQUIDITY", lq1, lq2],
-    ["PRICE", pr1, pr2], ["MACRO", ma1, ma2, mtint1, mtint2], ["RISK", rk1, rk2], ["DECISION", decBox, dc2, "dec " + decCls],
+    ["MARKET", mkt1, mkt2, "", mktC2], ["BIAS", bias1, bias2, biasC, biasC], ["SIGNAL", sig1, sig2, sigC1, sigC2],
+    ["STRUCTURE", str1, str2, tvC(stDir), `c-neut${stDir > 0 ? " t45-bull" : stDir < 0 ? " t45-bear" : ""}`], ["LIQUIDITY", lq1, lq2, "c-neut", lqC2],
+    ["PRICE", pr1, pr2, "c-white", "c-neut"], ["MACRO", ma1, ma2, mtint1, mtint2], ["RISK", rk1, rk2, rkC1, rkC2],
+    ["DECISION", decBox, dc2, "dec " + decCls, h2Now > 0 ? "c-bull" : h2Now < 0 ? "c-bear" : "c-white"],
   ];
   // ---- the strip (developed line, Visuals f_tk)
   const R = d.daily_regime || {};
@@ -1915,7 +1942,7 @@ function renderDash() {
   const roomTip = `Space from the last close to the nearest tagged level: below ${gn.dn ? `${gn.dn[0]} ${px(gn.dn[1])}` : "none"}, above ${gn.up ? `${gn.up[0]} ${px(gn.up[1])}` : "none"}. ✓ = at least $${ROOM_USD} of room. Display only: no gate, no signal.`;
   const vDeg = !(isNum(fl.vah) && isNum(fl.val)) || fl.vah === fl.val;
   const vTxt = vDeg ? "no volume profile" : `${close > fl.vah ? "above value" : close < fl.val ? "below value" : close >= fl.vpoc ? "over POC" : "under POC"} ${px(fl.vpoc)}`;
-  const vCls = vDeg ? "dimx" : close < fl.val ? "bull" : close > fl.vah ? "bear" : "";
+  const vCls = vDeg ? "" : close < fl.val ? "bull" : close > fl.vah ? "bear" : "";
   const vTip = vDeg ? "The 100-bar value area needs COMEX futures volume; there was none on these bars." : `VAL ${px(fl.val)} · POC ${px(fl.vpoc)} · VAH ${px(fl.vah)} (100 bars, COMEX futures volume)`;
   const mxG = isNum(ms) ? (ms >= 15 ? "▲" : ms <= -15 ? "▼" : "◆") : "—";
   const NW = window.QCosts && D.news ? QCosts.newsState(D.news, Date.now() / 1000) : { in_window: null, next: null };
@@ -1953,7 +1980,8 @@ function prevBarClose(D) {
 }
 function dashPxHtml(p, pc) {
   const c = isNum(p) && isNum(pc) && pc ? (p - pc) / pc * 100 : null;
-  return `${isNum(p) ? p.toFixed(2) : "—"} <span class="${c > 0 ? "bull" : c < 0 ? "bear" : ""}">${isNum(c) ? fs(c, 2) + "%" : ""}</span>`;
+  // the whole cell in one colour, as the Master's _chgCol (change >= 0 green, else red)
+  return `<span class="${isNum(c) ? (c >= 0 ? "c-bull" : "c-bear") : ""}">${isNum(p) ? p.toFixed(2) : "—"} ${isNum(c) ? fs(c, 2) + "%" : ""}</span>`;
 }
 // The live price into the MARKET cell between engine runs (renderQuote calls it on every quote)
 function updDashPrice() {

@@ -142,3 +142,45 @@ def test_the_signal_risk_and_market_cells_follow_the_master():
     assert 'si.ny ? "NY" : si.london ? "LDN" : si.asian ? "ASN" : "CLS"' in dash                          # _sessTicks
     assert "Exp${ti(se.exp_pct)}%" in dash and "reach ${ti(lq.reach)}" in dash
     assert "pctN(a.wr, a.match)" not in dash and "prevDayClose" not in dash
+
+
+def _css():
+    with open(os.path.join(ROOT, "site", "style.css"), encoding="utf-8") as f:
+        return f.read()
+
+
+def test_the_table_is_drawn_as_the_tradingview_line_draws_it():
+    """Operator 2026-12-09: the dashboard identical to TradingView's. The Master v110 table (bgcolor #0d0d1a at 40 %
+    transparency, border_width 0, frame_width 0, column widths _w0.._w8) and the Visuals strip (headers #7D8FA3 on
+    #131A24 at 20 %); the Bloomberg palette cBloomBull / Bear / Warn / Neut; the DECISION box solid on _dirBg."""
+    css = _css()
+    blk = css[css.index(".tvd-cols, .tvd-strip {"):]
+    blk = blk[:blk.index("}")]
+    assert "gap: 0" in blk and "border: 0" in blk and "background: none" in blk                 # no cell borders
+    assert "grid-template-columns: 10fr 10fr 12fr 11fr 13fr 10fr 11fr 11fr 13fr" in blk           # Pine _w0 .. _w8
+    for tok in ("--tvt-bg: rgba(13, 13, 26, 0.60)", "--tvt-sh: rgba(19, 26, 36, 0.80)", "--tvt-bull: #00C853",
+                "--tvt-bear: #FF5252", "--tvt-warn: #FFC107", "--tvt-neut: #9E9E9E", "--tvk-key: #7D8FA3",
+                "--tvk-up: #26A69A", "--tvk-dn: #EF5350", '"Trebuchet MS"'):
+        assert tok in css, tok
+    assert ".tvd-col > .p.dec { color: #ffffff; background: var(--tvt-neut); }" in css
+    assert "rgba(255, 193, 7, .15)" in css and "rgba(255, 193, 7, .12)" in css and "rgba(0, 200, 83, .45)" in css
+
+
+def test_each_cell_takes_the_masters_colour_rule():
+    s = _src()
+    dash = s[s.index("function renderDash("):s.index("function prevBarClose(")]
+    # MACRO: row 1 tint by the verdict (_macroBg), row 2 tint by correlation health (_crCol), texts by the two votes
+    assert 'mlab === "BULL" ? "bull" : mlab === "BEAR" ? "bear" : mlab === "N/A" ? "neut" : "warn"' in dash
+    assert 'cr >= 60 ? "bull" : cr >= 40 ? "warn" : "bear"' in dash
+    assert "const m2v = gd(mac.EURUSD) + xg - gd(mac.SPX) + gd(mac.TIPS);" in dash                # _macro2Vote
+    # DECISION: BUY green, SELL red, every other state grey (_dirBg)
+    assert 'const decCls = dec === "BUY" ? "buy" : dec === "SELL" ? "sell" : "";' in dash
+    # STRUCTURE: the MSS first, then the CHoCH, then the BOS (_structActiveCol / _structActiveBg)
+    assert "st.mss_bull || st.mss_bear ? tvV(st.mss_bull, st.mss_bear) : st.choch_bull || st.choch_bear" in dash
+    # MARKET row 2: MTF agreement beyond +-20, session tint (LONDON / NY green, ASIAN amber)
+    assert 'mcs > 20 ? 1 : mcs < -20 ? -1 : 0' in dash and 'sl === "LONDON" || sl === "NY" ? "bull" : sl === "ASIAN" ? "warn"' in dash
+    # RISK: volatility percentile (_volCol) and the analog profit factor (pfCol)
+    assert 'atp > 75 ? "c-warn" : atp < 25 ? "c-bull" : "c-neut"' in dash
+    assert 'pf >= 1.5 ? "c-evup" : pf >= 1.0 ? "c-pfmid" : "c-evdn"' in dash
+    px = s[s.index("function dashPxHtml("):s.index("function updDashPrice(")]
+    assert 'c >= 0 ? "c-bull" : "c-bear"' in px                                                    # _chgCol: >= 0 green
