@@ -15658,11 +15658,39 @@
    "mae": 17.970000000000255,
    "bars": 16,
    "path": "5m"
+  },
+  {
+   "id": 429,
+   "tf": "15m",
+   "t": 1796910300,
+   "t_dec": 1796911200,
+   "dir": 1,
+   "entry": 3790.38,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3777.38,
+   "tp": 3805.38,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796911476,
+   "result": "SL",
+   "t_res": 1796911500,
+   "mfe": 3.449999999999818,
+   "mae": 21.34999999999991,
+   "bars": 2,
+   "path": "5m"
   }
  ],
  "live": {
   "4H BREAKOUT": [
-   68,
+   69,
    33
   ],
   "SWEEP": [
