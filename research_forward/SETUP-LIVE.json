@@ -15905,6 +15905,119 @@
    "mae": 5.539999999999964,
    "bars": 24,
    "path": "5m"
+  },
+  {
+   "id": 436,
+   "tf": "15m",
+   "t": 1796935500,
+   "t_dec": 1796936400,
+   "dir": -1,
+   "entry": 3694.45,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDL",
+     3695.49
+    ],
+    [
+     "1HL",
+     3695.49
+    ]
+   ],
+   "zones": [
+    "below value-area low 3754.81"
+   ],
+   "sl": 3707.45,
+   "tp": 3679.45,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796936681,
+   "result": "TP",
+   "t_res": 1796945400,
+   "mfe": 20.949999999999818,
+   "mae": 2.269999999999982,
+   "bars": 19,
+   "path": "5m"
+  },
+  {
+   "id": 437,
+   "tf": "15m",
+   "t": 1796936400,
+   "t_dec": 1796937300,
+   "dir": -1,
+   "entry": 3692.19,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDL",
+     3693.03
+    ],
+    [
+     "1HL",
+     3693.03
+    ]
+   ],
+   "zones": [
+    "below value-area low 3753.90"
+   ],
+   "sl": 3705.19,
+   "tp": 3677.19,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796937576,
+   "result": "TP",
+   "t_res": 1796945400,
+   "mfe": 18.690000000000055,
+   "mae": 0.8299999999999272,
+   "bars": 16,
+   "path": "5m"
+  },
+  {
+   "id": 438,
+   "tf": "15m",
+   "t": 1796937300,
+   "t_dec": 1796938200,
+   "dir": -1,
+   "entry": 3688.0,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDL",
+     3691.55
+    ]
+   ],
+   "zones": [
+    "below value-area low 3754.89"
+   ],
+   "sl": 3701.0,
+   "tp": 3673.0,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1796938456,
+   "result": "TP",
+   "t_res": 1796946000,
+   "mfe": 15.11999999999989,
+   "mae": 1.7600000000002183,
+   "bars": 15,
+   "path": "5m"
   }
  ],
  "live": {
@@ -15917,8 +16030,8 @@
    50
   ],
   "BREAKOUT": [
-   240,
-   123
+   243,
+   126
   ],
   "4H CONFIRMED": [
    12,
