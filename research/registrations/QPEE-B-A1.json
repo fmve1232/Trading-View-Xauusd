@@ -1,0 +1,21 @@
+{
+ "created_utc": "2026-12-10",
+ "kind": "AMENDMENT after the first run (the registration's no_rescue rule: 'A bug found after the run is reported, fixed in a dated amendment, and the run repeated in full, with both runs kept'). No measurement definition, grid, threshold, horizon, cost scenario, family or test is changed.",
+ "run1_kept": "research/results/qpee_b_2026-12-10.json",
+ "repeat": "Both studies are re-run in full on the same pinned inputs (research-data 48fd0f87, market-data 8f41707c, forward-ledger 74142680, pin 2026-12-10T21:09:13+00:00) into *_r2.json. Run 1 stays committed. The report states which numbers differ between the runs; everything outside the fixed parts must be identical (deterministic code).",
+ "id": "QPEE-B-A1",
+ "amends": "QPEE-B",
+ "bugs": [
+  {
+   "what": "P1 per-key blocks grouped by the first 16 characters of the freeze key (same defect as QPEE-A-A1).",
+   "fix": "group by the full freeze_key string."
+  },
+  {
+   "what": "reproduction_first compared the ledger's freeze_key ('1f88aad357497da4:4440d52587f5cc6b:090418672c210848') for equality with the report's two-part key, so it matched 0 trades and reported DIFFERS with n = 0.",
+   "fix": "match the ledger key by its two-part prefix (the report's key)."
+  }
+ ],
+ "interpretation_note": {
+  "P2_contrasts_i_and_ii": "Registered contrast (i) 'selection' (immediate-entry outcome of CONFIRMED minus REJECTED) and (ii) 'price-and-timing on CONFIRMED' condition on the setup's status, which is decided by prices AFTER the trigger (a setup is CONFIRMED only once a 15-minute close is $15 beyond the trigger before the -$13 invalidation). Both are therefore mechanical consequences of the status definition (look-ahead by construction), not evidence of selection or of timing. They are reported as such. The real-time-valid P2 measurement is (iii), the per-signal accounting of the confirmation strategy against immediate entry on all setups. No computation is changed."
+ }
+}

@@ -258,7 +258,7 @@ def engine_setups(X: B.Ctx, ledger: str, store: str, pin_utc: str) -> dict:
         j = int(np.searchsorted(X.t, int(pd.Timestamp(t["exit_time"]).timestamp())))
         k, j = min(k, len(X.t) - 1), min(max(j, k), len(X.t) - 1)
         stop_exit = str(t.get("exit_reason", "")).startswith("SL")
-        row = {"tf": t["tf"], "arm": t["arm"], "key": (t.get("freeze_key") or "")[:16], "day": int(X.f["tdate"][k]),
+        row = {"tf": t["tf"], "arm": t["arm"], "key": t.get("freeze_key") or "", "day": int(X.f["tdate"][k]),   # QPEE-A-A1
                "S": S, "T1": abs(float(t["tp1"]) - e), "T2": abs(float(t["tp2"]) - e),
                "u15": rec["race"]["usd15"]["result"], "u20": rec["race"]["usd20"]["result"],
                "h15": rec["race"]["usd15"].get("hours"), "h20": rec["race"]["usd20"].get("hours"),

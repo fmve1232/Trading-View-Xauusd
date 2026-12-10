@@ -107,3 +107,20 @@ def test_end_to_end_identities_sum_exactly(dirs, tmp_path):
     assert set(blk["part1_direction"]["holm"]) == {f"sym{x:g}|{c}" for x in (10, 15, 20) for c in ("vs50", "vs_matched")}
     assert len(blk["part2_timing"]["delay_counterfactual"]["holm"]) == 16
     assert len(blk["part3_entry_price"]["holm_anchored"]) == 10
+
+
+def test_amendment_a1_full_freeze_key_and_reproduction_prefix(tmp_path):
+    """QPEE-A-A1 / QPEE-B-A1: keys that share their first 16 characters stay separate; the reproduction check matches the
+    ledger's three-part key by the report's two-part prefix."""
+    led = tmp_path / "led"
+    (led / "holdout" / "archive").mkdir(parents=True)
+    base = {"dir": "LONG", "entry": 100.0, "sl": 90.0, "tp1": 110.0, "tp2": 120.0, "exit": 101.0, "exit_reason": "FLIP",
+            "gross_pts": 1.0, "entry_time": "2026-11-20T10:00:00+00:00", "exit_time": "2026-11-20T11:00:00+00:00"}
+    tr = [dict(base, freeze_key=QB.DIAG_KEY + ":090418672c210848", gross_pts=-0.37),
+          dict(base, freeze_key="1f88aad357497da4:ffffffffffffffff:090418672c210848", gross_pts=5.0)]
+    (led / "holdout" / "archive" / "5m_h4.json").write_text(json.dumps(tr))
+    rep = QB.reproduce_diag(str(led))
+    assert rep["5m"]["n"] == 1 and rep["5m"]["mean_gross_r"] == pytest.approx(-0.037)
+    assert rep["5m"]["verdict"] == "REPRODUCED"
+    keys = {t.get("freeze_key") for t in tr}
+    assert len(keys) == 2 and len({k[:16] for k in keys}) == 1                     # the old grouping merged these

@@ -172,7 +172,7 @@ def p1_trades(C: Ctx, ledger: str, pin: str, arm: str = "h4") -> list[dict]:
         d = 1 if t["dir"] == "LONG" else -1
         E, sl = float(t["entry"]), float(t["sl"])
         j_exit = min(int(np.searchsorted(C.X.t, int(pd.Timestamp(t["exit_time"]).timestamp()))), len(C.X.t) - 1)
-        rows.append({"t": t, "tf": tf, "key": (t.get("freeze_key") or "")[:16], "k": k, "i": k - 1, "d": d, "E": E,
+        rows.append({"t": t, "tf": tf, "key": t.get("freeze_key") or "", "k": k, "i": k - 1, "d": d, "E": E,   # QPEE-B-A1
                      "S": abs(E - sl), "tp1d": abs(float(t["tp1"]) - E), "day": int(C.day[k]), "j_exit": max(j_exit, k),
                      "terc": C.terc_of(k), "session": t.get("session"), "regime": t.get("regime")})
     return rows, excluded
@@ -640,7 +640,7 @@ def reproduce_diag(ledger: str) -> dict:
     tr = QA.ledger_trades(ledger, "9999")
     out = {}
     for tf, rec in DIAG_RECORDED.items():
-        xs = [t for t in tr if t["arm"] == "h4" and t["tf"] == tf and t.get("freeze_key") == DIAG_KEY
+        xs = [t for t in tr if t["arm"] == "h4" and t["tf"] == tf and str(t.get("freeze_key", "")).startswith(DIAG_KEY)  # QPEE-B-A1
               and t["exit_time"] <= DIAG_CUTOFF]
         g = [float(t["gross_pts"]) / abs(float(t["entry"]) - float(t["sl"])) for t in xs if float(t["entry"]) != float(t["sl"])]
         m = float(np.mean(g)) if g else None
