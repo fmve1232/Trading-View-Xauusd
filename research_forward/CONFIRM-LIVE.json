@@ -21787,6 +21787,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAK|15m|1796877900|1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1796877900,
+   "t_close": 1796878800,
+   "dir": 1,
+   "p0": 3796.41,
+   "what": "PWH 3793.19 broken",
+   "id": 595,
+   "seen": 1796879061,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3811.41,
+   "invalid_at": 3783.41,
+   "cap_at": 3816.41,
+   "confirm20_at": 3816.41,
+   "status": "INVALIDATED",
+   "bars": 4,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796881500
   }
  ]
 }
