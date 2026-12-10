@@ -21760,6 +21760,33 @@
    "overshoot_usd": 24.69,
    "why": "the first 15m close $15 beyond was $24.69 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "t_done": 1796871600
+  },
+  {
+   "key": "SWEEP|15m|1794947400|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1794947400,
+   "t_close": 1794948300,
+   "dir": 1,
+   "p0": 3850.26,
+   "what": "sweep at 4HL 3850.07",
+   "id": 594,
+   "seen": 1796872733,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3865.26,
+   "invalid_at": 3837.26,
+   "cap_at": 3870.26,
+   "confirm20_at": 3870.26,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1794961800,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
