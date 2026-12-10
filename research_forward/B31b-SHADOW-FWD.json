@@ -5063,6 +5063,30 @@
 ],
 "ladder_r": 1.5287
 }
+},
+{
+"key": "D|1796913900|1|VWAP|3765.35",
+"module": "D",
+"dir": 1,
+"kind": "VWAP",
+"lv": 3765.35,
+"order_t": 1796913900,
+"order_close": 1796914800,
+"recorded_utc": 1796918654,
+"timely": false,
+"entry_type": "MARKET",
+"limit": null,
+"market": 3767.32,
+"p_ref": 3767.32,
+"stop": 3758.7814,
+"inval": null,
+"false_break": false,
+"vwap": 3782.94,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 3.221,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
