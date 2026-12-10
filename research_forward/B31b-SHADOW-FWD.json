@@ -4935,6 +4935,30 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1794961800|-1|PDL|3845.6",
+"module": "C",
+"dir": -1,
+"kind": "PDL",
+"lv": 3845.6,
+"order_t": 1794961800,
+"order_close": 1794962700,
+"recorded_utc": 1796877264,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3845.6,
+"market": null,
+"p_ref": 3845.6,
+"stop": 3854.0114,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
