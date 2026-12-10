@@ -21704,6 +21704,34 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1796865300|-1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1796865300,
+   "t_close": 1796866200,
+   "dir": -1,
+   "p0": 3787.86,
+   "what": "PWH 3793.19 swept and rejected",
+   "id": 592,
+   "seen": 1796866428,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3772.86,
+   "invalid_at": 3800.86,
+   "cap_at": 3767.86,
+   "confirm20_at": 3767.86,
+   "status": "EXPIRED",
+   "bars": 1,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $23.77 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "overshoot_usd": 23.77,
+   "why": "the first 15m close $15 beyond was $23.77 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1796867100
   }
  ]
 }
