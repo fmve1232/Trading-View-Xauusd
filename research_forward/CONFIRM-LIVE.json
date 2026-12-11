@@ -23088,6 +23088,33 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "ENG|30m|1796999400|-1",
+   "kind": "ENG",
+   "tf": "30m",
+   "t": 1796999400,
+   "t_close": 1797001200,
+   "dir": -1,
+   "p0": 3691.14,
+   "what": "engine 30m signal, TQ 61",
+   "id": 626,
+   "seen": 1797001472,
+   "backfill": false,
+   "late": false,
+   "repeats": 5,
+   "confirm_at": 3676.14,
+   "invalid_at": 3704.14,
+   "cap_at": 3671.14,
+   "confirm20_at": 3671.14,
+   "status": "INVALIDATED",
+   "bars": 3,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797003900
   }
  ]
 }
