@@ -571,17 +571,46 @@ COMBOS = (("today", DELAY, "struct"), ("today", DELAY, "fixed"), ("today", DELAY
           ("zero", DELAY, "struct"), ("today", 0, "struct"), ("today", 180, "struct"))
 
 
+_POOL: dict = {}
+
+
+def _trades_chunk(idx: list) -> list:
+    a = _POOL
+    return _trade_rows(a["mk"], a["events"], a["years"], a["with_controls"], a["combos"], a["entries"], a["b"], idx)
+
+
 def trades(mk: Market, events: list, years: tuple, with_controls: bool = True, combos=COMBOS, entries=ENTRIES,
-           b: pd.DataFrame | None = None) -> pd.DataFrame:
+           b: pd.DataFrame | None = None, workers: int = 1) -> pd.DataFrame:
     """One row per (event, entry, quote mode, delay, stop rule, target). Missed and not-taken signals are rows too
-    (r_sig = 0). Clusters: 'day' = the New York trading day of the fill (of the event when there is no fill)."""
+    (r_sig = 0). Clusters: 'day' = the New York trading day of the fill (of the event when there is no fill).
+    workers > 1 splits the events over processes (fork); the rows are identical and in the same order either way."""
+    idx = [k for k, ev in enumerate(events) if not ev["excluded"] and years[0] <= ev["t_bar"].year <= years[1]]
+    if workers <= 1 or len(idx) < 2 * workers:
+        rows = _trade_rows(mk, events, years, with_controls, combos, entries, b, idx)
+    else:
+        import multiprocessing as mp
+        _POOL.update(mk=mk, events=events, years=years, with_controls=with_controls, combos=combos, entries=entries, b=b)
+        chunks = [idx[i::workers * 8] for i in range(workers * 8)]
+        with mp.get_context("fork").Pool(workers) as pool:
+            parts = pool.map(_trades_chunk, chunks)
+        _POOL.clear()
+        rows = sorted((r for p in parts for r in p), key=lambda r: r["_order"])
+    df = pd.DataFrame(rows)
+    if len(df):
+        df = df.drop(columns="_order")
+    for c in ("ctrl_win", "ctrl_r", "ctrl_n", "outcome", "win", "r", "r2", "mfe", "mae", "minutes_held", "improve", "S"):
+        if len(df) and c not in df:
+            df[c] = np.nan
+    return df
+
+
+def _trade_rows(mk: Market, events: list, years: tuple, with_controls: bool, combos, entries, b, idx: list) -> list:
     b = mk.b15 if b is None else b
     terc = vol_terciles(mk.b15) if with_controls else None
     b_terc = terc.reindex(mk.b15.index + pd.Timedelta(minutes=15), method="ffill").to_numpy() if with_controls else None
     rows = []
-    for k, ev in enumerate(events):
-        if ev["excluded"] or not (years[0] <= ev["t_bar"].year <= years[1]):
-            continue
+    for k in idx:
+        ev = events[k]
         fe = features(mk, ev, b)
         t0 = bar_end_ms(ev)
         imm = {}
@@ -601,7 +630,8 @@ def trades(mk: Market, events: list, years: tuple, with_controls: bool = True, c
                         "F5": int(fe["trend"] == d), "F6": fe["F6"], "F7": fe["F7"]}
                 if f is None:
                     for T in TPS:
-                        rows.append({**base, "T": T, "filled": False, "taken": False, "r_sig": 0.0, "day": ev["tdate"]})
+                        rows.append({**base, "T": T, "filled": False, "taken": False, "r_sig": 0.0, "day": ev["tdate"],
+                                     "_order": (k, len(rows))})
                     continue
                 _, trig, t_f, px = f
                 day = tdate_of_ms(t_f)
@@ -609,7 +639,7 @@ def trades(mk: Market, events: list, years: tuple, with_controls: bool = True, c
                 if not taken:
                     for T in TPS:
                         rows.append({**base, "T": T, "filled": True, "taken": False, "r_sig": 0.0, "day": day,
-                                     "S": d * (px - sl) / sc})
+                                     "S": d * (px - sl) / sc, "_order": (k, len(rows))})
                     continue
                 ex = race(mk, d, t_f, px, sl, tuple(px + d * T * sc for T in TPS), mode, sc)
                 S_mult = abs(px - sl) / sc
@@ -617,7 +647,7 @@ def trades(mk: Market, events: list, years: tuple, with_controls: bool = True, c
                 if with_controls and (mode, delay, rule) == COMBOS[0]:
                     j = max(int(np.searchsorted(mk.b_end_ms, t_f, side="right")) - 1, 0)
                     wk, tdf = int(mk.b_week[j]), int(mk.b_tdate[j])
-                    tk = terc.asof(pd.Timestamp(t_f, unit="ms", tz="UTC"))
+                    tk = terc.asof(pd.Timestamp(t_f // 1000, unit="s", tz="UTC"))     # ticks carry milliseconds
                     t_ref = t_f - delay * 1000
                     cands = control_candidates(mk, b_terc, t_ref, tdf, wk, tk)
                     ctrl_status = "+-60"
@@ -635,15 +665,11 @@ def trades(mk: Market, events: list, years: tuple, with_controls: bool = True, c
                            "mfe": e[3] / sc, "mae": e[4] / sc, "minutes_held": (e[1] - t_f) / 60000.0,
                            "wait_s": (t_f - t0) / 1000.0,
                            "improve": (-d * (px - im[1]) / sc) if im is not None else np.nan,
-                           "ctrl_status": ctrl_status}
+                           "ctrl_status": ctrl_status, "_order": (k, len(rows))}
                     if ctrl is not None:
                         row["ctrl_win"], row["ctrl_r"], row["ctrl_n"] = ctrl[T]["tp_first"], ctrl[T]["r"], ctrl[T]["n"]
                     rows.append(row)
-    df = pd.DataFrame(rows)
-    for c in ("ctrl_win", "ctrl_r", "ctrl_n", "outcome", "win", "r", "r2", "mfe", "mae", "minutes_held", "improve", "S"):
-        if len(df) and c not in df:
-            df[c] = np.nan
-    return df
+    return rows
 
 
 # ------------------------------------------------------------------------------------------------ statistics
@@ -891,17 +917,18 @@ def load_years(name: str) -> list:
 
 
 def run_partition(cache: str, name: str, validation_path: str | None = None, with_controls: bool = True,
-                  five_minute: bool = True) -> dict:
+                  five_minute: bool = True, workers: int = 1) -> dict:
     passed = _check_unlocked(name, validation_path)
     a, b = _years(name)
     mk = load_market(cache, load_years(name))
     ev = detect_events(mk.b15)
-    df = trades(mk, ev, (a, b), with_controls=with_controls)
+    df = trades(mk, ev, (a, b), with_controls=with_controls, workers=workers)
     out = {"mk": mk, "events": ev, "df": df, "passed": passed}
     if five_minute:
         b5 = bars15(mk.m, "5min")
         ev5 = detect_events(b5, bar_min=5)
-        out.update(events5=ev5, df5=trades(mk, ev5, (a, b), with_controls=False, combos=(COMBOS[0],), b=b5))
+        out.update(events5=ev5, df5=trades(mk, ev5, (a, b), with_controls=False, combos=(COMBOS[0],), b=b5,
+                                           workers=workers))
     return out
 
 
@@ -947,12 +974,12 @@ def trial_lines(res: dict, path: str) -> int:
     return n
 
 
-def run(cmd: str, cache: str, selection: str | None = None, validation: str | None = None) -> dict:
+def run(cmd: str, cache: str, selection: str | None = None, validation: str | None = None, workers: int = 1) -> dict:
     name = {"develop": "development", "validate": "validation", "sealed": "sealed"}[cmd]
     if name == "validation" and not selection:
         raise SystemExit("validation needs the committed selection file")
     sel = json.load(open(selection))["selection"] if name != "development" else None
-    r = run_partition(cache, name, validation)
+    r = run_partition(cache, name, validation, workers=workers)
     years = _years(name)
     res = {"registration": REG, "partition": name, "years": list(years), "code_sha256": code_hash(),
            "input_sha256": input_hash(cache, load_years(name)), "selection_file": selection,
@@ -980,11 +1007,13 @@ def main(argv=None) -> int:
     ap.add_argument("--validation")
     ap.add_argument("--trials", help="append the registered trial lines to this file (research/trials.jsonl)")
     ap.add_argument("--reference", help="integrity only: an independent daily close file (date, close) for the check")
+    ap.add_argument("--workers", type=int, default=1, help="processes for the trade simulation (same rows either way)")
     a = ap.parse_args(argv)
     repo = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     if os.path.commonpath([repo, os.path.abspath(a.cache)]) == repo:
         raise SystemExit("the tick cache must stay OUTSIDE the repository (Dukascopy's terms: no redistribution)")
-    res = integrity(a.cache, a.reference) if a.cmd == "integrity" else run(a.cmd, a.cache, a.selection, a.validation)
+    res = integrity(a.cache, a.reference) if a.cmd == "integrity" else run(a.cmd, a.cache, a.selection, a.validation,
+                                                                           a.workers)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1, default=_json)

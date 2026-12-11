@@ -493,6 +493,7 @@ def test_development_pipeline_end_to_end_on_synthetic_ticks(tmp_path):
     cache = str(tmp_path / "c")
     rng = np.random.default_rng(11)
     t = np.arange(ms("2015-05-03 21:00"), ms("2015-05-08 20:00"), 5000)
+    t = t + rng.integers(1, 999, len(t))                                    # real ticks carry milliseconds
     mid = 1200 + np.cumsum(rng.normal(0, 0.06, len(t)))
     write_ticks(cache, t, mid - 0.15, mid + 0.15)
     for y in range(2010, 2016):
@@ -513,3 +514,18 @@ def test_development_pipeline_end_to_end_on_synthetic_ticks(tmp_path):
     lines = [json.loads(x) for x in open(path)]
     assert all(x["registration"] == "QPEE-SW1" and x["kind"] == "development rule" for x in lines)
     json.dumps(res, default=M._json)                                        # the result file serialises
+
+
+def test_parallel_trade_simulation_gives_identical_rows(tmp_path):
+    cache = str(tmp_path / "c")
+    rng = np.random.default_rng(12)
+    t = np.arange(ms("2015-05-03 21:00"), ms("2015-05-08 20:00"), 5000)
+    t = t + rng.integers(1, 999, len(t))                                    # real ticks carry milliseconds
+    mid = 1200 + np.cumsum(rng.normal(0, 0.06, len(t)))
+    write_ticks(cache, t, mid - 0.15, mid + 0.15)
+    mk = market(cache)
+    ev = M.detect_events(mk.b15)
+    one = M.trades(mk, ev, (2015, 2015))
+    two = M.trades(mk, ev, (2015, 2015), workers=2)
+    assert len(one) > 0
+    pd.testing.assert_frame_equal(one, two)
