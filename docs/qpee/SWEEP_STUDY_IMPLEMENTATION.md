@@ -108,3 +108,24 @@ The integrity command reports, with no outcomes:
 It also checks timestamps and DST from the data itself: the quietest hour of 20–23 UTC must be 21 in New York summer time and 22 in winter, which is 17:00 New York in both.
 
 The registration's comparison with independent daily closes (GC futures, Yahoo) needs a reference file this session cannot download, because Yahoo is not reachable from it. Unless such a file is supplied (`--reference`), that comparison is reported as **NOT RUN**.
+
+## Amendment A1 (2026-12-11): HistData on GitHub Actions
+
+`research/registrations/QPEE-SW1-A1.json` was written before any event, feature or outcome was computed. The source changed because:
+- the operator ruled out the PC route (cloud only);
+- Dukascopy throttles both this session and GitHub's runners to about 26 and 150 files per hour. Spreading the download over many runners to beat that limit would circumvent its rate limiting, so it was not done.
+
+What changes:
+
+| Point | Under A1 |
+|---|---|
+| Source | HistData.com XAUUSD tick data, 2010-01 to 2019-12: 120 monthly files fetched one at a time (`quantum/research/qpee_sw1_histdata.py`). |
+| Clock | HistData times are New York standard time all year (UTC−5) and are converted to UTC. Each UTC hour is written from exactly one monthly file. |
+| Storage | Ticks are written into the same hour-file cache the study already reads. The cache lives outside the checkout and in the repository's Actions cache, never in a commit or an artifact. |
+| F4 | The Cont–Kukanov–Stoikov formula with unit sizes, because HistData has no sizes. |
+| Era-cost spread | HistData's spread is constant within a file, so the era-cost table is descriptive only. |
+| Pipeline | `.github/workflows/qpee-sw1.yml`, one job: download, minute bars, tests, the GC daily closes, the integrity scan and data gate, development, validation, then the sealed run only if validation passes. Each step commits only its aggregate file. |
+
+Two bugs were found by benchmarks and smoke runs on synthetic data before any real data was used, and both are fixed with tests:
+- millisecond fill times broke the volatility-tercile lookup;
+- the summer-time helper of the integrity scan raised an error.

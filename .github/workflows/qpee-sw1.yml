@@ -1,6 +1,9 @@
-# QPEE-SW1 (research/registrations/QPEE-SW1.json) on GitHub Actions. RESEARCH ONLY: runs on pushes to the research
-# branch that change research/qpee_sw1_stage.json; never on the production branch; never touches the site, the engine
-# or the alerts. Probe stage: reads a data source's public pages and tries one file; prints counts and format only.
+# QPEE-SW1 (research/registrations/QPEE-SW1.json, amendment QPEE-SW1-A1.json) run entirely on GitHub Actions
+# (operator 2026-12-11: cloud only, no PC). RESEARCH ONLY: runs on pushes to the research branch that change
+# research/qpee_sw1_stage.json; never on the production branch; never touches the site, the engine or the alerts.
+# Raw ticks and minute bars live only outside the checkout and in this repository's Actions cache (usable by its
+# workflows only); they are never committed, uploaded as an artifact or printed. Each step commits only its aggregate
+# result file. One job, one data request at a time.
 name: qpee-sw1-research
 
 on:
@@ -16,73 +19,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  probe-histdata:
+  study:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 355
+    permissions:
+      contents: write
+    env:
+      CACHE_DIR: /home/runner/sw1cache
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install requests
-      - name: HistData pages (terms, FAQ, XAUUSD tick coverage) and one month's file (counts and format only)
+      - run: pip install -r requirements.txt
+      - name: Stage
+        run: cat research/qpee_sw1_stage.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sw1cache
+          key: sw1-histdata-xauusd-2010-2019-v1-${{ github.run_id }}
+          restore-keys: sw1-histdata-xauusd-2010-2019-v1-
+      - name: Download HistData XAUUSD ticks 2010-2019, one month at a time (resumable; counts only)
+        run: python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2010-01 --end 2019-12 --pause 3 || echo "DL_FAILED=1" >> "$GITHUB_ENV"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /home/runner/sw1cache
+          key: sw1-histdata-xauusd-2010-2019-v1-${{ github.run_id }}
+      - name: Stop if a month could not be downloaded
+        if: ${{ env.DL_FAILED == '1' }}
+        run: exit 1
+      - name: Minute bars per year
+        run: for y in $(seq 2010 2019); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
+      - name: Tests (the study code on synthetic data)
+        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sweep_data.py tests/test_integrity.py
+      - name: Independent daily closes (GC futures, Yahoo) for the integrity check (temporary file, never committed)
+        continue-on-error: true
         run: |
-          python -u - <<'PY'
-          import io, re, zipfile, html, requests
-          UA = {"User-Agent": "Mozilla/5.0 (research probe)"}
-          S = requests.Session(); S.headers.update(UA)
-          def text(url):
-              r = S.get(url, timeout=60)
-              t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S)
-              t = html.unescape(re.sub(r"<[^>]+>", "\n", t))
-              lines = [x.strip() for x in t.split("\n") if x.strip()]
-              print(f"== {url} -> HTTP {r.status_code}, {len(lines)} lines")
-              return r, lines
-          for u in ("https://www.histdata.com/f-a-q/", "https://www.histdata.com/terms-of-use/",
-                    "https://www.histdata.com/about-us/"):
-              try:
-                  r, lines = text(u)
-                  keys = ("redistribut", "commercial", "personal", "license", "licence", "terms", "source", "provider",
-                          "liquidity", "broker", "automat", "script", "bot", "free", "time zone", "EST", "volume")
-                  for x in lines:
-                      if any(k.lower() in x.lower() for k in keys) and len(x) < 600:
-                          print("  |", x)
-              except Exception as e:
-                  print("  ERROR", u, e)
-          base = "https://www.histdata.com/download-free-forex-historical-data/?/ascii/tick-data-quotes/xauusd"
-          try:
-              r, lines = text(base)
-              years = sorted({int(y) for y in re.findall(r"tick-data-quotes/xauusd/(\d{4})", r.text)})
-              print("  XAUUSD tick years listed:", years)
-          except Exception as e:
-              print("  ERROR listing", e)
-          for y, m in ((2010, 1), (2015, 6)):
-              u = f"{base}/{y}/{m}"
-              try:
-                  r = S.get(u, timeout=60)
-                  form = dict(re.findall(r'<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"', r.text))
-                  form2 = dict(re.findall(r'<input[^>]*id="([^"]+)"[^>]*value="([^"]*)"', r.text))
-                  print(f"== {u} -> HTTP {r.status_code}; form fields {sorted(form)} ids {sorted(form2)}")
-                  data = {k: form.get(k, form2.get(k, "")) for k in ("tk", "date", "datemonth", "platform", "timeframe", "fxpair")}
-                  z = S.post("https://www.histdata.com/get.php", data=data, headers={"Referer": u}, timeout=300)
-                  print(f"   get.php HTTP {z.status_code}, {len(z.content)} bytes, type {z.headers.get('Content-Type')}")
-                  if z.content[:2] == b"PK":
-                      zf = zipfile.ZipFile(io.BytesIO(z.content))
-                      for n in zf.namelist():
-                          print("   member", n, zf.getinfo(n).file_size, "bytes")
-                          if n.lower().endswith((".csv", ".txt")) and "status" not in n.lower():
-                              raw = zf.read(n).decode("ascii", "replace").splitlines()
-                              cols = raw[0].count(",") + 1 if raw else 0
-                              print(f"   rows {len(raw)}, columns {cols}, first stamp {raw[0].split(',')[0] if raw else None}, last stamp {raw[-1].split(',')[0] if raw else None}")
-                              f = [r_.split(",") for r_ in raw[:: max(len(raw) // 2000, 1)]]
-                              try:
-                                  bid = [float(x[1]) for x in f]; ask = [float(x[2]) for x in f]
-                                  vol = {x[3] for x in f} if cols > 3 else set()
-                                  sp = sorted(a - b for a, b in zip(ask, bid))
-                                  print(f"   bid range {min(bid):.2f}-{max(bid):.2f}, spread p50 {sp[len(sp)//2]:.3f} p90 {sp[int(len(sp)*.9)]:.3f}, distinct volume values {sorted(vol)[:5]}")
-                              except Exception as e:
-                                  print("   parse:", e)
-                          elif "status" in n.lower():
-                              print("   status file:", zf.read(n).decode("ascii", "replace")[:800].replace("\n", " | "))
-              except Exception as e:
-                  print("  ERROR", u, e)
+          python - <<'PY'
+          from quantum.data import sources
+          df = sources.yahoo("GC=F", "1d", "max")
+          df = df[(df.index >= "2009-12-01") & (df.index < "2020-01-01")]
+          out = df[["close"]].copy()
+          out.index = out.index.strftime("%Y-%m-%d")
+          out.rename_axis("date").to_csv("/home/runner/gc_daily.csv")
+          print("GC=F daily rows", len(out))
           PY
+      - name: Configure git
+        run: |
+          git config user.name "qpee-sw1-research"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 'Step 3: integrity scan and data gate (counts only, no outcome)'
+        run: |
+          REF=""; [ -s /home/runner/gc_daily.csv ] && REF="--reference /home/runner/gc_daily.csv"
+          python -m quantum.research.qpee_sw1 integrity --cache "$CACHE_DIR" --out research/results/qpee_sw1_integrity.json $REF
+          python -m quantum.research.qpee_sw1 gate --cache research/results/qpee_sw1_integrity.json --out research/results/qpee_sw1_gate.json || echo "GATE_FAILED=1" >> "$GITHUB_ENV"
+          git add research/results/qpee_sw1_integrity.json research/results/qpee_sw1_gate.json
+          git commit -q -m "QPEE-SW1 step 3: integrity scan and data gate (counts only, no outcome)" && git pull -q --rebase && git push -q
+      - name: Stop if the data gate failed
+        if: ${{ env.GATE_FAILED == '1' }}
+        run: |
+          cat research/results/qpee_sw1_gate.json
+          exit 1
+      - name: 'Step 4: development run (the only search); selection committed before validation'
+        run: |
+          python -m quantum.research.qpee_sw1 develop --cache "$CACHE_DIR" --out research/results/qpee_sw1_selection.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_sw1_selection.json research/trials.jsonl
+          git commit -q -m "QPEE-SW1 step 4: development run; selection frozen" && git pull -q --rebase && git push -q
+      - name: 'Step 5: validation run, once, on the committed selection'
+        run: |
+          python -m quantum.research.qpee_sw1 validate --cache "$CACHE_DIR" --selection research/results/qpee_sw1_selection.json --out research/results/qpee_sw1_validation.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_sw1_validation.json research/trials.jsonl
+          git commit -q -m "QPEE-SW1 step 5: validation run" && git pull -q --rebase && git push -q
+          if python -c "import json,sys; v=json.load(open('research/results/qpee_sw1_validation.json')); sys.exit(0 if any(x.get('verdict')=='PASS' for x in v['verdicts'].values()) else 1)"; then echo "OPEN_SEALED=1" >> "$GITHUB_ENV"; else echo "No candidate passed validation: the sealed years stay locked."; fi
+      - name: 'Step 6: sealed run, once, only for candidates that passed validation'
+        if: ${{ env.OPEN_SEALED == '1' }}
+        run: |
+          python -m quantum.research.qpee_sw1 sealed --cache "$CACHE_DIR" --selection research/results/qpee_sw1_selection.json --validation research/results/qpee_sw1_validation.json --out research/results/qpee_sw1_sealed.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_sw1_sealed.json research/trials.jsonl
+          git commit -q -m "QPEE-SW1 step 6: sealed run" && git pull -q --rebase && git push -q

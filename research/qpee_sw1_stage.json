@@ -1,1 +1,1 @@
-{"stage": "probe_histdata", "note": "probe HistData XAUUSD tick coverage, terms and one monthly file from a GitHub runner"}
+{"stage": "study", "amendment": "QPEE-SW1-A1", "note": "full run on GitHub Actions: HistData download, integrity and gate, development, validation, sealed only if validation passes"}

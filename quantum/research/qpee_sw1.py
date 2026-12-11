@@ -46,6 +46,7 @@ COMM = 0.000016
 SWAP = {1: -1.07, -1: -0.47}
 NY = "America/New_York"
 MIN_DEV_TRADES, MIN_SEALED, MIN_DECIDED = 300, 600, 30
+F4_UNIT_SIZES = True           # amendment QPEE-SW1-A1: CKS order-flow imbalance with unit sizes (no sizes in the data)
 MIN_TRAIL = 50                 # 'missing ticks': fewer than 50 of the 60 minutes ending at the sweep bar's close have ticks
 SEED = 20261210
 
@@ -501,7 +502,11 @@ def features(mk: Market, ev: dict, b: pd.DataFrame | None = None) -> dict:
             if back.any():
                 out["F1"] = (tk["t"][j1 + int(np.argmax(back))] - tk["t"][j1]) / 1000.0
         if len(tk["t"]) > 1:
-            bid, ask, bv, av = tk["bid"], tk["ask"], tk["bvol"], tk["avol"]
+            bid, ask = tk["bid"], tk["ask"]
+            if F4_UNIT_SIZES:                                    # amendment A1: HistData publishes no sizes
+                bv, av = np.ones(len(bid)), np.ones(len(ask))
+            else:
+                bv, av = tk["bvol"], tk["avol"]
             e = ((bid[1:] >= bid[:-1]) * bv[1:] - (bid[1:] <= bid[:-1]) * bv[:-1]
                  - (ask[1:] <= ask[:-1]) * av[1:] + (ask[1:] >= ask[:-1]) * av[:-1])
             depth = np.mean((bv + av) / 2)
@@ -1040,7 +1045,7 @@ def _json(o):
 # ------------------------------------------------------------------------------------------------ integrity (no outcome)
 def _ny_summer(ts: pd.DatetimeIndex) -> np.ndarray:
     off = ts.tz_convert(NY).tz_localize(None) - ts.tz_localize(None)
-    return (off == pd.Timedelta(hours=-4)).to_numpy(bool)
+    return np.asarray(off == pd.Timedelta(hours=-4), bool)
 
 
 def integrity(cache: str, reference: str | None = None) -> dict:
@@ -1093,7 +1098,7 @@ def integrity(cache: str, reference: str | None = None) -> dict:
             cnt = np.bincount(hr[msk], minlength=24).astype(float)
             ndays = max(len(np.unique(t[msk].normalize())), 1)
             act[lab] = [round(c / ndays, 1) for c in cnt]
-            res["dst_check"].setdefault(lab, []).append(int(np.argmin(cnt[[20, 21, 22, 23]]) + 20))
+            res["dst_check"].setdefault(lab, {})[str(y)] = int(np.argmin(cnt[[20, 21, 22, 23]]) + 20)
         res["activity_by_utc_hour"][y] = act
         td = trading_date(t)
         daily.append(pd.Series(mc, index=td).groupby(level=0).last())
@@ -1101,8 +1106,9 @@ def integrity(cache: str, reference: str | None = None) -> dict:
     if reference and daily:
         ref = pd.read_csv(reference, parse_dates=[0]).iloc[:, :2]
         ref.columns = ["date", "close"]
+        dates = pd.to_datetime(ref["date"], utc=True).dt.tz_localize(None).dt.normalize()
         ref_s = pd.Series(ref["close"].to_numpy(float),
-                          index=((ref["date"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(days=1)).to_numpy())
+                          index=((dates - pd.Timestamp("1970-01-01")) // pd.Timedelta(days=1)).to_numpy())
         dk = pd.concat(daily)
         j = pd.concat([dk.rename("duka"), ref_s.rename("ref")], axis=1, join="inner").dropna()
         rr = np.log(j).diff().dropna()
@@ -1136,9 +1142,10 @@ def gate(res: dict, years=range(2010, 2018)) -> dict:
     out["checks"]["coverage"] = {"ok": all(cov.get(y, 0.0) >= 0.99 for y in years),
                                  "share_by_year": {y: round(cov.get(y, 0.0), 4) for y in years}}
     dst = res.get("dst_check") or {}
-    su, wi = dst.get("ny_summer") or [], dst.get("ny_winter") or []
-    hits = sum(1 for a, b in zip(su, wi) if a == 21 and b == 22)
-    out["checks"]["utc_dst"] = {"ok": len(su) >= 8 and hits >= 7, "years_matching": hits, "years": len(su)}
+    su, wi = dst.get("ny_summer") or {}, dst.get("ny_winter") or {}
+    yrs = [str(y) for y in years]
+    hits = sum(1 for y in yrs if su.get(y) == 21 and wi.get(y) == 22)
+    out["checks"]["utc_dst"] = {"ok": hits >= len(yrs) - 1, "years_matching": hits, "years": len(yrs)}
     ref = res.get("reference_check")
     out["checks"]["reference"] = ({"ok": False, "status": "NOT RUN"} if not ref else
                                   {"ok": ref["best_lag_days"] == 0 and ref["median_abs_pct_diff"] < 2.0, **ref})

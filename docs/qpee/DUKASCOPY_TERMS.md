@@ -41,3 +41,11 @@ Two trading days were requested politely: one file at a time, at least 0.5 s apa
   - development + validation (2010–2017) need 50,460 hour files, about 80 days;
   - all 10 years need 63,092 files, about 100 days.
 - **Verdict:** route A is not workable from this cloud session. The registration's fallback is route B: download on the operator's own PC.
+
+## GitHub runner probe (2026-12-11)
+
+Four GitHub runners each requested one trading day (24 hour files), one request at a time.
+
+- **Result:** 31 of 96 requests answered HTTP 200, each taking 6–27 s. The rest got HTTP 503 or timed out, so each runner manages about 150 files per hour.
+- **What that means:** one runner would need about 17 days for 63,092 files. Spreading the download over many runners to beat that per-server limit would circumvent Dukascopy's rate limiting, so it was not done.
+- **Outcome:** the study moved to HistData under amendment QPEE-SW1-A1. Nothing from these responses was stored.

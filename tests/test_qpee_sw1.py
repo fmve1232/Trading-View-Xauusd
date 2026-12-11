@@ -514,6 +514,14 @@ def test_development_pipeline_end_to_end_on_synthetic_ticks(tmp_path):
     lines = [json.loads(x) for x in open(path)]
     assert all(x["registration"] == "QPEE-SW1" and x["kind"] == "development rule" for x in lines)
     json.dumps(res, default=M._json)                                        # the result file serialises
+    ref = tmp_path / "ref.csv"
+    ref.write_text("date,close\n2015-05-04,1200\n2015-05-05,1201\n2015-05-06,1199.5\n2015-05-07,1202\n")
+    integ = M.integrity(cache, str(ref))                                    # counts only
+    assert integ["quotes"][2015]["minutes"] > 0 and integ["quotes"][2017] == "minute file not built"
+    assert integ["reference_check"]["days"] >= 3 and "development" in integ["event_counts"]
+    g = M.gate(json.loads(json.dumps(integ, default=M._json)))
+    assert g["pass"] is False and g["checks"]["coverage"]["ok"] is False     # one synthetic week is not 99% coverage
+    json.dumps(integ, default=M._json)
 
 
 def test_parallel_trade_simulation_gives_identical_rows(tmp_path):
@@ -533,11 +541,18 @@ def test_parallel_trade_simulation_gives_identical_rows(tmp_path):
 
 def test_data_gate_is_strict():
     res = {"coverage": {"by_year": {str(y): {"cached": 995, "of": 1000} for y in range(2010, 2020)}},
-           "dst_check": {"ny_summer": [21] * 8, "ny_winter": [22] * 8},
+           "dst_check": {"ny_summer": {str(y): 21 for y in range(2010, 2020)},
+                         "ny_winter": {str(y): 22 for y in range(2010, 2020)}},
            "reference_check": {"best_lag_days": 0, "median_abs_pct_diff": 0.4}}
     assert M.gate(res)["pass"]
     assert not M.gate({**res, "reference_check": None})["pass"]                     # NOT RUN fails
-    assert not M.gate({**res, "dst_check": {"ny_summer": [22] * 8, "ny_winter": [22] * 8}})["pass"]
+    assert not M.gate({**res, "dst_check": {"ny_summer": {str(y): 22 for y in range(2010, 2020)},
+                                            "ny_winter": {str(y): 22 for y in range(2010, 2020)}}})["pass"]
+    one_off = json.loads(json.dumps(res))
+    one_off["dst_check"]["ny_summer"]["2012"] = 22                           # 7 of 8 years still pass
+    assert M.gate(one_off)["pass"]
+    one_off["dst_check"]["ny_summer"]["2013"] = 22                           # 6 of 8 fail
+    assert not M.gate(one_off)["pass"]
     bad = json.loads(json.dumps(res))
     bad["coverage"]["by_year"]["2013"]["cached"] = 980
     assert not M.gate(bad)["pass"]
