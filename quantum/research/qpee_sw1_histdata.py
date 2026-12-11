@@ -31,11 +31,16 @@ from . import qpee_sweep_data as D
 BASE = "https://www.histdata.com/download-free-forex-historical-data/?/ascii/tick-data-quotes/xauusd"
 GET = "https://www.histdata.com/get.php"
 EST_OFFSET_MS = 5 * 3600 * 1000            # EST without daylight saving = UTC-5 all year
+NY = "America/New_York"
+CLOCKS = ("fixed_est", "new_york")         # HistData's stated clock; New York local time (DST-aware): see the clock check
 UA = "qpee-sw1-research/1.0"
 
 
-def parse_csv(text: str) -> dict:
-    """HistData tick CSV -> ticks in UTC: t (epoch ms), bid, ask (sorted by time; exact duplicates kept)."""
+def parse_csv(text: str, clock: str = "fixed_est") -> dict:
+    """HistData tick CSV -> ticks in UTC: t (epoch ms), bid, ask (sorted by time; exact duplicates kept).
+    clock 'fixed_est': stamps are UTC-5 all year (HistData's FAQ); 'new_york': stamps are New York wall-clock time
+    (DST-aware). Wall times that do not exist or repeat at a DST change fall on Sunday 01:00-03:00 New York, when gold
+    is shut; any such tick is dropped and counted ('dropped')."""
     df = pd.read_csv(io.StringIO(text), header=None, names=["dt", "bid", "ask", "vol"], dtype={"dt": str},
                      usecols=[0, 1, 2])
     if not len(df):
@@ -45,24 +50,44 @@ def parse_csv(text: str) -> dict:
         raise ValueError("unexpected HistData time stamp")
     base = pd.to_datetime(dt.str[:15], format="%Y%m%d %H%M%S")
     ms = dt.str[15:18].astype(np.int64).to_numpy()
-    t = (base.to_numpy().astype("datetime64[ms]").astype(np.int64) + ms + EST_OFFSET_MS)
+    wall = base.to_numpy().astype("datetime64[ms]").astype(np.int64) + ms
+    bid, ask = df["bid"].to_numpy(float), df["ask"].to_numpy(float)
+    dropped = 0
+    if clock == "fixed_est":
+        t = wall + EST_OFFSET_MS
+    elif clock == "new_york":
+        loc = pd.DatetimeIndex(wall.astype("datetime64[ms]")).tz_localize(NY, ambiguous="NaT", nonexistent="NaT")
+        ok = ~loc.isna()
+        dropped = int((~ok).sum())
+        t = loc[ok].tz_convert("UTC").as_unit("ms").asi8.astype(np.int64)
+        bid, ask = bid[ok], ask[ok]
+    else:
+        raise ValueError(f"unknown clock {clock}")
     order = np.argsort(t, kind="mergesort")
-    return {"t": t[order], "bid": df["bid"].to_numpy(float)[order], "ask": df["ask"].to_numpy(float)[order]}
+    return {"t": t[order], "bid": bid[order], "ask": ask[order], "dropped": dropped}
 
 
-def read_zip(blob: bytes) -> dict:
+def read_zip(blob: bytes, clock: str = "fixed_est") -> dict:
     zf = zipfile.ZipFile(io.BytesIO(blob))
     names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
     if len(names) != 1:
         raise ValueError(f"expected one CSV in the HistData zip, found {names}")
-    return parse_csv(zf.read(names[0]).decode("ascii"))
+    return parse_csv(zf.read(names[0]).decode("ascii"), clock)
 
 
-def write_month(cache: str, y: int, m: int, tk: dict) -> dict:
-    """Write one file per trading hour that HistData's month (y, m) covers. The file runs over the month in EST, so it
-    covers the UTC hours from the 1st 05:00 to the next month's 1st 05:00: every UTC hour belongs to exactly one file."""
-    start = pd.Timestamp(year=y, month=m, day=1, tz="UTC") + pd.Timedelta(milliseconds=EST_OFFSET_MS)
-    nxt = pd.Timestamp(year=y, month=m, day=1, tz="UTC") + pd.offsets.MonthBegin(1) + pd.Timedelta(milliseconds=EST_OFFSET_MS)
+def month_window(y: int, m: int, clock: str = "fixed_est") -> tuple:
+    """The UTC span [start, next) a monthly file covers: the month in the file's clock."""
+    a, b = pd.Timestamp(year=y, month=m, day=1), pd.Timestamp(year=y, month=m, day=1) + pd.offsets.MonthBegin(1)
+    if clock == "fixed_est":
+        off = pd.Timedelta(milliseconds=EST_OFFSET_MS)
+        return a.tz_localize("UTC") + off, b.tz_localize("UTC") + off
+    return a.tz_localize(NY).tz_convert("UTC"), b.tz_localize(NY).tz_convert("UTC")
+
+
+def write_month(cache: str, y: int, m: int, tk: dict, clock: str = "fixed_est") -> dict:
+    """Write one file per trading hour that HistData's month (y, m) covers. The file runs over the month in its own
+    clock, so every UTC hour belongs to exactly one file (month_window)."""
+    start, nxt = month_window(y, m, clock)
     hours = D.trading_hours(start.strftime("%Y-%m-%d"), nxt.strftime("%Y-%m-%d"))
     hours = hours[(hours >= start) & (hours < nxt)]
     h_of = tk["t"] // 3600000
@@ -86,7 +111,7 @@ def write_month(cache: str, y: int, m: int, tk: dict) -> dict:
     in_file = (tk["t"] >= start.value // 10**6) & (tk["t"] < nxt.value // 10**6)
     outside = int((~keep & in_file).sum())
     return {"hours": written, "hours_with_ticks": with_ticks, "ticks": int(keep.sum()),
-            "ticks_outside_trading_hours": outside}
+            "ticks_outside_trading_hours": outside, "dropped_at_dst_change": int(tk.get("dropped", 0)), "clock": clock}
 
 
 def fetch_month(y: int, m: int, session=None, timeout: float = 300.0) -> bytes:
@@ -113,7 +138,7 @@ def months(start: str, end: str) -> list:
 
 
 def download(cache: str, start: str, end: str, pause: float = 3.0, fetch=fetch_month, sleep=time.sleep,
-             log=print) -> dict:
+             log=print, clock: str = "fixed_est") -> dict:
     """Every month not yet converted (resumable: a month is done when its marker file exists). One request at a time."""
     st = {"months": 0, "done_before": 0, "fetched": 0, "failed": [], "counts": {}}
     os.makedirs(cache, exist_ok=True)
@@ -126,7 +151,7 @@ def download(cache: str, start: str, end: str, pause: float = 3.0, fetch=fetch_m
             continue
         for attempt in range(3):
             try:
-                c = write_month(cache, y, m, read_zip(fetch(y, m)))
+                c = write_month(cache, y, m, read_zip(fetch(y, m), clock), clock)
                 os.makedirs(os.path.dirname(marker), exist_ok=True)
                 json.dump(c, open(marker, "w"))
                 st["fetched"] += 1
@@ -149,12 +174,13 @@ def main(argv=None) -> int:
     ap.add_argument("--start", default="2010-01")
     ap.add_argument("--end", default="2019-12")
     ap.add_argument("--pause", type=float, default=3.0)
+    ap.add_argument("--clock", choices=CLOCKS, default="fixed_est")
     a = ap.parse_args(argv)
     repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     if os.path.commonpath([repo, os.path.abspath(a.cache)]) == repo:
         print("refusing: the cache must be outside the repository (raw data is never committed)")
         return 2
-    st = download(a.cache, a.start, a.end, a.pause)
+    st = download(a.cache, a.start, a.end, a.pause, clock=a.clock)
     print(json.dumps({k: v for k, v in st.items() if k != "counts"}))
     return 0 if not st["failed"] else 1
 

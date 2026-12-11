@@ -129,3 +129,13 @@ What changes:
 Two bugs were found by benchmarks and smoke runs on synthetic data before any real data was used, and both are fixed with tests:
 - millisecond fill times broke the volatility-tercile lookup;
 - the summer-time helper of the integrity scan raised an error.
+
+## Amendment A2 (2026-12-11): HistData's clock is New York time
+
+The first run's data gate stopped the study before any outcome. Under HistData's stated clock (EST without daylight saving), the daily break fell at 22:00 UTC in summer as well as winter; it should fall at 21:00 UTC in summer.
+
+The clock check (`quantum/research/qpee_sw1_tzcheck.py`, result `research/results/qpee_sw1_tzcheck.json`) settled it, using a rule stated before it ran:
+- **Release minute:** only with HistData's times read as New York wall-clock time (DST-aware) do the 08:30 New York data releases peak at 12:30 UTC in summer and 13:30 UTC in winter.
+- **Daily futures closes:** both clocks line up with GC futures daily closes at lag 0 (correlation 0.90, median gap 0.14%).
+
+The data are downloaded again with the New York clock into a new cache. The gate is applied again before development. The record is `research/registrations/QPEE-SW1-A2.json`.

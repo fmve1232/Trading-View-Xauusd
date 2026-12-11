@@ -5,7 +5,6 @@ import io
 import os
 import zipfile
 
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -81,3 +80,15 @@ def test_cache_inside_the_repository_is_refused():
 def test_f4_uses_unit_sizes_under_amendment_a1():
     from quantum.research import qpee_sw1 as M
     assert M.F4_UNIT_SIZES is True
+
+
+def test_new_york_clock_follows_daylight_saving():
+    tk = HD.parse_csv(csv_lines([("20150706 093015250", 1160.1, 1160.45), ("20150106 093015250", 1210.0, 1210.35),
+                                 ("20150308 023000000", 1200.0, 1200.35)]), clock="new_york")   # 02:30 does not exist
+    t = pd.to_datetime(tk["t"], unit="ms", utc=True)
+    assert list(t.strftime("%Y-%m-%d %H:%M:%S.%f")) == ["2015-01-06 14:30:15.250000", "2015-07-06 13:30:15.250000"]
+    assert tk["dropped"] == 1
+    a, b = HD.month_window(2015, 7, "new_york")
+    assert str(a) == "2015-07-01 04:00:00+00:00" and str(b) == "2015-08-01 04:00:00+00:00"
+    a, b = HD.month_window(2015, 1, "new_york")
+    assert str(a) == "2015-01-01 05:00:00+00:00" and str(b) == "2015-02-01 05:00:00+00:00"

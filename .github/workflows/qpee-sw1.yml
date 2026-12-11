@@ -41,15 +41,15 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: /home/runner/sw1cache
-          key: sw1-histdata-xauusd-2010-2019-v1-${{ github.run_id }}
-          restore-keys: sw1-histdata-xauusd-2010-2019-v1-
+          key: sw1-histdata-xauusd-2010-2019-v2-${{ github.run_id }}
+          restore-keys: sw1-histdata-xauusd-2010-2019-v2-
       - name: Download HistData XAUUSD ticks 2010-2019, one month at a time (resumable; counts only)
-        run: python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2010-01 --end 2019-12 --pause 3 || echo "DL_FAILED=1" >> "$GITHUB_ENV"
+        run: python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2010-01 --end 2019-12 --pause 3 --clock new_york || echo "DL_FAILED=1" >> "$GITHUB_ENV"
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: /home/runner/sw1cache
-          key: sw1-histdata-xauusd-2010-2019-v1-${{ github.run_id }}
+          key: sw1-histdata-xauusd-2010-2019-v2-${{ github.run_id }}
       - name: Stop if a month could not be downloaded
         if: ${{ env.DL_FAILED == '1' }}
         run: exit 1

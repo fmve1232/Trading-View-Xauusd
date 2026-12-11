@@ -1,1 +1,1 @@
-{"stage": "tzcheck", "note": "the data gate failed its UTC/DST check; decide HistData clock from the 08:30 New York release minute and GC daily closes (data only)"}
+{"stage": "study", "amendments": ["QPEE-SW1-A1", "QPEE-SW1-A2"], "note": "full run: HistData with the New York clock, integrity and gate, development, validation, sealed only if validation passes"}
