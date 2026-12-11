@@ -21,7 +21,7 @@ jobs:
   probe:
     if: ${{ contains(github.event.head_commit.message, '[probe]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -32,9 +32,20 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install numpy pandas
-      - name: Fetch one trading day politely and report the rate (counts only)
+      - name: Request 30 hours one by one; log status code, bytes and seconds of each (counts only)
+        timeout-minutes: 20
         run: |
-          t0=$(date +%s)
-          python -m quantum.research.qpee_sweep_data download --cache "$RUNNER_TEMP/duka" --start "${{ matrix.day }}" --end "${{ matrix.day }}" --pause 0.5 | tail -1
-          echo "elapsed_s=$(( $(date +%s) - t0 ))"
-          python -m quantum.research.qpee_sweep_data status --cache "$RUNNER_TEMP/duka" --start "${{ matrix.day }}" --end "${{ matrix.day }}" | head -3
+          python -u - <<'PY'
+          import time, pandas as pd
+          from quantum.research import qpee_sweep_data as D
+          hrs = D.trading_hours("${{ matrix.day }}", "${{ matrix.day }}")[:30]
+          ok = 0
+          t_all = time.time()
+          for ts in hrs:
+              t0 = time.time()
+              code, body = D.http_get(D.url_for(ts), timeout=30)
+              ok += code == 200
+              print(ts.strftime("%Y-%m-%d %H:00"), code, len(body), f"{time.time() - t0:.1f}s", flush=True)
+              time.sleep(0.5)
+          print(f"SUMMARY ok={ok}/{len(hrs)} total={time.time() - t_all:.0f}s", flush=True)
+          PY

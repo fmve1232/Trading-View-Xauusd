@@ -1000,7 +1000,7 @@ def run(cmd: str, cache: str, selection: str | None = None, validation: str | No
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("integrity", "develop", "validate", "sealed"))
+    ap.add_argument("cmd", choices=("integrity", "gate", "develop", "validate", "sealed"))
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--selection")
@@ -1009,6 +1009,12 @@ def main(argv=None) -> int:
     ap.add_argument("--reference", help="integrity only: an independent daily close file (date, close) for the check")
     ap.add_argument("--workers", type=int, default=1, help="processes for the trade simulation (same rows either way)")
     a = ap.parse_args(argv)
+    if a.cmd == "gate":                                    # --cache = the integrity file, --out = the gate file
+        g = gate(json.load(open(a.cache)))
+        with open(a.out, "w") as f:
+            json.dump(g, f, indent=1, default=_json)
+        print(json.dumps(g, default=_json))
+        return 0 if g["pass"] else 3
     repo = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     if os.path.commonpath([repo, os.path.abspath(a.cache)]) == repo:
         raise SystemExit("the tick cache must stay OUTSIDE the repository (Dukascopy's terms: no redistribution)")
@@ -1114,6 +1120,30 @@ def integrity(cache: str, reference: str | None = None) -> dict:
         res["event_counts"][name] = events_table(detect_events(mk.b15), (a, b))
         res["event_counts"][name + "_5m"] = events_table(detect_events(bars15(mk.m, "5min"), bar_min=5), (a, b))
     return res
+
+
+def gate(res: dict, years=range(2010, 2018)) -> dict:
+    """The data gate between the integrity scan and the development run, fixed before any data is read:
+    (1) coverage: at least 99% of the trading hours of each year cached (an empty hour file counts: the feed answered);
+    (2) UTC / DST: the least-active hour of 20-23 UTC is 21 in New York summer time and 22 in winter in at least 7 of
+        the 8 development / validation years (the 17:00 New York daily break);
+    (3) independent daily closes (GC futures, Yahoo): daily returns line up best at lag 0 and the median absolute
+        level difference is below 2% (futures carry a premium and settle at a different time).
+    A check that could not run is NOT RUN and fails the gate."""
+    out = {"checks": {}}
+    by = (res.get("coverage") or {}).get("by_year") or {}
+    cov = {int(y): (v["cached"] / v["of"] if v.get("of") else 0.0) for y, v in by.items()}
+    out["checks"]["coverage"] = {"ok": all(cov.get(y, 0.0) >= 0.99 for y in years),
+                                 "share_by_year": {y: round(cov.get(y, 0.0), 4) for y in years}}
+    dst = res.get("dst_check") or {}
+    su, wi = dst.get("ny_summer") or [], dst.get("ny_winter") or []
+    hits = sum(1 for a, b in zip(su, wi) if a == 21 and b == 22)
+    out["checks"]["utc_dst"] = {"ok": len(su) >= 8 and hits >= 7, "years_matching": hits, "years": len(su)}
+    ref = res.get("reference_check")
+    out["checks"]["reference"] = ({"ok": False, "status": "NOT RUN"} if not ref else
+                                  {"ok": ref["best_lag_days"] == 0 and ref["median_abs_pct_diff"] < 2.0, **ref})
+    out["pass"] = all(v["ok"] for v in out["checks"].values())
+    return out
 
 
 if __name__ == "__main__":

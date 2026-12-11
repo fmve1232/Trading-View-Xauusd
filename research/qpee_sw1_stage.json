@@ -1,1 +1,1 @@
-{"stage": "probe", "note": "test Dukascopy from GitHub runners: one trading day in each of four years"}
+{"stage": "probe", "note": "probe 2: log each request (status, bytes, seconds) from GitHub runners"}

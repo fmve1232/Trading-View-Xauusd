@@ -529,3 +529,16 @@ def test_parallel_trade_simulation_gives_identical_rows(tmp_path):
     two = M.trades(mk, ev, (2015, 2015), workers=2)
     assert len(one) > 0
     pd.testing.assert_frame_equal(one, two)
+
+
+def test_data_gate_is_strict():
+    res = {"coverage": {"by_year": {str(y): {"cached": 995, "of": 1000} for y in range(2010, 2020)}},
+           "dst_check": {"ny_summer": [21] * 8, "ny_winter": [22] * 8},
+           "reference_check": {"best_lag_days": 0, "median_abs_pct_diff": 0.4}}
+    assert M.gate(res)["pass"]
+    assert not M.gate({**res, "reference_check": None})["pass"]                     # NOT RUN fails
+    assert not M.gate({**res, "dst_check": {"ny_summer": [22] * 8, "ny_winter": [22] * 8}})["pass"]
+    bad = json.loads(json.dumps(res))
+    bad["coverage"]["by_year"]["2013"]["cached"] = 980
+    assert not M.gate(bad)["pass"]
+    assert not M.gate({**res, "reference_check": {"best_lag_days": 1, "median_abs_pct_diff": 0.4}})["pass"]
