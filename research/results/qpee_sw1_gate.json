@@ -1,0 +1,35 @@
+{
+ "checks": {
+  "coverage": {
+   "ok": true,
+   "share_by_year": {
+    "2010": 1.0,
+    "2011": 1.0,
+    "2012": 1.0,
+    "2013": 1.0,
+    "2014": 1.0,
+    "2015": 1.0,
+    "2016": 1.0,
+    "2017": 1.0
+   }
+  },
+  "utc_dst": {
+   "ok": false,
+   "years_matching": 0,
+   "years": 8
+  },
+  "reference": {
+   "ok": false,
+   "days": 90,
+   "median_abs_pct_diff": 2.499229593707236,
+   "p95_abs_pct_diff": 9.354295789194113,
+   "return_corr_by_lag_days": {
+    "-1": -0.014546987918879104,
+    "0": 0.16982623433156827,
+    "1": 0.6752848931611889
+   },
+   "best_lag_days": 1
+  }
+ },
+ "pass": false
+}
