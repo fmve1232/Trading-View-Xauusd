@@ -1,1 +1,1 @@
-{"stage": "study", "amendment": "QPEE-SW1-A1", "note": "full run on GitHub Actions: HistData download, integrity and gate, development, validation, sealed only if validation passes"}
+{"stage": "tzcheck", "note": "the data gate failed its UTC/DST check; decide HistData clock from the 08:30 New York release minute and GC daily closes (data only)"}

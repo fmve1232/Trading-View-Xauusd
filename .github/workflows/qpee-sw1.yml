@@ -35,7 +35,9 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: Stage
-        run: cat research/qpee_sw1_stage.json
+        run: |
+          cat research/qpee_sw1_stage.json
+          echo "STAGE=$(python3 -c "import json; print(json.load(open('research/qpee_sw1_stage.json'))['stage'])")" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v4
         with:
           path: /home/runner/sw1cache
@@ -54,24 +56,31 @@ jobs:
       - name: Minute bars per year
         run: for y in $(seq 2010 2019); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
       - name: Tests (the study code on synthetic data)
-        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sweep_data.py tests/test_integrity.py
-      - name: Independent daily closes (GC futures, Yahoo) for the integrity check (temporary file, never committed)
-        continue-on-error: true
-        run: |
-          python - <<'PY'
-          from quantum.data import sources
-          df = sources.yahoo("GC=F", "1d", "max")
-          df = df[(df.index >= "2009-12-01") & (df.index < "2020-01-01")]
-          out = df[["close"]].copy()
-          out.index = out.index.strftime("%Y-%m-%d")
-          out.rename_axis("date").to_csv("/home/runner/gc_daily.csv")
-          print("GC=F daily rows", len(out))
-          PY
+        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_sweep_data.py tests/test_integrity.py
       - name: Configure git
         run: |
           git config user.name "qpee-sw1-research"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 'Clock check: which time zone HistData stamps use (data only, no outcome)'
+        if: ${{ env.STAGE == 'tzcheck' }}
+        run: |
+          python -m quantum.research.qpee_sw1_tzcheck --cache "$CACHE_DIR" --out research/results/qpee_sw1_tzcheck.json
+          git add research/results/qpee_sw1_tzcheck.json
+          git commit -q -m "QPEE-SW1: clock check of the HistData time stamps (data only, no outcome)" && git pull -q --rebase && git push -q
+      - name: Independent daily closes (GC futures, Yahoo daily bars by date) for the integrity check (temporary file)
+        if: ${{ env.STAGE == 'study' }}
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from quantum.research import qpee_sw1_tzcheck as TZ
+          gc = TZ.gc_daily()
+          out = pd.DataFrame({"close": gc.to_numpy()}, index=pd.to_datetime(gc.index, unit="D").strftime("%Y-%m-%d"))
+          out.rename_axis("date").to_csv("/home/runner/gc_daily.csv")
+          print("GC=F daily rows", len(out), "stamp hours (New York)", TZ.gc_daily.stamp_hours_ny)
+          PY
       - name: 'Step 3: integrity scan and data gate (counts only, no outcome)'
+        if: ${{ env.STAGE == 'study' }}
         run: |
           REF=""; [ -s /home/runner/gc_daily.csv ] && REF="--reference /home/runner/gc_daily.csv"
           python -m quantum.research.qpee_sw1 integrity --cache "$CACHE_DIR" --out research/results/qpee_sw1_integrity.json $REF
@@ -79,23 +88,25 @@ jobs:
           git add research/results/qpee_sw1_integrity.json research/results/qpee_sw1_gate.json
           git commit -q -m "QPEE-SW1 step 3: integrity scan and data gate (counts only, no outcome)" && git pull -q --rebase && git push -q
       - name: Stop if the data gate failed
-        if: ${{ env.GATE_FAILED == '1' }}
+        if: ${{ env.STAGE == 'study' && env.GATE_FAILED == '1' }}
         run: |
           cat research/results/qpee_sw1_gate.json
           exit 1
       - name: 'Step 4: development run (the only search); selection committed before validation'
+        if: ${{ env.STAGE == 'study' }}
         run: |
           python -m quantum.research.qpee_sw1 develop --cache "$CACHE_DIR" --out research/results/qpee_sw1_selection.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_sw1_selection.json research/trials.jsonl
           git commit -q -m "QPEE-SW1 step 4: development run; selection frozen" && git pull -q --rebase && git push -q
       - name: 'Step 5: validation run, once, on the committed selection'
+        if: ${{ env.STAGE == 'study' }}
         run: |
           python -m quantum.research.qpee_sw1 validate --cache "$CACHE_DIR" --selection research/results/qpee_sw1_selection.json --out research/results/qpee_sw1_validation.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_sw1_validation.json research/trials.jsonl
           git commit -q -m "QPEE-SW1 step 5: validation run" && git pull -q --rebase && git push -q
           if python -c "import json,sys; v=json.load(open('research/results/qpee_sw1_validation.json')); sys.exit(0 if any(x.get('verdict')=='PASS' for x in v['verdicts'].values()) else 1)"; then echo "OPEN_SEALED=1" >> "$GITHUB_ENV"; else echo "No candidate passed validation: the sealed years stay locked."; fi
       - name: 'Step 6: sealed run, once, only for candidates that passed validation'
-        if: ${{ env.OPEN_SEALED == '1' }}
+        if: ${{ env.STAGE == 'study' && env.OPEN_SEALED == '1' }}
         run: |
           python -m quantum.research.qpee_sw1 sealed --cache "$CACHE_DIR" --selection research/results/qpee_sw1_selection.json --validation research/results/qpee_sw1_validation.json --out research/results/qpee_sw1_sealed.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_sw1_sealed.json research/trials.jsonl
