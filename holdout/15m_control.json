@@ -1,1 +1,30 @@
-[]
+[
+{
+"dir": "SHORT",
+"entry_time": "2026-12-11T14:45:00+00:00",
+"exit_time": "2026-12-11T16:15:00+00:00",
+"entry_i": 8435,
+"exit_i": 8441,
+"entry": 3691.142,
+"sl": 3712.38,
+"tp1": 3650.0,
+"tp2": 3642.589,
+"exit": 3712.38,
+"exit_reason": "SL",
+"tp1_hit": false,
+"pts": -22.068,
+"gross_pts": -21.238,
+"cost_pts": 0.83,
+"r": -1.0391,
+"bars": 6,
+"tq": 64,
+"p": 0.3805,
+"ev": -0.09,
+"session": "LONDON",
+"regime": "EXPANSION",
+"open": false,
+"recorded_utc": "2026-12-11T16:33:55.438452+00:00",
+"freeze_key": "744b1af2106fd6b4:fd1bc3030895d77e",
+"price_source": "twelvedata:XAU/USD"
+}
+]
