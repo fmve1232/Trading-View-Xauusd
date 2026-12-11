@@ -1,0 +1,40 @@
+# QPEE-SW1 (research/registrations/QPEE-SW1.json): the sweep study run entirely on GitHub Actions.
+# RESEARCH ONLY: runs on pushes to the research branch that change research/qpee_sw1_stage.json; never on the
+# production branch, never touches the site, the engine or the alerts. Dukascopy's terms restrict redistribution:
+# raw ticks and minute bars live only in this repository's Actions cache (not downloadable by the public) and are
+# never committed, uploaded as an artifact or printed; only aggregate results are committed.
+name: qpee-sw1-research
+
+on:
+  push:
+    branches: [claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-qpee]
+    paths: [research/qpee_sw1_stage.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qpee-sw1
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: ${{ contains(github.event.head_commit.message, '[probe]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ["2010-01-05", "2013-06-04", "2016-03-08", "2019-10-08"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install numpy pandas
+      - name: Fetch one trading day politely and report the rate (counts only)
+        run: |
+          t0=$(date +%s)
+          python -m quantum.research.qpee_sweep_data download --cache "$RUNNER_TEMP/duka" --start "${{ matrix.day }}" --end "${{ matrix.day }}" --pause 0.5 | tail -1
+          echo "elapsed_s=$(( $(date +%s) - t0 ))"
+          python -m quantum.research.qpee_sweep_data status --cache "$RUNNER_TEMP/duka" --start "${{ matrix.day }}" --end "${{ matrix.day }}" | head -3
