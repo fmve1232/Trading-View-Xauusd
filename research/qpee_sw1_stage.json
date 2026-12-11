@@ -1,1 +1,1 @@
-{"stage": "probe", "note": "probe 2: log each request (status, bytes, seconds) from GitHub runners"}
+{"stage": "probe_histdata", "note": "probe HistData XAUUSD tick coverage, terms and one monthly file from a GitHub runner"}
