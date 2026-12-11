@@ -1,0 +1,107 @@
+{
+ "registration": "QPEE-SW1",
+ "kind": "clock check (data only)",
+ "code_sha256": "ed29fce354ced78a",
+ "minutes": 3523872,
+ "gc": "2535 daily bars; New York hour of Yahoo's stamps: {0: 2519, 9: 16, 7: 4}",
+ "clocks": {
+  "fixed_est": {
+   "release_minute": {
+    "ny_summer": {
+     "days": 1694,
+     "top_minute_counts": {
+      "13:30": 175,
+      "13:20": 79,
+      "15:00": 68,
+      "13:31": 29,
+      "14:00": 29
+     },
+     "highest_mean_abs_move_minutes": [
+      "13:30",
+      "15:00",
+      "13:20",
+      "13:31",
+      "14:00"
+     ]
+    },
+    "ny_winter": {
+     "days": 889,
+     "top_minute_counts": {
+      "13:30": 77,
+      "13:20": 42,
+      "15:00": 36,
+      "13:31": 23,
+      "14:40": 18
+     },
+     "highest_mean_abs_move_minutes": [
+      "13:30",
+      "15:00",
+      "13:20",
+      "13:31",
+      "13:32"
+     ]
+    }
+   },
+   "gc_daily": {
+    "days": 2513,
+    "median_abs_pct_diff": 0.138,
+    "return_corr_by_lag_days": {
+     "-1": 0.0924,
+     "0": 0.8949,
+     "1": -0.0543
+    },
+    "best_lag_days": 0
+   },
+   "matches_rule": false
+  },
+  "new_york": {
+   "release_minute": {
+    "ny_summer": {
+     "days": 1694,
+     "top_minute_counts": {
+      "12:30": 172,
+      "12:20": 78,
+      "14:00": 62,
+      "13:00": 28,
+      "12:31": 27
+     },
+     "highest_mean_abs_move_minutes": [
+      "12:30",
+      "14:00",
+      "12:20",
+      "12:31",
+      "13:00"
+     ]
+    },
+    "ny_winter": {
+     "days": 889,
+     "top_minute_counts": {
+      "13:30": 77,
+      "13:20": 42,
+      "15:00": 36,
+      "13:31": 23,
+      "14:40": 18
+     },
+     "highest_mean_abs_move_minutes": [
+      "13:30",
+      "15:00",
+      "13:20",
+      "13:31",
+      "13:32"
+     ]
+    }
+   },
+   "gc_daily": {
+    "days": 2513,
+    "median_abs_pct_diff": 0.139,
+    "return_corr_by_lag_days": {
+     "-1": 0.0955,
+     "0": 0.8964,
+     "1": -0.0556
+    },
+    "best_lag_days": 0
+   },
+   "matches_rule": true
+  }
+ }
+}
