@@ -30,3 +30,14 @@
 
 - **One hour checked.** 2015-05-04 10:00 UTC (development partition) was decoded once to check the file format and the price divisor: 4,284 ticks, ask $1,183.439, bid $1,183.139, so the divisor is 1,000.
 - No event, feature or outcome has been computed.
+
+## Route A pilot (2026-12-11, cloud session)
+
+Two trading days were requested politely: one file at a time, at least 0.5 s apart, backing off on every refusal. The pilot ran for 30 minutes from 17:52 UTC.
+
+- **Fetched:** 13 of 48 hour files, about 26 files per hour. The feed let a few files through, then reset connections during the TLS handshake or answered HTTP 503 for several minutes at a time.
+- **Files check out:** the 13 files decode correctly (4 Jan 2010: bid $1,093–$1,118, median spread about $0.50, no crossed quotes, every tick inside its hour). This checks the data only; no event or outcome was formed.
+- **Timeline at that rate:**
+  - development + validation (2010–2017) need 50,460 hour files, about 80 days;
+  - all 10 years need 63,092 files, about 100 days.
+- **Verdict:** route A is not workable from this cloud session. The registration's fallback is route B: download on the operator's own PC.
