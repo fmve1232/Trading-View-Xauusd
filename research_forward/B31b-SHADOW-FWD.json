@@ -5808,6 +5808,30 @@
 "vol_ratio": 2.376,
 "cost": 0.77,
 "status": "PENDING"
+},
+{
+"key": "C|1796976000|1|ASH|3682.97",
+"module": "C",
+"dir": 1,
+"kind": "ASH",
+"lv": 3682.97,
+"order_t": 1796976000,
+"order_close": 1796976900,
+"recorded_utc": 1796977175,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3682.97,
+"market": null,
+"p_ref": 3682.97,
+"stop": 3674.806,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": false,
+"vol_ratio": 1.743,
+"cost": 0.77,
+"status": "PENDING"
 }
 ],
 "days": [
