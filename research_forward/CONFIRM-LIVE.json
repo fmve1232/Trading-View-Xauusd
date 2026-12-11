@@ -23205,6 +23205,33 @@
    "scan_t": null,
    "why": "an opposite 15m structure break came first",
    "t_done": 1797010200
+  },
+  {
+   "key": "SWEEP|15m|1795094100|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1795094100,
+   "t_close": 1795095000,
+   "dir": 1,
+   "p0": 3722.78,
+   "what": "sweep at PDL 3719.19",
+   "id": 630,
+   "seen": 1797018585,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3737.78,
+   "invalid_at": 3709.78,
+   "cap_at": 3742.78,
+   "confirm20_at": 3742.78,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1795097700,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
