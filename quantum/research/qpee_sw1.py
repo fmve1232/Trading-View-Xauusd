@@ -695,6 +695,8 @@ def rule_mask(df: pd.DataFrame, rule: tuple, cuts: dict) -> np.ndarray:
 
 def signals(df: pd.DataFrame, entry: str, T: float, combo: tuple = COMBOS[0]) -> pd.DataFrame:
     mode, delay, rule = combo
+    if not len(df):
+        return pd.DataFrame(columns=["entry", "T", "mode", "delay", "rule", "taken", "day", "ev", "r_sig"])
     return df[(df["entry"] == entry) & (df["T"] == T) & (df["mode"] == mode) & (df["delay"] == delay)
               & (df["rule"] == rule)]
 
