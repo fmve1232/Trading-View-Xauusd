@@ -80,7 +80,7 @@ def encode(t_ms_from_hour, ask, bid, avol, bvol) -> bytes:
     return lzma.compress(r.tobytes(), format=lzma.FORMAT_ALONE) if len(r) else b""
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=1024)
 def hour_ticks(cache: str, ts_iso: str) -> dict | None:
     """Ticks of one cached hour (None if the hour was never fetched)."""
     ts = pd.Timestamp(ts_iso)
