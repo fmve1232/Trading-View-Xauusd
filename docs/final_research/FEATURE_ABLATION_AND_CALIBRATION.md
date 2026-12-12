@@ -82,9 +82,31 @@ How to read it:
 
 **Simple versus complex models.** Logistic regression (the simple baseline) and gradient boosting / LightGBM (complex) score the same: AUC about 0.50. Under the directive's rule, keep complex models only if they improve out-of-sample, so no complex model is retained.
 
+## Update 12 Dec 2026: filters added to fixed entries on never-read data
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+Each filter was tested on the same entries in the QPEE-LB1 test, 2018–2019, +15 s:
+
+| Filter added | Change in lift vs the unfiltered entry | Trades kept |
+|---|---|---|
+| H2's 1-hour trend rule on main-level breakouts | −9.1 → −15.6 points | 160 of 253 |
+| H2's 1-hour trend rule on swing breakouts | −1.3 → −4.7 | 99 of 213 |
+| H2's confirmation bar on main-level sweeps | −2.2 → +1.9 (n.s.) | 103 of 229 |
+| H2's confirmation bar on swing sweeps | +0.1 → +4.5 (n.s.) | 88 of 185 |
+
+**None of these changes is significant, and the trend rule's is negative.** Fewer trades is not reported as better accuracy (`CLAUDE.md`). Calibration is unchanged: no new probability model was built.
+
 ## Verdict
 
 **NO VALIDATED EDGE.**
 - No factor adds independent predictive value.
 - No combination improves out-of-sample skill.
 - No probability model is calibrated beyond the base rate.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

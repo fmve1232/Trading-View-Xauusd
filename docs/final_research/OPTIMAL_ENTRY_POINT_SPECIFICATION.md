@@ -37,6 +37,23 @@ All rows use predetermined stops and targets. A missed or unfilled order counts 
 - **Optimal executable entry for a validated signal:** immediate market entry, filled at the next tick.
 - **There is currently no validated signal to enter.**
 
+### Update 12 Dec 2026: entry methods measured after this package
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+| Method | Rule as tested | Fill rate | Entry price vs immediate | Target first vs random | Net R / trade [95%] | Source |
+|---|---|---|---|---|---|---|
+| Immediate market after a breakout | 60 s after the 15m close; stop 13 s | 100% | — | 45.4% vs 45.8% | −0.060 [−0.124, +0.006] | NR1 E0 |
+| Wait 15 / 30 / 60 min for no retest | then market | 47.4 / 37.7 / 28.7% | 0.7 / 1.1 / 2.4 s worse | 45.3 / 46.7 / 47.7% vs 47.4 / 48.5 / 48.6% | −0.066 / −0.032 / −0.002 (gain per signal = abstention) | NR1 W |
+| Limit at 10–78.6% of the breakout leg | live 4 h, cancelled on a close back through | 99.8% → 7.4% | −0.2 to +6.3 s better | below random, worse with depth | −0.028 to −0.124 | NR1 bands |
+| Sweep of PD/PW/PM, enter at once | structural stop | 100% | — | 24.0% vs 27.5% | −0.198 [−0.392, +0.002] | LB1 |
+| Sweep of PD/PW/PM, after H2's confirmation bar | stop beyond the sweep by 0.1 ATR | 45% (taken) | — | 34.0% vs 34.3% | −0.054 [−0.327, +0.232] | LB1 |
+| Breakout of PD/PW/PM, at once | stop 13 s | 100% | — | 43.1% vs 50.6% | −0.106 [−0.226, +0.021] | LB1 |
+
+**At the operator's broker** (7 Sep – 26 Oct 2026, all costs), the forward-tested H4 trades replayed on 5m average **−0.103 R [−0.169, −0.039]** per trade. They reach +$10 before their stop 33.3% of the time, against 38.3% for matched random entries.
+
+**The selection result above is unchanged:** no method has a positive net R per signal, and no validated signal exists.
+
 ## B. Risk geometry and sizing for the operator's trade
 
 **Sizing rule** (registered, `quantum/research/qpee_formulas.py`): lots = floor(650 ÷ (100 × (stop + commission + stop slippage)) ÷ 0.01) × 0.01.
@@ -69,7 +86,7 @@ The rate columns come from QPEE-A §2 (fixed dollars, levels from the fill).
 
 **Cost per trade:** $1.20 per oz, 0.090 R, about $58 at 0.49 lot. Closed before the rollover: $0.69 per oz.
 
-**The stop must not be widened to raise the hit rate** (operator rule). A $135 stop gives 90% target-first at +$15 with no information at all (QPEE-A: 90.0% / 98.3%). At $650 maximum loss it pays about $72 per win and loses about $650 per loss, so it breaks even at 90% before cost and loses after it.
+**The stop must not be widened to raise the hit rate** (operator rule). A $135 stop gives 90% target-first at +$15 with no information at all (QPEE-A: 90.0% / 98.3%). ~~At $650 maximum loss it pays about $72 per win and loses about $650 per loss.~~ *(Corrected 12 Dec: the registered sizing rule rounds down to 0.04 lot. That is about $60 per win at +$15 and about $541 per loss, with this section's inputs: $4,000, commission $0.064, stop slippage $0.19. Same correction as C4 in `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`.)* It breaks even at about 90% before cost and loses after it.
 
 ## C. The alert (directive §14): what each field can truthfully show today
 
@@ -88,3 +105,10 @@ The rate columns come from QPEE-A §2 (fixed dollars, levels from the fill).
 | Model confidence and calibration | **NOT CALIBRATED.** Brier skill about 0 (doc 9) |
 
 The website's SETUP alerts already carry "information, not a confirmed signal" and their live record (`research/B16_RESULTS.md`). Production was not changed: it is frozen, and any change needs approval.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

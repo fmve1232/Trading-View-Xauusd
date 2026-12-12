@@ -70,7 +70,7 @@ The cleanest test of directive §5: same signals, same anchored stop and target 
 
 ## D. Directive §5 items not measured
 
-**Retracement-depth bands** (10–20, 20–30, 30–40, 40–50, 50–61.8, 61.8–78.6, > 78.6%), plus pullback speed, duration and the six pullback classes: **NOT MEASURED** as such.
+**Retracement-depth bands** (10–20, 20–30, 30–40, 40–50, 50–61.8, 61.8–78.6, > 78.6%), plus pullback speed, duration and the six pullback classes: ~~NOT MEASURED as such~~. *(Superseded 12 Dec: the bands were measured by QPEE-NR1; see the update below. Speed, duration and the six classes are still not measured.)*
 
 Measured instead:
 - fixed and volatility-scaled limit depths: 2·s, 0.5 ATR, 0.5σ√2, the swept level;
@@ -78,18 +78,53 @@ Measured instead:
 
 All of them show the same adverse selection.
 
-Measuring the bands needs a registered study:
-- on 2010–2019 HistData, with 2018–2019 never read;
-- approval required (doc 10).
+~~Measuring the bands needs a registered study on 2010–2019 HistData, with 2018–2019 never read; approval required.~~ *(Superseded 12 Dec: done as QPEE-NR1 with approval. 2018–2019 were later read once by QPEE-LB1, so no unread HistData year remains.)*
 
 **Prior expectation from the evidence above:**
 - a deeper band will fill less often;
 - it will be more adversely selected.
 
-That is not a result. It is why such a study needs a pre-set pass rule.
+That is not a result. It is why such a study needs a pre-set pass rule. *(12 Dec: the measurement confirmed both; see below.)*
+
+## Update 12 Dec 2026: bands and waiting, measured after this package
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+**Limit at a fixed share of the breakout leg** (QPEE-NR1 validation 2016–2017, 1,381 breakouts, +15 s, stop 13 s; a missed fill = 0 R per signal):
+
+| Band | Filled | Target first | Random | Net R / trade [95%] | Fill vs immediate (s, median) |
+|---|---|---|---|---|---|
+| 10% | 99.8% | 43.8% | 45.8% | −0.091 [−0.156, −0.026] | −0.23 |
+| 20% | 97.9% | 44.8% | 46.6% | −0.073 [−0.139, −0.007] | +0.53 |
+| 30% | 83.9% | 47.1% | 47.6% | −0.028 [−0.098, +0.042] | +1.19 |
+| 40% | 61.0% | 47.1% | 47.3% | −0.040 [−0.124, +0.043] | +1.95 |
+| 50% | 38.7% | 45.8% | 47.7% | −0.065 [−0.165, +0.033] | +2.79 |
+| 61.8% | 19.8% | 42.2% | 46.5% | −0.121 [−0.250, +0.012] | +3.85 |
+| 78.6% | 7.4% | 42.0% | 47.8% | −0.124 [−0.340, +0.097] | +6.34 |
+
+**Adverse selection grows with depth.** Lift against random:
+- development: −4.2 (50%), −6.1 (61.8%), −10.2 (78.6%) points;
+- validation: −1.6, −4.5, −6.4.
+
+**Waiting for no retest** (15 / 30 / 60 min):
+- target first 45.3% / 46.7% / 47.7% against random 47.4% / 48.5% / 48.6%;
+- fills 0.7 / 1.1 / 2.4 s worse than immediate entry.
+
+**Abstention.** W60's per-signal gain over immediate entry, +0.059 R [+0.001, +0.116], is a price-and-timing term of −0.069 plus an abstention term of +0.128. It is not better entries.
+
+**Sweep pullback with H2's confirmation bar** (QPEE-LB1, 2018–2019): +1.9 (main levels) and +4.5 (swings) points against random, neither significant. It fills on 45–53% of sweeps.
 
 ## Verdict
 
 - **Pullback entry: NO VALIDATED EDGE.** It gets better prices but is adversely selected, and is below market entry per signal.
 - **Waiting for completion or confirmation: NO VALIDATED EDGE.** Price is lost during the wait, and any apparent gain is abstention.
-- **Retracement-band study: INSUFFICIENT DATA.** It has not been run.
+- ~~Retracement-band study: INSUFFICIENT DATA.~~ *(superseded 12 Dec)*
+- **Retracement bands 10–78.6%: NO VALIDATED EDGE** (QPEE-NR1, all 14 FAIL in validation). Deeper bands get better prices and worse selection.
+- **Pullback speed, duration and the six pullback classes: INSUFFICIENT DATA.** They need a proposal and approval.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

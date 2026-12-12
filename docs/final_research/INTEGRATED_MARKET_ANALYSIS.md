@@ -43,6 +43,19 @@ This is a read-only synthesis of evidence already recorded. No new experiment wa
 | 13 | Higher-timeframe structure | B6; B17; B34 M; B34 by timeframe | Full timeframe agreement 36.5% at ±$13, worse than random (B6). 4h decisions +1.5 points (B34). | None | doc 5 |
 | 14 | Spread / execution | QPEE-A; B36 / B37; execution-data record | Cost 0.074–0.142 R per trade. Costs turn a random entry from about 0 R to negative. | Decides the sign of expectancy | doc 8 |
 
+### Update 12 Dec 2026: factors measured after this package
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+| # | Factor | New evidence | Contribution |
+|---|---|---|---|
+| 5 | Liquidity conditions | QPEE-LB1 2018–2019: sweeps of PD/PW/PM levels 24.0% vs 27.5% random; of 1-hour swings 26.5% vs 26.7%. QPEE-NR1: current-day sweeps 25.5% vs 24.9%. | None |
+| 6 | Breakout strength | QPEE-LB1: main-level breakouts 43.1% vs 50.6% (−9.1 [−16.8, −1.6]). QPEE-NR1: broken levels retested more often than random lines (−5.2 points at 15 min). | None; below random in 2018–2019 |
+| 7 | Pullback depth | QPEE-NR1: limits at 10–78.6% of the breakout leg; adverse selection grows with depth (−6.4 points at 78.6%) | Negative |
+| 8 | Pullback completion | QPEE-NR1: waiting 15–60 min without a retest gives a worse price and no accuracy; its per-signal gain is abstention. QPEE-LB1: H2's confirmation bar +1.9 / +4.5 points, not significant. | None |
+| 2 | Micro trend | QPEE-LB1: H2's 1-hour trend rule widened the breakout shortfall (−9.1 → −15.6) | None |
+| 14 | Spread / execution | Broker M1 spread field measured (median $0.16, 07–20 UTC); full-cost result at the operator's broker for +$10 / −$13 is −0.046 R per trade | Decides the sign of expectancy |
+
 ## Which timeframe does what
 
 **Direction by decision timeframe** (B34 out-of-sample 2024-07 → 2026-11, all mechanisms, +$10 before −$13; `research/B34_RESULTS.md` §3):
@@ -79,5 +92,12 @@ On the inputs tested, the direction of the next $10–$20 at the 5-minute to 4-h
 
 ## Limitations
 
-- **Twelve Data history (2020–2026) has been read by 22+ registrations.** It can reject a method, never validate one. Only the HistData 2010–2019 years (QPEE-SW1) and the live forward records are independent.
-- **Costs are modelled from 13 spread readings, 12 fills and 5 stop fills.** The real distribution is missing (doc 10).
+- **Twelve Data history (2020–2026) has been read by 22+ registrations.** It can reject a method, never validate one. Only the HistData 2010–2019 years (QPEE-SW1) and the live forward records are independent. *(12 Dec: QPEE-NR1 and QPEE-LB1 have since used 2010–2019. 2018–2019 were read once by QPEE-LB1, so **no unread HistData year remains**; only the live forward record grows.)*
+- **Costs are modelled from 13 spread readings, 12 fills and 5 stop fills.** The real distribution is missing (doc 10). *(12 Dec: the broker's M1 spread field is now measured over 47,274 bars, 7 Sep – 26 Oct 2026, median $0.16 for 07–20 UTC. Whether it is a minimum is unverified without ticks of the same months; entry slippage is still ASSUMED. See `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §7.)*
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

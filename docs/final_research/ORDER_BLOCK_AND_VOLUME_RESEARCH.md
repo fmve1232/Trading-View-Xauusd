@@ -99,7 +99,14 @@ Read-only synthesis, 12 December 2026. Sources are named per row.
 | Question | Answer |
 |---|---|
 | Does volume confirm or contradict price? | On COMEX flow 2020–23: it **contradicts slightly**, a reversal of about $0.3, below cost. No confirmation effect was found. |
-| High-volume breakout with acceptance or rejection; low-volume pullback; divergence; exhaustion | **Not measured.** No free, long, intraday volume series exists for these windows (table above). |
-| Unblocking it | The operator's MT5 M1 export (R2, tick volume) for broker data, or an approved paid COMEX pull. |
+| High-volume breakout with acceptance or rejection; low-volume pullback; divergence; exhaustion | **Not measured.** ~~No free, long, intraday volume series exists for these windows.~~ *(Updated 12 Dec: the operator's MT5 M1 export now carries the broker's **tick volume**, TICKVOL, median 254 per minute, for **28 Aug – 26 Oct 2026 only**. Traded volume, VOL, is 0 throughout. That is about 7 weeks, one market regime, overlapping the live forward period. It is a count of the broker's quote updates, not exchange volume. A volume study on it is a new study that needs approval. Not studied.)* |
+| Unblocking it | The rest of the MT5 M1 export (received only to 26 Oct) plus an approved study; or an approved paid COMEX pull. |
 
 **Volume verdict: NO VALIDATED EDGE.** The breakout-specific volume questions are INSUFFICIENT DATA.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

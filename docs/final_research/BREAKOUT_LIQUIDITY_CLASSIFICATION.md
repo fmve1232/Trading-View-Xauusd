@@ -108,14 +108,60 @@ Targets in this table are +15 s before a structural stop, where s = price / 3600
 
 ### No-retest probability (directive §4: 15 min, 30 min, 1 h, 4 h, one session)
 
-**NOT MEASURED in any study.**
-- The data to measure it exist: HistData 2010–2019 ticks in the Actions cache, and Twelve Data 2020–2026.
-- It is a new descriptive study, so it needs approval (doc 10 §3).
+~~NOT MEASURED in any study.~~ *(superseded 12 Dec)* **Measured by QPEE-NR1** (validation 2016–2017, 1,381 breakouts of PDH/PDL, PWH/PWL, Asia, London and current-day levels):
+
+| Horizon | No retest | Random line at the same distance | Difference, points [95%] |
+|---|---|---|---|
+| 15 min | 47.4% | 52.4% | −5.2 [−7.6, −2.9] |
+| 30 min | 37.7% | 42.7% | −4.9 [−7.4, −2.4] |
+| 60 min | 28.7% | 33.5% | −4.5 [−6.9, −2.0] |
+| 4 h | 16.8% | 20.0% | −3.0 [−5.0, −0.8] |
+| rest of session | 20.3% | 25.1% | −4.7 [−7.0, −2.3] |
+
+**Development 2010–2015** (4,318 breakouts) shows the same: −7.2 points at 15 min, −2.9 to −7.2 at every horizon.
+
+**What it means.** A broken level is retested **more** often than a random line at the same distance. Half the retests come within 8 minutes. No level type and no breakout-bar tercile (distance / ATR, body share) turns this around.
+
+**Caveat.** The control is matched on the 1-hour ATR regime, not on the breakout bar's own range.
 
 **Institutional stop locations:** never claimed. The only order data used is COMEX aggressor flow (doc 2).
+
+## Update 12 Dec 2026: breakouts and sweeps measured after this package
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+**Main levels and swings on never-read years** (QPEE-LB1 test, 2018–2019, 516 trading days; +15 s, against matched random):
+
+| Entry | Trades | Target first | Random | Lift [95%] | Net R / trade [95%] |
+|---|---|---|---|---|---|
+| Sweep of PD/PW/PM level, enter at once | 229 | 24.0% | 27.5% | −2.2 [−8.2, +4.0] | −0.198 [−0.392, +0.002] |
+| Same, after H2's confirmation bar | 103 | 34.0% | 34.3% | +1.9 [−9.1, +13.0] | −0.054 [−0.327, +0.232] |
+| Breakout of PD/PW/PM level, enter at once | 253 | 43.1% | 50.6% | **−9.1 [−16.8, −1.6]** | −0.106 [−0.226, +0.021] |
+| Same, with H2's 1-hour trend rule | 160 | 40.6% | 53.9% | **−15.6 [−25.6, −5.6]** | −0.155 [−0.310, −0.005] |
+| Sweep of the latest 1-hour swing | 185 | 26.5% | 26.7% | +0.1 [−6.9, +7.0] | −0.104 [−0.322, +0.118] |
+| Breakout of the latest 1-hour swing | 213 | 43.7% | 44.3% | −1.3 [−9.5, +7.2] | −0.099 [−0.234, +0.038] |
+
+**Current-day high / low** (QPEE-NR1 validation, structural stop):
+- sweep reversal 25.5% vs 24.9% (927), net −0.169 R;
+- sweep continuation 29.7% vs 32.0% (461);
+- CDH / CDL breakouts 51.2% / 48.8% vs 47.3% / 44.1%. Not significant, and at random in development.
+
+**Previous-week-high breakouts** are the one lead: 54.5% of 77 and 66.7% of 27 in QPEE-NR1, then 60.7% of 28 vs 50.3% in the LB1 test.
+- They stay **PROMISING BUT UNVALIDATED**: the test had fewer than 30 trades, so it is INSUFFICIENT.
+- They occur about 15 times a year.
 
 ## Verdict
 
 - **Breakouts: NO VALIDATED EDGE.** The live breakout record is consistent with noise around no edge, at cost break-even.
 - **Liquidity sweeps: NO VALIDATED EDGE.** This includes the 2010–2019 test on data never read.
-- **No-retest probability and the seven breakout classes: INSUFFICIENT DATA.** They have not been measured.
+- ~~No-retest probability and the seven breakout classes: INSUFFICIENT DATA.~~ *(superseded 12 Dec)*
+- **No-retest probability: measured** (QPEE-NR1). Broken levels are retested more often than random lines. Entries that wait for no retest: **NO VALIDATED EDGE** (all 8 FAIL in validation).
+- **Breakouts and sweeps of PDH/PDL, PWH/PWL, PMH/PML, 1-hour swings and current-day levels, with or without H2's confirmation bar and trend rule: NO VALIDATED EDGE** (QPEE-NR1; QPEE-LB1 on never-read 2018–2019: 22 FAIL, 3 INSUFFICIENT).
+- **The seven breakout classes: INSUFFICIENT DATA.** They were not measured as classes; that needs a proposal and approval.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

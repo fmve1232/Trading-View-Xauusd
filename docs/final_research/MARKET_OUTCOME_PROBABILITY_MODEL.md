@@ -93,7 +93,37 @@ The directive asks that the classes be defined before any test. These rules are 
 - With binary skill at zero on these inputs, the prior expectation for class skill is also zero.
 - The one genuinely different output is the "range / neither" class. That is a size and volatility question, and volatility does predict size (B35 T6; doc 9).
 
+## Update 12 Dec 2026: base rates at the operator's broker, and retest rates
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+**Random entries at the operator's broker.** Every 15th broker minute, both directions, 6,304 entries, 7 Sep – 26 Oct 2026, $13 stop, all costs, 3-day race horizon:
+
+| Outcome, $13 stop | Target first (of decided) | No-information rate | Stop first (of decided) | Neither within 3 days | Net R per trade [3-day blocks] |
+|---|---|---|---|---|---|
+| +$10 | 55.7% | 56.5% | 44.3% | 13 of 6,304 | −0.046 [−0.056, −0.035] |
+| +$15 | 45.4% | 46.4% | 54.6% | 21 of 6,304 | −0.055 [−0.064, −0.045] |
+| +$20 | 38.5% | 39.4% | 61.5% | 22 of 6,304 | −0.056 [−0.086, −0.027] |
+
+**These are the baseline any model must beat.** They agree with §A (QPEE-A, 2020–2026).
+
+**Adverse pullback after a breakout.** The chance that price trades back to the broken level, from QPEE-NR1 validation, is 1 − the no-retest share:
+- 52.6% within 15 minutes;
+- 62.3% within 30 minutes;
+- 71.3% within 60 minutes.
+
+That is more often than for a random line at the same distance (doc 3 update).
+
+**Status of the six-class model: unchanged, NOT BUILT.** It needs a proposal and approval.
+
 ## Verdict
 
 - **Integrated outcome-probability model: INSUFFICIENT DATA.** The six-class model has not been built. The binary models built on the same inputs show **NO VALIDATED EDGE** (Brier skill about 0).
 - **Probabilities an alert may state today:** only the unconditional rates in §A, labelled **UNVERIFIED (geometric, no demonstrated edge)**.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

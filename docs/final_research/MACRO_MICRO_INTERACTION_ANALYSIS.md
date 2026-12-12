@@ -110,8 +110,29 @@ The gain is period-dependent, consistent with trend-following paying during one 
 - **Contradiction:** B6 shows that stacking agreeing timeframes *lowered* the hit rate.
 - **False confidence:** a simple majority of bullish factors is not a probability. When the factors are combined in calibrated models, the output stays at the base rate (B22, B34, B36). Any score above that is uncalibrated.
 
+## Update 12 Dec 2026: a micro trend rule tested as a filter on never-read data
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+**H2's 1-hour trend rule**: close above EMA200 and EMA20 above EMA100 for a long, mirrored for a short. It was tested as a filter on the same entries, in the QPEE-LB1 test, 2018–2019, +15 s, against matched random:
+
+| Entry | Without the rule | With the rule |
+|---|---|---|
+| Breakout of PD/PW/PM level | 43.1% vs 50.6% (253), −9.1 [−16.8, −1.6] | 40.6% vs 53.9% (160), **−15.6 [−25.6, −5.6]** |
+| Sweep of PD/PW/PM level, at once | 24.0% vs 27.5% (229), −2.2 | 25.0% vs 30.6% (60), −2.9 [−15.7, +10.8] |
+| Breakout of the latest 1-hour swing | 43.7% vs 44.3% (213), −1.3 | 47.5% vs 50.8% (99), −4.7 [−17.2, +7.8] |
+
+**The trend rule improved no entry.** On main-level breakouts it made the shortfall against random larger. This agrees with B34 M (+0.37 points, doc 9) and with the period-dependence above.
+
 ## Verdict
 
 - **Macro: NO VALIDATED EDGE.** Intraday macro is INSUFFICIENT DATA: no free history before 2023.
 - **Micro: NO VALIDATED EDGE.** The trend-continuation family is period-dependent, positive only in 2024–26.
 - **Interaction: NO VALIDATED EDGE.** No combination raised out-of-sample skill above zero.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |

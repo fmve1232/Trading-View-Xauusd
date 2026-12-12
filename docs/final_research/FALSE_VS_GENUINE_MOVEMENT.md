@@ -53,6 +53,23 @@ SETUP-LIVE, B16 rules, 2026-11-06 → 2026-12-12, +$15 before −$13. Random rat
 
 **Reading.** The live data does not separate genuine breakouts from false ones better than chance. If anything, sweep reversals do worse than random, but the interval is wide.
 
+## Update 12 Dec 2026: acceptance and false breakouts, measured after this package
+
+**Sources:** `docs/qpee/NR1_RESULTS.md` (QPEE-NR1, approved 12 Dec, validation 2016–2017); `docs/qpee/LB1_RESULTS.md` (QPEE-LB1, approved 12 Dec, test 2018–2019 read once); `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md` (operator's MT5 M1 export, 7 Sep – 26 Oct 2026). Units in NR1 / LB1: s = price / 3600 (at $3,600, 1 s = $1). Lift = target-first minus matched random, points [95% day-cluster].
+
+**Retests.** A broken level is retested more often than a random line at the same distance: −5.2 points at 15 minutes, −3.0 to −4.9 at every longer horizon (QPEE-NR1 validation, 1,381 breakouts). Measured at the decision, the breakout bar's distance beyond the level and its body share do not reverse this.
+
+**Breakouts on never-read years.** In 2018–2019, breakouts of the previous day / week / month high or low reached the target before the stop **less often** than random entries at the same moments: −9.1 [−16.8, −1.6] points, 253 trades. In 2010–2017 they were at random (−0.0). Whether a breakout is genuine or false is therefore not predictable from these rules, and it varies by period.
+
+**Waiting for acceptance.** Entering after 15 / 30 / 60 minutes without a retest was never better than random. Its per-signal gain is abstention (doc 4 update).
+
 ## Verdict
 
 **NO VALIDATED EDGE.** No rule using information available at the decision separates genuine moves from false ones out-of-sample. Waiting for confirmation moves the classification later, at a price cost equal to or greater than what it earns.
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Written (final execution directive, read-only synthesis) |
+| 2026-12-12 | this commit | Directive re-issued: evidence obtained after the package added (QPEE-NR1, QPEE-LB1, the operator's MT5 exports); superseded statements marked *(superseded 12 Dec)*; no new experiment |
