@@ -40,6 +40,7 @@ Key documents:
 | `docs/qpee/STUDY_A_RESULTS.md`, `STUDY_B_RESULTS.md` | Cost / geometry map and the four-part performance breakdown |
 | `docs/qpee/SWEEP_STUDY_RESULTS.md` (+ `_TABLES.md`, `_IMPLEMENTATION.md`) | The liquidity-sweep study on 2010–2019 ticks |
 | `docs/qpee/PROPOSAL_B8C_PAYROLLS.md` | The one open lead (not run) |
+| `docs/final_research/` | The final directive package (10 documents, 12 Dec 2026): every factor's evidence, the blockers, decision NO VALIDATED EDGE |
 | `docs/multibot/` | B36 multi-bot study and B37 Method E investigation |
 | `audit/` | Audit tools, the frozen forward-test registration, findings F-A01 … F-A38 |
 
