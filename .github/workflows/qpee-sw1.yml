@@ -56,7 +56,7 @@ jobs:
       - name: Minute bars per year
         run: for y in $(seq 2010 2019); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
       - name: Tests (the study code on synthetic data)
-        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_sweep_data.py tests/test_integrity.py
+        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_nr1.py tests/test_qpee_sweep_data.py tests/test_integrity.py
       - name: Configure git
         run: |
           git config user.name "qpee-sw1-research"
@@ -111,3 +111,22 @@ jobs:
           python -m quantum.research.qpee_sw1 sealed --cache "$CACHE_DIR" --selection research/results/qpee_sw1_selection.json --validation research/results/qpee_sw1_validation.json --out research/results/qpee_sw1_sealed.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_sw1_sealed.json research/trials.jsonl
           git commit -q -m "QPEE-SW1 step 6: sealed run" && git pull -q --rebase && git push -q
+      - name: 'QPEE-NR1 development (descriptive; every candidate fixed in the registration)'
+        if: ${{ env.STAGE == 'nr1' }}
+        run: |
+          python -m quantum.research.qpee_nr1 develop --cache "$CACHE_DIR" --out research/results/qpee_nr1_development.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_nr1_development.json research/trials.jsonl
+          git commit -q -m "QPEE-NR1: development run (descriptive)" && git pull -q --rebase && git push -q
+      - name: 'QPEE-NR1 validation, once'
+        if: ${{ env.STAGE == 'nr1' }}
+        run: |
+          python -m quantum.research.qpee_nr1 validate --cache "$CACHE_DIR" --dev research/results/qpee_nr1_development.json --out research/results/qpee_nr1_validation.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_nr1_validation.json research/trials.jsonl
+          git commit -q -m "QPEE-NR1: validation run" && git pull -q --rebase && git push -q
+          if python -c "import json,sys; v=json.load(open('research/results/qpee_nr1_validation.json')); sys.exit(0 if any(x.get('verdict')=='PASS' for x in v['verdicts'].values()) else 1)"; then echo "NR1_SEALED=1" >> "$GITHUB_ENV"; else echo "No candidate passed validation: the sealed years stay locked."; fi
+      - name: 'QPEE-NR1 sealed, once, only for candidates that passed validation'
+        if: ${{ env.STAGE == 'nr1' && env.NR1_SEALED == '1' }}
+        run: |
+          python -m quantum.research.qpee_nr1 sealed --cache "$CACHE_DIR" --dev research/results/qpee_nr1_development.json --validation research/results/qpee_nr1_validation.json --out research/results/qpee_nr1_sealed.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_nr1_sealed.json research/trials.jsonl
+          git commit -q -m "QPEE-NR1: sealed run" && git pull -q --rebase && git push -q
