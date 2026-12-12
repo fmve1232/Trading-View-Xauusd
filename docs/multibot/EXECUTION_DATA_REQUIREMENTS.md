@@ -245,6 +245,43 @@ The analysis is in `docs/multibot/BROKER_DATA_EVALUATION_2026-12-12.md`.
 - a tick export (R1) for the same months, to settle the spread field;
 - the deal and order export (R3), for entry slippage.
 
+**Corrections and the full-cost results.** These are in `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`:
+- C1–C6;
+- every stop / target pair with spread, commission, slippage and swap itemised;
+- the $650 sizing check;
+- the reproducibility record.
+
+### Status of the order of work (section 6) as of 12 Dec 2026 (supersedes the 8 Dec status table above for steps 2–6)
+
+| # | Step | Status | What is still missing |
+|---|---|---|---|
+| 1 | Broker and account specification | **done** (8 Dec): FundedNext Stellar 2-Step, full XAUUSD specification DOCUMENTED | — |
+| 2 | Server UTC offset | **done**: UTC+3 from 7 Sep to 19 Oct, UTC+2 from 26 Oct (the European clock change), from the M1 export with `execution_costs.py offset` (correlation 0.74–0.83); UTC+2 in December (fills) | 28 Aug – 6 Sep: no reference bars to measure against, so those rows are excluded |
+| 3 | Spreads by session and hour | **partly done**: the M1 spread field over 47,274 bars (7 Sep – 26 Oct) is measured. Tick spreads exist only for 2 Jan 2020 (4.5 h). | a tick export of the same months, to learn whether the field is a minimum (it reads about half the December screen readings); no bars at 20:00–21:59 UTC, so the New York-close spread is unmeasured |
+| 4 | Slippage on executed trades | **stops: 5 fills** (mean $0.06, max $0.19). **Entries: not measured.** | the deal and order export (R3) with requested prices; matching ticks |
+| 5 | Commission against deal history | **done** (8 Dec): 0.0016% of the opening value on 7 positions | — |
+| 6 | Observed against modelled | **this section**, and the table below | — |
+
+### Cost inputs: measured against assumed (12 Dec 2026)
+
+| Input | Value used in the full-cost results | Category | Source | Measured alternative / sensitivity |
+|---|---|---|---|---|
+| Spread | inside the broker's quotes: ask = bid + the M1 spread field. Median $0.16 (07–20 UTC), $0.23 (Asia), $0.32–0.36 (22–23 UTC) | **OBSERVED** (the field; definition unverified) | M1 export, 7 Sep – 26 Oct | December screen readings $0.37–0.38 (07–20 UTC), $0.50 (Asia), $0.80 (20–22 UTC). With them, about $0.23 per oz per trade worse (corrections report, section 2) |
+| Spread 20:00–22:00 UTC | not applicable (no bars) | **NOT MEASURED** | — | $0.80 (December readings) |
+| Commission | 0.0016% of the fill, once | **OBSERVED** (7 positions) + DOCUMENTED | deals, specification | — |
+| Entry slippage | $0.20 per market entry | **ASSUMED** | cost model (section 2) | sensitivity $0 / $0.40; needs R3 |
+| Stop slippage | $0.07 per stop exit | **OBSERVED** (5 fills: 0.00, 0.02, 0.02, 0.07, 0.19) | MT5 history | — |
+| Target fill | at the level | **OBSERVED** (1 fill) | MT5 history | — |
+| Swap | −$1.07 long / −$0.47 short per oz per night, Wednesday ×3, for the nights actually held | **DOCUMENTED** | specification | — |
+| Server clock | UTC+3 / UTC+2 by week | **OBSERVED** | M1 export | — |
+| Lot size | floor(650 / (100 × (S + commission + $0.07)) / 0.01) × 0.01 | **REGISTERED** rule | `qpee_formulas.lots` | risk $541–649, not $650, after rounding |
+
+**Rule (section 2).** A profitability statement may rest only on OBSERVED and DOCUMENTED inputs. The full-cost results include ASSUMED entry slippage. Setting it to 0 adds $0.20 per oz per trade:
+- three cells (+$20 with a $5, $8 or $10 stop) move from reliably negative to indistinguishable from 0 under at least one interval method;
+- **no cell's interval becomes entirely positive.**
+
+So the conclusion, no validated edge, does not depend on the assumption. Only the label "reliably negative" of those three cells does.
+
 ## 8. What could be collected without the operator's hands (operator, 2026-12-08: "collect everything from the available data")
 
 | Source | Result (checked 2026-12-08) | Category |

@@ -9,8 +9,11 @@ This is a read-only synthesis and audit. No new experiment, strategy test or pro
 Inputs:
 - every registered study in the repository (B1–B37, QPEE-A, QPEE-B, QPEE-SW1, with amendments A1 and A2);
 - the trial log (`research/trials.jsonl`, 2,148 lines);
-- the live forward ledgers, read on 12 Dec 2026 at 02:49 UTC;
-- the execution-data record.
+- the live forward ledgers, read on 12 Dec 2026 at 02:49 UTC (forward-ledger `6a2521f3`; no later commit exists: the market is shut at weekends);
+- the execution-data record, including the operator's MT5 exports of 12 Dec (broker clock, spreads, the H2–H6 replay at the broker, full-cost geometry: `docs/multibot/BROKER_DATA_EVALUATION_2026-12-12.md`, `BROKER_REPLAY_CORRECTIONS_2026-12-12.md`);
+- the studies run after this package was first written: QPEE-NR1 (no-retest, pullback bands, current-day levels) and QPEE-LB1 (sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML and 1-hour swings).
+
+The change history is at the end of this document.
 
 ## 1. Decision
 
@@ -25,6 +28,10 @@ Inputs:
 **90%.** Genuine target-first accuracy of 90% is not supported by any evidence in the project. Without directional information, the hit rate is S / (S + T):
 - 90% at +$15 requires a stop of about $135 (QPEE-A: 90.0% geometric);
 - at $650 maximum loss that trade breaks even at exactly 90% before costs, and loses after them.
+- **At the operator's broker** (12 Dec, every cost line, 7 Sep – 26 Oct 2026), +$10 / −$100 hits 92.9%. Under the registered sizing that is 0.06 lots: win $60 / loss $601, break-even 91.0%, net +0.009 R [-0.015, +0.033] per trade. The interval includes 0.
+- **The operator's $13 stop:** +$10 first 55.7%, net -0.046 R [-0.056, -0.035] per trade.
+
+90% is stop / target arithmetic, not accuracy.
 
 ### Status of each component (directive's four categories)
 
@@ -49,6 +56,7 @@ Inputs:
 | Integrated six-class outcome model | **INSUFFICIENT DATA** (not built) | class rules fixed in doc 6 §B. Binary models on the same inputs: Brier skill about 0. |
 | Calibrated probabilities | **NO VALIDATED EDGE** | B22 / B34 / B35 / B36: Brier skill −0.0045 to +0.0007; reliability is flat (doc 9) |
 | Entry execution | **Immediate market entry is the least-bad**; no method above 0 R per signal | doc 8 |
+| Forward-tested arms H2–H6 replayed at the operator's broker (12 Dec) | **NO VALIDATED EDGE** | 780 trades, 7 Sep – 26 Oct 2026. The TP1 outcome agrees with the website in 98%. +$10 before the stop: H4 5m 33.3% vs 38.3% matched random (same stop), -5.0 points; below random under day-cluster and 3-day-block intervals. H2 / H3 / H5 1–10 trades; H6 none (`BROKER_REPLAY_CORRECTIONS_2026-12-12.md`) |
 
 When this package was written (before QPEE-NR1), nothing in the record qualified as **PROMISING BUT UNVALIDATED** under a strict reading:
 - The closest candidates were:
@@ -77,6 +85,18 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 | 1h H4 | 22 | 40.9 [23.3, 61.3] | −0.135 [−0.446, +0.191] |
 | 4h H4 | 7 | 71.4 [35.9, 91.8] | +0.143 |
 
+**Per-trade statistics** (added 12 Dec 2026, `broker_replay.py armstats` on the same ledger). $ = R × $650; the drawdown is peak to trough of cumulative R in exit order.
+
+| Arm | Avg win R | Avg loss R | Sum R | Max drawdown R ($) | Mean gross R / modelled cost R |
+|---|---|---|---|---|---|
+| 5m H4 | +0.777 | -0.618 | -53.45 | 64.80 ($42,120) | -0.083 / 0.105 |
+| 15m H4 | +0.706 | -0.522 | -9.35 | 15.99 ($10,393) | -0.031 / 0.058 |
+| 30m H4 | +0.555 | -0.583 | -6.63 | 9.72 ($6,320) | -0.061 / 0.036 |
+| 1h H4 | +0.617 | -0.656 | -2.97 | 6.34 ($4,121) | -0.109 / 0.026 |
+| 4h H4 | +0.266 | -0.166 | +1.00 | 0.26 ($169) | +0.153 / 0.011 |
+
+**Against matched random twins** (same direction, stop / TP1 / TP2 distances, cost; `docs/final_audit/H4_FORWARD_DIAGNOSIS.md`, record 15–26 Nov): no arm on any timeframe differs from its twins after correction. The current key's record has not been twin-tested. Its mean R is negative, or includes 0, on every timeframe with 20 or more trades.
+
 ### Research forward records
 
 | Record (started) | Rule | Decided | Target first [95%] | No-information rate | Break-even |
@@ -94,9 +114,9 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 
 | # | Blocker | What it blocks | Exactly what is missing | Who / what unblocks it |
 |---|---|---|---|---|
-| 1 | **Approval for new studies** (directive §12; `CLAUDE.md`) | The directive's unmeasured items:<br>(a) no-retest probability at 15 / 30 / 60 min, 4 h and a session: **done, QPEE-NR1 (NO EDGE)**;<br>(b) pullback retracement bands 10–78.6%: **done, QPEE-NR1 (NO EDGE)**;<br>(c) order-block attributes: age, displacement, mitigation, breaker, interactions, size, penetration, reaction;<br>(d) the seven breakout classes;<br>(e) the six-class outcome model (rules fixed in doc 6 §B);<br>(f) B8-C payrolls confirmation | A registered study per item, with pass rules fixed before the run | The operator's approval. The data exist free and in the cloud:<br>• HistData 2010–2019 in the GitHub Actions cache (re-download about 25 minutes if the cache expires);<br>• 2018–2019 never read for any outcome;<br>• Twelve Data 2020–2026, which has been read and can only reject. |
-| 2 | **Spot volume** | Volume confirmation of breakouts, pullbacks and liquidity events (directive §2D) | No free intraday volume for XAUUSD spot: Twelve Data has none, and HistData removes it | The operator's MT5 M1 export with tick volume (R2), or an approved paid COMEX pull |
-| 3 | **Execution data** | Real spread distribution, entry slippage, news-time spreads, requotes and latency; cost columns marked ASSUMED or MISSING (doc 8 §B) | MT5 desktop exports R1 (ticks), R2 (M1 with spread), R3 (orders with requested prices) | The operator (`docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §3 / §5). **No credentials are needed or accepted.** |
+| 1 | **Approval for new studies** (directive §12; `CLAUDE.md`) | The directive's unmeasured items:<br>(a) no-retest probability at 15 / 30 / 60 min, 4 h and a session: **done, QPEE-NR1 (NO EDGE)**;<br>(b) pullback retracement bands 10–78.6%: **done, QPEE-NR1 (NO EDGE)**;<br>(b2) sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML and swings: **done, QPEE-LB1 (NO EDGE on 2018–2019)**;<br>(c) order-block attributes: age, displacement, mitigation, breaker, interactions, size, penetration, reaction;<br>(d) the seven breakout classes;<br>(e) the six-class outcome model (rules fixed in doc 6 §B);<br>(f) B8-C payrolls confirmation | A registered study per item, with pass rules fixed before the run | The operator's approval. The data exist free and in the cloud:<br>• HistData 2010–2019 in the GitHub Actions cache (re-download about 25 minutes if the cache expires);<br>• **no unread HistData year remains**: 2018–2019 were read once by QPEE-LB1 (12 Dec; corrected from "never read");<br>• Twelve Data 2020–2026, which has been read and can only reject;<br>• the live forward record, which grows with time. |
+| 2 | **Spot volume** | Volume confirmation of breakouts, pullbacks and liquidity events (directive §2D) | No free intraday volume for XAUUSD spot: Twelve Data has none, and HistData removes it | The operator's MT5 M1 export with tick volume (R2): received for 28 Aug – 26 Oct 2026 only (12 Dec) and not studied, since a volume study needs approval. Or an approved paid COMEX pull. |
+| 3 | **Execution data** | Real spread distribution, entry slippage, news-time spreads, requotes and latency; cost columns marked ASSUMED or MISSING (doc 8 §B) | MT5 desktop exports. Received 12 Dec:<br>• R2 (M1 with spread), 28 Aug – 26 Oct 2026, cut short of its name;<br>• R1 (ticks), 2 Jan 2020 only (4.5 h).<br>Still missing:<br>• R1 for the same months as R2, to settle the spread field;<br>• the rest of R2;<br>• R3 (deals / orders with requested prices), for entry slippage. | The operator (`docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §3 / §5 / §7). **No credentials are needed or accepted.** |
 | 4 | **Intraday macro history** | Macro interaction at 5m–4h before 2023 | DXY / US10Y 1-minute history (R6) | Paid; needs approval |
 | 5 | **Official release calendar 2010–2026** | B8-C and any news-conditioned rule | BLS / Federal Reserve dates. Blocked from this session; reachable from GitHub runners, which has not been tried. | Part of an approved study (blocker 1) |
 | 6 | **Forward time** | Independent validation of any candidate | About 708 trading days for a +4-point lift | Time; a registered forward test |
@@ -119,10 +139,62 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 
 ## 5. Production and frozen evidence
 
-Untouched:
-- **Production:** the default branch at fd3ef67a0; freeze key `744b1af2106fd6b4:fd1bc3030895d77e`; `audit/tools/protected_check.py` PASS on 12 Dec 2026.
-- **Frozen evidence:** the B36 / B37 records and all ledgers.
-- **Features:** none removed.
+**Verified 12 Dec 2026** (final execution directive). This replaces the earlier three-line note.
+
+**Production code.**
+- The default branch (production) is at `fd3ef67a0` (merge of PR #171, 9 Dec), unchanged by this work.
+- No commit of the research branch touches a production path: `quantum/` (except `quantum/research/`), `site/`, `relay/`, `fastlane/`, `scheduler/`, `artefacts/`, or the production workflows.
+- The research branch lacks six display-only production commits of 9 Dec (PRs #167–#171). Six production files therefore differ in a plain diff. A three-way merge keeps production's versions, because the research branch never changed them.
+
+**Protection checks.**
+- `audit/tools/protected_check.py`: **PASS** (freeze_key, pine_count, pine_manifest, pine_prereg, manifest_all).
+- The freeze key `744b1af2106fd6b4:fd1bc3030895d77e` is unchanged.
+
+**The live pipeline** (`quantum-site`, GitHub Actions API):
+- Since 11 Dec 00:00 UTC: **90 successful runs, 1 failure**. The failure (11 Dec 15:01 UTC) was the live-site smoke test; every later run passed it.
+- The **last run** was 12 Dec 02:41 UTC: success, including the step "Smoke test: the live site answers and serves this run's files". The GitHub Pages deployment of `fd3ef67a0` succeeded at 02:49:46 UTC.
+- The workflow **skips Saturdays by design** (gold trades Sun 22:00 – Fri 21:00 UTC), so no run has happened since. The next is due after Sunday 22:00 UTC.
+
+**Not verifiable from this session:**
+- loading the page itself (this session's network does not allow `fmve1232.github.io`);
+- the Cloudflare workers (fast lane, relay, scheduler);
+- phone delivery.
+
+**Tests run.**
+- `tests/test_broker_replay.py`, `test_execution_costs.py`, `test_integrity.py`, `test_research_b36_b37_frozen.py`, `test_inventory.py`, `test_qpee_lb1.py` and `test_qpee_nr1.py`: **51 passed**.
+- `audit/tools/broker_corrections_doc.py --check`: OK.
+- The full production suite was not run, because no production file changed.
+
+**Frozen evidence.** The B36 / B37 records are unchanged (their test passed), and every ledger is untouched.
+
+**Features.** None removed, disabled or changed.
+
+## 6. Final action plan
+
+| Status | Item | Where |
+|---|---|---|
+| **Complete** | Final research decision: **NO VALIDATED EDGE** | this document |
+| **Complete** | Broker execution-cost audit. Steps 1, 2 and 5 are done; step 3 is the M1 field only; step 4 covers stop fills only. Measured and assumed inputs are tabled separately. | `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §6–7 (12 Dec tables) |
+| **Complete** | Corrected broker replay (C1–C6), random-entry comparison, full-cost expectancy for 36 stop / target pairs, $650 sizing, trade statistics with drawdown, and the reproducibility record (all outputs byte-identical on rerun) | `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`, `BROKER_DATA_EVALUATION_2026-12-12.md` |
+| **Complete** | Data-quality and coverage report | corrections report §6; execution record §7 |
+| **Complete** | Strategy and factor evidence summary | §1 above (component table) |
+| **Complete** | Production protection and integrity verification | §5 above |
+| **Blocked: data** | Whether the M1 spread field is a minimum or a sampled value | operator: R1 ticks for the same months as the M1 file |
+| **Blocked: data** | Entry slippage (ASSUMED $0.20) | operator: R3 deals / orders with requested prices |
+| **Blocked: data** | Broker coverage after 26 Oct (H6, H4 30m and most of H2 / H3 / H5), and the 20:00–21:59 UTC hour | operator: the rest of the M1 export. The missing hour may be the broker's own schedule. |
+| **Requires approval** (separate written proposal; none started) | Any new study: order-block attributes, the seven breakout classes, the six-class outcome model, B8-C payrolls, a volume study on the MT5 tick volume | `CLAUDE.md` governance |
+| **Requires approval** | Any production change. None is proposed. | — |
+| **Requires approval** | Any paid data (intraday macro history, COMEX volume). Excluded under the zero-expenditure rule. | — |
+| **Operator's decision** | Closing this research phase on the decision above | — |
+
+## Change history
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-12 | `cae0116f9` | Package written (10 documents); decision NO VALIDATED EDGE |
+| 2026-12-12 | `d222b3534` | QPEE-NR1 rows: no-retest, pullback bands, current-day levels; the previous-week-high lead PROMISING BUT UNVALIDATED |
+| 2026-12-12 | `75ac000ef` | QPEE-LB1 rows: sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML and swings, NO EDGE on 2018–2019 |
+| 2026-12-12 | this commit | Broker replay row; the 90% figures at the operator's broker with full costs; per-trade statistics with drawdown; blockers updated ("2018–2019 never read" **corrected**: QPEE-LB1 read them); §5 production verification; §6 action plan; index |
 
 ## Index of the package
 
@@ -136,5 +208,12 @@ Untouched:
 8. `OPTIMAL_ENTRY_POINT_SPECIFICATION.md`
 9. `FEATURE_ABLATION_AND_CALIBRATION.md`
 10. `FINAL_RESEARCH_DECISION.md` (this document)
+
+**Execution and broker evidence** (12 Dec):
+- `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` (execution-cost audit, §6–7);
+- `docs/multibot/BROKER_DATA_EVALUATION_2026-12-12.md`;
+- `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`.
+
+**Studies after the package:** `docs/qpee/NR1_RESULTS.md`, `docs/qpee/LB1_RESULTS.md`.
 
 **90% IS THE RESEARCH AMBITION. EVIDENCE IS THE ACCEPTANCE CRITERION. NO VALIDATED EDGE = NO TRADE.**

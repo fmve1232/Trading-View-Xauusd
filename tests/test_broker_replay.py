@@ -117,3 +117,12 @@ def test_corrections_report_is_generated_from_the_committed_aggregates():
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "audit", "tools"))
     import broker_corrections_doc as C
     assert C.main(["--check"]) == 0
+
+
+def test_trade_stats_drawdown_and_averages():
+    r = np.array([1.0, -1.0, -1.0, 2.0, -3.0])
+    st = B.trade_stats(r, r * 650.0, np.array([1, 1, 2, 2, 3]), np.array([5, 4, 3, 2, 1]))   # order reverses the input
+    # in trade order: -3, 2, -1, -1, 1 -> cumulative -3, -1, -2, -3, -2; peak stays 0 -> drawdown 3
+    assert st["max_drawdown_r"] == 3.0 and st["max_drawdown_usd"] == 1950.0
+    assert st["win_rate"] == 0.4 and st["avg_win_r"] == 1.5 and abs(st["avg_loss_r"] + 5 / 3) < 1e-12
+    assert st["sum_r"] == -2.0 and st["n"] == 5

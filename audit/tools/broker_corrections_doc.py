@@ -32,7 +32,7 @@ def ci(v, k=100, d=1, sign=True):
 
 
 def build() -> str:
-    arms, geo, cor = load("arms.json"), load("geometry.json"), load("corrections.json")
+    arms, geo, cor, ast = load("arms.json"), load("geometry.json"), load("corrections.json"), load("arm_stats.json")
     g = cor["geometry_costs"]
     cells = {(c["target"], c["stop"]): c for c in g["cells"]}
     v1 = {(c["target"], c["stop"]): c for c in geo["cells"]}
@@ -177,15 +177,16 @@ def build() -> str:
     a("python audit/tools/broker_replay.py arms        --m1 M1 --offset offset.json --ledgers HOLDOUT --out arms.json")
     a("python audit/tools/broker_replay.py geometry    --m1 M1 --offset offset.json --out geometry.json")
     a("python audit/tools/broker_replay.py corrections --m1 M1 --offset offset.json --ledgers HOLDOUT --out corrections.json")
+    a("python audit/tools/broker_replay.py armstats    --m1 M1 --offset offset.json --ledgers HOLDOUT --out arm_stats.json")
     a("```")
     a("")
     a("**Result.**")
     import hashlib
     hs = {n: hashlib.sha256(open(os.path.join(EV, n + ".json"), "rb").read()).hexdigest()[:16]
-          for n in ("offset", "spreads_m1", "spreads_ticks_2020", "arms", "geometry", "corrections")}
+          for n in ("offset", "spreads_m1", "spreads_ticks_2020", "arms", "geometry", "corrections", "arm_stats")}
     a("- Run from a clean copy of commit `d89f61c5e`, the first five outputs are **byte-identical** to the committed evidence: "
       + ", ".join(f"{n} `{hs[n]}`" for n in ("offset", "spreads_m1", "spreads_ticks_2020", "arms", "geometry")) + ".")
-    a(f"- The tool as extended for this report reproduces arms and geometry byte-identically too. Its `corrections` output (`{hs['corrections']}`) reproduces byte-identically on rerun.")
+    a(f"- The tool as extended for this report reproduces arms and geometry byte-identically too. Its `corrections` (`{hs['corrections']}`) and `armstats` (`{hs['arm_stats']}`) outputs reproduce byte-identically on rerun.")
     a("- Bootstraps are seeded, so reruns are exact. `tests/test_broker_replay.py` (6 tests) covers:")
     a("  - the offset and the ask;")
     a("  - stop-first ties;")
@@ -216,6 +217,53 @@ def build() -> str:
     a("- **H2, H3 and H5 cannot be judged from the broker data; H6 not at all.** Their evidence remains the website's forward record, which shows no edge.")
     a("- **The geometry figures are specific to this window.** The spread field makes every net figure a best case.")
     a("- **None of these gaps can turn a result positive.** A tighter spread or slippage than modelled does not change the hit rates, which are at the no-information rate.")
+    a("")
+    a("## 7. Trade statistics: win rate, average win / loss, net R and $, drawdown")
+    a("")
+    a("Added 12 Dec 2026 (final execution directive) from `arm_stats.json` (`broker_replay.py armstats`).")
+    a("- **Maximum drawdown** is peak to trough of the cumulative result in trade order. It is reported only for sequential records: one position at a time per arm and timeframe.")
+    a("- **The random-entry geometry has no drawdown.** Its entries overlap and are hypothetical, so a drawdown would not mean anything there.")
+    a("")
+    a("### (a) The arms' own exit plan replayed at the operator's broker, every cost line included")
+    a("")
+    a("**Costs.** Spread is inside the fills (ask for buys, bid for sells; the M1 spread field). Commission is once per position. Slippage is the assumed $0.20 per entry plus $0.07 per stop exit. Swap is charged for the nights actually held. Dollars use the registered $650 sizing per trade. Win = net R above 0.")
+    a("")
+    a("| Arm | Trades (period, UTC) | Median stop / lots | Win rate [Wilson] | Avg win R / $ | Avg loss R / $ | Mean net R [day clusters] / $ | Max drawdown R / $ | Cost lines $/oz: gross, comm., slippage, swap |")
+    a("|---|---|---|---|---|---|---|---|---|")
+    for key in ("h4|5m", "h4|15m", "h4|1h", "h4|4h"):
+        v = ast["broker_replay"][key]
+        c = v["cost_lines_usd_per_oz"]
+        mci = v["mean_r_ci95_day_clusters"]
+        a(f"| {key} | {v['n']} ({v['period_utc'][0][:10]} → {v['period_utc'][1][:10]}) | ${v['median_stop_usd']:.2f} / {v['median_lots']:.2f} | "
+          f"{pc(v['win_rate'])} {ci(v['wilson95'], sign=False)} | {v['avg_win_r']:+.3f} / {usd(v['avg_win_usd'])} | {v['avg_loss_r']:+.3f} / {usd(v['avg_loss_usd'])} | "
+          f"{v['mean_r']:+.3f} {'' if mci is None else ci(mci, 1, 3)} / {usd(v['mean_usd'])} | {v['max_drawdown_r']:.2f} / ${v['max_drawdown_usd']:,.0f} | "
+          f"{c['gross']:+.2f}, {c['commission']:+.3f}, {c['slippage_assumed_entry_plus_stop']:+.3f}, {c['swap']:+.2f} |")
+    small = [f"{k} ({v['n']})" for k, v in ast["broker_replay"].items() if not k.startswith("h4")]
+    a("")
+    a(f"Also replayed, too few to interpret: {', '.join(small)}. H6 has no trade in the broker span.")
+    a("")
+    v5 = ast["broker_replay"]["h4|5m"]
+    a(f"**Reading.** H4 5m at the broker averages {v5['mean_r']:+.3f} R per trade, {ci(v5['mean_r_ci95_day_clusters'], 1, 3)}. Average win {v5['avg_win_r']:+.3f} R against average loss {v5['avg_loss_r']:+.3f} R at a {pc(v5['win_rate'])} win rate. The maximum drawdown is {v5['max_drawdown_r']:.1f} R (${v5['max_drawdown_usd']:,.0f} at the $650 sizing) in two weeks. Every H4 interval with at least 30 trades includes 0 or lies below it.")
+    a("")
+    a("### (b) The website's own forward record under the current freeze keys")
+    a("")
+    a("**Source.** Forward ledger `6a2521f3`, `holdout/<tf>_<arm>.json` (archives excluded), from the ledger's recorded R. The ledger's modelled cost is in that R. $ = R × $650 (lot rounding ignored).")
+    a("")
+    a("| Arm | Trades (period, UTC) | Win rate [Wilson] | Avg win R | Avg loss R | Mean R [day clusters] | Sum R | Max drawdown R / $ | Mean gross R / modelled cost R |")
+    a("|---|---|---|---|---|---|---|---|---|")
+    for key in ("h4|5m", "h4|15m", "h4|30m", "h4|1h", "h4|4h"):
+        v = ast["website_ledger_current_key"][key]
+        mci = v["mean_r_ci95_day_clusters"]
+        a(f"| {key} | {v['n']} ({v['period_utc'][0][:10]} → {v['period_utc'][1][:10]}) | {pc(v['win_rate'])} {ci(v['wilson95'], sign=False)} | {v['avg_win_r']:+.3f} | "
+          f"{v['avg_loss_r']:+.3f} | {v['mean_r']:+.3f} {'' if mci is None else ci(mci, 1, 3)} | {v['sum_r']:+.2f} | {v['max_drawdown_r']:.2f} / ${v['max_drawdown_usd']:,.0f} | "
+          f"{v['mean_gross_r']:+.3f} / {v['mean_cost_r']:.3f} |")
+    rest = [f"{k} ({v['n']})" for k, v in ast["website_ledger_current_key"].items() if not k.startswith("h4")]
+    a("")
+    a(f"Other ledgers, each under 10 trades: {', '.join(rest)}. H6 is closed (Amendment 12; record frozen 15 Nov, no verdict); its files are that frozen record.")
+    a("")
+    a("**Against matched random entries under identical conditions:**")
+    a("- **The website record.** `docs/final_audit/H4_FORWARD_DIAGNOSIS.md` used random twins with the same direction, stop / TP1 / TP2 distances, cost and follow-up time. Its result: no arm on any timeframe differs from its random twins after correction (record 15–26 Nov). The current keys' record (3–11 Dec) has not been twin-tested. Its mean R is already negative or includes 0 on every timeframe with 20 or more trades.")
+    a("- **The broker replay.** Section 3 above.")
     a("")
     a("## Unresolved limitations")
     a("")

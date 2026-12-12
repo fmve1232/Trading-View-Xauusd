@@ -103,6 +103,8 @@ The bar store is on the `market-data` branch and the forward ledgers on the `for
 
 ## 6. Open items
 
+- **Final action plan (12 Dec):** `docs/final_research/FINAL_RESEARCH_DECISION.md` §6 lists what is complete, what is blocked on data, and what needs approval. The broker review is in `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`.
+
 - **B8-C proposal:** confirm or close the payrolls lead on about 118 unseen releases from 2010–2019. It is written, not run, and the data is ready.
 - **Live forward tests:** keep accumulating; none has shown an edge yet.
 - **Execution data:** the operator's real MT5 fills and spreads (`docs/multibot/EXECUTION_DATA_REQUIREMENTS.md`) were never supplied. Real slippage and news-time spreads are still modelled, not measured.

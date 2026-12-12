@@ -150,11 +150,12 @@ python audit/tools/execution_costs.py ticks  --file TICKS --utc-offset 2 --out s
 python audit/tools/broker_replay.py arms        --m1 M1 --offset offset.json --ledgers HOLDOUT --out arms.json
 python audit/tools/broker_replay.py geometry    --m1 M1 --offset offset.json --out geometry.json
 python audit/tools/broker_replay.py corrections --m1 M1 --offset offset.json --ledgers HOLDOUT --out corrections.json
+python audit/tools/broker_replay.py armstats    --m1 M1 --offset offset.json --ledgers HOLDOUT --out arm_stats.json
 ```
 
 **Result.**
 - Run from a clean copy of commit `d89f61c5e`, the first five outputs are **byte-identical** to the committed evidence: offset `5a250b3da7b70991`, spreads_m1 `4741d25eb508ad29`, spreads_ticks_2020 `dfd4ec1ebaa21966`, arms `0571958a35c4103a`, geometry `91c8037a75b3878a`.
-- The tool as extended for this report reproduces arms and geometry byte-identically too. Its `corrections` output (`46294be834cb0245`) reproduces byte-identically on rerun.
+- The tool as extended for this report reproduces arms and geometry byte-identically too. Its `corrections` (`46294be834cb0245`) and `armstats` (`0d7c70a0cd20e9d3`) outputs reproduce byte-identically on rerun.
 - Bootstraps are seeded, so reruns are exact. `tests/test_broker_replay.py` (6 tests) covers:
   - the offset and the ask;
   - stop-first ties;
@@ -182,6 +183,45 @@ python audit/tools/broker_replay.py corrections --m1 M1 --offset offset.json --l
 - **H2, H3 and H5 cannot be judged from the broker data; H6 not at all.** Their evidence remains the website's forward record, which shows no edge.
 - **The geometry figures are specific to this window.** The spread field makes every net figure a best case.
 - **None of these gaps can turn a result positive.** A tighter spread or slippage than modelled does not change the hit rates, which are at the no-information rate.
+
+## 7. Trade statistics: win rate, average win / loss, net R and $, drawdown
+
+Added 12 Dec 2026 (final execution directive) from `arm_stats.json` (`broker_replay.py armstats`).
+- **Maximum drawdown** is peak to trough of the cumulative result in trade order. It is reported only for sequential records: one position at a time per arm and timeframe.
+- **The random-entry geometry has no drawdown.** Its entries overlap and are hypothetical, so a drawdown would not mean anything there.
+
+### (a) The arms' own exit plan replayed at the operator's broker, every cost line included
+
+**Costs.** Spread is inside the fills (ask for buys, bid for sells; the M1 spread field). Commission is once per position. Slippage is the assumed $0.20 per entry plus $0.07 per stop exit. Swap is charged for the nights actually held. Dollars use the registered $650 sizing per trade. Win = net R above 0.
+
+| Arm | Trades (period, UTC) | Median stop / lots | Win rate [Wilson] | Avg win R / $ | Avg loss R / $ | Mean net R [day clusters] / $ | Max drawdown R / $ | Cost lines $/oz: gross, comm., slippage, swap |
+|---|---|---|---|---|---|---|---|---|
+| h4|5m | 526 (2026-10-12 → 2026-10-26) | $6.19 / 1.02 | 36.9% [32.9, 41.1] | +0.723 / +$454 | -0.586 / −$368 | -0.103 [-0.169, -0.039] / −$65 | 61.27 / $38,389 | -0.34, -0.066, -0.219, -0.00 |
+| h4|15m | 167 (2026-10-12 → 2026-10-26) | $10.87 / 0.59 | 38.3% [31.3, 45.9] | +0.749 / +$477 | -0.535 / −$340 | -0.043 [-0.170, +0.130] / −$27 | 15.02 / $9,540 | -0.34, -0.066, -0.219, -0.04 |
+| h4|1h | 41 (2026-10-12 → 2026-10-26) | $23.06 / 0.28 | 36.6% [23.6, 51.9] | +0.649 / +$412 | -0.559 / −$355 | -0.117 [-0.337, +0.204] / −$74 | 6.22 / $3,939 | -1.76, -0.066, -0.219, -0.12 |
+| h4|4h | 13 (2026-10-13 → 2026-10-26) | $45.07 / 0.14 | 30.8% [12.7, 57.6] | +0.994 / +$608 | -0.394 / −$246 | +0.033 [-0.287, +0.529] / +$17 | 1.45 / $913 | +1.02, -0.066, -0.200, -0.22 |
+
+Also replayed, too few to interpret: h2|15m (2), h2|4h (1), h2|5m (6), h3|15m (10), h3|1h (2), h3|5m (10), h5|5m (2). H6 has no trade in the broker span.
+
+**Reading.** H4 5m at the broker averages -0.103 R per trade, [-0.169, -0.039]. Average win +0.723 R against average loss -0.586 R at a 36.9% win rate. The maximum drawdown is 61.3 R ($38,389 at the $650 sizing) in two weeks. Every H4 interval with at least 30 trades includes 0 or lies below it.
+
+### (b) The website's own forward record under the current freeze keys
+
+**Source.** Forward ledger `6a2521f3`, `holdout/<tf>_<arm>.json` (archives excluded), from the ledger's recorded R. The ledger's modelled cost is in that R. $ = R × $650 (lot rounding ignored).
+
+| Arm | Trades (period, UTC) | Win rate [Wilson] | Avg win R | Avg loss R | Mean R [day clusters] | Sum R | Max drawdown R / $ | Mean gross R / modelled cost R |
+|---|---|---|---|---|---|---|---|---|
+| h4|5m | 285 (2026-12-03 → 2026-12-11) | 30.9% [25.8, 36.5] | +0.777 | -0.618 | -0.188 [-0.302, -0.006] | -53.45 | 64.80 / $42,120 | -0.083 / 0.105 |
+| h4|15m | 105 (2026-12-04 → 2026-12-11) | 35.2% [26.8, 44.8] | +0.706 | -0.522 | -0.089 [-0.190, +0.049] | -9.35 | 15.99 / $10,393 | -0.031 / 0.058 |
+| h4|30m | 68 (2026-12-04 → 2026-12-11) | 42.6% [31.6, 54.5] | +0.555 | -0.583 | -0.097 [-0.203, +0.052] | -6.63 | 9.72 / $6,320 | -0.061 / 0.036 |
+| h4|1h | 22 (2026-12-04 → 2026-12-11) | 40.9% [23.3, 61.3] | +0.617 | -0.656 | -0.135 [-0.460, +0.350] | -2.97 | 6.34 / $4,121 | -0.109 / 0.026 |
+| h4|4h | 7 (2026-12-04 → 2026-12-11) | 71.4% [35.9, 91.8] | +0.266 | -0.166 | +0.143 [-0.104, +0.336] | +1.00 | 0.26 / $169 | +0.153 / 0.011 |
+
+Other ledgers, each under 10 trades: challenger|15m (1), control|15m (1), h2|15m (2), h3|15m (2), h6|15m (4), treatment|15m (1), challenger|1h (3), h2|1h (1), h6|1h (2), treatment|1h (3), challenger|30m (2), h2|30m (3), h3|30m (1), h6|30m (3), treatment|30m (2), h6|4h (1), challenger|5m (4), control|5m (4), h2|5m (7), h3|5m (8), h5|5m (4), h6|5m (3), treatment|5m (4). H6 is closed (Amendment 12; record frozen 15 Nov, no verdict); its files are that frozen record.
+
+**Against matched random entries under identical conditions:**
+- **The website record.** `docs/final_audit/H4_FORWARD_DIAGNOSIS.md` used random twins with the same direction, stop / TP1 / TP2 distances, cost and follow-up time. Its result: no arm on any timeframe differs from its random twins after correction (record 15–26 Nov). The current keys' record (3–11 Dec) has not been twin-tested. Its mean R is already negative or includes 0 on every timeframe with 20 or more trades.
+- **The broker replay.** Section 3 above.
 
 ## Unresolved limitations
 

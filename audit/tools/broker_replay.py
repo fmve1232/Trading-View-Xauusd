@@ -14,6 +14,9 @@ R1 / R2 prices with the bars the research used"); it is not strategy research an
   python audit/tools/broker_replay.py corrections --m1 m1.csv --offset offset.json --ledgers <forward-ledger>/holdout --out corrections.json
             (the 12 Dec correction report: the same entries and races with every cost line, block intervals, the
             ledger's own gross / cost split, the $650 sizing, and the missing-data inventory)
+  python audit/tools/broker_replay.py armstats --m1 m1.csv --offset offset.json --ledgers <forward-ledger>/holdout --out arm_stats.json
+            (per-trade statistics: win rate, average win / loss, mean, sum, maximum drawdown in R and $, for the broker
+            replay with every cost line and for the website's own forward record under the current freeze key)
 """
 from __future__ import annotations
 
@@ -191,6 +194,8 @@ def arm_records(m: pd.DataFrame, trades: list):
             gross = sum(q * d * (p - fill) for q, p in legs)
             swap = SWAP[d] * rollovers(m.index[i0], m.index[k])
             rec["broker_r"] = (gross - COMM * fill + swap) / risk if risk > 0 else None
+            rec.update(gross_oz=gross, comm_oz=-COMM * fill, swap_oz=swap, risk_oz=risk, fill_px=fill,
+                       stop_exit=why in ("SL", "BE"), entry_ms=int(t_ms[i0]), exit_ms=int(t_ms[k]))
         recs.append(rec)
     return pd.DataFrame(recs), first, last
 
@@ -448,15 +453,81 @@ def corrections(m: pd.DataFrame, trades: list, n_raw_rows: int) -> dict:
             "geometry_costs": geometry_costs(m)}
 
 
+def trade_stats(r: np.ndarray, usd: np.ndarray, day: np.ndarray, order: np.ndarray) -> dict:
+    """Per-trade statistics of a sequential record: win rate (net R > 0), average win / loss, mean with a day-cluster
+    interval, sum, and the maximum drawdown of the cumulative result in trade order (peak to trough)."""
+    o = np.argsort(order, kind="mergesort")
+    r, usd, day = r[o], usd[o], day[o]
+    win = r > 0
+    cum_r, cum_u = np.cumsum(r), np.cumsum(usd)
+    dd_r = float(np.max(np.maximum.accumulate(np.r_[0.0, cum_r])[1:] - cum_r)) if len(r) else None
+    dd_u = float(np.max(np.maximum.accumulate(np.r_[0.0, cum_u])[1:] - cum_u)) if len(r) else None
+    return {"n": int(len(r)), "win_rate": float(win.mean()) if len(r) else None,
+            "wilson95": X_wilson(int(win.sum()), int(len(r))), "breakeven_or_flat": int((r == 0).sum()),
+            "avg_win_r": float(r[win].mean()) if win.any() else None, "avg_loss_r": float(r[~win].mean()) if (~win).any() else None,
+            "avg_win_usd": float(usd[win].mean()) if win.any() else None, "avg_loss_usd": float(usd[~win].mean()) if (~win).any() else None,
+            "mean_r": float(r.mean()) if len(r) else None, "mean_r_ci95_day_clusters": day_boot(r, day) if len(r) >= 5 else None,
+            "mean_usd": float(usd.mean()) if len(r) else None, "sum_r": float(r.sum()), "sum_usd": float(usd.sum()),
+            "max_drawdown_r": dd_r, "max_drawdown_usd": dd_u}
+
+
+def arm_stats(m: pd.DataFrame, trades: list, ledger_root: str) -> dict:
+    """(a) The broker replay of the arms' own exit plan with every cost line (spread inside the fills; commission;
+    entry slippage ASSUMED $0.20 and stop-exit slippage $0.07; swap), in R and in $ at the registered $650 sizing.
+    (b) The website's own forward record under the current freeze key (holdout/<tf>_<arm>.json, archives excluded), from
+    the ledger's recorded R, with $ = R x $650 (lot rounding ignored)."""
+    recs, first, last = arm_records(m, trades)
+    r = recs[(recs["status"] == "replayed") & recs["broker_r"].notna()].copy()
+    out = {"broker_span_utc": [str(first), str(last)], "broker_replay": {}, "website_ledger_current_key": {}}
+    P = float(np.mean(m["close"]))
+    for (arm, tf), g in r.groupby(["arm", "tf"]):
+        slip = -ENTRY_SLIP - STOP_SLIP * g["stop_exit"].astype(float)
+        net_oz = g["gross_oz"] + g["comm_oz"] + slip + g["swap_oz"]
+        lots = np.array([F.lots(x, STOP_SLIP, COMM * P) for x in g["risk_oz"]])
+        usd = lots * 100 * net_oz.to_numpy(float)
+        rr = (net_oz / g["risk_oz"]).to_numpy(float)
+        st = trade_stats(rr, usd, g["day"].to_numpy(), g["entry_ms"].to_numpy())
+        st.update(period_utc=[str(pd.Timestamp(g["entry_ms"].min(), unit="ms", tz="UTC")), str(pd.Timestamp(g["entry_ms"].max(), unit="ms", tz="UTC"))],
+                  cost_lines_usd_per_oz={"gross": float(g["gross_oz"].mean()), "commission": float(g["comm_oz"].mean()),
+                                         "slippage_assumed_entry_plus_stop": float(slip.mean()), "swap": float(g["swap_oz"].mean()),
+                                         "spread": "inside the fills (ask for buys, bid for sells; M1 spread field)"},
+                  median_stop_usd=float(g["risk_oz"].median()), median_lots=float(np.median(lots)))
+        out["broker_replay"][f"{arm}|{tf}"] = st
+    for path in sorted(glob.glob(os.path.join(ledger_root, "*.json"))):
+        name = os.path.basename(path).replace(".json", "")
+        parts = name.split("_", 1)
+        if len(parts) != 2 or parts[0] not in TF_MIN:
+            continue
+        try:
+            d = json.load(open(path))
+        except Exception:
+            continue
+        d = [t for t in (d.get("trades", []) if isinstance(d, dict) else d) if isinstance(t, dict) and not t.get("open")]
+        if not d:
+            continue
+        df = pd.DataFrame(d)
+        risk = (df["entry"] - df["sl"]).abs()
+        df = df[risk > 0]
+        rr = df["r"].to_numpy(float)
+        ex = pd.to_datetime(df["exit_time"], utc=True)
+        st = trade_stats(rr, rr * 650.0, ex.dt.normalize().astype("int64").to_numpy(), ex.astype("int64").to_numpy())
+        st.update(freeze_keys=sorted(df["freeze_key"].dropna().unique().tolist()) if "freeze_key" in df else None,
+                  period_utc=[str(pd.to_datetime(df["entry_time"], utc=True).min()), str(ex.max())],
+                  mean_cost_r=float((df["cost_pts"] / (df["entry"] - df["sl"]).abs()).mean()),
+                  mean_gross_r=float((df["gross_pts"] / (df["entry"] - df["sl"]).abs()).mean()))
+        out["website_ledger_current_key"][f"{parts[1]}|{parts[0]}"] = st
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("arms", "geometry", "corrections"):
+    for name in ("arms", "geometry", "corrections", "armstats"):
         p = sub.add_parser(name)
         p.add_argument("--m1", required=True)
         p.add_argument("--offset", required=True, help="hours, or the JSON written by execution_costs.py offset")
         p.add_argument("--out", required=True)
-        if name in ("arms", "corrections"):
+        if name in ("arms", "corrections", "armstats"):
             p.add_argument("--ledgers", required=True)
     a = ap.parse_args(argv)
     off = json.load(open(a.offset)) if a.offset.endswith(".json") else float(a.offset)
@@ -465,8 +536,10 @@ def main(argv=None) -> int:
         res = replay_arms(m, ledger_trades(a.ledgers))
     elif a.cmd == "geometry":
         res = geometry(m)
-    else:
+    elif a.cmd == "corrections":
         res = corrections(m, ledger_trades(a.ledgers), int(len(X.read_table(a.m1))))
+    else:
+        res = arm_stats(m, ledger_trades(a.ledgers), a.ledgers)
     res["source"] = "broker M1 bid bars, ask = bid + the bar's recorded spread (OBSERVED); aggregates only"
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1, default=float)
