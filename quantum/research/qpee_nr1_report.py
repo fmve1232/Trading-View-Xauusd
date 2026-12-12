@@ -145,7 +145,12 @@ def main(argv=None) -> int:
         if os.path.exists(p):
             out += part(json.load(open(p)), title)
         elif name == "sealed":
-            out += ["## Sealed 2018–2019", "", "Not opened: no candidate passed validation (the code's lock).", ""]
+            vp = os.path.join(a.results, "qpee_nr1_validation.json")
+            why = ("not run yet: validation has no result" if not os.path.exists(vp) else
+                   "not opened: no candidate passed validation (the code's lock)"
+                   if not any(v.get("verdict") == "PASS" for v in json.load(open(vp))["verdicts"].values()) else
+                   "no result file")
+            out += ["## Sealed 2018–2019", "", why[0].upper() + why[1:] + ".", ""]
     sys.stdout.write("\n".join(out) + "\n")
     return 0
 

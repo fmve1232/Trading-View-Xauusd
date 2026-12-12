@@ -200,5 +200,5 @@ def test_development_run_end_to_end_and_worker_invariance(tmp_path):
     with contextlib.redirect_stdout(buf):
         assert R.main(["--results", str(tmp_path / "r")]) == 0
     md = buf.getvalue()
-    assert "## Development 2010" in md and "Not opened" in md and md.count("| E0 immediate") == 2
+    assert "## Development 2010" in md and "Not run yet" in md and md.count("| E0 immediate") == 2
     assert f"{100 * res['verdicts']['E0|15']['tp_first']:.1f}%" in md
