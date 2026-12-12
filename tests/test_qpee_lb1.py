@@ -175,3 +175,15 @@ def test_development_run_end_to_end_and_worker_invariance(tmp_path):
     assert lead["signals"] == int(((df1["entry"] == "E0") & (df1["T"] == 15.0) & df1["has_pwh"]).sum())
     assert L.trial_lines(res, str(tmp_path / "trials.jsonl")) == 25
     json.dumps(res, default=M._json)
+    # the results document is generated from the result file, never typed by hand
+    import contextlib
+    import io
+    from quantum.research import qpee_lb1_report as R
+    (tmp_path / "r").mkdir()
+    json.dump(res, open(tmp_path / "r" / "qpee_lb1_development.json", "w"), default=M._json)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert R.main(["--results", str(tmp_path / "r")]) == 0
+    md = buf.getvalue()
+    assert "## Development 2010" in md and "Not run yet" in md and md.count("**INSUFFICIENT**") + md.count("**FAIL**") \
+        + md.count("**PASS**") == 25
