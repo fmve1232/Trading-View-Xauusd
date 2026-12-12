@@ -1,0 +1,848 @@
+{
+ "broker_span_utc": [
+  "2026-09-06 22:00:00+00:00",
+  "2026-10-26 17:28:00+00:00"
+ ],
+ "trades_in_span": 807,
+ "by_arm": {
+  "h2|15m": {
+   "in_span": 2,
+   "replayed": 2,
+   "status": {
+    "replayed": 2
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 2,
+    "mean": 0.974,
+    "p10": 0.183,
+    "p50": 0.974,
+    "p90": 1.764,
+    "p99": 1.941
+   },
+   "ledger_tp1_rate": 0.0,
+   "broker_tp1_rate": 0.0,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": -1.04745,
+   "broker_mean_r": -1.0627369043779122,
+   "broker_reasons": {
+    "SL": 2
+   },
+   "decided_in_ledger": 2,
+   "stop_usd": {
+    "n": 2,
+    "mean": 20.34,
+    "p10": 14.88,
+    "p50": 20.34,
+    "p90": 25.8,
+    "p99": 27.03
+   },
+   "plus10_before_stop": {
+    "decided": 2,
+    "share": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576
+    ],
+    "matched_random": 0.5521390374331551,
+    "lift": -0.5521390374331551,
+    "lift_ci95": null,
+    "no_information_rate": 0.6528291601681968
+   },
+   "plus15_before_stop": {
+    "decided": 2,
+    "share": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576
+    ],
+    "matched_random": 0.5080213903743316,
+    "lift": -0.5080213903743316,
+    "lift_ci95": null,
+    "no_information_rate": 0.559102887540567
+   },
+   "plus20_before_stop": {
+    "decided": 2,
+    "share": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576
+    ],
+    "matched_random": 0.49331550802139035,
+    "lift": -0.49331550802139035,
+    "lift_ci95": null,
+    "no_information_rate": 0.4896001036043444
+   }
+  },
+  "h2|4h": {
+   "in_span": 1,
+   "replayed": 1,
+   "status": {
+    "replayed": 1
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 1,
+    "mean": -4.059,
+    "p10": -4.059,
+    "p50": -4.059,
+    "p90": -4.059,
+    "p99": -4.059
+   },
+   "ledger_tp1_rate": 0.0,
+   "broker_tp1_rate": 0.0,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": -1.0241,
+   "broker_mean_r": -1.0023939325600604,
+   "broker_reasons": {
+    "SL": 1
+   },
+   "decided_in_ledger": 1,
+   "stop_usd": {
+    "n": 1,
+    "mean": 27.85,
+    "p10": 27.85,
+    "p50": 27.85,
+    "p90": 27.85,
+    "p99": 27.85
+   },
+   "plus10_before_stop": {
+    "decided": 1,
+    "share": 1.0,
+    "wilson95": [
+     0.2065,
+     1.0
+    ],
+    "matched_random": 0.8285714285714286,
+    "lift": 0.17142857142857137,
+    "lift_ci95": null,
+    "no_information_rate": 0.7357782651200934
+   },
+   "plus15_before_stop": {
+    "decided": 1,
+    "share": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ],
+    "matched_random": 0.7428571428571429,
+    "lift": -0.7428571428571429,
+    "lift_ci95": null,
+    "no_information_rate": 0.6499171470581425
+   },
+   "plus20_before_stop": {
+    "decided": 1,
+    "share": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ],
+    "matched_random": 0.6571428571428571,
+    "lift": -0.6571428571428571,
+    "lift_ci95": null,
+    "no_information_rate": 0.5820009613977946
+   }
+  },
+  "h2|5m": {
+   "in_span": 6,
+   "replayed": 6,
+   "status": {
+    "replayed": 6
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 6,
+    "mean": -1.0,
+    "p10": -3.037,
+    "p50": -0.47,
+    "p90": 0.507,
+    "p99": 1.06
+   },
+   "ledger_tp1_rate": 0.16666666666666666,
+   "broker_tp1_rate": 0.16666666666666666,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": -0.6853666666666666,
+   "broker_mean_r": -0.7889774215036245,
+   "broker_reasons": {
+    "SL": 5,
+    "BE": 1
+   },
+   "decided_in_ledger": 6,
+   "stop_usd": {
+    "n": 6,
+    "mean": 7.05,
+    "p10": 2.74,
+    "p50": 6.62,
+    "p90": 11.8,
+    "p99": 12.75
+   },
+   "plus10_before_stop": {
+    "decided": 6,
+    "share": 0.16666666666666666,
+    "wilson95": [
+     0.0301,
+     0.5635
+    ],
+    "matched_random": 0.38767507002801116,
+    "lift": -0.22100840336134453,
+    "lift_ci95": [
+     -0.5857142857142856,
+     0.14285714285714285
+    ],
+    "no_information_rate": 0.38246380779148254
+   },
+   "plus15_before_stop": {
+    "decided": 6,
+    "share": 0.16666666666666666,
+    "wilson95": [
+     0.0301,
+     0.5635
+    ],
+    "matched_random": 0.2817927170868347,
+    "lift": -0.11512605042016806,
+    "lift_ci95": [
+     -0.45714285714285713,
+     0.20408163265306123
+    ],
+    "no_information_rate": 0.29879831979207355
+   },
+   "plus20_before_stop": {
+    "decided": 6,
+    "share": 0.16666666666666666,
+    "wilson95": [
+     0.0301,
+     0.5635
+    ],
+    "matched_random": 0.22072829131652663,
+    "lift": -0.05406162464985994,
+    "lift_ci95": [
+     -0.3894957983193277,
+     0.2448979591836735
+    ],
+    "no_information_rate": 0.24570641220513936
+   }
+  },
+  "h3|15m": {
+   "in_span": 10,
+   "replayed": 10,
+   "status": {
+    "replayed": 10
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 10,
+    "mean": 0.365,
+    "p10": -1.536,
+    "p50": 0.592,
+    "p90": 1.643,
+    "p99": 3.114
+   },
+   "ledger_tp1_rate": 0.4,
+   "broker_tp1_rate": 0.4,
+   "tp1_same_outcome": 0.8,
+   "ledger_mean_r": 0.07993999999999998,
+   "broker_mean_r": -0.02199220903298278,
+   "broker_reasons": {
+    "SL": 6,
+    "TP2": 2,
+    "BE": 2
+   },
+   "decided_in_ledger": 10,
+   "stop_usd": {
+    "n": 10,
+    "mean": 6.72,
+    "p10": 3.43,
+    "p50": 6.5,
+    "p90": 10.6,
+    "p99": 13.65
+   },
+   "plus10_before_stop": {
+    "decided": 10,
+    "share": 0.5,
+    "wilson95": [
+     0.2366,
+     0.7634
+    ],
+    "matched_random": 0.4183193277310925,
+    "lift": 0.08168067226890759,
+    "lift_ci95": [
+     -0.16638655462184873,
+     0.4571428571428571
+    ],
+    "no_information_rate": 0.38241146143935156
+   },
+   "plus15_before_stop": {
+    "decided": 10,
+    "share": 0.3,
+    "wilson95": [
+     0.1078,
+     0.6032
+    ],
+    "matched_random": 0.34672268907563025,
+    "lift": -0.046722689075630264,
+    "lift_ci95": [
+     -0.3619047619047619,
+     0.25079365079365085
+    ],
+    "no_information_rate": 0.2958864980910504
+   },
+   "plus20_before_stop": {
+    "decided": 10,
+    "share": 0.3,
+    "wilson95": [
+     0.1078,
+     0.6032
+    ],
+    "matched_random": 0.28672268907563025,
+    "lift": 0.013277310924369744,
+    "lift_ci95": [
+     -0.29523809523809524,
+     0.3206349206349206
+    ],
+    "no_information_rate": 0.24170719854081296
+   }
+  },
+  "h3|1h": {
+   "in_span": 2,
+   "replayed": 2,
+   "status": {
+    "replayed": 2
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 2,
+    "mean": 0.881,
+    "p10": -0.117,
+    "p50": 0.881,
+    "p90": 1.879,
+    "p99": 2.103
+   },
+   "ledger_tp1_rate": 0.5,
+   "broker_tp1_rate": 0.5,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": 0.32719999999999994,
+   "broker_mean_r": 0.3927059408244483,
+   "broker_reasons": {
+    "SL": 1,
+    "TP2": 1
+   },
+   "decided_in_ledger": 2,
+   "stop_usd": {
+    "n": 2,
+    "mean": 15.76,
+    "p10": 15.22,
+    "p50": 15.76,
+    "p90": 16.31,
+    "p99": 16.43
+   },
+   "plus10_before_stop": {
+    "decided": 2,
+    "share": 1.0,
+    "wilson95": [
+     0.3424,
+     1.0
+    ],
+    "matched_random": 0.6521008403361345,
+    "lift": 0.34789915966386553,
+    "lift_ci95": null,
+    "no_information_rate": 0.6115996829168859
+   },
+   "plus15_before_stop": {
+    "decided": 2,
+    "share": 0.5,
+    "wilson95": [
+     0.0945,
+     0.9055
+    ],
+    "matched_random": 0.5651260504201681,
+    "lift": -0.06512605042016806,
+    "lift_ci95": null,
+    "no_information_rate": 0.5121877599705738
+   },
+   "plus20_before_stop": {
+    "decided": 2,
+    "share": 0.5,
+    "wilson95": [
+     0.0945,
+     0.9055
+    ],
+    "matched_random": 0.5214285714285714,
+    "lift": -0.021428571428571408,
+    "lift_ci95": null,
+    "no_information_rate": 0.4405849147591172
+   }
+  },
+  "h3|5m": {
+   "in_span": 10,
+   "replayed": 10,
+   "status": {
+    "replayed": 10
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 10,
+    "mean": 0.057,
+    "p10": -2.642,
+    "p50": 0.39,
+    "p90": 1.539,
+    "p99": 3.103
+   },
+   "ledger_tp1_rate": 0.5,
+   "broker_tp1_rate": 0.5,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": -0.022720000000000073,
+   "broker_mean_r": 0.19430741763955556,
+   "broker_reasons": {
+    "SL": 5,
+    "TP2": 3,
+    "BE": 2
+   },
+   "decided_in_ledger": 10,
+   "stop_usd": {
+    "n": 10,
+    "mean": 4.44,
+    "p10": 2.84,
+    "p50": 4.14,
+    "p90": 6.32,
+    "p99": 9.51
+   },
+   "plus10_before_stop": {
+    "decided": 10,
+    "share": 0.2,
+    "wilson95": [
+     0.0567,
+     0.5098
+    ],
+    "matched_random": 0.3028571428571428,
+    "lift": -0.10285714285714284,
+    "lift_ci95": [
+     -0.30649350649350643,
+     0.14603174603174604
+    ],
+    "no_information_rate": 0.29163359934634914
+   },
+   "plus15_before_stop": {
+    "decided": 10,
+    "share": 0.2,
+    "wilson95": [
+     0.0567,
+     0.5098
+    ],
+    "matched_random": 0.24857142857142858,
+    "lift": -0.048571428571428564,
+    "lift_ci95": [
+     -0.24155844155844156,
+     0.1873015873015873
+    ],
+    "no_information_rate": 0.21860031565549326
+   },
+   "plus20_before_stop": {
+    "decided": 10,
+    "share": 0.2,
+    "wilson95": [
+     0.0567,
+     0.5098
+    ],
+    "matched_random": 0.21428571428571427,
+    "lift": -0.01428571428571428,
+    "lift_ci95": [
+     -0.19999999999999998,
+     0.2142857142857143
+    ],
+    "no_information_rate": 0.17504377227763418
+   }
+  },
+  "h4|15m": {
+   "in_span": 176,
+   "replayed": 167,
+   "status": {
+    "replayed": 167,
+    "no broker quote within 2 minutes of the entry": 9
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 167,
+    "mean": -0.028,
+    "p10": -1.655,
+    "p50": 0.104,
+    "p90": 1.248,
+    "p99": 3.172
+   },
+   "ledger_tp1_rate": 0.30538922155688625,
+   "broker_tp1_rate": 0.31736526946107785,
+   "tp1_same_outcome": 0.9880239520958084,
+   "ledger_mean_r": -0.09928922155688624,
+   "broker_mean_r": -0.02220000036464303,
+   "broker_reasons": {
+    "CAP": 96,
+    "SL": 26,
+    "TP2": 25,
+    "BE": 20
+   },
+   "decided_in_ledger": 72,
+   "stop_usd": {
+    "n": 167,
+    "mean": 12.04,
+    "p10": 7.58,
+    "p50": 10.87,
+    "p90": 17.83,
+    "p99": 26.19
+   },
+   "plus10_before_stop": {
+    "decided": 166,
+    "share": 0.4759036144578313,
+    "wilson95": [
+     0.4013,
+     0.5516
+    ],
+    "matched_random": 0.5266422450688929,
+    "lift": -0.05073863061106149,
+    "lift_ci95": [
+     -0.11873809391867911,
+     0.03216878210360895
+    ],
+    "no_information_rate": 0.5294938161528279
+   },
+   "plus15_before_stop": {
+    "decided": 166,
+    "share": 0.3855421686746988,
+    "wilson95": [
+     0.3149,
+     0.4614
+    ],
+    "matched_random": 0.42430117720691785,
+    "lift": -0.03875900853221902,
+    "lift_ci95": [
+     -0.10037090525689335,
+     0.041053098885579745
+    ],
+    "no_information_rate": 0.4314230351633477
+   },
+   "plus20_before_stop": {
+    "decided": 166,
+    "share": 0.3072289156626506,
+    "wilson95": [
+     0.2421,
+     0.3811
+    ],
+    "matched_random": 0.3621529663343979,
+    "lift": -0.054924050671747354,
+    "lift_ci95": [
+     -0.11968139768631922,
+     0.019708310008110536
+    ],
+    "no_information_rate": 0.3644984327787456
+   }
+  },
+  "h4|1h": {
+   "in_span": 43,
+   "replayed": 41,
+   "status": {
+    "replayed": 41,
+    "no broker quote within 2 minutes of the entry": 2
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 41,
+    "mean": 0.116,
+    "p10": -1.556,
+    "p50": -0.046,
+    "p90": 1.928,
+    "p99": 2.949
+   },
+   "ledger_tp1_rate": 0.2682926829268293,
+   "broker_tp1_rate": 0.2926829268292683,
+   "tp1_same_outcome": 0.975609756097561,
+   "ledger_mean_r": -0.17640243902439023,
+   "broker_mean_r": -0.10728574836769265,
+   "broker_reasons": {
+    "CAP": 24,
+    "TP2": 6,
+    "SL": 6,
+    "BE": 5
+   },
+   "decided_in_ledger": 18,
+   "stop_usd": {
+    "n": 41,
+    "mean": 26.21,
+    "p10": 15.98,
+    "p50": 23.06,
+    "p90": 42.33,
+    "p99": 55.4
+   },
+   "plus10_before_stop": {
+    "decided": 40,
+    "share": 0.65,
+    "wilson95": [
+     0.4951,
+     0.7787
+    ],
+    "matched_random": 0.6898682200152788,
+    "lift": -0.039868220015278844,
+    "lift_ci95": [
+     -0.17901334411361147,
+     0.09920082546085222
+    ],
+    "no_information_rate": 0.7024220411240499
+   },
+   "plus15_before_stop": {
+    "decided": 40,
+    "share": 0.5,
+    "wilson95": [
+     0.352,
+     0.648
+    ],
+    "matched_random": 0.6131022408963586,
+    "lift": -0.11310224089635854,
+    "lift_ci95": [
+     -0.21298314860234357,
+     -0.022318404634581082
+    ],
+    "no_information_rate": 0.6139014039950142
+   },
+   "plus20_before_stop": {
+    "decided": 39,
+    "share": 0.46153846153846156,
+    "wilson95": [
+     0.3157,
+     0.6143
+    ],
+    "matched_random": 0.5395238748179926,
+    "lift": -0.07798541327953092,
+    "lift_ci95": [
+     -0.17359490600598668,
+     0.022095718713365804
+    ],
+    "no_information_rate": 0.5409339094370879
+   }
+  },
+  "h4|4h": {
+   "in_span": 16,
+   "replayed": 13,
+   "status": {
+    "replayed": 13,
+    "no broker quote within 2 minutes of the entry": 3
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 13,
+    "mean": 0.355,
+    "p10": -0.755,
+    "p50": 0.417,
+    "p90": 1.704,
+    "p99": 1.94
+   },
+   "ledger_tp1_rate": 0.23076923076923078,
+   "broker_tp1_rate": 0.23076923076923078,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": -0.021523076923076916,
+   "broker_mean_r": 0.03718591773327984,
+   "broker_reasons": {
+    "CAP": 10,
+    "TP2": 3
+   },
+   "decided_in_ledger": 3,
+   "stop_usd": {
+    "n": 13,
+    "mean": 46.27,
+    "p10": 33.55,
+    "p50": 45.07,
+    "p90": 58.05,
+    "p99": 61.42
+   },
+   "plus10_before_stop": {
+    "decided": 13,
+    "share": 0.8461538461538461,
+    "wilson95": [
+     0.5777,
+     0.9567
+    ],
+    "matched_random": 0.8259211376858437,
+    "lift": 0.020232708468002583,
+    "lift_ci95": [
+     -0.15163292589763175,
+     0.17142857142857143
+    ],
+    "no_information_rate": 0.8168895001179431
+   },
+   "plus15_before_stop": {
+    "decided": 11,
+    "share": 0.7272727272727273,
+    "wilson95": [
+     0.4344,
+     0.9025
+    ],
+    "matched_random": 0.793964858670741,
+    "lift": -0.06669213139801375,
+    "lift_ci95": [
+     -0.2115546218487395,
+     0.08732492997198882
+    ],
+    "no_information_rate": 0.741282501580418
+   },
+   "plus20_before_stop": {
+    "decided": 11,
+    "share": 0.7272727272727273,
+    "wilson95": [
+     0.4344,
+     0.9025
+    ],
+    "matched_random": 0.7546218487394957,
+    "lift": -0.02734912146676853,
+    "lift_ci95": [
+     -0.17689075630252102,
+     0.13554621848739493
+    ],
+    "no_information_rate": 0.682958308483019
+   }
+  },
+  "h4|5m": {
+   "in_span": 539,
+   "replayed": 526,
+   "status": {
+    "replayed": 526,
+    "no broker quote within 2 minutes of the entry": 11,
+    "broker price already beyond the alert's stop": 2
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 526,
+    "mean": -0.054,
+    "p10": -1.581,
+    "p50": 0.095,
+    "p90": 1.247,
+    "p99": 3.179
+   },
+   "ledger_tp1_rate": 0.26996197718631176,
+   "broker_tp1_rate": 0.2737642585551331,
+   "tp1_same_outcome": 0.9809885931558935,
+   "ledger_mean_r": -0.19924980988593155,
+   "broker_mean_r": -0.06183270915141799,
+   "broker_reasons": {
+    "CAP": 321,
+    "SL": 90,
+    "TP2": 63,
+    "BE": 52
+   },
+   "decided_in_ledger": 220,
+   "stop_usd": {
+    "n": 526,
+    "mean": 7.09,
+    "p10": 3.25,
+    "p50": 6.19,
+    "p90": 11.94,
+    "p99": 20.73
+   },
+   "plus10_before_stop": {
+    "decided": 525,
+    "share": 0.3333333333333333,
+    "wilson95": [
+     0.2943,
+     0.3747
+    ],
+    "matched_random": 0.38318750530515233,
+    "lift": -0.049854171971819024,
+    "lift_ci95": [
+     -0.08459066876221369,
+     -0.01623223801182557
+    ],
+    "no_information_rate": 0.3895397379125273
+   },
+   "plus15_before_stop": {
+    "decided": 525,
+    "share": 0.259047619047619,
+    "wilson95": [
+     0.2234,
+     0.2982
+    ],
+    "matched_random": 0.29694146749608935,
+    "lift": -0.03789384844847029,
+    "lift_ci95": [
+     -0.0718947646444566,
+     -0.0003490308550909191
+    ],
+    "no_information_rate": 0.30303289512670906
+   },
+   "plus20_before_stop": {
+    "decided": 525,
+    "share": 0.20761904761904762,
+    "wilson95": [
+     0.1751,
+     0.2444
+    ],
+    "matched_random": 0.2482557629112251,
+    "lift": -0.040636715292177474,
+    "lift_ci95": [
+     -0.08172249994211217,
+     -0.0014592848823093358
+    ],
+    "no_information_rate": 0.24850462852268237
+   }
+  },
+  "h5|5m": {
+   "in_span": 2,
+   "replayed": 2,
+   "status": {
+    "replayed": 2
+   },
+   "fill_minus_ledger_entry_usd": {
+    "n": 2,
+    "mean": 1.49,
+    "p10": 0.999,
+    "p50": 1.49,
+    "p90": 1.982,
+    "p99": 2.093
+   },
+   "ledger_tp1_rate": 0.5,
+   "broker_tp1_rate": 0.5,
+   "tp1_same_outcome": 1.0,
+   "ledger_mean_r": 0.4516,
+   "broker_mean_r": 0.2632295785695471,
+   "broker_reasons": {
+    "TP2": 1,
+    "SL": 1
+   },
+   "decided_in_ledger": 2,
+   "stop_usd": {
+    "n": 2,
+    "mean": 13.01,
+    "p10": 12.8,
+    "p50": 13.01,
+    "p90": 13.22,
+    "p99": 13.27
+   },
+   "plus10_before_stop": {
+    "decided": 2,
+    "share": 1.0,
+    "wilson95": [
+     0.3424,
+     1.0
+    ],
+    "matched_random": 0.5857142857142856,
+    "lift": 0.4142857142857143,
+    "lift_ci95": null,
+    "no_information_rate": 0.5653886357823539
+   },
+   "plus15_before_stop": {
+    "decided": 2,
+    "share": 1.0,
+    "wilson95": [
+     0.3424,
+     1.0
+    ],
+    "matched_random": 0.5142857142857142,
+    "lift": 0.48571428571428577,
+    "lift_ci95": null,
+    "no_information_rate": 0.4644690714409151
+   },
+   "plus20_before_stop": {
+    "decided": 2,
+    "share": 0.5,
+    "wilson95": [
+     0.0945,
+     0.9055
+    ],
+    "matched_random": 0.48571428571428565,
+    "lift": 0.014285714285714318,
+    "lift_ci95": null,
+    "no_information_rate": 0.3941221167906479
+   }
+  }
+ },
+ "status_counts": {
+  "replayed": 780,
+  "no broker quote within 2 minutes of the entry": 25,
+  "broker price already beyond the alert's stop": 2
+ },
+ "source": "broker M1 bid bars, ask = bid + the bar's recorded spread (OBSERVED); aggregates only"
+}

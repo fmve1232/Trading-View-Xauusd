@@ -219,6 +219,32 @@ That is now 4 readings in this window (with the earlier one), all about $0.80. T
   - the **Positions** tab rows not yet expanded: their stop and target levels;
   - for market entries, the tick export from desktop MT5.
 
+### 2026-12-12: desktop MT5 exports — M1 bars with spread (R2, partial) and ticks (R1, partial)
+
+**Files and privacy.** Two CSV exports were received. They are kept outside the repository; only the aggregates in `docs/multibot/evidence/broker_2026-12-12/` are committed. Neither file carries an account identifier.
+
+**What the files contain.** Both are cut short of the span in their names, and each ends mid-line:
+
+| File | Contents |
+|---|---|
+| M1 bars | 54,838 bid bars, 28 Aug 06:55 → 26 Oct 19:28 server time |
+| Ticks | 13,538 bid / ask ticks, 2 Jan 2020 06:00 → 10:28 server time (about 4.5 hours) |
+
+The analysis is in `docs/multibot/BROKER_DATA_EVALUATION_2026-12-12.md`.
+
+| Input | Before | Observed now | Category | Reading |
+|---|---|---|---|---|
+| **Server UTC offset** | UTC+2 (December) | **UTC+3** in every week from 7 Sep to 19 Oct; **UTC+2** from the week of 26 Oct. Measured with `execution_costs.py offset`: 5-minute return correlation 0.74–0.83, every other offset below 0.10. | **OBSERVED** | The server follows the **European** clock change (25 Oct), not the US one (1 Nov). |
+| **Daily quote window** | 01:00–24:00 server (December screen) | Every full day runs **01:00–22:59 server = 22:00–19:59 UTC**. There are **no bars 20:00–21:59 UTC**, although the market's daily break in US summer is 21:00–22:00 UTC and the research store has 20:00–20:59 UTC. | **OBSERVED** (this export) | A website signal between 20:00 and 21:59 UTC in this season had no broker quote. 25 forward-test entries had no broker quote within 2 minutes. |
+| **Spread** | $0.37 (07–20 UTC), $0.50 (Asia), $0.80 (20–22 UTC); readings $0.37–0.38 at 13:00 UTC in December | M1 `<SPREAD>` field, 47,274 bars: 07–20 UTC median **$0.16** (p90 $0.24, p99 $0.30); Asia median **$0.23** (p90 $0.37); 22:00 UTC median $0.32 and 23:00 UTC median $0.36 (the reopen) | **OBSERVED** for the field | MetaTrader does not say whether this field is the bar's minimum or a point value. It is about half the December screen readings. Until a tick export of the same months exists, treat it as a lower bound. |
+| Spread, 2020 ticks | — | 2 Jan 2020, 04:00–08:28 UTC: tick-weighted median $0.28 (p10 $0.25, p90 $0.30) at about $1,520; no crossed or zero quotes | **OBSERVED** (4.5 hours) | Too short, and six years earlier: it cannot settle the 2026 spread. |
+| **Feed against broker** | 10–12 fills (December) | 780 forward-test entries of H2–H6: broker fill minus the website's entry, median **+$0.10** (H4 5m, p10 −$1.58, p90 +$1.25). The TP1 outcome agrees with the website's ledger in **98%** of H4 trades. | **OBSERVED** | The website's prices are usable for the forward record. Single fills can differ by $1–2. |
+
+**Still DATA REQUIRED:**
+- the full M1 export (the file stops at 26 Oct);
+- a tick export (R1) for the same months, to settle the spread field;
+- the deal and order export (R3), for entry slippage.
+
 ## 8. What could be collected without the operator's hands (operator, 2026-12-08: "collect everything from the available data")
 
 | Source | Result (checked 2026-12-08) | Category |
