@@ -185,7 +185,7 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 | **Requires approval** (separate written proposal; none started) | Any new study: order-block attributes, the seven breakout classes, the six-class outcome model, B8-C payrolls, a volume study on the MT5 tick volume | `CLAUDE.md` governance |
 | **Requires approval** | Any production change. None is proposed. | — |
 | **Requires approval** | Any paid data (intraday macro history, COMEX volume). Excluded under the zero-expenditure rule. | — |
-| **Operator's decision** | Closing this research phase on the decision above | — |
+| **Approved and closed** (operator, 12 Dec 2026: "Approved") | This research phase is **closed** on the decision above: NO VALIDATED EDGE = NO TRADE | `docs/DECISION_LOG.md` |
 
 ## Change history
 
@@ -194,7 +194,8 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 | 2026-12-12 | `cae0116f9` | Package written (10 documents); decision NO VALIDATED EDGE |
 | 2026-12-12 | `d222b3534` | QPEE-NR1 rows: no-retest, pullback bands, current-day levels; the previous-week-high lead PROMISING BUT UNVALIDATED |
 | 2026-12-12 | `75ac000ef` | QPEE-LB1 rows: sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML and swings, NO EDGE on 2018–2019 |
-| 2026-12-12 | this commit | Broker replay row; the 90% figures at the operator's broker with full costs; per-trade statistics with drawdown; blockers updated ("2018–2019 never read" **corrected**: QPEE-LB1 read them); §5 production verification; §6 action plan; index |
+| 2026-12-12 | `7920fe067` | Broker replay row; the 90% figures at the operator's broker with full costs; per-trade statistics with drawdown; blockers updated ("2018–2019 never read" **corrected**: QPEE-LB1 read them); §5 production verification; §6 action plan; index |
+| 2026-12-12 | this commit | The operator approved closing the research phase ("Approved"); §6 updated. No figure changed. |
 
 ## Index of the package
 

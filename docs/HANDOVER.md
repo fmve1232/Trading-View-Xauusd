@@ -103,6 +103,7 @@ The bar store is on the `market-data` branch and the forward ledgers on the `for
 
 ## 6. Open items
 
+- **Research phase closed (12 Dec, operator approval):** decision NO VALIDATED EDGE = NO TRADE. New work needs a new written proposal.
 - **Final action plan (12 Dec):** `docs/final_research/FINAL_RESEARCH_DECISION.md` §6 lists what is complete, what is blocked on data, and what needs approval. The broker review is in `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`.
 
 - **B8-C proposal:** confirm or close the payrolls lead on about 118 unseen releases from 2010–2019. It is written, not run, and the data is ready.
