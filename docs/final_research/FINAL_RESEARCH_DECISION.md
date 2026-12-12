@@ -30,8 +30,8 @@ Inputs:
 
 | Component | Status | Evidence (sample, period, source) |
 |---|---|---|
-| Liquidity sweeps (reversal, continuation, limit, displacement) | **NO VALIDATED EDGE** | QPEE-SW1: 3,609 development + 1,269 validation sweeps, 2010–2017 HistData never read before. All 8 candidates FAIL. Live sweeps 40.0% of 125. |
-| Breakouts (day / week / session / swing / 4h / consolidation) | **NO VALIDATED EDGE** | B16 6,729; B17–B21; B34 E / J / L / N out-of-sample; live BREAKOUT 51.2% of 250, interval [45.0, 57.3], against 46.4% random |
+| Liquidity sweeps (reversal, continuation, limit, displacement) | **NO VALIDATED EDGE** | QPEE-SW1: 3,609 development + 1,269 validation sweeps, 2010–2017 HistData never read before. All 8 candidates FAIL. Live sweeps 40.0% of 125. QPEE-LB1 (12 Dec): sweeps of PDH/PDL, PWH/PWL, PMH/PML and 1-hour swing highs / lows, with and without H2's confirmation bar and trend rule, on the never-read 2018–2019: 14 FAIL, 2 INSUFFICIENT. |
+| Breakouts (day / week / session / swing / 4h / consolidation) | **NO VALIDATED EDGE** | B16 6,729; B17–B21; B34 E / J / L / N out-of-sample; live BREAKOUT 51.2% of 250, interval [45.0, 57.3], against 46.4% random. QPEE-LB1 (12 Dec) on 2018–2019: breakouts of the day / week / month levels −9.1 points vs random [−16.8, −1.6] (−15.6 with H2's trend rule); 1-hour swing breakouts −1.3; all 8 FAIL. |
 | Order blocks / FVG | **NO VALIDATED EDGE** | B2 / B2b / B2c, 663–3,444 per cell, z −1.55 to −0.16; Reality Check p 0.996 |
 | Volume (COMEX order flow) | **NO VALIDATED EDGE** | B5: 74.5M trades, AUC 0.50 on 110,858 decisions |
 | Volume around breakouts and pullbacks (spot) | **INSUFFICIENT DATA** | no free intraday volume source (doc 2) |
@@ -40,7 +40,7 @@ Inputs:
 | No-retest entries (enter only if the broken level is not retested for 15 / 30 / 60 min) | **NO VALIDATED EDGE** | QPEE-NR1 (added 12 Dec, after this package): 4,318 development + 1,381 validation breakouts, HistData 2010–2017. All 8 candidates FAIL. Broken levels are retested *more* often than a random line at the same distance (−5.2 points at 15 min, validation). Waiting's per-signal gain is abstention. |
 | Retracement-depth bands 10–78.6% (limit at a fixed share of the breakout leg) | **NO VALIDATED EDGE** | QPEE-NR1: all 14 candidates FAIL. Deeper bands get a better price but fill on the adverse trades (−6.4 points at 78.6%, validation). |
 | Current-day high / low (sweeps and breakouts) | **NO VALIDATED EDGE** | QPEE-NR1: 2,948 + 956 sweeps; all 4 sweep candidates FAIL. CDH / CDL breakouts at random in development (42.9% vs 42.8%; 44.4% vs 48.5%); validation +4.0 and +2.7 points, both intervals include 0. |
-| Previous-week-high breakouts, immediate entry (a subgroup) | **PROMISING BUT UNVALIDATED** | QPEE-NR1 per-level table: 54.5% of 77 vs 42.1% random (development), 66.7% of 27 vs 50.1% (validation); B16 50.9% of 57 vs 46.7% (z 0.63). Picked from 10 groups after development; net R intervals include 0; the previous-week-low mirror fails (36.8% of 19 vs 67.0%); about 14 a year, too few for the registered sealed test. |
+| Previous-week-high breakouts, immediate entry (a subgroup) | **PROMISING BUT UNVALIDATED** | QPEE-NR1 per-level table: 54.5% of 77 vs 42.1% random (development), 66.7% of 27 vs 50.1% (validation); B16 50.9% of 57 vs 46.7% (z 0.63). Picked from 10 groups after development; net R intervals include 0; the previous-week-low mirror fails (36.8% of 19 vs 67.0%); about 14 a year, too few for the registered sealed test. QPEE-LB1 test 2018–2019: 60.7% of 28 vs 50.3% (+10.5 [−12.6, +33.1]), INSUFFICIENT (fewer than 30 decided); confirming a 10-point lift would need about 230 such trades (about 15 years). |
 | Breakout seven-class scheme; order-block attributes | **INSUFFICIENT DATA** | never measured (§3) |
 | Macro (daily factors, news) | **NO VALIDATED EDGE** | B7: 22 trials, Reality Check p 0.999. B8: 32 trials, p 0.822. B36 Bot 5 AUC 0.504. |
 | Payrolls fade (B8 lead) | **INSUFFICIENT DATA** | 65.7% of 35 (2020–23). Proposal B8-C (118 unseen releases) is written but not approved. |
@@ -58,6 +58,8 @@ When this package was written (before QPEE-NR1), nothing in the record qualified
 - Each is either period-dependent, inside its interval of no edge, or n = 35.
 
 **Update 12 Dec 2026 (QPEE-NR1, `docs/qpee/NR1_RESULTS.md`).** One subgroup now meets that label: previous-week-high breakouts with immediate entry, positive in both partitions. It is not an edge: it was selected after development, its net R intervals include 0, its mirror fails, and it is too rare (about 14 a year) for a powered test on the data available. The decision is unchanged.
+
+**Update 12 Dec 2026 (QPEE-LB1, `docs/qpee/LB1_RESULTS.md`).** Sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML and 1-hour swing highs / lows (H2's levels, with H2's confirmation bar and trend rule) were tested once on 2018–2019, the last unread years: NO EDGE FOUND ON UNSEEN DATA (22 FAIL, 3 INSUFFICIENT). The previous-week-high lead pointed the same way again (60.7% of 28 vs 50.3%) but stays unvalidated. The decision is unchanged.
 
 ## 2. Independent forward evidence
 
