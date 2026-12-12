@@ -14,22 +14,22 @@
    }
   },
   "utc_dst": {
-   "ok": false,
-   "years_matching": 0,
+   "ok": true,
+   "years_matching": 8,
    "years": 8
   },
   "reference": {
-   "ok": false,
-   "days": 90,
-   "median_abs_pct_diff": 2.499229593707236,
-   "p95_abs_pct_diff": 9.354295789194113,
+   "ok": true,
+   "days": 2513,
+   "median_abs_pct_diff": 0.1390160500380655,
+   "p95_abs_pct_diff": 0.6647422613867308,
    "return_corr_by_lag_days": {
-    "-1": -0.014546987918879104,
-    "0": 0.16982623433156827,
-    "1": 0.6752848931611889
+    "-1": 0.09552714070790518,
+    "0": 0.8964117075672656,
+    "1": -0.055626951975440576
    },
-   "best_lag_days": 1
+   "best_lag_days": 0
   }
  },
- "pass": false
+ "pass": true
 }
