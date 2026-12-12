@@ -1,1 +1,1 @@
-{"stage": "study", "amendments": ["QPEE-SW1-A1", "QPEE-SW1-A2"], "note": "full run: HistData with the New York clock, integrity and gate, development, validation, sealed only if validation passes"}
+{"stage": "nr1", "registration": "QPEE-NR1", "note": "operator 2026-12-12: run the no-retest and pullback band studies (with current-day high/low levels)"}
