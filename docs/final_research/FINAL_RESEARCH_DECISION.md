@@ -37,7 +37,11 @@ Inputs:
 | Volume around breakouts and pullbacks (spot) | **INSUFFICIENT DATA** | no free intraday volume source (doc 2) |
 | Pullback entries (fixed / volatility depth, EMA, swept level) | **NO VALIDATED EDGE** | QPEE-B Part 3; B36 B / C / G; SW1 R2: better price but adversely selected |
 | Pullback completion, confirmation, delay | **NO VALIDATED EDGE** | B25, B30, B34 §5, QPEE-B §4 / §6.1: price is lost, and any gain is abstention |
-| Retracement-depth bands; breakout seven-class scheme; no-retest probability; order-block attributes | **INSUFFICIENT DATA** | never measured (§3) |
+| No-retest entries (enter only if the broken level is not retested for 15 / 30 / 60 min) | **NO VALIDATED EDGE** | QPEE-NR1 (added 12 Dec, after this package): 4,318 development + 1,381 validation breakouts, HistData 2010–2017. All 8 candidates FAIL. Broken levels are retested *more* often than a random line at the same distance (−5.2 points at 15 min, validation). Waiting's per-signal gain is abstention. |
+| Retracement-depth bands 10–78.6% (limit at a fixed share of the breakout leg) | **NO VALIDATED EDGE** | QPEE-NR1: all 14 candidates FAIL. Deeper bands get a better price but fill on the adverse trades (−6.4 points at 78.6%, validation). |
+| Current-day high / low (sweeps and breakouts) | **NO VALIDATED EDGE** | QPEE-NR1: 2,948 + 956 sweeps; all 4 sweep candidates FAIL. CDH / CDL breakouts at random in development (42.9% vs 42.8%; 44.4% vs 48.5%); validation +4.0 and +2.7 points, both intervals include 0. |
+| Previous-week-high breakouts, immediate entry (a subgroup) | **PROMISING BUT UNVALIDATED** | QPEE-NR1 per-level table: 54.5% of 77 vs 42.1% random (development), 66.7% of 27 vs 50.1% (validation); B16 50.9% of 57 vs 46.7% (z 0.63). Picked from 10 groups after development; net R intervals include 0; the previous-week-low mirror fails (36.8% of 19 vs 67.0%); about 14 a year, too few for the registered sealed test. |
+| Breakout seven-class scheme; order-block attributes | **INSUFFICIENT DATA** | never measured (§3) |
 | Macro (daily factors, news) | **NO VALIDATED EDGE** | B7: 22 trials, Reality Check p 0.999. B8: 32 trials, p 0.822. B36 Bot 5 AUC 0.504. |
 | Payrolls fade (B8 lead) | **INSUFFICIENT DATA** | 65.7% of 35 (2020–23). Proposal B8-C (118 unseen releases) is written but not approved. |
 | Intraday macro before 2023 | **INSUFFICIENT DATA** | needs a paid pull (R6) |
@@ -46,12 +50,14 @@ Inputs:
 | Calibrated probabilities | **NO VALIDATED EDGE** | B22 / B34 / B35 / B36: Brier skill −0.0045 to +0.0007; reliability is flat (doc 9) |
 | Entry execution | **Immediate market entry is the least-bad**; no method above 0 R per signal | doc 8 |
 
-Nothing in the record qualifies as **PROMISING BUT UNVALIDATED** under a strict reading:
-- The closest candidates are:
+When this package was written (before QPEE-NR1), nothing in the record qualified as **PROMISING BUT UNVALIDATED** under a strict reading:
+- The closest candidates were:
   - the trend-continuation units;
   - the live breakout rate;
   - the payrolls lead.
 - Each is either period-dependent, inside its interval of no edge, or n = 35.
+
+**Update 12 Dec 2026 (QPEE-NR1, `docs/qpee/NR1_RESULTS.md`).** One subgroup now meets that label: previous-week-high breakouts with immediate entry, positive in both partitions. It is not an edge: it was selected after development, its net R intervals include 0, its mirror fails, and it is too rare (about 14 a year) for a powered test on the data available. The decision is unchanged.
 
 ## 2. Independent forward evidence
 
@@ -86,7 +92,7 @@ Key `744b1af2106fd6b4:fd1bc3030895d77e`, frozen 2026-12-03 21:52 UTC. Each arm u
 
 | # | Blocker | What it blocks | Exactly what is missing | Who / what unblocks it |
 |---|---|---|---|---|
-| 1 | **Approval for new studies** (directive §12; `CLAUDE.md`) | The directive's unmeasured items:<br>(a) no-retest probability at 15 / 30 / 60 min, 4 h and a session;<br>(b) pullback retracement bands 10–78.6%;<br>(c) order-block attributes: age, displacement, mitigation, breaker, interactions, size, penetration, reaction;<br>(d) the seven breakout classes;<br>(e) the six-class outcome model (rules fixed in doc 6 §B);<br>(f) B8-C payrolls confirmation | A registered study per item, with pass rules fixed before the run | The operator's approval. The data exist free and in the cloud:<br>• HistData 2010–2019 in the GitHub Actions cache (re-download about 25 minutes if the cache expires);<br>• 2018–2019 never read for any outcome;<br>• Twelve Data 2020–2026, which has been read and can only reject. |
+| 1 | **Approval for new studies** (directive §12; `CLAUDE.md`) | The directive's unmeasured items:<br>(a) no-retest probability at 15 / 30 / 60 min, 4 h and a session: **done, QPEE-NR1 (NO EDGE)**;<br>(b) pullback retracement bands 10–78.6%: **done, QPEE-NR1 (NO EDGE)**;<br>(c) order-block attributes: age, displacement, mitigation, breaker, interactions, size, penetration, reaction;<br>(d) the seven breakout classes;<br>(e) the six-class outcome model (rules fixed in doc 6 §B);<br>(f) B8-C payrolls confirmation | A registered study per item, with pass rules fixed before the run | The operator's approval. The data exist free and in the cloud:<br>• HistData 2010–2019 in the GitHub Actions cache (re-download about 25 minutes if the cache expires);<br>• 2018–2019 never read for any outcome;<br>• Twelve Data 2020–2026, which has been read and can only reject. |
 | 2 | **Spot volume** | Volume confirmation of breakouts, pullbacks and liquidity events (directive §2D) | No free intraday volume for XAUUSD spot: Twelve Data has none, and HistData removes it | The operator's MT5 M1 export with tick volume (R2), or an approved paid COMEX pull |
 | 3 | **Execution data** | Real spread distribution, entry slippage, news-time spreads, requotes and latency; cost columns marked ASSUMED or MISSING (doc 8 §B) | MT5 desktop exports R1 (ticks), R2 (M1 with spread), R3 (orders with requested prices) | The operator (`docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` §3 / §5). **No credentials are needed or accepted.** |
 | 4 | **Intraday macro history** | Macro interaction at 5m–4h before 2023 | DXY / US10Y 1-minute history (R6) | Paid; needs approval |

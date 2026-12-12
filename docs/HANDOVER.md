@@ -26,7 +26,7 @@ Repository: `github.com/fmve1232/Trading-View-Xauusd` (public).
 | Branch | What it holds |
 |---|---|
 | `claude/audit-prompt-real-artefacts-nekqv6` (default) | **Production.** The Python website at https://fmve1232.github.io/Trading-View-Xauusd/, its engine (`quantum/`), the site (`site/`), and the phone alerts and workflows (`.github/workflows/quantum-site.yml`, `fastlane/`, `relay/`). The engine is frozen by a freeze key; see `audit/PREREGISTRATION.md`. |
-| `claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-qpee` | **Latest research.** Everything in production, plus QPEE Phase 1–2, the QPEE-SW1 sweep study and this file. The zip that came with this file is a snapshot of this branch. |
+| `claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-qpee` | **Latest research.** Everything in production, plus QPEE Phase 1–2, the QPEE-SW1 sweep study, the final directive package, the QPEE-NR1 study and this file. The zip that came with this file is a snapshot of this branch. |
 
 Key documents:
 
@@ -59,6 +59,7 @@ All results below are on data each method had not been tuned on, against matched
 | Calibrated ML: 55 features, 7 model types | B22, B23, B34 | No out-of-sample skill |
 | The website engine's own signals | B10, B13, B15 | About random |
 | Entry timing, limit / stop entries, confirmation | B25, B32, B37, QPEE-B | Gains come only from skipping trades, never from better prices |
+| No-retest entries, pullback bands 10–78.6%, current-day high / low | QPEE-NR1 | No edge. Broken levels are retested more often than a random line; all 26 candidates FAIL in validation (2016–2017). Previous-week-high breakouts are the one PROMISING BUT UNVALIDATED subgroup (about 14 a year). |
 | Multi-bot ensemble | B36 | No bot with predictive value |
 
 Cost finding (QPEE-A / B):
