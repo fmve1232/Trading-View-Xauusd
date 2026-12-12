@@ -191,3 +191,14 @@ def test_development_run_end_to_end_and_worker_invariance(tmp_path):
     path = str(tmp_path / "trials.jsonl")
     assert N.trial_lines(res, path) == 26
     json.dumps(res, default=M._json)
+    # the results document is generated from the result file, never typed by hand
+    from quantum.research import qpee_nr1_report as R
+    (tmp_path / "r").mkdir()
+    json.dump(res, open(tmp_path / "r" / "qpee_nr1_development.json", "w"), default=M._json)
+    import contextlib, io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert R.main(["--results", str(tmp_path / "r")]) == 0
+    md = buf.getvalue()
+    assert "## Development 2010" in md and "Not opened" in md and md.count("| E0 immediate") == 2
+    assert f"{100 * res['verdicts']['E0|15']['tp_first']:.1f}%" in md
