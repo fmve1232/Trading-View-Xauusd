@@ -8,6 +8,8 @@ The review covers four things:
 3. how the forward-tested arms H2–H6 come out on the broker's own prices;
 4. what a 90% hit rate requires at this broker.
 
+**Corrected 12 Dec 2026** after the operator's review: see `docs/multibot/BROKER_REPLAY_CORRECTIONS_2026-12-12.md`, corrections C1–C6. Figures replaced below are marked *(corrected)*.
+
 **What was not done.** No rule, threshold, arm, alert or production file was changed. The input files stay outside the public repository, and only aggregates are committed (`docs/multibot/evidence/broker_2026-12-12/`). The tools are:
 - `audit/tools/execution_costs.py` (`execution_costs.py` `609662db0961ed4f`);
 - `audit/tools/broker_replay.py` (`broker_replay.py` `f94fe64b00f70e88`, tests in `tests/test_broker_replay.py`).
@@ -16,8 +18,8 @@ The review covers four things:
 
 | File (as named) | sha256 (first 16) | Contents | Complete? |
 |---|---|---|---|
-| `XAUUSD_M1_202608280655_202612112259.csv` | `dbc947c25fad2dd6` | 54,838 M1 bid bars with tick volume and spread, **28 Aug 06:55 → 26 Oct 19:28** server time | **No.** The name says to 11 Dec; the last line is cut mid-row. |
-| `XAUUSD_202001020600_202612112259.csv` | `b6f5394065458af2` | 13,538 bid / ask ticks, **2 Jan 2020 06:00 → 10:28** server time | **No.** The name says to 11 Dec 2026; the last line is cut mid-row. |
+| `XAUUSD_M1_202608280655_202612112259.csv` | `dbc947c25fad2dd6` | 54,839 M1 bid bars *(corrected)* with tick volume and spread, **28 Aug 06:55 → 26 Oct 19:28** server time | **No.** The name says to 11 Dec. The last row is complete but has no line ending *(corrected)*. |
+| `XAUUSD_202001020600_202612112259.csv` | `b6f5394065458af2` | 13,539 bid / ask ticks *(corrected)*, **2 Jan 2020 06:00 → 10:28** server time | **No.** The name says to 11 Dec 2026. The last row is complete but has no line ending *(corrected)*. |
 
 **Integrity.** Neither file has duplicate or out-of-order rows, and the M1 file has no inconsistent OHLC rows. The 41 gaps longer than an hour are the daily 2-hour break (31), weekends (9) and one US-holiday early close. Traded volume is 0 throughout (MT5 shows tick volume only for this symbol).
 
@@ -59,7 +61,7 @@ The 2020 tick file (4.5 hours) has a median of $0.28 at about $1,520. It is too 
 
 **Comparison.** That rate is compared with **matched random entries**: same direction and stop size, at the same minute of the day on every other day of the span.
 
-| Arm, timeframe | Replayed trades | Median stop | TP1 outcome agrees with the website | +$10 before the stop | Matched random | Difference, points [95%] |
+| Arm, timeframe | Replayed trades | Median stop | TP1 outcome agrees with the website | +$10 before the stop | Matched random, with each trade's own stop *(clarified, C1)* | Difference, points [95%] |
 |---|---|---|---|---|---|---|
 | H4 5m | 526 | $6.19 | 98.1% | **33.3%** | 38.3% | **−5.0 [−8.5, −1.6]** |
 | H4 15m | 167 | $10.87 | 98.8% | 47.6% | 52.7% | −5.1 [−11.9, +3.2] |
@@ -74,7 +76,7 @@ The 2020 tick file (4.5 hours) has a median of $0.28 at about $1,520. It is too 
 **Reading:**
 1. **The website's record holds at the broker.** The TP1 outcome agrees in 98% of H4 trades, and the median fill is $0.10 from the website's entry. The forward record is not an artefact of the data feed.
 2. **No arm reaches +$10 before its stop more often than a random entry with the same stop at the same time.**
-   - H4 does worse than random on 5m (+$10) and on 1h (+$15). Its other intervals include 0.
+   - H4 does worse than random on 5m (+$10, and +$15, whose day-cluster interval ends at −0.03 points) and on 1h (+$15). This holds under day clusters and under 3-day blocks *(corrected)*. Its other intervals include 0.
    - H2, H3 and H5 have 1–10 trades each in this span: too few to judge either way.
 3. **The high hit rates on 1h / 4h come from the stop size.** A $45 stop reaches +$10 first about 82% of the time with no information at all (45 / 55). The arm's 84.6% is that, not prediction.
 4. **H4's loss is mostly cost, on a gross result that is negative too.**
@@ -90,7 +92,13 @@ The 2020 tick file (4.5 hours) has a median of $0.28 at about $1,520. It is too 
 - unresolved races marked to market, so none is dropped;
 - commission included.
 
-| Target | Stop for ≈ 90% | Hit rate | No-information rate S / (S+T) | Net R per trade [95%, day clusters] |
+**Corrected (C2, C3).** The net column below has commission only. With slippage ($0.20 entry, ASSUMED; $0.07 per stop exit) and swap added, the figures are:
+- +$10 / −$13: −0.046 R [−0.056, −0.035];
+- +$10 / −$100: +0.009 R [−0.015, +0.033].
+
+Every geometry with full costs and 3-day-block intervals is in the correction report, section 2.
+
+| Target | Stop for ≈ 90% | Hit rate | No-information rate S / (S+T) | Net R per trade, commission only [95%, day clusters] |
 |---|---|---|---|---|
 | +$10 | $75 / $100 | 89.4% / 92.9% | 88.2% / 90.9% | +0.010 [−0.021, +0.042] / +0.016 [−0.010, +0.040] |
 | +$15 | $100 | 90.0% | 87.0% | +0.022 [−0.015, +0.058] |
@@ -99,11 +107,11 @@ The 2020 tick file (4.5 hours) has a median of $0.28 at about $1,520. It is too 
 | +$15, $13 stop | $13 | 45.4% | 46.4% | **−0.027 [−0.041, −0.015]** |
 
 **What the table shows:**
-- **90% appears when the stop is 7–10 times the target, and only then.** Up to a $100 stop, the hit rate follows the stop / target arithmetic (S / (S+T)) within 1–3 points, with no prediction at all. At $135–200 it sits up to 7 points above it. That is because more races are still open at the 3-day horizon, and those count in the result but not in the hit rate.
+- **90% appears when the stop is 7–10 times the target, and only then.** Up to a $100 stop, the hit rate follows the stop / target arithmetic (S / (S+T)) within 1–3 points, with no prediction at all. At $135–200 it sits up to about 9 points above it *(corrected)*. That is because more races are still open at the 3-day horizon, and those count in the result but not in the hit rate.
 - **The money is the same at every geometry:**
   - **With wide stops, zero within the interval.** In this 7-week window, in which gold fell about $390 (from $4,417 to $4,025), every interval includes 0. Over 2020–2026 (QPEE-A, 475,291 five-minute bars), random entries broke even before cost and lost after it.
   - **With the operator's $13 stop, reliably negative** (the cost).
-- **At $650 maximum loss, a 90% trade with a $100 stop risks $650 to make $65.** One loss erases ten wins; break-even is 90.9% plus cost.
+- **At $650 maximum loss, a 90% trade with a $100 stop is 0.06 lots: it risks $601 to make $60** *(corrected, C4: the $650 rule rounds the lot size down)*. One loss erases ten wins; break-even is 91.0% with commission.
 
 **90% of trades reaching +$10 before the stop can be produced by widening the stop. That is arithmetic, not accuracy, and it does not make money.** Moving the stop to raise the hit rate is excluded by the operator's own rule.
 

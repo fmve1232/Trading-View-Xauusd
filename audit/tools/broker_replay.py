@@ -11,6 +11,9 @@ R1 / R2 prices with the bars the research used"); it is not strategy research an
 
   python audit/tools/broker_replay.py arms     --m1 m1.csv --offset offset.json --ledgers <forward-ledger>/holdout --out arms.json
   python audit/tools/broker_replay.py geometry --m1 m1.csv --offset offset.json --out geometry.json
+  python audit/tools/broker_replay.py corrections --m1 m1.csv --offset offset.json --ledgers <forward-ledger>/holdout --out corrections.json
+            (the 12 Dec correction report: the same entries and races with every cost line, block intervals, the
+            ledger's own gross / cost split, the $650 sizing, and the missing-data inventory)
 """
 from __future__ import annotations
 
@@ -25,6 +28,9 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import execution_costs as X  # noqa: E402
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from quantum.research import qpee_formulas as F  # noqa: E402  (the registered $650 sizing rule)
 
 POINT = 0.01
 COMM = X.COMM_OBSERVED            # 0.0016% of the opening value, once per position (OBSERVED)
@@ -132,7 +138,8 @@ def ledger_trades(root: str) -> list:
     return list(rows.values())
 
 
-def replay_arms(m: pd.DataFrame, trades: list) -> dict:
+def arm_records(m: pd.DataFrame, trades: list):
+    """One record per closed forward-test trade inside the broker span (the replay; aggregated by replay_arms)."""
     A = arrays(m)
     t_ms = m.index.as_unit("ms").asi8
     mod = (m.index.hour * 60 + m.index.minute).to_numpy()
@@ -185,7 +192,11 @@ def replay_arms(m: pd.DataFrame, trades: list) -> dict:
             swap = SWAP[d] * rollovers(m.index[i0], m.index[k])
             rec["broker_r"] = (gross - COMM * fill + swap) / risk if risk > 0 else None
         recs.append(rec)
-    df = pd.DataFrame(recs)
+    return pd.DataFrame(recs), first, last
+
+
+def replay_arms(m: pd.DataFrame, trades: list) -> dict:
+    df, first, last = arm_records(m, trades)
     out = {"broker_span_utc": [str(first), str(last)], "trades_in_span": int(len(df)), "by_arm": {}}
     if not len(df):
         return out
@@ -281,20 +292,181 @@ def geometry(m: pd.DataFrame, stops=(5, 8, 10, 13, 20, 30, 50, 75, 100, 135, 150
     return out
 
 
+ENTRY_SLIP = 0.20     # $ / oz per market entry: ASSUMED in the cost model (EXECUTION_DATA_REQUIREMENTS section 2)
+STOP_SLIP = 0.07      # $ / oz per stop exit: the cost model's OBSERVED value (maximum of 4 fills)
+SPREAD_SCREEN = {"07-20": 0.37, "asia": 0.50}   # December screen readings (section 7), for the spread sensitivity
+
+
+def block_boot(y: np.ndarray, day: np.ndarray, block: int = 3, b: int = 4000, seed: int = 20261212) -> list:
+    """Bootstrap 95% interval of a mean, resampling blocks of `block` consecutive trading days (with replacement):
+    races up to 3 days long that start on neighbouring days stay in one block."""
+    u, inv = np.unique(day, return_inverse=True)
+    blk = np.arange(len(u)) // block
+    g = blk[inv]
+    nb = int(blk.max()) + 1
+    s = np.bincount(g, weights=y, minlength=nb)
+    c = np.bincount(g, minlength=nb).astype(float)
+    pick = np.random.default_rng(seed).integers(0, nb, (b, nb))
+    bs = s[pick].sum(1) / c[pick].sum(1)
+    return [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+
+
+def race_at(hi, lo, i0: int, d: int, sl: float, tp: float, horizon: int = HORIZON_MIN):
+    """As race() for one target, on given high / low arrays, also returning the deciding minute (None if open)."""
+    h, l_ = hi[i0:i0 + horizon], lo[i0:i0 + horizon]
+    stop = (l_ <= sl) if d == 1 else (h >= sl)
+    hit = (h >= tp) if d == 1 else (l_ <= tp)
+    ks = int(np.argmax(stop)) if stop.any() else None
+    kt = int(np.argmax(hit)) if hit.any() else None
+    if kt is not None and (ks is None or kt < ks):
+        return "T", i0 + kt
+    if ks is not None:
+        return "S", i0 + ks
+    return None, None
+
+
+def swap_nights(m: pd.DataFrame) -> np.ndarray:
+    """Cumulative rollover weight at each minute over the FULL calendar (New York 17:00 trading dates; a Wednesday
+    date counts 3, weekend dates 0, every other date 1, with or without quotes), so nights(i, k) = W[k] - W[i]: the
+    same count as rollovers() (tested)."""
+    ny = m.index.tz_convert("America/New_York")
+    td = ((ny + pd.Timedelta(hours=7)).tz_localize(None).normalize())
+    cal = pd.date_range(td.min(), td.max(), freq="D")
+    w = np.where(cal.dayofweek == 2, 3, np.where(cal.dayofweek >= 5, 0, 1))
+    cum = np.r_[0, np.cumsum(w)[:-1]]
+    return cum[cal.get_indexer(td)]
+
+
+def geometry_costs(m: pd.DataFrame, stops=(5, 8, 10, 13, 20, 30, 50, 75, 100, 135, 150, 200), step_min: int = 15) -> dict:
+    """The SAME random entries and races as geometry(), with every cost line separated, per entry:
+    gross at mid (the race on mid prices), the spread effect (the race on the broker's bid / ask minus the mid race),
+    commission (once), slippage (entry ASSUMED, stop exits), swap (rollovers held to the exit or the horizon).
+    Unresolved races are closed at the horizon (mark to market). Intervals: day clusters and 3-trading-day blocks."""
+    A = arrays(m)
+    sp = (m["spread"] * POINT).to_numpy(float)
+    mid = {"hi": A["hiB"] + sp / 2, "lo": A["loB"] + sp / 2, "op": A["opB"] + sp / 2, "cl": A["clB"] + sp / 2}
+    W = swap_nights(m)
+    days = m.index.normalize().asi8
+    hrs = m.index.hour.to_numpy()
+    idx = np.arange(0, len(m) - 1, step_min)
+    n = len(A["clB"])
+    out = {"entries_per_direction": int(len(idx)), "horizon_minutes": HORIZON_MIN, "utc_days": int(len(np.unique(days))),
+           "cost_inputs": {"commission_rate": COMM, "entry_slippage_usd_assumed": ENTRY_SLIP, "stop_slippage_usd": STOP_SLIP,
+                           "swap_usd_per_oz_night": SWAP, "spread": "inside the broker quotes (ask = bid + the M1 spread field)"},
+           "cells": []}
+    for T in TARGETS:
+        for S in stops:
+            rows = []
+            for d in (1, -1):
+                for i in idx:
+                    j = i + 1
+                    fq = A["opA"][j] if d == 1 else A["opB"][j]
+                    oq, kq = race_at(A["hiB"] if d == 1 else A["hiA"], A["loB"] if d == 1 else A["loA"], j, d, fq - d * S, fq + d * T)
+                    k_end = min(j + HORIZON_MIN, n) - 1
+                    pq = T if oq == "T" else -S if oq == "S" else d * ((A["clB"][k_end] if d == 1 else A["clA"][k_end]) - fq)
+                    fm = mid["op"][j]
+                    om, _ = race_at(mid["hi"], mid["lo"], j, d, fm - d * S, fm + d * T)
+                    pm = T if om == "T" else -S if om == "S" else d * (mid["cl"][k_end] - fm)
+                    kx = kq if kq is not None else k_end
+                    comm = -COMM * fq
+                    slip = -ENTRY_SLIP - (STOP_SLIP if oq == "S" else 0.0)
+                    swap = SWAP[d] * float(W[kx] - W[j])
+                    extra_sp = -(SPREAD_SCREEN["asia"] if (hrs[j] >= 22 or hrs[j] < 7) else SPREAD_SCREEN["07-20"]) + sp[j]
+                    rows.append((days[j], oq, om, pq, pm, comm, slip, swap, extra_sp, (kx - j) / 60.0))
+            day = np.array([r[0] for r in rows])
+            oq = np.array([r[1] for r in rows], dtype=object)
+            om = np.array([r[2] for r in rows], dtype=object)
+            pq, pm, comm, slip, swap, extra, held = (np.array([r[k] for r in rows], float) for k in range(3, 10))
+            net = pq + comm + slip + swap
+            dec_q = (oq == "T") | (oq == "S")
+            dec_m = (om == "T") | (om == "S")
+            ci_d, ci_b = day_boot(net, day), block_boot(net, day)
+            P = float(np.mean(A["clB"]))
+            lots = F.lots(S, STOP_SLIP, COMM * P)
+            # the stop and target are set from the ACTUAL fill, so entry slippage moves the fill, not the distances:
+            # it is in the expected result (slippage line), not in the win / loss amounts of a single trade
+            loss_usd = -lots * 100 * (S + STOP_SLIP + COMM * P)
+            win_usd = lots * 100 * (T - COMM * P)
+            out["cells"].append({
+                "target": T, "stop": S, "entries": int(len(net)), "decided": int(dec_q.sum()), "open_at_horizon": int((~dec_q).sum()),
+                "hit_rate_quotes": float((oq[dec_q] == "T").mean()) if dec_q.any() else None,
+                "hit_rate_mid": float((om[dec_m] == "T").mean()) if dec_m.any() else None,
+                "no_information_rate": S / (S + T), "mean_hours_held": float(held.mean()),
+                "usd_per_oz": {"gross_mid": float(pm.mean()), "spread_effect": float((pq - pm).mean()),
+                               "commission": float(comm.mean()), "slippage": float(slip.mean()), "swap": float(swap.mean()),
+                               "net": float(net.mean()), "net_ci95_day_clusters": ci_d, "net_ci95_3day_blocks": ci_b,
+                               "net_if_spread_were_screen_readings_approx": float((net + extra).mean())},
+                "net_r": float(net.mean()) / S, "net_r_ci95_3day_blocks": [ci_b[0] / S, ci_b[1] / S],
+                "per_position_650": {"mean_price": P, "lots": lots, "win_usd_net": win_usd, "loss_usd_net": loss_usd,
+                                     "expectancy_usd": lots * 100 * float(net.mean()),
+                                     "break_even_hit_rate": -loss_usd / (win_usd - loss_usd)}})
+    return out
+
+
+def ledger_costs(trades: list, first: pd.Timestamp, last: pd.Timestamp) -> dict:
+    """From the forward ledger's own fields only: per arm and timeframe, trades entered inside the broker span, mean R,
+    mean gross R (gross_pts / risk) and mean modelled cost R (cost_pts / risk), and the median modelled cost per trade."""
+    out = {}
+    df = pd.DataFrame([t for t in trades if first <= pd.Timestamp(t["entry_time"]) + pd.Timedelta(minutes=TF_MIN[t["tf"]]) <= last])
+    if not len(df):
+        return out
+    df["risk"] = (df["entry"] - df["sl"]).abs()
+    for (arm, tf), g in df.groupby(["arm", "tf"]):
+        g = g[g["risk"] > 0]
+        out[f"{arm}|{tf}"] = {"n": int(len(g)), "mean_r": float(g["r"].mean()), "mean_gross_r": float((g["gross_pts"] / g["risk"]).mean()),
+                              "mean_cost_r": float((g["cost_pts"] / g["risk"]).mean()), "median_cost_usd": float(g["cost_pts"].median()),
+                              "median_risk_usd": float(g["risk"].median())}
+    return out
+
+
+def corrections(m: pd.DataFrame, trades: list, n_raw_rows: int) -> dict:
+    """Everything the 12 Dec correction report rests on, from the same inputs as arms / geometry."""
+    recs, first, last = arm_records(m, trades)
+    r = recs[recs["status"] == "replayed"]
+    arms_block = {}
+    for (arm, tf), g in r.groupby(["arm", "tf"]):
+        res = {}
+        for x in (10, 15):
+            col = g[f"plus{x}_first"]
+            ok = col.isin(["T", "S"]).to_numpy() & g[f"ctrl{x}"].notna().to_numpy()
+            if ok.sum() >= 5:
+                y = (col == "T").to_numpy(float)[ok] - g[f"ctrl{x}"].to_numpy(float)[ok]
+                res[f"plus{x}"] = {"n": int(ok.sum()), "lift": float(y.mean()), "ci95_day_clusters": day_boot(y, g["day"].to_numpy()[ok]),
+                                   "ci95_3day_blocks": block_boot(y, g["day"].to_numpy()[ok]),
+                                   "mean_stop_usd": float(g["stop_usd"].to_numpy(float)[ok].mean()),
+                                   "no_information_rate": float(g[f"geo{x}"].to_numpy(float)[ok].mean())}
+        arms_block[f"{arm}|{tf}"] = res
+    all_by = pd.DataFrame(trades).groupby(["arm", "tf"]).size().to_dict()
+    in_span = recs.groupby(["arm", "tf"]).size().to_dict()
+    hours = m.index.hour.to_numpy()
+    return {"broker_span_utc": [str(first), str(last)], "raw_m1_rows": n_raw_rows, "rows_with_measured_offset": int(len(m)),
+            "utc_hours_without_bars": sorted(set(range(24)) - set(np.unique(hours).tolist())),
+            "ledger_trades_by_arm_all_keys": {f"{a}|{t}": int(v) for (a, t), v in all_by.items()},
+            "ledger_trades_by_arm_in_span": {f"{a}|{t}": int(v) for (a, t), v in in_span.items()},
+            "replay_status": recs["status"].value_counts().to_dict(),
+            "arms_lift_intervals": arms_block, "ledger_costs": ledger_costs(trades, first, last),
+            "geometry_costs": geometry_costs(m)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("arms", "geometry"):
+    for name in ("arms", "geometry", "corrections"):
         p = sub.add_parser(name)
         p.add_argument("--m1", required=True)
         p.add_argument("--offset", required=True, help="hours, or the JSON written by execution_costs.py offset")
         p.add_argument("--out", required=True)
-        if name == "arms":
+        if name in ("arms", "corrections"):
             p.add_argument("--ledgers", required=True)
     a = ap.parse_args(argv)
     off = json.load(open(a.offset)) if a.offset.endswith(".json") else float(a.offset)
     m = load_m1(a.m1, off)
-    res = replay_arms(m, ledger_trades(a.ledgers)) if a.cmd == "arms" else geometry(m)
+    if a.cmd == "arms":
+        res = replay_arms(m, ledger_trades(a.ledgers))
+    elif a.cmd == "geometry":
+        res = geometry(m)
+    else:
+        res = corrections(m, ledger_trades(a.ledgers), int(len(X.read_table(a.m1))))
     res["source"] = "broker M1 bid bars, ask = bid + the bar's recorded spread (OBSERVED); aggregates only"
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1, default=float)

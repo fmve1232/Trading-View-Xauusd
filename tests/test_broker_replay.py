@@ -88,3 +88,32 @@ def test_geometry_counts_every_entry_and_marks_open_races(tmp_path):
         assert c["net_usd_ci95"][0] - 1e-9 <= c["net_usd_per_oz"] <= c["net_usd_ci95"][1] + 1e-9
     wide = [c for c in g["cells"] if c["stop"] == 50 and c["target"] == 20.0][0]
     assert wide["decided"] == 0 and wide["hit_rate"] is None             # a +-3 wave never reaches +20 or -50
+
+
+def test_swap_nights_equals_rollovers_and_corrections_add_up(tmp_path):
+    p = str(tmp_path / "m1.csv")
+    # Tue 15 Sep 2026 13:00 server .. Mon 21 Sep (weekend gap included): rollovers incl. Wednesday x3 and the weekend
+    t = pd.date_range("2026-09-15 13:00", "2026-09-21 13:00", freq="7min")
+    t = t[t.dayofweek < 5]
+    rows = ["<DATE>,<TIME>,<OPEN>,<HIGH>,<LOW>,<CLOSE>,<TICKVOL>,<VOL>,<SPREAD>"]
+    for k, ts in enumerate(t):
+        px = 4000 + 5 * np.sin(k / 9.0)
+        rows.append(f"{ts:%Y.%m.%d},{ts:%H:%M:%S},{px:.2f},{px + 0.4:.2f},{px - 0.4:.2f},{px:.2f},100,0,20")
+    open(p, "w").write("\r\n".join(rows) + "\r\n")
+    m = B.load_m1(p, 3.0)
+    W = B.swap_nights(m)
+    for i, k in ((0, len(m) - 1), (10, 400), (300, 800), (5, 6), (0, 600)):
+        assert W[k] - W[i] == B.rollovers(m.index[i], m.index[k])
+    g = B.geometry_costs(m, stops=(5, 50))
+    for c in g["cells"]:
+        u = c["usd_per_oz"]
+        assert abs(u["gross_mid"] + u["spread_effect"] + u["commission"] + u["slippage"] + u["swap"] - u["net"]) < 1e-9
+        assert u["slippage"] <= -B.ENTRY_SLIP + 1e-12 and u["swap"] <= 0
+        pos = c["per_position_650"]
+        assert pos["loss_usd_net"] >= -650.0 and pos["lots"] == B.F.lots(c["stop"], B.STOP_SLIP, B.COMM * pos["mean_price"])
+
+
+def test_corrections_report_is_generated_from_the_committed_aggregates():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "audit", "tools"))
+    import broker_corrections_doc as C
+    assert C.main(["--check"]) == 0

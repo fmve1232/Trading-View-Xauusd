@@ -223,12 +223,12 @@ That is now 4 readings in this window (with the earlier one), all about $0.80. T
 
 **Files and privacy.** Two CSV exports were received. They are kept outside the repository; only the aggregates in `docs/multibot/evidence/broker_2026-12-12/` are committed. Neither file carries an account identifier.
 
-**What the files contain.** Both are cut short of the span in their names, and each ends mid-line:
+**What the files contain.** Both stop long before the end dates in their names. The last row of each is complete but has no line ending (corrected 12 Dec, `BROKER_REPLAY_CORRECTIONS_2026-12-12.md` C5):
 
 | File | Contents |
 |---|---|
-| M1 bars | 54,838 bid bars, 28 Aug 06:55 → 26 Oct 19:28 server time |
-| Ticks | 13,538 bid / ask ticks, 2 Jan 2020 06:00 → 10:28 server time (about 4.5 hours) |
+| M1 bars | 54,839 bid bars, 28 Aug 06:55 → 26 Oct 19:28 server time |
+| Ticks | 13,539 bid / ask ticks, 2 Jan 2020 06:00 → 10:28 server time (about 4.5 hours) |
 
 The analysis is in `docs/multibot/BROKER_DATA_EVALUATION_2026-12-12.md`.
 
