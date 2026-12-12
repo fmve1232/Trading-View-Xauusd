@@ -1,0 +1,62 @@
+{
+ "id": "QPEE-LB1",
+ "title": "Liquidity sweeps and price breakouts of the major levels (PDH/PDL, PWH/PWL, PMH/PML) and 1-hour swing highs / lows on XAUUSD, with H2's confirmation and trend rules, tick-resolved, tested once on the never-read years 2018-2019",
+ "created_utc": "2026-12-12",
+ "status": "REGISTERED before any code or outcome of this study. Not run until the operator approves this registration.",
+ "operator_instruction": "2026-12-12: 'Ok first work on liquidity and price breakout strategies only. We have h2 setup which is almost same so we need to find the swing high and swing low & day high and day low similarly. I need to get the opportunity of entering in the market while liquidity and price breakout of main areas PDL PDH PWL PWH PML PMH and swing trade'",
+ "question": "When price sweeps (wick through and closes back) or breaks (closes beyond) a previous day / week / month high or low, or the latest 1-hour swing high or low, does an entry in the trade direction reach +15 s / +20 s before its stop more often than matched random entries at the same moments, with positive net R after today's FundedNext cost? With and without H2's confirmation bar and H2's trend rule.",
+ "relation_to_h2": "H2 (audit/PREREGISTRATION.md Amendment 5) trades sell-side / buy-side sweeps of PDL/PWL/PML (PDH/PWH/PMH) and of the active pivot swing, with a trend rule, a value-area condition, a confirmation close and a session gate. Its forward record has 35 closed trades since 8 Oct 2026, too few to judge. Its value-area condition needs traded volume, which HistData does not carry, and its session gate is engine-specific; this study tests H2's core (the levels, the sweep, the confirmation close, the trend rule and the stop) without those two conditions. H2 itself, production and its forward test are not changed.",
+ "data": {
+  "source": "HistData.com XAUUSD ticks, New York clock (QPEE-SW1-A1, -A2), the GitHub Actions cache used by QPEE-SW1 and QPEE-NR1. Integrity (QPEE-SW1 scan, counts only): 2018 and 2019 have every expected hour file (6,316 of 6,316 each), no crossed quotes, the daylight-saving clock check matches (21 UTC summer, 22 UTC winter), the GC daily reference check covers 2010-2019.",
+  "partitions": {
+   "development": "2010-2017, descriptive only: nothing is chosen on it; every candidate below is fixed here",
+   "test": "2018-2019, run once; the only years whose outcome decides. Loaded with 2017 as a warm-up year for levels and averages (no 2017 outcome is computed in the test run)."
+  },
+  "prior_use_disclosed": "2010-2017 were read by QPEE-SW1 (sweeps of PDH/PDL, PWH/PWL, Asia, London, equal highs / lows) and QPEE-NR1 (breakouts of PDH/PDL, PWH/PWL, Asia, London, current day). Month levels and 1-hour swing levels were never measured on them. 2018-2019 were read only for data integrity counts, never for any outcome. Because 2010-2017 have been read for related outcomes, they decide nothing here. After this study no unread year remains in the HistData cache."
+ },
+ "bars_and_exclusions": "15-minute mid bars, trading day on the New York 17:00 rollover, weekend trading dates dropped, and the exclusions of QPEE-SW1 (the daily-break hour, the first bar of the week, fewer than 50 of the 60 minutes before the close with ticks). Units: s = price / 3600 at the event bar's close.",
+ "levels": {
+  "PDH_PDL": "previous trading day's high / low (as QPEE-SW1)",
+  "PWH_PWL": "previous trading week's high / low (as QPEE-SW1)",
+  "PMH_PML": "previous calendar month's high / low over the trading days whose trading date is in that month; a new level instance at the first bar of each month",
+  "SWH_SWL": "the latest confirmed 1-hour swing high / low: 1-hour mid bars built from the 15-minute bars (UTC clock hours); a strict pivot with 5 bars on each side (the engine's swing_pivot_len = 5; QPEE-SW1's pivots function), known only at the END of the 5th 1-hour bar after it; a newer confirmed swing high (low) replaces the previous one, as the engine's swing level does",
+  "intact": "a level is live until its first sweep or breakout (one event per level instance)",
+  "hierarchy": "when one bar acts on several levels of one kind on one side, one event keyed to PMH > PWH > PDH > SWH (mirror for lows), tagged with all of them",
+  "groups": "MAJOR = an event keyed to PMH/PML, PWH/PWL or PDH/PDL; SWING = an event keyed to SWH/SWL"
+ },
+ "events": {
+  "sweep": "mid high > L and mid close < L for a high (mid low < L and close > L for a low), strict; the trade direction d is opposite to the side swept (a sell-side sweep below a low gives a long)",
+  "breakout": "mid close > L for a high (< L for a low); d = the side broken",
+  "decision_time": "the event bar's close (t0); for H2C the confirmation bar's close. Nothing after the decision time is known to any rule."
+ },
+ "entries": {
+  "R1": "sweep reversal: market in d at the first tick at or after t0 + 60 s; QPEE-SW1's structural stop (beyond the sweep wick by 0.5 s; distance at least 5 s; above 30 s, or a fill already beyond the stop, = NOT TAKEN)",
+  "H2C": "sweep with H2's confirmation: the first bar i among the sweep bar j and the next 3 bars (H2: i-3 <= j <= i) whose mid close is beyond the previous bar's extreme in d (close[i] > high[i-1] for a long; < low[i-1] for a short); market in d at the first tick at or after bar i's close + 60 s; stop = min(low[j..i]) - 0.1 x ATR14(15m)[i] for a long (mirror), with QPEE-SW1's bounds (at least 5 s, above 30 s or fill beyond stop = NOT TAKEN); no confirmation within the 4 bars = MISSED",
+  "E0": "breakout: market in d at the first tick at or after t0 + 60 s; stop 13 s from the fill (QPEE-NR1)",
+  "trend_variants": "R1T, H2CT, E0T = the same trades, kept only when H2's trend rule agrees with d at the decision time: on the latest 1-hour bar that has closed, close > EMA200 and EMA20 > EMA100 (long), close < EMA200 and EMA20 < EMA100 (short); EMAs of 1-hour mid closes, exponential with alpha = 2 / (n + 1), the first 200 1-hour bars of the loaded data = warm-up (no trend, not kept)"
+ },
+ "exits_costs_sizing": "Targets +15 s and +20 s (decide); +10 s reported, decides nothing. Tick-resolved races over 24 trading hours as QPEE-SW1 (stop fills at the tick's price, target at its level; TIMEOUT excluded from target-first and marked to the closing-side quote in R). Today's FundedNext cost (spread 0.37 / 0.50 / 0.80 by UTC hour, commission 0.0016%, swap -1.07 / -0.47 with Wednesday x3, all x s). Sizing: $650 including cost (qpee_formulas.lots). R = $650.",
+ "controls": "QPEE-SW1's matched random entries at each fill: same direction, stop distance, targets, delay and cost; same ISO week, other trading days, clock time within +-60 min (else +-120), same volatility tercile; fewer than 5 candidates = excluded and counted.",
+ "families_and_pass_rules": {
+  "families": {
+   "MS": "MAJOR sweeps: R1, R1T, H2C, H2CT x +15 s, +20 s (8)",
+   "MB": "MAJOR breakouts: E0, E0T x +15 s, +20 s (4)",
+   "SS": "SWING sweeps: R1, R1T, H2C, H2CT x +15 s, +20 s (8)",
+   "SB": "SWING breakouts: E0, E0T x +15 s, +20 s (4)",
+   "LEAD": "PWH breakouts, E0, +15 s (1): the subgroup QPEE-NR1 reported as PROMISING BUT UNVALIDATED (54.5% of 77 in 2010-2015, 66.7% of 27 in 2016-2017), tested once on unseen years"
+  },
+  "test_pass": "on 2018-2019: lift over matched random > 0 with Holm-adjusted one-sided p < 0.05 within its family AND the day-cluster lower 95% bound of net R per trade (today's cost) > 0. Fewer than 30 decided = INSUFFICIENT. Each candidate also reports its minimum detectable lift (80% power, one-sided 5%, from its own bootstrap standard error).",
+  "verdict_wording": "a candidate that passes = 'CANDIDATE FOR A SILENT FORWARD TEST' (a forward recorder or any alert needs separate approval); none = 'NO EDGE FOUND ON UNSEEN DATA'",
+  "no_selection": "Development decides nothing; no candidate is added, dropped or changed after it."
+ },
+ "also_reported": "for every entry: per level type (PDH, PDL, PWH, PWL, PMH, PML, SWH, SWL), per session, fill / taken counts, stop size, MFE / MAE, minutes to target / stop, net R per signal (missed = 0), the +10 s target, events per trading day; the 90% fixed wording of QPEE-SW1",
+ "statistics": "day clusters (New York trading day of the fill), bootstrap 10,000 resamples, seed 20261210 (qpee_stats); Holm per family",
+ "outputs": {
+  "code": "quantum/research/qpee_lb1.py (uses qpee_sw1 and qpee_nr1 functions unchanged); tests/test_qpee_lb1.py on synthetic ticks",
+  "results": "research/results/qpee_lb1_{development,test}.json with input and code hashes; the test command refuses to run when its result file exists",
+  "report": "docs/qpee/LB1_RESULTS.md and generated tables",
+  "trial_log": "one line per candidate per partition"
+ },
+ "unchanged": "production, the freeze key, H2 and every other arm, Pine, the alerts, the ledgers, the B36 / B37 records, QPEE-SW1 and QPEE-NR1 results. Zero expenditure.",
+ "no_rescue": "each partition read once; no change after outcomes; a bug found after a run is fixed in a dated amendment and that run repeated in full, both kept"
+}
