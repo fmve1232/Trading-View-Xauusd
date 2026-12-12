@@ -43,7 +43,7 @@
    "MB": "MAJOR breakouts: E0, E0T x +15 s, +20 s (4)",
    "SS": "SWING sweeps: R1, R1T, H2C, H2CT x +15 s, +20 s (8)",
    "SB": "SWING breakouts: E0, E0T x +15 s, +20 s (4)",
-   "LEAD": "PWH breakouts, E0, +15 s (1): the subgroup QPEE-NR1 reported as PROMISING BUT UNVALIDATED (54.5% of 77 in 2010-2015, 66.7% of 27 in 2016-2017), tested once on unseen years"
+   "LEAD": "PWH breakouts, E0, +15 s (1): the subgroup QPEE-NR1 reported as PROMISING BUT UNVALIDATED (54.5% of 77 in 2010-2015, 66.7% of 27 in 2016-2017), tested once on unseen years. Defined as in QPEE-NR1, where PWH ranked first: every breakout bar whose broken levels include PWH, even when this study keys the event to PMH (clarified 2026-12-12 before any run)"
   },
   "test_pass": "on 2018-2019: lift over matched random > 0 with Holm-adjusted one-sided p < 0.05 within its family AND the day-cluster lower 95% bound of net R per trade (today's cost) > 0. Fewer than 30 decided = INSUFFICIENT. Each candidate also reports its minimum detectable lift (80% power, one-sided 5%, from its own bootstrap standard error).",
   "verdict_wording": "a candidate that passes = 'CANDIDATE FOR A SILENT FORWARD TEST' (a forward recorder or any alert needs separate approval); none = 'NO EDGE FOUND ON UNSEEN DATA'",
