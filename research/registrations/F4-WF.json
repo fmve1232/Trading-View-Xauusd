@@ -46,7 +46,7 @@
   "costs": "FundedNext: commission 0.0016% of the opening value once (OBSERVED); spread by UTC hour 0.37 (07-20) / 0.50 (Asia) / 0.80 (20-22) scaled by price / 3600 (MODEL); entry slippage $0.20 (ASSUMED); stop slippage $0.07 (OBSERVED); swap -1.07 long / -0.47 short $ per oz per rollover, Wednesday x3 (DOCUMENTED)",
   "sizing": "quantum.research.qpee_formulas.lots(13, 0.07, commission): the registered $650 rule; net R = net $ / 650"
  },
- "controls": "random entries at every 15m close after warm-up, both directions, same entry delay, race and costs; each trade is compared with the random entries of its trading date and direction.",
+ "controls": "random entries at every 15m close after warm-up, both directions, same entry delay, race and costs; each trade is compared with the random entries of its calendar month and direction (amendment 1).",
  "walk_forward": {
   "test_folds": "nine 6-month folds starting 2022-03-16 (2022-03-16 .. 2022-09-16, ..., 2026-03-16 .. 2026-09-15)",
   "training": "the 24 months before each fold's start",
@@ -71,5 +71,12 @@
  ],
  "outputs": "research/results/f4wf_2026-12-13.json (aggregates only); research/trials.jsonl lines; docs/four_trades/F4WF_RESULTS.md",
  "unchanged": "production, alerts, the freeze key, the Pine files, B36 / B37 records, the forensic evidence",
- "no_rescue": "no condition, threshold, stop, target, fold or entry delay is changed after the run; a FAIL stays a FAIL"
+ "no_rescue": "no condition, threshold, stop, target, fold or entry delay is changed after the run; a FAIL stays a FAIL",
+ "amendment_1": {
+  "date": "2026-12-13",
+  "before_any_real_outcome": true,
+  "change": "the matched control is the random entries of the same calendar month and direction, not of the same trading date and direction",
+  "reason": "the synthetic smoke run (driftless random walk, 2023-11 .. 2026-12, the study's own code) gave a matched rate lift of -12.9 (S1), +12.5 (S2), -13.1 (S3), +11.2 (S4) points with same-day matching, -2.9 / +2.9 / -2.8 / +5.4 with same-week matching and +0.2 / +0.7 / +0.4 / +3.5 with same-month matching. Same-day matching conditions on the event's own day path: a breakout marks a day already moving its way, so the day's random entries in that direction are favoured; a sweep reversal is the mirror. Calendar month keeps the regime's drift and removes most of that bias. tests/test_f4wf.py keeps the random-walk lift near 0.",
+  "also": "the forensic report's same-day, same-direction comparisons (docs/four_trades/FOUR_TRADES_FORENSIC_2026-12-12.md sections 3.1 and 6) carry the same bias and are recomputed with month matching in the same change"
+ }
 }
