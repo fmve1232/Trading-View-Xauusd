@@ -1,6 +1,8 @@
 # The four winning trades of 11 December 2026: forensic report
 
-**Directive:** "XAUUSD QUANTUM — Four Winning Trades Deep Forensic Research & High-Probability Entry Engine" (operator, 12 Dec 2026).
+**Trade date: Friday 11 December 2026.** All four trades were on Friday 11 Dec in Pakistan time (PKT, UTC+5), in the broker's MT5 server time (UTC+2) and in the market's trading day, which starts at 17:00 New York. Trade 1's entry was 04:45 PKT, i.e. 23:45 UTC on 10 Dec. Saturday 12 Dec had no trading: gold's last bar of the week closed at 22:00 UTC on 11 Dec (03:00 PKT on 12 Dec). Where 12 Dec appears below, it is the day the analysis was done, never a trade date.
+
+**Directive:** "XAUUSD QUANTUM — Four Winning Trades Deep Forensic Research & High-Probability Entry Engine" (operator; received on Saturday 12 Dec 2026, after the trading week had closed).
 
 **Scope of this report.** It covers the directive's first action and its twelve deliverables as far as the recorded data allows. It is a read-only diagnosis:
 
@@ -26,7 +28,7 @@
 
 | What | Where | Version |
 |---|---|---|
-| Gold 5m / 15m bars (Twelve Data XAU/USD, mid) | `market-data` branch | commit `cf7d583b`, 12 Dec 02:49 UTC |
+| Gold 5m / 15m bars (Twelve Data XAU/USD, mid) | `market-data` branch | commit `cf7d583b`, saved after Friday 11 Dec's close (02:49 UTC on 12 Dec) |
 | Gold futures 5m with volume (GC=F), silver futures (SI=F), EURUSD, S&P 500 (5m); DXY, US 10-year (60m) | same | same |
 | The website's live sweep / breakout records and phone delivery log | same (`outcomes/`, `alerts_delivery.json`) | same |
 | The website's forward-test trades (H2–H6) | `forward-ledger` branch | commit `6a2521f3` |
@@ -52,7 +54,7 @@
 
 **What they are [FACT].**
 
-- They are not website alerts. I found them on 12 Dec by running the registered QPEE-LB1 / QPEE-NR1 research detectors, unchanged, on 11 Dec's recorded bars.
+- They are not website alerts. I found them after the market had closed, by running the registered QPEE-LB1 / QPEE-NR1 research detectors, unchanged, on Friday 11 Dec's recorded bars.
 - They were picked from a day the operator chose because it looked good on the chart. That selection is the first source of hindsight bias, and nothing below removes it.
 
 | # | Signal close (PKT) | Event | Signal 15m bar O / H / L / C | Entry | +10 / +15 / +20 | Minutes to each | Worst move against before +20 |
@@ -64,7 +66,7 @@
 
 **Checks [FACT].**
 
-- The entry prices and outcomes match the 12 Dec reply exactly.
+- The entry prices and outcomes match my first reply on these trades exactly.
 - The same race on gold futures (GC=F, a second source) also reaches +$20 first on all four.
 - The operator's MT5 export ends on 26 Oct, so the four cannot be checked on broker bid / ask prices [ASSUMPTION: the broker's prices would give the same outcome].
 
@@ -130,7 +132,7 @@ The features use bars closed by the signal bar's close. Where a feature has a di
 ### 3.1 The same rules on all 64 days [STAT]
 
 - The detectors gave 396 events. 53 of them were a second label on the same bar and direction, i.e. the same trade, so there are **343 unique entries**.
-- The 12 Dec reply's "396 events" counted those 53 twice. Its rates (55.3 / 45.9 / 42.6%) are replaced by the ones below.
+- My first reply's "396 events" counted those 53 twice. Its rates (55.3 / 45.9 / 42.6%) are replaced by the ones below.
 
 | Target before −$13 | 343 entries | Random entries, every 15m both ways (12,338) | Event minus random, same month and direction [95% day-cluster CI] |
 |---|---|---|---|

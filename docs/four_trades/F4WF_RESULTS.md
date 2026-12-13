@@ -1,6 +1,8 @@
 # F4-WF: the four winning trades of 11 Dec 2026 as entry rules, tested walk-forward
 
-**Instruction.** The operator's directive of 12 Dec 2026, sections 4–6, and the operator on 13 Dec 2026: "strictly follow the instruction which I have shared with you. So please work on these 4 winning trades of 11 December."
+**Trade date.** The four trades were on Friday 11 Dec 2026, in PKT and in the market's trading day (trade 1's entry was 23:45 UTC on 10 Dec, 04:45 PKT on 11 Dec). 12 Dec, a Saturday with the market shut, is only the date of the directive and the first report.
+
+**Instruction.** The operator's directive (received Saturday 12 Dec 2026), sections 4–6, and the operator on 13 Dec 2026: "strictly follow the instruction which I have shared with you. So please work on these 4 winning trades of 11 December."
 
 **Order of work.**
 
@@ -265,7 +267,7 @@ No entry delay turns any setup positive. Every added cost makes them worse.
 - broker bid / ask for December;
 - any FundingPips execution record.
 
-## 10. Correction to the forensic report (12 Dec)
+## 10. Correction to the forensic report (the report written on 12 Dec)
 
 - The forensic report compared events with random entries of their own trading day and direction. This study's synthetic check showed that benchmark is biased, as described in §2.
 - The forensic report is corrected to month matching (`FOUR_TRADES_FORENSIC_2026-12-12.md`, correction note):
