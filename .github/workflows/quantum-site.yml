@@ -173,6 +173,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}     # the fast lane's own topic: its alerts ntfy refused are sent from here (notify.fast_fallback)
+          FAST_LANE_URL: ${{ vars.FAST_LANE_URL }}             # the fast lane's address (POST /handoff); unset = fallback off
+          FAST_EXPORT_TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }} # the lane's token for /export and /handoff
           MT5_PRICE_OFFSET: ${{ vars.MT5_PRICE_OFFSET }}
           ALERT_TFS: ${{ vars.ALERT_TFS || '15m,1h' }}
           PLAN_LOT: ${{ vars.PLAN_LOT }}               # the operator's plan in each alert (defaults 0.5 lot, $650 / $650)

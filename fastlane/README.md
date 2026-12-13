@@ -66,6 +66,41 @@ website's next run ─► the same id in its sweep list: AGREED; it read the bar
   holds across minutes (the counter is stored; `tests/fastlane.test.mjs`): at most 192 a day, with the pipeline's 384
   still under the free 800.
 
+## When ntfy refuses the fast lane: the website sends it (operator 2026-12-13)
+
+*"The alert of 9:15 at 11 December was also received, but no other alert came there ... I want all the quality alerts to
+be received there."* The fast lane found the 16:15 PKT sweep of 11 Dec too, but ntfy refused all five attempts (HTTP 429).
+
+**What the records show (4–11 Dec 2026):**
+- 38 fast sweeps; **10 never reached the fast topic**, and 8 more arrived after one to three refusals.
+- The fast lane publishes from Cloudflare without an ntfy account. The website's run, from GitHub, had 16 of its 1,000
+  messages refused.
+- All 10 lost sweeps did reach the main topic, about 4–5 minutes after the close.
+
+**The handover:**
+
+```
+fast lane: send refused (429) ─► retry once a minute, up to 5 attempts
+website run (≈ 4 min after the close) ─► POST /handoff {items: [{key, kind}]}  (the export token)
+   ├─ LANE_ACCEPTED  ntfy accepted the lane's own send: nothing more
+   └─ HANDED_OFF     the lane stops retrying and will never send it; the website sends it to the fast topic,
+                     first line "Sent by the website: ntfy refused the fast lane's N attempts."
+```
+
+- **Both fast alert types:** sweeps (key = the sweep id) and C1 ENTRY READY (key = `<setup id>:<bar start>`).
+- **An alert the lane never had** gets a record at the handover, so a later tick cannot send it.
+- **BUSY (409) while a tick runs:** a tick holds the records in memory, so the website asks again, about every
+  5 s for up to ~25 s.
+- **A lane without `/handoff`** (404, before the worker's redeploy): nothing is sent, because ntfy may have
+  accepted the lane's send.
+- **When the lane cannot be asked,** the website sends anyway, marked as a possible repeat. This is the same rule as
+  the main topic: a lost alert costs more than a marked duplicate.
+- **Unchanged:** the alert text, conditions and frequency. The website's copy carries the same lines as its own alert.
+- **Code:** `quantum/notify.py` `fast_fallback`. It is not an engine source, so the forward test is untouched.
+- **Configuration:** `quantum-site.yml` passes `FAST_NTFY_TOPIC`, `FAST_LANE_URL` and `FAST_EXPORT_TOKEN`. With any of
+  them unset, the fallback is off.
+- **Tests:** `tests/fastlane.test.mjs` (handoff) and `tests/test_fast_fallback.py`.
+
 ## Evidence it applies the production rule
 
 `tests/test_fastlane.py` and `tests/fastlane.test.mjs`:

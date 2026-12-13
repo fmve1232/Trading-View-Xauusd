@@ -2089,7 +2089,8 @@ def notif_key(events: list[str]) -> str:
 
 
 def _secret_values() -> list[str]:
-    vals = [os.environ.get(k, "").strip() for k in ("NTFY_TOPIC", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "DISCORD_WEBHOOK_URL")]
+    vals = [os.environ.get(k, "").strip() for k in ("NTFY_TOPIC", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "DISCORD_WEBHOOK_URL",
+                                                     "FAST_NTFY_TOPIC", "FAST_EXPORT_TOKEN")]
     hook = vals[3]
     if hook:                                               # an error can quote the webhook's path alone
         path = hook.split("://", 1)[-1].partition("/")[2]
@@ -2605,6 +2606,107 @@ def _say(stream: str, lines: list[str], events: list[str] | None = None, desc: s
             out.update(ctx["outcome"])
 
 
+# ---------------- the fast topic's fallback (operator 2026-12-13: "I want all the quality alerts to be received there") ----------------
+# The fast lane (fastlane/) sends sweeps and C1 ENTRY READY to its own topic seconds after the close, from Cloudflare.
+# ntfy refused 10 of its 38 sweeps of 4-11 Dec 2026 (HTTP 429 on all 5 attempts; this run's GitHub sends: 16 of 1,000).
+# For each such alert this run also sends, the lane is asked (POST <lane>/handoff, the export token): LANE_ACCEPTED = its own
+# send was accepted, nothing more; HANDED_OFF = the lane will never send it, and this run sends it to the fast topic,
+# marked "Sent by the website". When the lane cannot be asked, the alert is sent too, marked as a possible repeat (fail
+# open, as _poll_tags: a lost alert costs more than a marked duplicate). Same retry, records and earlier-run check as
+# every other message (_deliver), on its own channel name. Alert content and conditions are unchanged.
+FAST_CHANNEL, FAST_STREAM = "ntfy-fast", "fast-fallback"
+FAST_HANDOFF_TRIES, FAST_HANDOFF_PAUSE_SEC = 6, 5      # 409 = a lane tick is running: ask again, for up to ~25 s
+
+
+def fast_cfg() -> dict | None:
+    """The fallback's configuration; None (off) when a value is missing or the fast topic is the production topic."""
+    topic = os.environ.get("FAST_NTFY_TOPIC", "").strip()
+    url = os.environ.get("FAST_LANE_URL", "").strip()
+    tok = os.environ.get("FAST_EXPORT_TOKEN", "").strip()
+    if requests is None or not (topic and url and tok) or topic == os.environ.get("NTFY_TOPIC", "").strip():
+        return None
+    return {"topic": topic, "url": url.rstrip("/"), "token": tok}
+
+
+def fast_handoff(cfg: dict, items: list[dict]) -> dict:
+    """POST <lane>/handoff -> {"results": {key: {state, lane, attempts}}}, or {"error": why} when it cannot answer."""
+    for i in range(FAST_HANDOFF_TRIES):
+        try:
+            r = requests.post(f"{cfg['url']}/handoff", json={"items": items}, timeout=SEND_TIMEOUT,
+                              headers={"Authorization": f"Bearer {cfg['token']}"})
+        except Exception as e:  # noqa: BLE001  (an unreachable lane never stops an alert)
+            return {"error": type(e).__name__}
+        code = getattr(r, "status_code", None)
+        if code == 409:
+            if i < FAST_HANDOFF_TRIES - 1:
+                _sleep(FAST_HANDOFF_PAUSE_SEC)
+            continue
+        if code != 200:
+            return {"error": f"HTTP {code}"}
+        try:
+            res = (r.json() or {}).get("results")
+        except ValueError:
+            return {"error": "unreadable answer"}
+        return {"results": res if isinstance(res, dict) else {}}
+    return {"error": f"the lane stayed busy for {FAST_HANDOFF_TRIES} tries"}
+
+
+def fast_note(res: dict, err: str | None) -> str:
+    """The first line of a fallback message: why the website sends it."""
+    if err:
+        return f"Sent by the website: the fast lane could not be asked ({err}); if its alert already arrived, this is a repeat."
+    n = int(res.get("attempts") or 0)
+    if res.get("lane") in ("SEND_FAILED", "RETRY_PENDING", "SEND_FAILED_STALE"):
+        return f"Sent by the website: ntfy refused the fast lane's {n} attempt{'' if n == 1 else 's'}."
+    return "Sent by the website: the fast lane did not send this alert."
+
+
+def _send_fast(R: dict, cfg: dict, it: dict, lines: list[str]) -> str:
+    topic, title = cfg["topic"], it["title"].encode("ascii", "replace").decode()[:120]
+    post = lambda text, tag: requests.post(f"https://ntfy.sh/{topic}", data=text.encode(), timeout=SEND_TIMEOUT,  # noqa: E731
+                                           headers={"Title": title, "Priority": "high", "Tags": tag})
+    events = [f"FAST:{it['event']}"]
+    key = notif_key(events)
+    st, recs, trail = _deliver(R, FAST_CHANNEL, post, lines, f"xf-{key}")
+    final = FINAL_OK if st in ACCEPTED else "RETRY_FAILED" if st == "RETRY_FAILED" else "SEND_FAILED"
+    meta = {"t": int(time.time()), "t_run": R["t_run"], "sha16": _sha("\n".join(lines)), "lines": len(lines), "first": lines[0][:80],
+            "notif_key": key, "event_keys": events, "plan_ids": [], "stream": FAST_STREAM, "warnings_carried": 0,
+            "retry_on": retry_on()}
+    status = delivery_status([{**r, "channel": "ntfy"} for r in recs])     # the five statuses, for this topic
+    for r in recs:
+        r.update(meta)
+        r.update(part="1/1", trail=trail + ([FINAL_OK] if st in ACCEPTED else []), final_state=final, channel_final=final,
+                 status=status)
+        r["rid"] = f"{r['tag']}:{r['channel']}:{r['attempt']}:{r.get('t_start') or r['t']}:{R['t_run']}"
+    _record(R, recs)
+    if final != FINAL_OK:
+        _actions_warning(f"{FAST_STREAM} {it['event']}: {final} ({_whys([r for r in recs if not r['ok']])})")
+    return "SENT" if final == FINAL_OK else final
+
+
+def fast_fallback(items: list[dict]) -> dict:
+    """items: [{key, kind ('SWEEP' | 'READY'), t_bar_close, event, title, lines}], alerts this run sends that the fast
+    lane also sends. Returns {key: 'LANE' (ntfy accepted the lane's own send) | 'SENT' | 'RETRY_FAILED' | 'SEND_FAILED'}; {} when off."""
+    cfg = fast_cfg()
+    if not cfg or not items:
+        return {}
+    R = _ctx()
+    ans = fast_handoff(cfg, [{"key": it["key"], "kind": it["kind"], "t_bar_close": it.get("t_bar_close")} for it in items])
+    err, res = ans.get("error"), ans.get("results") or {}
+    if err == "HTTP 404":                                  # a lane without /handoff (before its redeploy): ntfy may
+        _actions_warning(f"{FAST_STREAM}: the fast lane has no /handoff yet; nothing sent")   # have its send: never a duplicate
+        return {it["key"]: "LANE_NO_HANDOFF" for it in items}
+    out = {}
+    for it in items:
+        r = res.get(it["key"]) or {}
+        if not err and r.get("state") == "LANE_ACCEPTED":
+            out[it["key"]] = "LANE"
+            continue
+        why = err or (None if r.get("state") == "HANDED_OFF" else "no answer for this alert")
+        out[it["key"]] = _send_fast(R, cfg, it, [fast_note(r, why), *it["lines"]])
+    return out
+
+
 # ---------------- P-0: plans whose opening alert was not delivered ----------------
 UNDELIVERED_PREFIX = "UNDELIVERED PLAN #{pid} (its alert never reached you; if you did not enter it, there is nothing to manage): "
 
@@ -2989,6 +3091,15 @@ def sweeps_run(state: dict, payloads: dict, t_send: int, off: float, store_dir: 
         for k in part:
             recs[due[k]["id"]]["phone"][due[k]["stage"]] = "SENT" if ok else "SEND_FAILED"
         sent.append({"lines": lines, "sent": ok, "events": [keys[k] for k in part]})
+    fast = [{"key": d["id"], "kind": "SWEEP", "t_bar_close": d["t_close"], "event": d["id"], "lines": msgs[k],
+             "title": f"FAST GOLD SWEEP (sent by the website): {'BUY' if d['ev']['dir'] == 1 else 'SELL'} side, "
+                      f"wick {_fmt(d['ev']['wick'], off)}"}
+            for k, d in enumerate(due) if d["stage"] == "SWEEP" and not recs[d["id"]].get("fast")]
+    try:   # the fast topic's copy when the fast lane could not deliver it; a failure here never stops the sweep alerts
+        for key, v in fast_fallback(fast).items():
+            recs[key]["fast"] = v
+    except Exception as e:  # noqa: BLE001
+        _actions_warning(f"{FAST_STREAM}: {type(e).__name__}")
     return {**sweeps.snapshot(state, t_send), "watch": wt, "ok": True}, sent
 
 
@@ -3109,6 +3220,16 @@ def _run(store_dir: str | None, payloads: dict, tfs: list[str], sent_t: int | No
             if c1_lines:
                 report["confirm_entry"] = {"lines": c1_lines, "sent": _say("confirm_entry", trade_msg(c1_lines),
                                                                          desc="confirmation alerts")}
+                bk = C1.book(state)                        # entries confirmed in this run: the fast lane's READY
+                ready = [x for x in bk["open"] + bk["log"] if (x.get("conf") or {}).get("t_alert") == int(t_send)]
+                fast = [{"key": f"{x['id']}:{x['conf']['t'] - 900}", "kind": "READY", "t_bar_close": x["conf"]["t"],
+                         "event": f"C1:{x['id']}:{x['conf']['t']}", "lines": trade_msg(c1_lines),
+                         "title": f"FAST {'BUY' if x['dir'] == 1 else 'SELL'} XAUUSD #{x['id']} (sent by the website)"}
+                        for x in ready]
+                try:   # the fast topic's copy when the fast lane could not deliver it
+                    report["confirm_entry"]["fast"] = fast_fallback(fast)
+                except Exception as e:  # noqa: BLE001
+                    _actions_warning(f"{FAST_STREAM}: {type(e).__name__}")
         if tf == "15m" and setups_on():                    # SETUP alerts: the operator's level rules (B16)
             p5s = payloads.get("5m")
             p5s = p5s if p5s is not None and (p5s.get("meta") or {}).get("price_source") == p["meta"].get("price_source") else None

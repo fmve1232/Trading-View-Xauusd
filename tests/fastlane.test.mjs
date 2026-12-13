@@ -376,3 +376,98 @@ test("at most 2 Twelve Data reads a close, across minutes (shared free key: 800 
   await u.lane.tick(tClose + 905);
   assert.equal(u.tdCalls, 4);
 });
+
+// ---------------- the handover to the website (operator 2026-12-13: every fast alert must reach the fast topic) ----------------
+const handoff = (w, items, tok = "tok", method = "POST") =>
+  w.lane.fetch(new Request("https://lane.example/handoff", { method, headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
+                                                            body: method === "POST" ? JSON.stringify({ items }) : undefined }));
+const SWK = `SWP:${T0 + 1800}:HI`;
+
+test("handoff: POST and the export token only", async () => {
+  const w = world();
+  assert.equal((await handoff(w, [{ key: SWK }], "wrong")).status, 401);
+  assert.equal((await handoff(w, [{ key: SWK }], "tok", "GET")).status, 405);
+  const r = await w.lane.fetch(new Request("https://lane.example/handoff", { method: "POST", headers: { authorization: "Bearer tok" }, body: "{}" }));
+  assert.equal(r.status, 400);
+  const env = { LANE: { idFromName: () => "id", get: () => ({ fetch: async () => new Response("ok") }) } };
+  assert.equal((await worker.fetch(new Request("https://lane.example/handoff", { method: "POST" }), env)).status, 200, "routed to the lane");
+});
+
+test("handoff: a sweep ntfy refused 5 times is handed over; one it accepted stays the lane's", async () => {
+  let w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  w.ntfyStatus = [429, 429, 429, 429, 429];
+  for (const s of [5, 65, 125, 185, 245]) await w.lane.tick(T0 + 2700 + s);
+  assert.equal((await w.storage.get("recs"))[0].ready.state, "SEND_FAILED");
+  let j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
+  assert.deepEqual(j.results[SWK], { state: "HANDED_OFF", lane: "SEND_FAILED", attempts: 5 });
+  j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
+  assert.equal(j.results[SWK].state, "HANDED_OFF", "asking again gives the same answer");
+  w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  await w.lane.tick(T0 + 2705);
+  j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
+  assert.deepEqual(j.results[SWK], { state: "LANE_ACCEPTED", lane: "SERVER_ACCEPTED", attempts: 1 });
+  assert.equal((await w.storage.get("recs"))[0].ready.state, "SERVER_ACCEPTED");
+});
+
+test("handoff: a sweep still being retried is never sent by the lane after the handover", async () => {
+  const w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  w.ntfyStatus = [429, 429];
+  await w.lane.tick(T0 + 2705);
+  await w.lane.tick(T0 + 2765);
+  assert.equal((await w.storage.get("recs"))[0].ready.state, "RETRY_PENDING");
+  const j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
+  assert.deepEqual(j.results[SWK], { state: "HANDED_OFF", lane: "RETRY_PENDING", attempts: 2 });
+  for (const s of [125, 185, 245, 305]) await w.lane.tick(T0 + 2700 + s);
+  assert.equal(w.ntfy.length, 2, "no third attempt after the handover");
+  assert.equal((await w.storage.get("recs"))[0].ready.state, "HANDED_OFF");
+});
+
+test("handoff: a sweep the lane never had is recorded, so a later tick cannot send it", async () => {
+  const w = world();
+  w.c1 = C1({ on: false });
+  const j = await (await handoff(w, [{ key: SWK, kind: "SWEEP", t_bar_close: T0 + 2700 }])).json();
+  assert.deepEqual(j.results[SWK], { state: "HANDED_OFF", lane: "NONE", attempts: 0 });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.ntfy.length, 0, "the website has it: the lane does not send it");
+  const recs = await w.storage.get("recs");
+  assert.equal(recs.length, 1);
+  assert.equal(recs[0].handoff_only, true);
+});
+
+test("handoff: a READY still being retried is handed over and never resent by the lane", async () => {
+  const w = world();
+  w.ntfyStatus = [429];
+  await w.lane.tick(T0 + 2705);
+  const key = (await w.storage.get("recs"))[0].key;
+  assert.equal(key, `8:${T0 + 1800}`);
+  const j = await (await handoff(w, [{ key, kind: "READY" }])).json();
+  assert.equal(j.results[key].state, "HANDED_OFF");
+  await w.lane.tick(T0 + 2765);
+  await w.lane.tick(T0 + 2825);
+  assert.equal(w.ntfy.length, 1);
+});
+
+test("handoff: BUSY (409) while a tick runs, so a tick cannot overwrite the handover", async () => {
+  const w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const slow = w.fetch;
+  w.env.fetchImpl = async (u, i) => { if (String(u).startsWith("https://ntfy.sh/")) await gate; return slow(u, i); };
+  w.lane = new Lane({ storage: w.storage }, w.env);
+  const t = w.lane.tick(T0 + 2705);                                 // its ntfy send is in flight
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal((await handoff(w, [{ key: SWK, kind: "SWEEP" }])).status, 409);
+  release();
+  await t;
+  const j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
+  assert.equal(j.results[SWK].state, "LANE_ACCEPTED");
+});
