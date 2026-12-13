@@ -1,0 +1,75 @@
+{
+ "id": "F4-WF",
+ "title": "The four winning trades of 11 Dec 2026 as entry qualification rules: breakout continuation, liquidity sweep reversal, breakout and retest, sweep followed by a market-structure shift; walk-forward on Twelve Data 5m 2020-03 .. 2026-09 against matched random entries, after FundedNext costs",
+ "created_utc": "2026-12-13",
+ "status": "REGISTERED before any code of this study reads an outcome. Executed once on the operator's instruction of 2026-12-13.",
+ "operator_instruction": "Directive 2026-12-12 'XAUUSD QUANTUM - FOUR WINNING TRADES DEEP FORENSIC RESEARCH & HIGH-PROBABILITY ENTRY ENGINE' sections 4-6 (separate qualification rules per setup; +$10 / +$15 / +$20 before -$13; chronological training and testing, walk-forward, out-of-sample, matched random entries, confidence intervals, multiple-hypothesis correction, parameter sensitivity, regime segmentation, spread and slippage stress tests; no production change). 2026-12-13: 'I already have asked you to not give me suggestion at your own and strictly follow the instruction which I have shared with you. So please work on these 4 winning trades of 11 December.'",
+ "question": "For each of the four setup classes the reference trades represent, does a qualification rule chosen only on earlier data (24 months) reach +$10 / +$15 / +$20 before -$13 more often than random entries on the same day in the same direction, in the following 6 months, with net R per trade above 0 after costs?",
+ "reference_trades": "docs/four_trades/FOUR_TRADES_FORENSIC_2026-12-12.md section 1: (1) SELL previous-day-low breakout, 10 Dec 23:30 UTC bar; (2) BUY current-day-low sweep, 11 Dec 04:00; (3) BUY Asia-high breakout, 07:45; (4) SELL current-day-high sweep, 11:00.",
+ "data": {
+  "bars": "quantum.research.b33.load unchanged: research-data 48fd0f87 TD_XAU_USD_5min (Twelve Data mid, 2020-03-16 .. 2026-11-18 21:40) plus the market-data store cf7d583b XAU_USD_5m from 2026-11-18 21:45; cut at 2026-12-11 22:00 UTC. 15-minute bars are built from the 5-minute bars (open first, high max, low min, close last).",
+  "read_status": "Honest status: the 2020-2026 Twelve Data 5m bars were read by QPEE-A, B33 and B36 for other questions; 15 Sep - 11 Dec 2026 was read by the forensic report for these setups. Walk-forward test folds are out of sample for this study's selection only. No unseen data exists before 14 Dec 2026.",
+  "not_available_historically": "gold-futures volume, DXY / EURUSD / silver / S&P / 10-year (store from July 2026 only), 1-minute bars, broker bid / ask; NFP / CPI / FOMC dates only for 2020-02 .. 2023-01 (quantum/research/b8_news.py) and 2026-10 .. (quantum/news_calendar.py)."
+ },
+ "events": "quantum.research.qpee_lb1.detect and qpee_nr1.detect unchanged on the 15-minute bars (levels PDH/PDL, PWH/PWL, PMH/PML, 1-hour swings, Asia and London ranges, current-day high/low); NR1's PD / PW duplicates dropped as in the forensic tool; one entry per bar and direction; bars excluded by qpee_sw1.exclusion dropped (trail_min = 5 x the 5m bars in the 60 minutes ending at the 15m close); the first 30 trading days are warm-up.",
+ "setups": {
+  "S1_breakout_continuation": "a breakout event (close beyond the level); trade in the breakout direction; trigger = the 15m close (reference trades 1 and 3).",
+  "S2_sweep_reversal": "a sweep event (wick beyond, close back inside); trade in the reversal direction; trigger = the 15m close (reference trades 2 and 4).",
+  "S3_breakout_retest": "after an S1 event at level L: within 24 5m bars (2 h) of the 15m close, the first 5m bar trading back to within $1 of L (low <= L + 1 for an up-break, high >= L - 1 for a down-break) is the retest; from the retest bar on, the first 5m close beyond L + 1 (L - 1) is the trigger; a 5m close beyond L - 2 (L + 2) on the wrong side first, or no retest / no trigger within the 2 h, = no trade.",
+  "S4_sweep_mss": "after an S2 event: the reference swing is the most recent 5m fractal high (for a BUY; low for a SELL; 2 bars each side) confirmed by the 15m close; within 24 5m bars the first 5m close beyond it is the trigger; a 5m bar trading beyond the sweep extreme first, or no trigger within 2 h, = no trade.",
+  "S5_other": "none: no other mechanism is represented by the four trades."
+ },
+ "conditions": {
+  "rule": "each is binary, computed from bars closed by the trigger (15m arrays at the last closed 15m bar; room from the trigger close); the thresholds are fixed here from the four trades' states and are not tuned.",
+  "breakouts_S1_S3": {
+   "h1": "1-hour trend (EMA 20 vs EMA 50 of complete hourly closes) with the trade",
+   "h4": "4-hour trend (EMA 20 vs EMA 50 of complete 4-hour closes, UTC 00/04/..) with the trade",
+   "room": "at least $20 from the trigger price to the next known opposing level (previous day / week high-low, the day's high-low before this bar, completed Asia 22-07 and London 07-12 UTC ranges, 1-hour swings confirmed in the last 7 days)",
+   "disp": "the breakout 15m bar's body >= 1.0 x ATR14(15m)",
+   "struct": "the latest 15m break of structure (2-bar fractals) is in the trade's direction",
+   "session": "trigger between 07:00 and 20:00 UTC"
+  },
+  "sweeps_S2_S4": {
+   "h1": "as above",
+   "h4": "as above",
+   "room": "as above",
+   "ext": "the move into the level over the previous 16 15m bars, against the trade, >= 1.5 x ATR14(15m)",
+   "struct_against": "the latest 15m break of structure is against the trade (the reversal context)",
+   "pd": "position in the day's range so far <= 0.20 measured from the adverse extreme (buy in discount, sell in premium)"
+  },
+  "combinations": "every subset of 0 to 3 of a setup's six conditions: 42 per setup (the empty set = the raw setup)."
+ },
+ "exits_costs_sizing": {
+  "entry_primary": "the open of the first 5m bar starting at least 5 minutes after the trigger (the website's measured median alert delay is 244 s); none within 10 minutes = skipped",
+  "entry_sensitivity": "+0 and +15 minutes",
+  "stop_targets": "stop $13 from the fill; targets +$10, +$15, +$20, each its own unit; 288 5m bars (24 market hours); a stop and target in one bar = stop; unresolved = marked to the last close",
+  "costs": "FundedNext: commission 0.0016% of the opening value once (OBSERVED); spread by UTC hour 0.37 (07-20) / 0.50 (Asia) / 0.80 (20-22) scaled by price / 3600 (MODEL); entry slippage $0.20 (ASSUMED); stop slippage $0.07 (OBSERVED); swap -1.07 long / -0.47 short $ per oz per rollover, Wednesday x3 (DOCUMENTED)",
+  "sizing": "quantum.research.qpee_formulas.lots(13, 0.07, commission): the registered $650 rule; net R = net $ / 650"
+ },
+ "controls": "random entries at every 15m close after warm-up, both directions, same entry delay, race and costs; each trade is compared with the random entries of its trading date and direction.",
+ "walk_forward": {
+  "test_folds": "nine 6-month folds starting 2022-03-16 (2022-03-16 .. 2022-09-16, ..., 2026-03-16 .. 2026-09-15)",
+  "training": "the 24 months before each fold's start",
+  "selection": "per setup and target, among combinations with >= 30 decided training trades: the highest lower 95% bound (day-cluster bootstrap, 1,000 resamples, seed 20261213) of mean net R at the primary entry",
+  "strict_variant": "the selected combination trades the test fold only if its training lower bound is > 0; otherwise the fold takes NO TRADE",
+  "best_effort_variant": "the selected combination always trades the test fold; reported, decides nothing",
+  "final_framework": "selection on 2024-09-15 .. 2026-09-15, frozen in the results file; applied to 15 Sep - 11 Dec 2026 (read data, reported) and to data recorded from 14 Dec 2026 (unseen; not part of this run)"
+ },
+ "statistics_and_pass_rules": {
+  "per_unit": "n, decided, target-first rate with Wilson 95%, matched lift in rate points and in net R (day-cluster bootstrap 10,000, two-sided p), net R mean with day-cluster and 3-trading-day-block 95% intervals, MAE / MFE, minutes to targets, longest losing run, maximum drawdown, qualified and rejected counts",
+  "multiplicity": "Holm over the 12 units (4 setups x 3 targets) of the strict variant",
+  "PASS": "strict variant, all of: >= 100 decided OOS trades; rate lift > 0 with Holm p < 0.05; 3-day-block lower 95% bound of net R > 0. Fewer than 100 decided = INSUFFICIENT. Otherwise FAIL.",
+  "ninety": "a 90% claim needs the OOS Wilson lower bound >= 90%"
+ },
+ "also_reported_decides_nothing": [
+  "parameter sensitivity of the final framework on the walk-forward test span: room 15 / 25, disp 0.75 / 1.25, ext 1.0 / 2.0, pd 0.10 / 0.30",
+  "regimes: calendar year, volatility tercile (ATR / its 20-day median), daily trend (close vs 50-day SMA, signed to the trade), session, news window (where dates exist)",
+  "stress: spread x 2, entry slippage $0.50, entry +0 / +15 min, FundingPips $5 per lot per side (UNVERIFIED)",
+  "trigger timeframe: S1 vs S3 and S2 vs S4 (15m close vs 5m confirmation); 1m not available",
+  "the four reference trades: setup, conditions met, and whether the final framework takes them",
+  "the power calculation for the unseen-data evaluation"
+ ],
+ "outputs": "research/results/f4wf_2026-12-13.json (aggregates only); research/trials.jsonl lines; docs/four_trades/F4WF_RESULTS.md",
+ "unchanged": "production, alerts, the freeze key, the Pine files, B36 / B37 records, the forensic evidence",
+ "no_rescue": "no condition, threshold, stop, target, fold or entry delay is changed after the run; a FAIL stays a FAIL"
+}
