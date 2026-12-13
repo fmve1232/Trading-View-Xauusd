@@ -6,7 +6,9 @@
 //      setup is PENDING, the just-closed Twelve Data 15m bar (the engine's own source and call); applies the C1 price
 //      rule (rule.js); on READY reads the Twelve Data price and sends one ntfy message with a "Received" button;
 //   2. after the pipeline's next run publishes its own C1 result: AGREED, or one CANCEL message when it disagrees;
-//   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute.
+//   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute;
+//   4. hands an alert it has not delivered to the website's run (POST /handoff, token; operator 2026-12-13): ntfy refused
+//      10 of its 38 sweeps of 4-11 Dec. The website then sends it to this topic from GitHub, and this lane never sends it.
 // Sweeps (operator 2026-12-01): at each 15m close the same bar also goes through quantum/sweeps.py detect()'s rule on
 // the levels the website published for it (alerts.sweeps.watch; sweep.js); a sweep goes out at once as FAST GOLD SWEEP,
 // and when the website's next run reads that bar and finds no sweep, one CANCEL follows. One bar read serves both.
@@ -256,8 +258,55 @@ export class Lane {
     return { step: "follow", n: open.length };
   }
 
+  // The website's run takes over alerts this lane has not delivered. Per key: DELIVERED (ntfy accepted the lane's own
+  // send: the website sends nothing) or HANDED_OFF (the lane will never send it; the website sends it to this topic). A
+  // key the lane never had gets a record too, so a later tick cannot send it. BUSY while a tick runs: a tick holds the
+  // records in memory and writes them back, so a handover then could be overwritten; the website asks again.
+  async handoff(items, tNow) {
+    if (this.busy) return { busy: true };
+    this.busy = true;
+    try {
+      const recs = await this.get("recs", []);
+      const sw = await this.get("sw_seen", {});
+      const seen = await this.get("seen", {});
+      const results = {};
+      for (const it of items) {
+        const key = typeof it.key === "string" ? it.key.slice(0, 80) : "";
+        if (!key || results[key]) continue;
+        const kind = it.kind === "READY" ? "READY" : "SWEEP";
+        let r = recs.find((x) => x.key === key);
+        const before = r && r.ready ? r.ready.state || null : null;
+        if (before === "SERVER_ACCEPTED") { results[key] = { state: "DELIVERED", lane: before, attempts: r.ready.attempts || 0 }; continue; }
+        if (before === "HANDED_OFF") { results[key] = { state: "HANDED_OFF", lane: r.ready.lane_before || "NONE", attempts: r.ready.attempts || 0 }; continue; }
+        if (!r) {
+          const t = Number.isFinite(Number(it.t_bar_close)) ? Number(it.t_bar_close) : null;
+          r = kind === "SWEEP"
+            ? { key, kind: "SWEEP", id: key, event: "SWEEP", t_bar_close: t, handoff_only: true, ready: {}, cancel: null, engine: null }
+            : { key, id: Number(key.split(":")[0]), event: "READY", t_bar_close: t, handoff_only: true, ready: {}, cancel: null, engine: null };
+          recs.push(r);
+          if (kind === "SWEEP") sw[key] = tNow; else seen[r.id] = "READY";
+        }
+        r.ready = { ...(r.ready || {}), state: "HANDED_OFF", lane_before: before || "NONE", t_handoff: tNow };
+        results[key] = { state: "HANDED_OFF", lane: before || "NONE", attempts: r.ready.attempts || 0 };
+      }
+      await this.storage.put("recs", recs.slice(-MAX_RECS));
+      await this.storage.put("sw_seen", sw);
+      await this.storage.put("seen", seen);
+      return { busy: false, results };
+    } finally { this.busy = false; }
+  }
+
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === "/handoff") {
+      if (req.method !== "POST") return json({ ok: false }, 405);
+      if (!this.env.EXPORT_TOKEN || req.headers.get("authorization") !== `Bearer ${this.env.EXPORT_TOKEN}`) return json({ ok: false }, 401);
+      const body = await req.json().catch(() => null);
+      const items = body && Array.isArray(body.items) ? body.items.slice(0, 50) : null;
+      if (!items) return json({ ok: false, error: "items" }, 400);
+      const r = await this.handoff(items, Math.floor(Date.now() / 1000));
+      return r.busy ? json({ ok: false, busy: true }, 409) : json({ ok: true, results: r.results });
+    }
     if (url.pathname === "/tick") return json(await this.tick(Number(url.searchParams.get("t")) || Math.floor(Date.now() / 1000)));
     if (url.pathname === "/ack") {
       const recs = await this.get("recs", []);
@@ -293,7 +342,7 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!["/", "/health", "/ack", "/export"].includes(url.pathname)) return json({ ok: false }, 404);
+    if (!["/", "/health", "/ack", "/export", "/handoff"].includes(url.pathname)) return json({ ok: false }, 404);
     const stub = env.LANE.get(env.LANE.idFromName("lane"));
     return stub.fetch(req);
   },
