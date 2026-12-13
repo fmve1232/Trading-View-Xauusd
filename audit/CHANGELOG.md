@@ -3915,3 +3915,16 @@ Brief H4 5m N 34, 15m N 13, 1h N 4, 4h N 2; Visuals H4 15m N 13 (5 wins, mean +0
 
 **Checks:** `inputs_check` 3 lists the two defaults as APPROVED (D-20); `refactor_check` chain + `fix_v110.master`, arms
 through `fix_v110.untwin`; `brief_trace` 7 / `v86_check` 7 recompute the records. Every checker passes.
+
+# v111 — records only: the website's 5m H4 record is now LOSING (2026-12-13)
+
+**Operator:** "We have developed the website and developed some new rules. Do we need to update our pine files?"
+**Website since v110** (8dd8f592 -> 5dcd5f2e): no engine change (engine, features, config, market data, arms untouched; no new
+docs/PLATFORM.md D-row; the freeze key is still web.11's). The new work: research studies (QPEE-A/B, SW1, NR1, LB1, F4-WF,
+F4-FP; none passed; the research phase closed with NO VALIDATED EDGE = NO TRADE), alert delivery (fast lane, ntfy
+fallback) and site display. `brief_trace`, `v86_check`, `const_parity`, `pine_web_parity`, `macro_check`, `level_check` PASS.
+**What changed is the verdict:** the web.11 H4 5m record reached N 285, mean -0.19 R, t -3.89 -> losing on the website.
+The typed records were as of 2026-12-06 (5m N 34) and the checkers read the ledger as of that time, so they still passed.
+**v111 (`fix_v111.py`):** records retyped as of the ledger at 2026-12-13 11:42 UTC: Brief H4 5m N 285 (losing), 15m N 105,
+1h N 22, 4h N 7; Visuals' banner H4 15m N 105 (37 wins, mean -0.09 R, PF 0.74 -> NO EDGE SHOWN), note: 5m losing.
+Only Brief and Visuals change; Master, Diagnostics and the repo set are unchanged.

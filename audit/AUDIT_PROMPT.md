@@ -24,11 +24,11 @@ scope, and no other build of these scripts is in scope.
 | `artefacts/XAUUSD_Quantum_5_0_Strategy_CHALLENGER.pine` | 5459 | 348988 | `919bffdd98599b435c2e6abdd4b540f235bf77a5bdfac6083ebc6ff30f313d37` |
 | `artefacts/XAUUSD_Quantum_5_0_Strategy_H2.pine` | 378 | 27298 | `95b281c9081dfd0c46db08753ec9cdc999638535ee8ed79d306af06be26e8a90` |
 | `artefacts/XAUUSD_Quantum_5_0_EdgeCases.pine` | 401 | 29668 | `2007716791180f4e6e43ea1cde135cf9673b4f45d87bc33cdf3379b12fff1354` |
-| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2510 | 190564 | `38c63cb2ab1827d536263fc6da7986ff30b5598476ddf0a4024cfb15f864fd61` |
+| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2510 | 190585 | `1877100a5c8c04bb110a5d49992994d18d7976a27e4b2e3f89e202e815cdc63c` |
 | `artefacts/XAUUSD_Quantum_5_0_Diagnostics.pine` | 5685 | 365117 | `755ef3eab5a96340659ca4a3bb7d0d51f4be11ec30172e2c0310df548800806a` |
-| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5678 | 365429 | `57ee552608f7292048f15c9808f63bcd1cc8db816ffa1e776514194e206dc459` |
+| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5681 | 365708 | `4b2f6a8a63fc201c78b4fab0330138b7836ad0bdf5f102e4b3ede4e6ffa64a85` |
 
-> **BUILD v110 — this prompt pins the current build.** The originally audited build
+> **BUILD v111 — this prompt pins the current build.** The originally audited build
 > (v1) is superseded. Findings F-A01, F-A03, F-A04 and F-A06 from
 > `FINDINGS_TRACEABILITY.md` were applied in v2; **F-A07 in v3** (marked basis);
 > **F-A02 and F-A05 in v4** via a calibrated-probability veto folded into `tqVeto`; and
@@ -156,6 +156,7 @@ scope, and no other build of these scripts is in scope.
 > **v108 (F-A94):** identical-output run-time rewrites: the H2 profile rebuilt only where read (Master, Visuals, Strategy_H2), the quantile pass copied natively (six engine copies); engine copies 1,000 bars, Statistics scan 150 (`v108_check.py`).
 > **v109 (F-A96):** the Pine follows the website's D-14 (F-A88 weekly range), D-15 (P / EV vetoes as shadow flags, no EV in TQ) and D-17 (10-year inversion); records retyped for web.9 (`v109_check.py`).
 > **v110 (F-A97):** web.11 records; the operator's broker costs (the website's D-20: $0.37 spread, $6 commission; strategy() constant 0.415). D-19 (macro values only while current) open.
+> **v111:** records only: web.11 as of 2026-12-13 11:42 UTC (5m H4 now losing on the website).
 > Data-collection steps: `audit/RUNBOOK.md`.
 >
 > **§4.5 is now CLOSED** — the EdgeCases citations it documents as stale have been
