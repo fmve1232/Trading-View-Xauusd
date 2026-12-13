@@ -2609,7 +2609,7 @@ def _say(stream: str, lines: list[str], events: list[str] | None = None, desc: s
 # ---------------- the fast topic's fallback (operator 2026-12-13: "I want all the quality alerts to be received there") ----------------
 # The fast lane (fastlane/) sends sweeps and C1 ENTRY READY to its own topic seconds after the close, from Cloudflare.
 # ntfy refused 10 of its 38 sweeps of 4-11 Dec 2026 (HTTP 429 on all 5 attempts; this run's GitHub sends: 16 of 1,000).
-# For each such alert this run also sends, the lane is asked (POST <lane>/handoff, the export token): DELIVERED = its own
+# For each such alert this run also sends, the lane is asked (POST <lane>/handoff, the export token): LANE_ACCEPTED = its own
 # send was accepted, nothing more; HANDED_OFF = the lane will never send it, and this run sends it to the fast topic,
 # marked "Sent by the website". When the lane cannot be asked, the alert is sent too, marked as a possible repeat (fail
 # open, as _poll_tags: a lost alert costs more than a marked duplicate). Same retry, records and earlier-run check as
@@ -2686,17 +2686,20 @@ def _send_fast(R: dict, cfg: dict, it: dict, lines: list[str]) -> str:
 
 def fast_fallback(items: list[dict]) -> dict:
     """items: [{key, kind ('SWEEP' | 'READY'), t_bar_close, event, title, lines}], alerts this run sends that the fast
-    lane also sends. Returns {key: 'LANE' (the lane delivered it) | 'SENT' | 'RETRY_FAILED' | 'SEND_FAILED'}; {} when off."""
+    lane also sends. Returns {key: 'LANE' (ntfy accepted the lane's own send) | 'SENT' | 'RETRY_FAILED' | 'SEND_FAILED'}; {} when off."""
     cfg = fast_cfg()
     if not cfg or not items:
         return {}
     R = _ctx()
     ans = fast_handoff(cfg, [{"key": it["key"], "kind": it["kind"], "t_bar_close": it.get("t_bar_close")} for it in items])
     err, res = ans.get("error"), ans.get("results") or {}
+    if err == "HTTP 404":                                  # a lane without /handoff (before its redeploy): ntfy may
+        _actions_warning(f"{FAST_STREAM}: the fast lane has no /handoff yet; nothing sent")   # have its send: never a duplicate
+        return {it["key"]: "LANE_NO_HANDOFF" for it in items}
     out = {}
     for it in items:
         r = res.get(it["key"]) or {}
-        if not err and r.get("state") == "DELIVERED":
+        if not err and r.get("state") == "LANE_ACCEPTED":
             out[it["key"]] = "LANE"
             continue
         why = err or (None if r.get("state") == "HANDED_OFF" else "no answer for this alert")

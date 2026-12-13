@@ -7,7 +7,7 @@
 //      rule (rule.js); on READY reads the Twelve Data price and sends one ntfy message with a "Received" button;
 //   2. after the pipeline's next run publishes its own C1 result: AGREED, or one CANCEL message when it disagrees;
 //   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute;
-//   4. hands an alert it has not delivered to the website's run (POST /handoff, token; operator 2026-12-13): ntfy refused
+//   4. hands an alert ntfy has not accepted from it to the website's run (POST /handoff, token; operator 2026-12-13): ntfy refused
 //      10 of its 38 sweeps of 4-11 Dec. The website then sends it to this topic from GitHub, and this lane never sends it.
 // Sweeps (operator 2026-12-01): at each 15m close the same bar also goes through quantum/sweeps.py detect()'s rule on
 // the levels the website published for it (alerts.sweeps.watch; sweep.js); a sweep goes out at once as FAST GOLD SWEEP,
@@ -258,8 +258,8 @@ export class Lane {
     return { step: "follow", n: open.length };
   }
 
-  // The website's run takes over alerts this lane has not delivered. Per key: DELIVERED (ntfy accepted the lane's own
-  // send: the website sends nothing) or HANDED_OFF (the lane will never send it; the website sends it to this topic). A
+  // The website's run takes over alerts ntfy has not accepted from this lane. Per key: LANE_ACCEPTED (ntfy accepted the
+  // lane's own send: the website sends nothing) or HANDED_OFF (the lane will never send it; the website sends it to this topic). A
   // key the lane never had gets a record too, so a later tick cannot send it. BUSY while a tick runs: a tick holds the
   // records in memory and writes them back, so a handover then could be overwritten; the website asks again.
   async handoff(items, tNow) {
@@ -276,7 +276,7 @@ export class Lane {
         const kind = it.kind === "READY" ? "READY" : "SWEEP";
         let r = recs.find((x) => x.key === key);
         const before = r && r.ready ? r.ready.state || null : null;
-        if (before === "SERVER_ACCEPTED") { results[key] = { state: "DELIVERED", lane: before, attempts: r.ready.attempts || 0 }; continue; }
+        if (before === "SERVER_ACCEPTED") { results[key] = { state: "LANE_ACCEPTED", lane: before, attempts: r.ready.attempts || 0 }; continue; }
         if (before === "HANDED_OFF") { results[key] = { state: "HANDED_OFF", lane: r.ready.lane_before || "NONE", attempts: r.ready.attempts || 0 }; continue; }
         if (!r) {
           const t = Number.isFinite(Number(it.t_bar_close)) ? Number(it.t_bar_close) : null;

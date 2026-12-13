@@ -409,7 +409,7 @@ test("handoff: a sweep ntfy refused 5 times is handed over; one it accepted stay
   w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
   await w.lane.tick(T0 + 2705);
   j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
-  assert.deepEqual(j.results[SWK], { state: "DELIVERED", lane: "SERVER_ACCEPTED", attempts: 1 });
+  assert.deepEqual(j.results[SWK], { state: "LANE_ACCEPTED", lane: "SERVER_ACCEPTED", attempts: 1 });
   assert.equal((await w.storage.get("recs"))[0].ready.state, "SERVER_ACCEPTED");
 });
 
@@ -469,5 +469,5 @@ test("handoff: BUSY (409) while a tick runs, so a tick cannot overwrite the hand
   release();
   await t;
   const j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
-  assert.equal(j.results[SWK].state, "DELIVERED");
+  assert.equal(j.results[SWK].state, "LANE_ACCEPTED");
 });

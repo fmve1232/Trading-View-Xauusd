@@ -82,15 +82,17 @@ be received there."* The fast lane found the 16:15 PKT sweep of 11 Dec too, but 
 ```
 fast lane: send refused (429) ─► retry once a minute, up to 5 attempts
 website run (≈ 4 min after the close) ─► POST /handoff {items: [{key, kind}]}  (the export token)
-   ├─ DELIVERED   the lane's send was accepted: nothing more
-   └─ HANDED_OFF  the lane stops retrying and will never send it; the website sends it to the fast topic,
-                  first line "Sent by the website: ntfy refused the fast lane's N attempts."
+   ├─ LANE_ACCEPTED  ntfy accepted the lane's own send: nothing more
+   └─ HANDED_OFF     the lane stops retrying and will never send it; the website sends it to the fast topic,
+                     first line "Sent by the website: ntfy refused the fast lane's N attempts."
 ```
 
 - **Both fast alert types:** sweeps (key = the sweep id) and C1 ENTRY READY (key = `<setup id>:<bar start>`).
 - **An alert the lane never had** gets a record at the handover, so a later tick cannot send it.
 - **BUSY (409) while a tick runs:** a tick holds the records in memory, so the website asks again, about every
   5 s for up to ~25 s.
+- **A lane without `/handoff`** (404, before the worker's redeploy): nothing is sent, because ntfy may have
+  accepted the lane's send.
 - **When the lane cannot be asked,** the website sends anyway, marked as a possible repeat. This is the same rule as
   the main topic: a lost alert costs more than a marked duplicate.
 - **Unchanged:** the alert text, conditions and frequency. The website's copy carries the same lines as its own alert.

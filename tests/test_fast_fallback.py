@@ -1,7 +1,7 @@
 """The fast topic's fallback (operator 2026-12-13: "I want all the quality alerts to be received there").
 
 ntfy refused 10 of the fast lane's 38 sweeps of 4-11 Dec 2026. For each sweep / C1 entry the website's run sends, it asks
-the lane (POST /handoff); when the lane did not deliver it, the website sends it to the fast topic, once, marked. The
+the lane (POST /handoff); when ntfy did not accept it from the lane, the website sends it to the fast topic, once, marked. The
 transport is a stand-in: requests.post / get are replaced, so nothing leaves a test (any real request is an error)."""
 import json
 
@@ -80,8 +80,8 @@ def test_off_unless_fully_configured_and_never_the_production_topic(net, monkeyp
     assert net["lane"] == [] and net["fast"] == []
 
 
-def test_the_lane_delivered_it_nothing_more(net):
-    net["lane_answers"] = [_lane("SWP:1796986800:HI", "DELIVERED", "SERVER_ACCEPTED", 1)]
+def test_ntfy_accepted_the_lanes_send_nothing_more(net):
+    net["lane_answers"] = [_lane("SWP:1796986800:HI", "LANE_ACCEPTED", "SERVER_ACCEPTED", 1)]
     assert N.fast_fallback([_item()]) == {"SWP:1796986800:HI": "LANE"}
     assert net["lane"] == [{"items": [{"key": "SWP:1796986800:HI", "kind": "SWEEP", "t_bar_close": 1796987700}]}]
     assert net["fast"] == []
@@ -183,3 +183,11 @@ def test_a_fallback_failure_never_stops_the_sweep_alerts(net, monkeypatch):
     block, sent = N.sweeps_run(state, {}, 1796987950, 0.0)
     assert block["ok"] is True and sent and sent[0]["sent"]
     assert len(net["main"]) == 1
+
+
+def test_a_lane_without_the_handoff_endpoint_sends_nothing(net):
+    """Before the fast lane is redeployed its /handoff answers 404: ntfy may have accepted the lane's
+    send, so nothing is sent (a duplicate of every accepted sweep would follow otherwise)."""
+    net["lane_answers"] = [_R(404, {"ok": False})]
+    assert N.fast_fallback([_item()]) == {"SWP:1796986800:HI": "LANE_NO_HANDOFF"}
+    assert net["fast"] == []
