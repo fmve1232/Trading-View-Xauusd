@@ -1,6 +1,12 @@
 # Proposal QPEE-F4: room to the next liquidity level, and current-day sweeps at a $13 stop
 
-**Status: PROPOSED. NOT APPROVED. NOT RUN. No code has been written for it.**
+**Status: SUPERSEDED, 13 Dec 2026. Never run.**
+
+- The operator instructed work on the four trades under the directive itself. The room condition (H1) was tested there, with the other conditions, in the walk-forward study F4-WF (`F4WF_RESULTS.md`).
+- **H2 is withdrawn.** Its basis, +9.3 points against same-day random entries, was an artefact of a biased benchmark. With calendar-month matching it is 0.0 [−10.3, +12.2] (forensic report, correction note).
+- The text below is kept unchanged as the record.
+
+**Original status: PROPOSED. NOT APPROVED. NOT RUN. No code has been written for it.**
 
 - **Why it exists.** It is the next-phase recommendation of `FOUR_TRADES_FORENSIC_2026-12-12.md` §6 and §12.
 - **What happens on approval.** CLAUDE.md requires a written proposal approved by the operator before any new study. On approval:

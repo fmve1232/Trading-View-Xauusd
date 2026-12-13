@@ -6,7 +6,14 @@
 
 - no rule, threshold or parameter was chosen, and nothing was traded;
 - production, alerts, the freeze key, the Pine files and the B36 / B37 records are unchanged;
-- the one candidate condition found is written up as a proposal (`PROPOSAL_QPEE_F4.md`), **not run**, for the operator to approve or reject.
+- the candidate condition found (room to the next level) was then tested, with the other conditions of the four trades, by the walk-forward study F4-WF on the operator's instruction of 13 Dec (`F4WF_RESULTS.md`).
+
+**Correction, 13 Dec 2026.** The first version compared each event with random entries of **its own trading day** and direction.
+
+- That benchmark is biased. It uses the day's own path: a breakout marks a day already moving its way, and a sweep reversal the opposite.
+- On a driftless random walk it moved breakouts by about −13 points and sweeps by about +12 (`research/registrations/F4-WF.json`, amendment 1).
+- §3.1 and §6 now use random entries of the same **calendar month** and direction, which is unbiased on the random walk. The day-matched figures stay in the evidence file under `same_day_biased`.
+- The +9.3-point current-day-sweep figure of the first version was an artefact of that bias. Corrected, it is 0.0 [−10.3, +12.2], and the second candidate (H2) is withdrawn.
 
 **Labels.** Each finding carries one of four labels:
 
@@ -28,8 +35,8 @@
 
 **Tool and evidence.**
 
-- Tool: `audit/tools/four_trades_forensic.py` (SHA-256 prefix `3323e59fa6fc98e2`, recorded in the evidence).
-- Evidence: `docs/four_trades/evidence/forensic.json` (`ab4b75f80b578c61`), aggregates only.
+- Tool: `audit/tools/four_trades_forensic.py` (SHA-256 prefix `4ea2447830726cf2`, recorded in the evidence).
+- Evidence: `docs/four_trades/evidence/forensic.json` (`5d91a83811b71012`), aggregates only.
 - Test: `tests/test_four_trades.py`.
   - It checks that every entry-time feature is identical when the bars after the entry are removed.
   - A planted future read in four places made it fail; one other planted change was not a future read and passed, as it should.
@@ -125,38 +132,38 @@ The features use bars closed by the signal bar's close. Where a feature has a di
 - The detectors gave 396 events. 53 of them were a second label on the same bar and direction, i.e. the same trade, so there are **343 unique entries**.
 - The 12 Dec reply's "396 events" counted those 53 twice. Its rates (55.3 / 45.9 / 42.6%) are replaced by the ones below.
 
-| Target before −$13 | 343 entries | Random entries, every 15m both ways (12,338) | Event minus random, same day and direction [95% day-cluster CI] |
+| Target before −$13 | 343 entries | Random entries, every 15m both ways (12,338) | Event minus random, same month and direction [95% day-cluster CI] |
 |---|---|---|---|
-| +$10 | 56.3% [51.0, 61.5] | 56.4% | −1.8 points [−6.6, +2.6] |
-| +$15 | 47.2% [41.9, 52.5] | 46.0% | −1.2 [−6.7, +4.3] |
-| +$20 | 43.7% [38.5, 49.0] | 39.1% | +1.5 [−3.4, +6.4] |
+| +$10 | 56.3% [51.0, 61.5] | 56.4% | −0.5 points [−5.6, +4.3] |
+| +$15 | 47.2% [41.9, 52.5] | 46.0% | +0.7 [−5.4, +6.5] |
+| +$20 | 43.7% [38.5, 49.0] | 39.1% | +4.1 [−1.4, +9.6], p 0.15 |
 
-- At +$20, the raw gap to random (4.6 points) shrinks to 1.5 points when each event is compared with random entries of its own day and direction. The rest comes from the period: gold fell, and a random SELL reached +$20 first 44.2% of the time against 34.0% for a random BUY.
+- No target differs from random. At +$20 the events lean positive, but the interval includes 0.
+- The period mattered: gold fell, and a random SELL reached +$20 first 44.2% of the time against 34.0% for a random BUY.
 - At +$20, 1 of the 64 days had every event win (11 Dec), and 4 days had every event lose.
 
 **By class [STAT].**
 
 - The rates carry a 95% Wilson interval; random is 56.4% at +$10 and 39.1% at +$20.
-- The "vs random" columns compare each entry with random entries of its own day and direction (95% day-cluster CI, Holm over the 8 classes with 15 or more entries).
+- The "vs random" columns compare each entry with random entries of the same calendar month and direction (95% day-cluster CI, Holm over the 8 classes with 15 or more entries).
 - Previous-week and previous-month levels (14 entries in all) are left out of the table; they are in the evidence file.
 
 | Class | Entries | +$10 | +$10 vs random | +$20 | +$20 vs random |
 |---|---|---|---|---|---|
-| Break of the current day's high / low | 66 | 61.5% of 65 | −3.7 [−15.3, +8.4] | 53.8% [41.9, 65.4] | +3.1 [−8.1, +14.8] |
-| Break of the Asia high / low | 18 | 61.1% | −2.9 [−23.5, +16.4] | 55.6% [33.7, 75.4] | +8.1 [−10.5, +26.5] |
-| Break of the London high / low | 29 | 58.6% | −6.5 [−21.3, +8.3] | 44.8% [28.4, 62.5] | −5.3 [−19.7, +11.6] |
-| Break of the previous day's high / low | 36 | 55.6% | −7.7 [−24.5, +8.7] | 37.1% [23.2, 53.7] | −13.3 [−27.5, +2.2] |
-| Break of a 1-hour swing | 42 | 47.6% | **−15.3 [−29.6, −1.1]** | 35.7% [23.0, 50.8] | −12.5 [−25.9, +1.2] |
-| Sweep of the current day's high / low | 90 | 51.7% of 89 | +3.2 [−6.5, +13.5] | 38.6% [29.1, 49.1] | +9.3 [0.0, +19.9] |
-| Sweep of the previous day's high / low | 21 | 52.4% | +2.2 [−18.2, +22.3] | 38.1% [20.8, 59.1] | +4.5 [−14.9, +24.6] |
-| Sweep of a 1-hour swing | 27 | 63.0% | +11.2 [−5.3, +26.6] | 44.4% [27.6, 62.7] | +7.4 [−9.3, +25.0] |
+| Break of the current day's high / low | 66 | 61.5% of 65 | +4.7 [−7.7, +17.5] | 53.8% [41.9, 65.4] | +14.3 [+1.3, +27.6] |
+| Break of the Asia high / low | 18 | 61.1% | +3.5 [−16.8, +24.2] | 55.6% [33.7, 75.4] | +15.9 [−5.0, +37.2] |
+| Break of the London high / low | 29 | 58.6% | +0.2 [−15.5, +16.3] | 44.8% [28.4, 62.5] | +3.0 [−12.9, +22.0] |
+| Break of the previous day's high / low | 36 | 55.6% | −1.6 [−19.3, +15.9] | 37.1% [23.2, 53.7] | −3.2 [−18.7, +14.0] |
+| Break of a 1-hour swing | 42 | 47.6% | −9.4 [−24.3, +5.5] | 35.7% [23.0, 50.8] | −4.1 [−18.1, +10.6] |
+| Sweep of the current day's high / low | 90 | 51.7% of 89 | −4.3 [−14.4, +6.3] | 38.6% [29.1, 49.1] | 0.0 [−10.3, +12.2] |
+| Sweep of the previous day's high / low | 21 | 52.4% | −2.1 [−22.4, +18.1] | 38.1% [20.8, 59.1] | +0.6 [−18.8, +21.3] |
+| Sweep of a 1-hour swing | 27 | 63.0% | +5.1 [−12.2, +21.3] | 44.4% [27.6, 62.7] | +3.4 [−14.2, +21.1] |
 
 **What the class table shows.**
 
-- No class differs from random after Holm; the smallest Holm p is 0.30.
-- Current-day breakouts at +$20 have a Wilson lower bound (41.9%) above the overall random rate. Matched by day and direction, their lift is +3.1 [−8.1, +14.8]: the excess came from the falling market, not the breakout.
-- Current-day sweeps at +$20 are the closest to a positive result: +9.3 points [0.0, +19.9], raw p 0.049, Holm 0.39. Trades 2 and 4 belong to this class.
-- Breaks of 1-hour swings did worse than random at +$10.
+- No class differs from random after Holm; the smallest Holm p is 0.27.
+- Current-day breakouts at +$20 are the closest to a positive result: +14.3 points [+1.3, +27.6], raw p 0.034, Holm 0.27. QPEE-NR1 found the same class at random on ten years of ticks. F4-WF tests breakouts (S1, which includes this class) on 2020–2026.
+- Current-day sweeps, the class of trades 2 and 4, are exactly at random at +$20 (0.0 points).
 
 Over ten years of ticks the same classes were tested with registered stops, matched random entries and costs:
 
@@ -285,11 +292,7 @@ The conventional relationships hold within the same hour, but none of these seri
 - Even in-sample, on the period it was chosen from, it is 65.5% [56.6, 73.5] at +$10.
 - At +$20 it is 51.3% [42.3, 60.2].
 
-**A second, weaker candidate [HYPOTHESIS].** Current-day sweeps at +$20 against same-day, same-direction random entries: +9.3 points [0.0, +19.9], Holm 0.39 (§3.1).
-
-- QPEE-NR1 tested this class with a stop at the sweep wick and found it at random.
-- It has never been tested with a $13 stop.
-- The proposal carries it as H2, with Holm over the two hypotheses.
+**The second candidate of the first version is withdrawn.** It rested on the biased same-day comparison; with month matching, current-day sweeps at +$20 are 0.0 points [−10.3, +12.2] from random (see the correction at the top).
 
 **The structure pattern of §3.3 is not proposed.** It disappears for buys and matches the period's downward drift.
 
@@ -315,7 +318,8 @@ The conventional relationships hold within the same hour, but none of these seri
 - The ten-year tick studies already rejected each event class on unseen years.
 - 2018–2019 was the last unread HistData period.
 - The Twelve Data 5m history of 2020–2026 has been read by earlier studies (QPEE-A, B33, B36). It can **reject** a new hypothesis but cannot validate one.
-- Data recorded after this report is the only unseen data. The test design is in `PROPOSAL_QPEE_F4.md`.
+- Data recorded after 11 Dec 2026 is the only unseen data.
+- The walk-forward test of all four setups, the room condition included, is F4-WF: `F4WF_RESULTS.md`.
 
 ## 8. Net performance after costs, and alert quality
 
@@ -401,8 +405,4 @@ Only after a passed registered test **and** a pre-registration amendment approve
 - **No deployment. NO VALIDATED EDGE = NO TRADE stands.**
 - **90% is not achieved and not supported.** The best cell, chosen in-sample, is 65.5% at +$10 with a lower bound of 56.6%.
 - The four trades are real, verified wins. The data does not show what set them apart from the losing trades that looked the same.
-- **The next step is the operator's.** Approve or reject `PROPOSAL_QPEE_F4.md`, a two-stage test of the room condition (H1):
-  - first a rejection screen on previously read 2020–2026 data;
-  - then validation on bars recorded after approval.
-- The proposal also carries the current-day sweep at +$20 as a second hypothesis (H2).
-- Nothing runs until it is approved.
+- On the operator's instruction of 13 Dec, the four setups and their conditions were tested walk-forward on 2020–2026 (F4-WF). The results are in `F4WF_RESULTS.md`.

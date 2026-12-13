@@ -770,19 +770,36 @@ def random_benchmark(B: dict) -> dict:
     return out
 
 
+def _month(t: pd.Timestamp) -> int:
+    return t.year * 100 + t.month
+
+
 def events_vs_random(B: dict) -> dict:
-    """Event rate minus the random rate, matched on day and direction (each event against the random entries of its
-    own trading day and direction), with a day-cluster bootstrap."""
-    rnd = {}
+    """Event rate minus the random rate, matched on calendar month and direction, with a day-cluster bootstrap.
+    Corrected 2026-12-13: matching on the event's own trading day conditions on that day's path (on a driftless random
+    walk it moved breakouts by about -13 points and sweep reversals by about +12; research/registrations/F4-WF.json
+    amendment 1). The same-day figures are kept under "same_day_biased" for the record only."""
+    t15 = B["A"]["t_ns"]
+    rnd, rnd_day = {}, {}
     for r in B["rnd"]:
-        rnd.setdefault((r["tdate"], r["d"]), []).append(r)
-    out = {}
+        m = _month(pd.Timestamp(t15[r["i"]], tz="UTC"))
+        rnd.setdefault((m, r["d"]), []).append(r)
+        rnd_day.setdefault((r["tdate"], r["d"]), []).append(r)
+    out = {"matching": "calendar month and direction"}
     for T in TPS:
+        dayrows = []
+        for r in B["ev"]:
+            if r["race"] is None or r["race"]["res"][T] not in ("W", "L"):
+                continue
+            pool = [x for x in rnd_day.get((r["tdate"], r["d"]), []) if x["race"]["res"][T] in ("W", "L")]
+            if pool:
+                dayrows.append((r["tdate"], float(r["race"]["res"][T] == "W") - np.mean([x["race"]["res"][T] == "W" for x in pool]), r["cls"]))
+        out[f"+{int(T)} same_day_biased"] = _lift(dayrows)
         rows = []
         for r in B["ev"]:
             if r["race"] is None or r["race"]["res"][T] not in ("W", "L"):
                 continue
-            pool = [x for x in rnd.get((r["tdate"], r["d"]), []) if x["race"]["res"][T] in ("W", "L")]
+            pool = [x for x in rnd.get((_month(r["t_bar"]), r["d"]), []) if x["race"]["res"][T] in ("W", "L")]
             if not pool:
                 continue
             base = np.mean([x["race"]["res"][T] == "W" for x in pool])
