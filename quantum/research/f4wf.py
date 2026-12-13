@@ -31,6 +31,7 @@ from . import qpee_nr1 as N
 from . import qpee_sw1 as S
 from .b8_news import DATES as B8_DATES
 from .b8_news import release_utc
+from .harness import seeded_rng
 
 REG = "F4-WF"
 SEED = 20261213
@@ -387,7 +388,7 @@ def day_boot(y: np.ndarray, day: np.ndarray, b: int, seed: int = SEED) -> np.nda
     u, inv = np.unique(day, return_inverse=True)
     s = np.bincount(inv, weights=y, minlength=len(u))
     c = np.bincount(inv, minlength=len(u)).astype(float)
-    pick = np.random.default_rng(seed).integers(0, len(u), (b, len(u)))
+    pick = seeded_rng(seed).integers(0, len(u), (b, len(u)))
     return s[pick].sum(1) / c[pick].sum(1)
 
 
@@ -398,7 +399,7 @@ def block_ci(y: np.ndarray, day: np.ndarray, block: int = 3, b: int = BOOT, seed
     nb = int(blk.max()) + 1
     s = np.bincount(g, weights=y, minlength=nb)
     c = np.bincount(g, minlength=nb).astype(float)
-    pick = np.random.default_rng(seed).integers(0, nb, (b, nb))
+    pick = seeded_rng(seed).integers(0, nb, (b, nb))
     bs = s[pick].sum(1) / c[pick].sum(1)
     return [round(float(np.percentile(bs, 2.5)), 4), round(float(np.percentile(bs, 97.5)), 4)]
 
