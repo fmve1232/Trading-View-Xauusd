@@ -408,3 +408,4 @@ Only after a passed registered test **and** a pre-registration amendment approve
 - **90% is not achieved and not supported.** The best cell, chosen in-sample, is 65.5% at +$10 with a lower bound of 56.6%.
 - The four trades are real, verified wins. The data does not show what set them apart from the losing trades that looked the same.
 - On the operator's instruction of 13 Dec, the four setups and their conditions were tested walk-forward on 2020–2026 (F4-WF). The results are in `F4WF_RESULTS.md`.
+- On the operator's next instruction of 13 Dec ("develop criteria so same type of trade alerts in future"), each trade's own entry conditions were fixed as alert criteria and measured on 2020–2026 (F4-FP). None passed; the results are in `F4FP_RESULTS.md`.
