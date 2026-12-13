@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v111  (web.11 records to 12-13)      ║
+// ║  BUILD STAMP — this file last CHANGED in v112  (MX: macro values only while current)║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -1622,12 +1622,12 @@ corrLongLen = input.int(120, "Corr Long Window", minval=60, maxval=200, group=gr
 float _rawGoldRet = safeDiv(close, nz(close[1], close)) - 1
 float _retClampW = math.min(math.max(nz(ta.stdev(_rawGoldRet, 100)[1], 0.0) * 6.0, 0.002), 0.05)
 goldRet = math.min(math.max(_rawGoldRet, -_retClampW), _retClampW)
-[_rawDXY, _rawDXYFast, _rawDXYSlow, _rawDXYRoc, _rawDXYRSI] = request.security(dxySymbol, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], dxyRocLen), ta.rsi(close[1], rsiLen)], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
-[_rawYield, _rawYieldFast, _rawYieldSlow, _rawYieldRoc] = request.security(yieldSymbol, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], znRocLen)], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
-[_rawSilver, _rawSilverEMA, _silverRSI] = request.security(silverSymbol, timeframe.period, [close[1], ta.ema(close[1], 20), ta.rsi(close[1], rsiLen)], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
-[_rawEURUSD, _rawEURFast, _rawEURSlow, _rawEURRoc] = request.security(eurusdSymbol, timeframe.period, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], dxyRocLen)], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
-[_rawSPX, _rawSPXFast, _rawSPXSlow] = request.security(spxSymbol, timeframe.period, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20)], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
-[_rawTIPS, _rawTIPSFast, _rawTIPSSlow] = request.security(tipsSymbol != "" ? tipsSymbol : syminfo.tickerid, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20)], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
+[_rawDXY, _rawDXYFast, _rawDXYSlow, _rawDXYRoc, _rawDXYRSI, _tDXY] = request.security(dxySymbol, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], dxyRocLen), ta.rsi(close[1], rsiLen), time_close[1]], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
+[_rawYield, _rawYieldFast, _rawYieldSlow, _rawYieldRoc, _tYield] = request.security(yieldSymbol, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], znRocLen), time_close[1]], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
+[_rawSilver, _rawSilverEMA, _silverRSI, _tSilver] = request.security(silverSymbol, timeframe.period, [close[1], ta.ema(close[1], 20), ta.rsi(close[1], rsiLen), time_close[1]], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
+[_rawEURUSD, _rawEURFast, _rawEURSlow, _rawEURRoc, _tEURUSD] = request.security(eurusdSymbol, timeframe.period, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), ta.roc(close[1], dxyRocLen), time_close[1]], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
+[_rawSPX, _rawSPXFast, _rawSPXSlow, _tSPX] = request.security(spxSymbol, timeframe.period, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), time_close[1]], barmerge.gaps_off, barmerge.lookahead_off, ignore_invalid_symbol=true)
+[_rawTIPS, _rawTIPSFast, _rawTIPSSlow, _tTIPS] = request.security(tipsSymbol != "" ? tipsSymbol : syminfo.tickerid, macroTF, [close[1], ta.ema(close[1], 10), ta.ema(close[1], 20), time_close[1]], barmerge.gaps_off, barmerge.lookahead_on, ignore_invalid_symbol=true)
 var float cachedDXY = na
 var float cachedYield = na
 var float cachedSilver = na
@@ -1677,13 +1677,24 @@ silverClose = cachedSilver
 eurusdClose = cachedEURUSD
 spxClose = cachedSPX
 tipsClose = cachedTIPS
-dxyValid = not na(dxyClose) and not na(_rawDXYFast) and not na(_rawDXYSlow) and dxyStaleCount < MACRO_STALE_MAX
-yieldValid = not na(yieldClose) and not na(_rawYieldFast) and not na(_rawYieldSlow) and yieldStaleCount < MACRO_STALE_MAX
-silverValid = not na(silverClose) and not na(_rawSilverEMA) and silverStaleCount < MACRO_STALE_MAX
-eurusdValid = not na(eurusdClose) and not na(_rawEURFast) and not na(_rawEURSlow) and eurusdStaleCount < MACRO_STALE_MAX
-spxValid = not na(spxClose) and not na(_rawSPXFast) and not na(_rawSPXSlow) and spxStaleCount < MACRO_STALE_MAX
+// v112 (the website's D-19, Amendment I; F-A91): a macro value COUNTS (xxxValid: votes, score terms, weights,
+// the valid count, correlation health) only while the bar whose close it reads ended within 2 of the series'
+// own bars (5 days on D and above); the correlation HISTORY reads xxxHas (ended at most 5 days ago).
+_mxLimM = timeframe.in_seconds(macroTF) >= 86400 ? 432000000.0 : 2000.0 * timeframe.in_seconds(macroTF)
+_mxLimC = timeframe.in_seconds() >= 86400 ? 432000000.0 : 2000.0 * timeframe.in_seconds()
+dxyHas = not na(dxyClose) and not na(_rawDXYFast) and not na(_rawDXYSlow) and dxyStaleCount < MACRO_STALE_MAX and time_close - _tDXY <= 432000000.0
+dxyValid = dxyHas and time_close - _tDXY <= _mxLimM
+yieldHas = not na(yieldClose) and not na(_rawYieldFast) and not na(_rawYieldSlow) and yieldStaleCount < MACRO_STALE_MAX and time_close - _tYield <= 432000000.0
+yieldValid = yieldHas and time_close - _tYield <= _mxLimM
+silverHas = not na(silverClose) and not na(_rawSilverEMA) and silverStaleCount < MACRO_STALE_MAX and time_close - _tSilver <= 432000000.0
+silverValid = silverHas and time_close - _tSilver <= _mxLimC
+eurusdHas = not na(eurusdClose) and not na(_rawEURFast) and not na(_rawEURSlow) and eurusdStaleCount < MACRO_STALE_MAX and time_close - _tEURUSD <= 432000000.0
+eurusdValid = eurusdHas and time_close - _tEURUSD <= _mxLimC
+spxHas = not na(spxClose) and not na(_rawSPXFast) and not na(_rawSPXSlow) and spxStaleCount < MACRO_STALE_MAX and time_close - _tSPX <= 432000000.0
+spxValid = spxHas and time_close - _tSPX <= _mxLimC
 bool _tipsOn = tipsSymbol != yieldSymbol
-tipsValid = _tipsOn and not na(tipsClose) and not na(_rawTIPSFast) and not na(_rawTIPSSlow) and tipsStaleCount < MACRO_STALE_MAX
+tipsHas = _tipsOn and not na(tipsClose) and not na(_rawTIPSFast) and not na(_rawTIPSSlow) and tipsStaleCount < MACRO_STALE_MAX and time_close - _tTIPS <= 432000000.0
+tipsValid = tipsHas and time_close - _tTIPS <= _mxLimM
 dxyEMAFast = _rawDXYFast
 dxyEMASlow = _rawDXYSlow
 yieldEMAFast = _rawYieldFast
@@ -1717,12 +1728,12 @@ eurusdROC = eurusdValid ? nz(_rawEURRoc, 0.0) : 0.0
 ratePressure = invertYield ? -znROC : znROC
 ratePressureUp = ratePressure > 0.1
 ratePressureDown = ratePressure < -0.1
-silverRet = silverValid and not na(silverClose[1]) ? safeDiv(silverClose, silverClose[1]) - 1 : na
-dxyRet = dxyValid and not na(dxyClose[1]) ? safeDiv(dxyClose, dxyClose[1]) - 1 : na
-yieldRet = yieldValid and not na(yieldClose[1]) ? safeDiv(yieldClose, yieldClose[1]) - 1 : na
-eurRet = eurusdValid and not na(eurusdClose[1]) ? safeDiv(eurusdClose, eurusdClose[1]) - 1 : na
-spxRet = spxValid and not na(spxClose[1]) ? safeDiv(spxClose, spxClose[1]) - 1 : na
-tipsRet = tipsValid and not na(tipsClose[1]) ? safeDiv(tipsClose, tipsClose[1]) - 1 : na
+silverRet = silverHas and not na(silverClose[1]) ? safeDiv(silverClose, silverClose[1]) - 1 : na
+dxyRet = dxyHas and not na(dxyClose[1]) ? safeDiv(dxyClose, dxyClose[1]) - 1 : na
+yieldRet = yieldHas and not na(yieldClose[1]) ? safeDiv(yieldClose, yieldClose[1]) - 1 : na
+eurRet = eurusdHas and not na(eurusdClose[1]) ? safeDiv(eurusdClose, eurusdClose[1]) - 1 : na
+spxRet = spxHas and not na(spxClose[1]) ? safeDiv(spxClose, spxClose[1]) - 1 : na
+tipsRet = tipsHas and not na(tipsClose[1]) ? safeDiv(tipsClose, tipsClose[1]) - 1 : na
 float goldRetL = goldRet[1]
 int _wS = math.min(corrShortLen * _kM, 4500)
 int _wL = math.min(corrLongLen * _kM, 4500)
@@ -1733,12 +1744,12 @@ f_cc3(float g, float r, bool v, int a, int b, int c, bool fa, bool fb, bool fc) 
     float y = ta.correlation(g, r, b)
     float z = ta.correlation(g, r, c)
     [v and fa ? x : na, v and fb ? y : na, v and fc ? z : na]
-[corrGoldDXY_30, corrGoldDXY_60, corrGoldDXY_120] = f_cc3(goldRetM, dxyRet, dxyValid, _wS, _wM, _wL, _fS, _fM, _fL)
-[corrGoldYld_30, corrGoldYld_60, corrGoldYld_120] = f_cc3(goldRetM, yieldRet, yieldValid, _wS, _wM, _wL, _fS, _fM, _fL)
-[corrGoldSlv_30, corrGoldSlv_60, corrGoldSlv_120] = f_cc3(goldRetL, silverRet, silverValid, corrShortLen, corrMedLen, corrLongLen, true, true, true)
-[corrGoldSPX_30, corrGoldSPX_60, corrGoldSPX_120] = f_cc3(goldRetL, spxRet, spxValid, corrShortLen, corrMedLen, corrLongLen, true, true, true)
-[corrGoldEUR_30, corrGoldEUR_60, corrGoldEUR_120] = f_cc3(goldRetL, eurRet, eurusdValid, corrShortLen, corrMedLen, corrLongLen, true, true, true)
-[corrGoldTIPS_30, corrGoldTIPS_60, corrGoldTIPS_120] = f_cc3(goldRetM, tipsRet, tipsValid, _wS, _wM, _wL, _fS, _fM, _fL)
+[corrGoldDXY_30, corrGoldDXY_60, corrGoldDXY_120] = f_cc3(goldRetM, dxyRet, dxyHas, _wS, _wM, _wL, _fS, _fM, _fL)
+[corrGoldYld_30, corrGoldYld_60, corrGoldYld_120] = f_cc3(goldRetM, yieldRet, yieldHas, _wS, _wM, _wL, _fS, _fM, _fL)
+[corrGoldSlv_30, corrGoldSlv_60, corrGoldSlv_120] = f_cc3(goldRetL, silverRet, silverHas, corrShortLen, corrMedLen, corrLongLen, true, true, true)
+[corrGoldSPX_30, corrGoldSPX_60, corrGoldSPX_120] = f_cc3(goldRetL, spxRet, spxHas, corrShortLen, corrMedLen, corrLongLen, true, true, true)
+[corrGoldEUR_30, corrGoldEUR_60, corrGoldEUR_120] = f_cc3(goldRetL, eurRet, eurusdHas, corrShortLen, corrMedLen, corrLongLen, true, true, true)
+[corrGoldTIPS_30, corrGoldTIPS_60, corrGoldTIPS_120] = f_cc3(goldRetM, tipsRet, tipsHas, _wS, _wM, _wL, _fS, _fM, _fL)
 avgCorrDXY = (nz(corrGoldDXY_30) + nz(corrGoldDXY_60) + nz(corrGoldDXY_120)) / 3.0
 avgCorrYld = (nz(corrGoldYld_30) + nz(corrGoldYld_60) + nz(corrGoldYld_120)) / 3.0
 avgCorrSlv = (nz(corrGoldSlv_30) + nz(corrGoldSlv_60) + nz(corrGoldSlv_120)) / 3.0

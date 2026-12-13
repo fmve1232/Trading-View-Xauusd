@@ -131,7 +131,7 @@ for path in FILES:
         assert len(h) == 1, (path, pre, len(h))
         return h[0]
     try:
-        tl = [ln("bool _tipsOn = "), ln("tipsValid = ")]
+        tl = [ln("bool _tipsOn = "), ln("tipsHas = "), ln("tipsValid = ")]   # v112: Has / Valid (D-19); values current here
         votes = [ln("macroBullVotes = "), ln("macroBearVotes = "), ln("int _macroPool = "), ln("int _macroNeed = "),
                  ln("macroBull = "), ln("macroBear = ")]
     except AssertionError as err:
@@ -147,6 +147,7 @@ for path in FILES:
     n = 0
     for _ in range(3000):
         e = P.Env(MACRO_STALE_MAX=2.0, tipsStaleCount=0.0, tipsClose=1.0, _rawTIPSFast=1.0, _rawTIPSSlow=1.0,
+                  time_close=1.0e12, _tTIPS=1.0e12, _mxLimM=7.2e6,
                   yieldSymbol="TVC:US10Y", tipsSymbol=rng2.choice(["TVC:US10Y", "FRED:DFII10", ""]))
         P.run(tl, e)
         B = lambda: rng2.random() < 0.5

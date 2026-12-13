@@ -21,7 +21,7 @@ def at(prefix):
 
 # banner + declaration + role
 ref = L[3]
-body = "// ║  BUILD STAMP — this file last CHANGED in v110  (broker costs: D-20)"
+body = "// ║  BUILD STAMP — this file last CHANGED in v112  (macro only while current)"
 L[2] = body + " " * (len(ref) - len(body) - 1) + "║"
 i = at('strategy("XAUUSD Quantum 5.0 — Treatment"')
 L[i] = ('indicator("XAUUSD Quantum 5.0 — Diagnostics", overlay=true, max_lines_count=500, '
@@ -224,7 +224,9 @@ f_dashData1()
 if barstate.isfirst
     tblA := table.new(position.bottom_left, 9, 2, bgcolor=color.new(#0B0F14, 5), border_width=1, border_color=color.new(#2A3340, 0))
     tblPlan := table.new(position.bottom_right, 1, 7, bgcolor=color.new(#0B0F14, 5), border_width=1, border_color=color.new(#2A3340, 0))
-if barstate.islast and not dgCompact
+// v112 (F-A92, CE10295): the mirror's cells are drawn by a function (the main body was over its limit with the v112
+// macro lines); the function body is the v111 block's body, line for line (v112_check.py)
+_dgMirror() =>
     color _hc = color.new(#8FA3B8, 0)
     tc(0, 0, "DECISION", _hc, dgTs, 0)
     tcb(0, 1, array.get(gDashS, 5), color.white, array.get(gDashC, 2), dgTs, 0)
@@ -252,6 +254,8 @@ if barstate.islast and not dgCompact
     tcp(0, 4, "TP3 " + tp3Str, _pb, dgTs, 0)
     tcp(0, 5, "RR " + tpRRStr, _pb, dgTs, 0)
     tcp(0, 6, "EV " + (na(planExpectancy) ? "—" : str.tostring(planExpectancy, "#.##") + "R") + "  P " + str.tostring(math.round((tpIsLong ? _calPLong : _calPShort) * 100.0)) + "%", _pb, dgTs, 0)
+if barstate.islast and not dgCompact
+    _dgMirror()
 
 // ---- 11. ENGINE ZONES OVERLAY (engine's OB / FVG / S-R drawing handles, wired v21) ------
 // Draws the ENGINE's own zones, so they can be compared with what Visuals draws. OFF by

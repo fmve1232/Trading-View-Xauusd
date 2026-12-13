@@ -18,17 +18,17 @@ scope, and no other build of these scripts is in scope.
 
 | File | Lines | Bytes | SHA-256 |
 |---|---:|---:|---|
-| `artefacts/XAUUSD_Quantum_5_0_Master.pine` | 5930 | 389213 | `a24d046c33174e2d1043dd7574b712afe5fc268be494fc72302b451f5ab5daa2` |
-| `artefacts/XAUUSD_Quantum_5_0_Strategy.pine` | 5448 | 348004 | `26dbca0b4d4f9a07f12ba18f95d0a0701cee0fc1d309496fee44401fcb27cc24` |
-| `artefacts/XAUUSD_Quantum_5_0_Strategy_OLDGATES.pine` | 5448 | 348069 | `cf52f124af96fdb26736e18c86156daeb43d42c080c94fdc317d14858fffed45` |
-| `artefacts/XAUUSD_Quantum_5_0_Strategy_CHALLENGER.pine` | 5459 | 348988 | `919bffdd98599b435c2e6abdd4b540f235bf77a5bdfac6083ebc6ff30f313d37` |
+| `artefacts/XAUUSD_Quantum_5_0_Master.pine` | 5936 | 390451 | `10fa306b1c624cf66639b78a3756a6d3b6f9246f9dc46561e5bc5032b6b1587b` |
+| `artefacts/XAUUSD_Quantum_5_0_Strategy.pine` | 5459 | 349210 | `16461ed1649d7b7afe9698802ee1c72f5978bf4550e392c918ff9a795e9364d5` |
+| `artefacts/XAUUSD_Quantum_5_0_Strategy_OLDGATES.pine` | 5459 | 349275 | `968eeae29cdfb99eafcd44bcce7e526a61e601b04685c657d80dfe837de805d1` |
+| `artefacts/XAUUSD_Quantum_5_0_Strategy_CHALLENGER.pine` | 5470 | 350191 | `441635e7f349bbf57f775c01db6331e36163ae3788731111b4d6dedf1e05d46e` |
 | `artefacts/XAUUSD_Quantum_5_0_Strategy_H2.pine` | 378 | 27298 | `95b281c9081dfd0c46db08753ec9cdc999638535ee8ed79d306af06be26e8a90` |
 | `artefacts/XAUUSD_Quantum_5_0_EdgeCases.pine` | 401 | 29668 | `2007716791180f4e6e43ea1cde135cf9673b4f45d87bc33cdf3379b12fff1354` |
-| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2510 | 190585 | `1877100a5c8c04bb110a5d49992994d18d7976a27e4b2e3f89e202e815cdc63c` |
-| `artefacts/XAUUSD_Quantum_5_0_Diagnostics.pine` | 5685 | 365117 | `755ef3eab5a96340659ca4a3bb7d0d51f4be11ec30172e2c0310df548800806a` |
-| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5681 | 365708 | `4b2f6a8a63fc201c78b4fab0330138b7836ad0bdf5f102e4b3ede4e6ffa64a85` |
+| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2521 | 191789 | `db16aa7347332dfe141cee1baff5a5ef677fac7326adb1aff0fd7054514192a7` |
+| `artefacts/XAUUSD_Quantum_5_0_Diagnostics.pine` | 5700 | 366554 | `8880cadf70966b759da57d77a453fb8b34addb615eafefa30230b60f13af4049` |
+| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5692 | 366906 | `e425d8ad5492481d3a086bde0156e7df0bf23cd137e116e0549b551a0736ad07` |
 
-> **BUILD v111 — this prompt pins the current build.** The originally audited build
+> **BUILD v112 — this prompt pins the current build.** The originally audited build
 > (v1) is superseded. Findings F-A01, F-A03, F-A04 and F-A06 from
 > `FINDINGS_TRACEABILITY.md` were applied in v2; **F-A07 in v3** (marked basis);
 > **F-A02 and F-A05 in v4** via a calibrated-probability veto folded into `tqVeto`; and
@@ -157,6 +157,7 @@ scope, and no other build of these scripts is in scope.
 > **v109 (F-A96):** the Pine follows the website's D-14 (F-A88 weekly range), D-15 (P / EV vetoes as shadow flags, no EV in TQ) and D-17 (10-year inversion); records retyped for web.9 (`v109_check.py`).
 > **v110 (F-A97):** web.11 records; the operator's broker costs (the website's D-20: $0.37 spread, $6 commission; strategy() constant 0.415). D-19 (macro values only while current) open.
 > **v111:** records only: web.11 as of 2026-12-13 11:42 UTC (5m H4 now losing on the website).
+> **v112 (F-A91):** the website's D-19: a macro value counts only while its bar ended within 2 of the series' bars (5 days on 1D+); the correlation history keeps values up to 5 days old (`v112_check.py`). The Master's `_dowBiasStr()` written out at its call; the Diagnostics mirror drawn by a function (CE10295).
 > Data-collection steps: `audit/RUNBOOK.md`.
 >
 > **§4.5 is now CLOSED** — the EdgeCases citations it documents as stale have been

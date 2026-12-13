@@ -55,7 +55,7 @@ def one(L, start):
 
 
 # ---------------- E3
-STALE = span(M, "var float cachedDXY = na", "tipsValid = _tipsOn and ")
+STALE = span(M, "var float cachedDXY = na", "tipsValid = tipsHas and ")   # v112: + Has / Valid (D-19)
 NUMV = span(M, "float _numValid = 0.0", "_numValid := tipsValid ? ")
 WEIGHTS = span(M, "_wDXYr = math.min(", "wTIPS = _wTot > 0 ? ")
 TERMS = span(M, "msDXY = dxyValid ? ", "macroStrengthScore = int(")
@@ -71,6 +71,9 @@ FLAGS = ["dxyBear", "dxyBull", "yieldFalling", "yieldRising", "spxBull", "spxBea
 
 def macro_env(bull_all):
     e = P.Env(tipsSymbol="TVC:US10Y", yieldSymbol="TVC:US10Y")   # the defaults' case: TIPS off unless set apart
+    # v112 (D-19): every present feed's last bar ended at this bar's close (current); E3 tests MISSING feeds
+    P.BUILTINS["timeframe.in_seconds"] = lambda *a: 3600 if a else 900
+    e.update(time_close=1.0e12, macroTF="60", **{"_t" + f: 1.0e12 for f in ("DXY", "Yield", "Silver", "EURUSD", "SPX", "TIPS")})
     for f in FLAGS:
         e[f] = (f.endswith(("Bear", "Falling", "Down")) if bull_all else rng.random() < .5) if not f.startswith(("dxyBull", "dxyMomBull", "yieldRising", "spxBear", "eurusdBear", "tipsRising", "ratePressureUp")) or not bull_all else False
     e["spxBull"] = True if bull_all else e["spxBull"]

@@ -293,7 +293,8 @@ fbody = [l.strip() for l in L[h + 1:h + 5]]
 params = [x.split()[-1] for x in L[h][len("f_cc3("):L[h].index(")")].split(",")]
 ok = fbody == ["float x = ta.correlation(g, r, a)", "float y = ta.correlation(g, r, b)", "float z = ta.correlation(g, r, c)",
                "[v and fa ? x : na, v and fb ? y : na, v and fc ? z : na]"]
-calls = [l for l in L if re.match(r"^\[corrGold\w+_30, corrGold\w+_60, corrGold\w+_120\] = f_cc3\(", l)]
+import fix_v112 as F112  # noqa: E402  (v112: the windows read xxxHas, the website's D-19; unfix restores xxxValid)
+calls = [l for l in F112.unfix("\n".join(L)).split("\n") if re.match(r"^\[corrGold\w+_30, corrGold\w+_60, corrGold\w+_120\] = f_cc3\(", l)]
 bad = 0
 for c in calls:
     asset = re.match(r"^\[corrGold(\w+)_30", c).group(1)
@@ -330,18 +331,19 @@ import fix_v107 as F107  # noqa: E402
 import fix_v108 as F108  # noqa: E402
 import fix_v109 as F109  # noqa: E402
 import fix_v110 as F110  # noqa: E402
-derived = F110.master(F109.master(F108.master(F107.master(F106.master(F105.master(F104.master(F100.master(F99.master(F94.master(F92.master(F91.master(F86.master(F83.master(F.transform(v66m, inline_one_call=False)))))))) ))))))) == open(M, encoding="utf-8").read()   # v110: broker costs (D-20); v109: the website's F + G rules (D-14 / D-15 / D-17); v108: H2 VP where read, quantiles native, defaults; v107: stats scan switch; v106: calc_bars_count 1500; v105: calc_bars_count (run time); v104: H2 text into the DECISION footer, POC once; v100: one BUY / SELL alert per run (F-A90); v99: day rollover = the website's key (F-A87); v83: + news label (v84 reverted: 100,332); v86: + SIGNAL cell "score"; v91: lots incl. cost, 25k (B-01 / B-02); v92: risk lock on every bar (B-09); v94: LINK plots + color(na) / nz rewrites
+import fix_v112 as F112  # noqa: E402
+derived = F112.master(F110.master(F109.master(F108.master(F107.master(F106.master(F105.master(F104.master(F100.master(F99.master(F94.master(F92.master(F91.master(F86.master(F83.master(F.transform(v66m, inline_one_call=False)))))))) )))))))) == open(M, encoding="utf-8").read()   # v112: macro values only while current (D-19); v110: broker costs (D-20); v109: the website's F + G rules (D-14 / D-15 / D-17); v108: H2 VP where read, quantiles native, defaults; v107: stats scan switch; v106: calc_bars_count 1500; v105: calc_bars_count (run time); v104: H2 text into the DECISION footer, POC once; v100: one BUY / SELL alert per run (F-A90); v99: day rollover = the website's key (F-A87); v83: + news label (v84 reverted: 100,332); v86: + SIGNAL cell "score"; v91: lots incl. cost, 25k (B-01 / B-02); v92: risk lock on every bar (B-09); v94: LINK plots + color(na) / nz rewrites
 once = F.params_once(v66m)
 arms_bad = 0
 for f in ("Strategy", "Strategy_OLDGATES", "Strategy_CHALLENGER"):
     path = f"artefacts/XAUUSD_Quantum_5_0_{f}.pine"
     old = [l for l in subprocess.run(["git", "show", "a5fc12ce:" + path], capture_output=True, text=True, check=True).stdout.split("\n")
            if "BUILD STAMP" not in l]
-    new = [l.replace(", 2, 11, bgco", ", 2, 10, bgco").replace(F83.NEW, F83.OLD) for l in F99.unfix(F107.untwin(F108.untwin(F109.unengine(F110.untwin(open(path, encoding="utf-8").read()))))).split("\n")
+    new = [l.replace(", 2, 11, bgco", ", 2, 10, bgco").replace(F83.NEW, F83.OLD) for l in F99.unfix(F107.untwin(F108.untwin(F109.unengine(F110.untwin(F112.unfix(open(path, encoding="utf-8").read())))))).split("\n")
            if "BUILD STAMP" not in l and not l.startswith("_fwI(float x) =>") and "engine-stats row" not in l
            and not l.lstrip().startswith('_fwRow(10, "Engine stats (display)"') and "computed but never showed (as the Master" not in l]
     arms_bad += old != new
-report("Master == fix_v110.master(fix_v109.master(fix_v108.master(fix_v107.master(fix_v106.master(fix_v105.master(fix_v104.master(fix_v100.master(fix_v99.master(fix_v94.master(fix_v92.master(fix_v91.master(fix_v86.master(fix_v83.master(fix_v68.transform(v66 commit))))))))))))))), byte for byte; expanded helpers use each parameter once; arms == v66 "
+report("Master == fix_v112.master(fix_v110.master(fix_v109.master(fix_v108.master(fix_v107.master(fix_v106.master(fix_v105.master(fix_v104.master(fix_v100.master(fix_v99.master(fix_v94.master(fix_v92.master(fix_v91.master(fix_v86.master(fix_v83.master(fix_v68.transform(v66 commit)))))))))))))))), byte for byte; expanded helpers use each parameter once; arms == v66 "
        "+ the v67 scorecard row; _b1 executed", 0 if derived and not once and not arms_bad and b1ok else 1, 1)
 
 # v59's '_gS / _gC / _gF' helpers are written out since v68 (array.get(gDash*, i)); the derivation case proves it.

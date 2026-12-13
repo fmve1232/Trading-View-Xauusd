@@ -3928,3 +3928,36 @@ The typed records were as of 2026-12-06 (5m N 34) and the checkers read the ledg
 **v111 (`fix_v111.py`):** records retyped as of the ledger at 2026-12-13 11:42 UTC: Brief H4 5m N 285 (losing), 15m N 105,
 1h N 22, 4h N 7; Visuals' banner H4 15m N 105 (37 wins, mean -0.09 R, PF 0.74 -> NO EDGE SHOWN), note: 5m losing.
 Only Brief and Visuals change; Master, Diagnostics and the repo set are unchanged.
+
+# v112 — macro values count only while current: the website's D-19 (2026-12-13)
+
+**Operator:** "Go ahead with the macro rule build" (v110 left D-19 open for its own build).
+**The website's rule** (web.11, Amendment I with revision 1, `quantum/features.py` `macro_current` / `_valid_age`): an
+INTRADAY macro series counts at a chart bar only while the bar whose close it reads ended within MACRO_CURRENT_BARS = 2 of
+the series' own bars (a daily or slower series keeps MACRO_STALE_DAYS = 5). "Counts" = its votes, momentum and other
+score terms, gated weights, the valid count and correlation health. The correlation HISTORY (returns, windows) keeps every
+value up to 5 days old (`*_has`). The Pine before v112: `request.security` with `gaps_off` returns the last value however
+old, so the S&P 500's cash close voted all night and through the weekend (our F-A91; the website's audit G-07).
+**v112 (`fix_v112.py`), in every engine copy** (Master, Treatment, OLDGATES, CHALLENGER; Brief / Diagnostics rebuilt;
+Visuals' MX block verbatim):
+1. each of the six macro requests also returns `time_close[1]` (the END of the bar whose close it reads, same context and
+   lookahead as the value);
+2. `xxxHas` = the old validity AND that bar ended at most 5 days before this bar's close; `xxxValid` = `xxxHas` AND it
+   ended within 2 of the series' bars (`macroTF` for DXY / 10Y / TIPS, the chart timeframe for silver / EUR/USD / S&P 500;
+   5 days on 1D and above);
+3. the six returns and the six correlation windows read `xxxHas`; everything else still reads `xxxValid`.
+**Known, documented differences** (one time per series instead of the website's two): on a session-truncated bar (the
+S&P 500's 15:30-16:00 bar on a 1H chart) the Pine is stricter by the missing half hour; after a gap the 5-day age runs from
+the read bar's end instead of the aligned bar's open (stricter; only gaps of ~5 days change a verdict).
+**Tokens / main body:** the Master's `_dowBiasStr()` (called once, so counted twice) is written out at its call (same
+text, executed in `v112_check` 4); the new lines are written without type keywords. Master estimate 99,233 best-fit /
+98,994 pessimistic (cap 99,543 / 99,005: 11 tokens to spare on the pessimistic model). The Diagnostics main body went over
+CE10295's limit (26,709 > 26,538), so its dashboard mirror's cells are drawn by `_dgMirror()` (body = the v111 block's
+body, `v112_check` 5): main body 26,133.
+**Checks:** new `v112_check.py` (structure: the inverse gives v111 back in all seven copies; the 14 D-19 lines executed
+vs the website's own rule read from its file, 10,980 cases over 6 chart x 5 macro timeframes, +-1 s boundaries, missing
+feed; three positive controls; the inline; the mirror). `refactor_check` (chain + `F112`), `macro_check` and
+`edge_check` (harnesses given the bar-end times) updated.
+**On the chart:** the MACRO cell and score change whenever a feed is not current: overnight and at weekends the S&P 500 /
+EUR/USD / silver drop out on intraday charts, so "Macro" shows fewer factors (or "—") where it used to show a stale vote.
+Run time: six extra values per bar; re-check "Calculated bars" (~950 loaded in v108-v111).
