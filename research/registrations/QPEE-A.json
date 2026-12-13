@@ -1,0 +1,61 @@
+{
+ "id": "QPEE-A",
+ "title": "QPEE Phase 2 Study A: cost-and-geometry map for the operator's FundedNext Stellar 2-Step XAUUSD trade (descriptive)",
+ "created_utc": "2026-12-10",
+ "approved_by_operator": true,
+ "approval": "Operator, 2026-12-10: 'Conditional approval granted for Study A and Study B, subject to the following requirements' (1 formulas validated first; 2 FundedNext official documentation; 3 horizon, overlap, matching and effective sample sizes clarified; 4 complete registered grids, no optimisation or selection; 5 separate measurements; 6 the 90% question investigated honestly; 7 historical results descriptive; 8 no production, Pine, B9/B15, alert, live-trading or paid-service change). 'Correct and freeze both registrations first ... Execute Study A and Study B once each ... Stop after both reports.'",
+ "kind": "DESCRIPTIVE measurement. No rule, filter, stop, target, session or threshold is selected. Every result on 2020-03 .. 2026-12-02 data is read data: it can reject, it cannot validate. Data after 2026-12-02 22:00 UTC is reported separately as 'fresh', without a claim.",
+ "methodology_document": "docs/qpee/PHASE2_STUDY_METHODS.md (Study A), as corrected by this registration",
+ "prerequisites_done_before_registration": {
+  "formula_validation": "docs/qpee/FORMULA_VALIDATION.md; quantum/research/qpee_formulas.py; tests/test_qpee_formulas.py (31 passed). Finding: the earlier '+4.2 points' break-even gap was B36's scaled, mid-anchored convention; for fixed +$15 / $13 from the fill at today's price the closed form gives ~2.4 points above an executable no-edge rate of ~44.4%. Study A measures both.",
+  "fundednext_terms": "docs/qpee/FUNDEDNEXT_TERMS.md. Direct fetch blocked by this session's network policy; official pages read through search excerpts. Commission 0.0016% x lot x 100 x open price agrees with the account; 'per side' (published) conflicts with opening-only (observed on 7 positions): both are run, neither chosen."
+ },
+ "data": {
+  "bars": "b33.load(rd, store) unchanged: research-data 48fd0f87 TD_XAU_USD_5min (2020-03-16 01:10 .. 2026-11-18 21:40, Twelve Data mid) plus the market-data store's XAU_USD_5m after 2026-11-18 21:40, cut at the run's pinned store head; integrity scan and market-closed bars dropped as in B33-B37. The data_hash (harness.data_hash) and the store commit are recorded.",
+  "execution_evidence": "docs/multibot/EXECUTION_DATA_REQUIREMENTS.md sections 1 and 7 (aggregates only; raw broker files are not used and never committed)."
+ },
+ "horizon": "288 consecutive bars of the cleaned 5-minute series starting at the fill bar (b32.HOR = b36.HOR = 288), i.e. 24 hours of TRADING bars. Because market-closed bars are dropped, a race that spans the daily break or a weekend covers more than 24 clock hours; the clock-time span of the horizon is reported (median, p90, max). A race that hits neither level inside the horizon is a TIMEOUT: excluded from target-first rates (as BASE-RATES / B33), counted in the 'neither' share, and marked to the executable closing price at the horizon in every expectancy figure.",
+ "A1_reproduction": {
+  "what": "BASE-RATES exactly as registered (quantum/research/base_rates.measure, unchanged): every 12th 5-minute bar from the 30-day warm-up, both directions, fill at the next 5m open, SL 13 x s, TP {10,13,15,20} x s, s = price / 3600, 288-bar horizon, ambiguous = stop, decided = wins + losses.",
+  "data": "the same bars cut at the BASE-RATES result's 'last' bar (research/results/base_rates_2026-12-03.json).",
+  "pass": "data_hash equal to the recorded data_hash AND every pooled count (entries, wins, losses, timeouts) equal. Otherwise reported as NOT REPRODUCIBLE FROM RECORDS with the differences (e.g. vendor revisions of stored bars); nothing is changed to force agreement.",
+  "A1b": "B34 K_30m (+4.1 points over random, Holm p 0.073): read from research/results/b34_2026-12-02.json and reported as recorded; not re-run (re-running B34 would re-use a closed family; a mismatch between the JSON and research/B34_RESULTS.md is reported)."
+ },
+ "A2_null_map": {
+  "entries": "the same entry bars as A1 and B36's grid (every 12th bar from the warm-up end), both directions; this is a random-time sample, not a strategy.",
+  "geometry": "FIXED DOLLARS from the executable fill (the operator's MT5 practice): S in {8, 10, 13, 15, 20, 30, 90, 135}; T in {15, 20}. S = 90 and 135 are in the grid only to show what a 90% target-first rate costs. All 16 S x T cells are reported; none is selected.",
+  "simulator": "b36.Sim unchanged (bid / ask from the B36 spread-by-hour profile, market fill at the next 5m open's ask / bid plus entry slippage, exits on the closing side, stop slippage, commission on the opening value, documented swap with Wednesday x3 via Sim.swap_oz, B36 $650 sizing via Sim.r_of, MFE / MAE via Sim.excursion). Its zero-cost parity with b32.race is tested (tests/test_qpee_formulas.py).",
+  "scenarios": {
+   "C0": "gross: Sim(X, 0, swap_mult=0) - no spread, slippage, commission or swap",
+   "C1": "observed-only: Sim(X, 1, slip_in=0) - spread profile, stop slip 0.07, commission, swap",
+   "C2": "B36 registered: Sim(X, 1) - spread profile, entry slip 0.20, stop slip 0.07, commission, swap",
+   "C3": "stress: Sim(X, 1, slip_in=0.40, spread_mult=2.0) with stop_slip set to 0.19 (the observed maximum)"
+  },
+  "commission_legs": "C1-C3 each run with legs = 1 (OBSERVED: opening value only; Sim's own charge) and legs = 2 (PUBLISHED 'per side': a second 0.0016% of the closing price subtracted from pnl per oz, sizing unchanged). 7 cost columns: C0, C1x1, C1x2, C2x1, C2x2, C3x1, C3x2.",
+  "strata": "pooled; partition (b36.part36: development, validation, oos, fresh); calendar year 2020..2026; session by the entry's UTC hour (Asia 22-07, London 07-12, overlap 12-16, New York 16-20, late 20-22); direction.",
+  "measures_per_cell": "entries; decided; TP-first, SL-first and neither shares with Wilson 95% AND day-clustered (CR1) 95% intervals; closed-form p0 (mid) and p0e (executable, at the cell's mean spread and entry slip) beside them; MFE and MAE on the closing side ($, median / p25 / p75 / p90, per Sim.excursion: fill bar .. exit bar); time to TP and to SL (bars and clock hours, median / IQR); mean lots; $ won at T and $ lost at S per trade at those lots; net R per trade (mean, CR1 95%); profit factor; break-even p* and required lift (F6, F8 at the cell's measured costs); entry improvement needed Delta* (F9) in $ / oz and in R; measured mean cost per trade ($ and R) = C0 pnl - scenario pnl on the same entries.",
+  "sensitivity": "around C2 at S = 13 and every T, one input at a time: spread x {0.5, 1, 1.5, 2}; entry slip {0, 0.10, 0.20, 0.40}; stop slip {0, 0.07, 0.19}; commission {0, x1, x2 legs}; swap {on, off}; and the closed-form F6-F9 at price {2000, 3000, 3814, 4000} (commission scales with price). Every value reported."
+ },
+ "A3_engine_setups": {
+  "records": "every CLOSED forward ledger trade (forward-ledger branch at the run's pinned head: holdout/<tf>_<arm>.json and holdout/archive/<tf>_<arm>.json), every arm and timeframe, 2026-10-12 .. pin; G4 records (trade_diag/*.jsonl) used where present; trades without a G4 record are recomputed with quantum.trade_diag.diagnose unchanged on the pinned store's 5m bars and marked 'recomputed'.",
+  "geometry": "the trade's own recorded entry, stop and targets ONLY (no stop changed): S = |entry - sl|, T1 = |tp1 - entry|, T2 = |tp2 - entry|, R:R from the fill; +$15 / +$20 before the own stop (G4 race), its p0 = S / (S + T); MFE / MAE (G4 in_trade); time to target / stop; the trade's cost re-priced under C1, C2, C3 x legs 1, 2 from its fill price, its entry hour's spread, its exit reason (stop slippage on SL / SL_GAP exits) and its swap nights; size by the $650 rule.",
+  "strata": "arm x timeframe x freeze key; arms with fewer than 30 closed trades are listed with n only"
+ },
+ "A4_actual_executions": "the 7 positions / 12 fills recorded in EXECUTION_DATA_REQUIREMENTS.md section 7: commission against 0.0016% x open value (and against 'per side'), stop slippage (n = 5), broker against vendor bar (n = 12). n stated; no generalisation.",
+ "ninety_percent": "Reported, not forced: (i) the stop at which a driftless price gives 90% (F11) per scenario and T, with its lots and net R; (ii) the measured rate, net R and timeout share at S = 90 and 135; (iii) the highest target-first rate among ALL registered cells with S <= 30 (the operator's practical range), its CI and its excess over that cell's p0e, with the number of cells scanned stated; (iv) the lift over p0e that 90% would need at S = 13 against the largest lift measured in any cell. Verdict wording fixed in advance: '90% at S <= $30 is supported' only if a cell's lower 95% bound (CR1) reaches 90%; otherwise 'not supported by this data'.",
+ "statistics": {
+  "clusters": "New York trading day of the entry (b36 tdate). Entries every hour with 24-hour horizons overlap, and both directions share each entry time: outcomes within a day are dependent.",
+  "intervals": "every rate and mean gets a CR1 cluster-robust 95% interval (normal; G = number of days, about 1,700); Wilson 95% (independence) is shown beside rates for comparison.",
+  "effective_n": "design effect deff = CR1 variance / iid variance per cell; n_eff = n / deff; the intraclass correlation is estimated per cell (one-way ANOVA estimator on day clusters) and reported.",
+  "multiplicity": "no hypothesis is tested in Study A; no p-values are produced. It is a map."
+ },
+ "outputs": {
+  "code": "quantum/research/qpee_a.py (research only; imports b32, b33, b36, base_rates, qpee_formulas, trade_diag unchanged)",
+  "tests": "tests/test_qpee_a.py: no look-ahead (truncation leaves every earlier race unchanged), CR1 / deff by hand, legs = 2 arithmetic, C0 = b32.race, scenario costs by hand, A3 re-pricing by hand",
+  "results": "research/results/qpee_a_<run date>.json with data_hash, store commit, forward-ledger commit, code sha256 and the pinned inputs' sha256",
+  "report": "docs/qpee/STUDY_A_RESULTS.md: 1 actual cost breakdown (labelled), 2 geometry, 3 target-first probabilities, 4 cost-adjusted expectancy, 5 break-even, 6 sensitivity, 7 missing execution data, 8 statistical limitations, 9 the 90% question",
+  "trial_log": "one 'descriptive' line per cost column in research/trials.jsonl (no p-value)"
+ },
+ "disclosure": "Before this registration was frozen, schema checks read field NAMES and record COUNTS of the forward ledgers and the confirm panel. One confirm-panel row's recorded result (a CONFIRMED BREAK setup on 15m that stopped out) was printed during that check; it is already published on the live site. No other outcome of either study was read.",
+ "no_rescue": "One run. Nothing is changed after the numbers are read. A bug found after the run is reported, fixed in a dated amendment, and the run repeated in full, with both runs kept."
+}

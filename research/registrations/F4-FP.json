@@ -1,0 +1,40 @@
+{
+  "id": "F4-FP",
+  "title": "Same-type alert criteria from the four winning trades of Friday 11 Dec 2026: each trade's own conditions, fixed from its state at entry, measured on Twelve Data 5m 2020-2026 against month-matched random entries after FundedNext costs",
+  "created_utc": "2026-12-13",
+  "status": "REGISTERED before any code of this study reads an outcome. Executed once on the operator's instruction of 2026-12-13.",
+  "operator_instruction": "2026-12-13: 'I already have asked you to not give me suggestion at your own and strictly follow the instruction which I have shared with you. So please work on these 4 winning trades and develop criteria so same type of trade alerts in future.' With the directive of 2026-12-12 ('Four Winning Trades Deep Forensic Research & High-Probability Entry Engine') sections 4-7: qualification rules per setup, +$10 / +$15 / +$20 before -$13, out-of-sample testing against matched random entries with multiple-hypothesis correction, costs, and the three alert states VALID SIGNAL / WATCHLIST / NO VALID SIGNAL = NO TRADE.",
+  "why_this_study": "F4-WF (research/registrations/F4-WF.json, docs/four_trades/F4WF_RESULTS.md) chose conditions on 24-month training windows; its final rules would have taken none of the four trades. The instruction asks for criteria under which the SAME TYPE of trade as the four alerts in future. Here each trade's criteria are fixed from that trade alone, before measuring them, with no selection.",
+  "reference_trades": "Friday 11 Dec 2026 (all in PKT and in the UTC / New York 17:00 trading day): (1) SELL previous-day-low breakout, 15m bar 10 Dec 23:30 UTC (11 Dec 04:30 PKT); (2) BUY current-day-low sweep, 11 Dec 04:00 UTC; (3) BUY Asia-high breakout, 07:45 UTC; (4) SELL current-day-high sweep, 11:00 UTC. 12 Dec 2026 was a Saturday; the market was shut from 11 Dec 22:00 UTC.",
+  "conditions_source": "quantum/research/f4wf.py raw_state() and flags() with THR unchanged (room $20, body 1.0 ATR, 4-hour move into the level 1.5 ATR, outer 20% of the day's range), computed on 2026-12-13 at each reference trade's 15m close from bars closed by then. These values were computed before this registration; no outcome of any other event was read.",
+  "reference_states": {
+    "1": {"setup": "S1", "met": ["h1", "room", "disp", "struct"], "not_met": ["h4", "session"], "values": {"room": 42.372, "disp": 1.38, "h1": 1, "h4": -1, "struct": 1, "hour_utc": 23}, "note": "its bar is excluded by the registered missing-data rule (45 of the 60 minutes before the close have bars: the first hour after the daily break), so F4-WF did not trade it"},
+    "2": {"setup": "S2", "met": ["h4", "room", "ext", "struct_against", "pd"], "not_met": ["h1"], "values": {"room": 34.458, "ext": 1.565, "pd": 0.105, "h1": -1, "h4": 1, "struct": -1}},
+    "3": {"setup": "S1", "met": ["h4", "room", "disp", "struct", "session"], "not_met": ["h1"], "values": {"room": 21.104, "disp": 1.271, "h1": -1, "h4": 1, "struct": 1, "hour_utc": 8}},
+    "4": {"setup": "S2", "met": ["h1", "ext", "struct_against", "pd"], "not_met": ["h4", "room"], "values": {"room": 12.623, "ext": 6.319, "pd": 0.023, "h1": 1, "h4": -1, "struct": -1}}
+  },
+  "criteria": {
+    "rule": "a criterion requires every registered condition its reference trade MET; a condition the trade did not meet is not required either way. Direction-signed conditions are taken relative to the trade, so BUY and SELL both qualify.",
+    "C1": "S1 breakout (15m close beyond a liquidity level, trade the breakout) AND 1-hour trend with the trade AND room >= $20 AND breakout bar body >= 1.0 ATR AND 15m structure with the trade",
+    "C2": "S2 sweep (15m wick beyond a liquidity level, close back inside, trade the reversal) AND 4-hour trend with the trade AND room >= $20 AND 4-hour move into the level >= 1.5 ATR AND 15m structure against the trade AND entry in the outer 20% of the day's range",
+    "C3": "S1 breakout AND 4-hour trend with the trade AND room >= $20 AND body >= 1.0 ATR AND 15m structure with the trade AND 07-20 UTC",
+    "C4": "S2 sweep AND 1-hour trend with the trade AND 4-hour move into the level >= 1.5 ATR AND 15m structure against the trade AND entry in the outer 20% of the day's range",
+    "ALL": "the alert rule: an event meeting C1, C2, C3 or C4 (one trade per event)"
+  },
+  "data_events_trades": "exactly as F4-WF: bars quantum.research.b33.load (research-data 48fd0f87 TD_XAU_USD_5min plus market-data cf7d583b XAU_USD_5m), cut at 2026-12-11 22:00 UTC; 15m bars built from 5m; events from qpee_lb1.detect and qpee_nr1.detect unchanged, NR1's PD / PW duplicates dropped, one entry per bar and direction, the registered exclusions applied, 30 trading days of warm-up; trigger the 15m close; entry the first 5m open at least 5 minutes after the trigger (primary) and +0 minutes (reported); stop $13 from the fill; targets +$10 / +$15 / +$20, each its own unit; 288 5m bars; a stop and a target in one bar = stop; FundedNext costs and the registered $650 sizing as F4-WF.",
+  "spans": {
+    "test": "from the end of warm-up to 2026-09-15 (before the period that holds the four trades)",
+    "forensic_period": "2026-09-15 .. 2026-12-11: holds the four trades and was read by the forensic report; reported, decides nothing"
+  },
+  "read_status": "Honest status: these years were read by QPEE-A, B33, B36 and by F4-WF, which scored subsets of at most three of these conditions. The four criteria (four or five conditions each) and their union were never measured. The test can REJECT a criterion; a PASS means 'not rejected on read data' and a VALID SIGNAL still needs the unseen-data evaluation below.",
+  "control": "random entries at every 15m close after warm-up, both directions, same delay, race and costs; each trade is compared with the random entries of its calendar month and direction (F4-WF amendment 1).",
+  "units": "C1, C2, C3, C4 and ALL, each at +$10, +$15 and +$20: 15 units",
+  "statistics": "as F4-WF unit_stats: decided, Wilson 95%, matched lift (day-cluster bootstrap 10,000, two-sided p), net R with day-cluster and 3-trading-day-block 95% intervals, MAE / MFE, minutes to target, longest losing run, maximum drawdown. Holm over the 15 units.",
+  "pass_rule": "a unit PASSES ON READ DATA when all of: >= 100 decided trades; rate lift > 0 with Holm p < 0.05; 3-day-block lower 95% bound of net R > 0. Fewer than 100 decided = INSUFFICIENT. Otherwise FAIL.",
+  "alert_states": "directive section 7: VALID SIGNAL only for a unit that passes here AND on unseen data; WATCHLIST for a criterion that passes here but is not yet confirmed on unseen data; every other case NO VALID SIGNAL = NO TRADE. No production alert, dashboard or Pine change follows from this study without the operator's explicit approval.",
+  "unseen_data_evaluation": "the same frozen criteria on the website's recorded bars from Monday 14 Dec 2026 (the market-data store records them already; no new recorder): read once when ALL has the decided count this run's power calculation gives (80% power for a 10-point lift, one-sided 5%, design effect 1.3), or on 2027-09-30, whichever comes first; fewer = INSUFFICIENT.",
+  "also_reported_decides_nothing": ["the four reference trades: whether each meets each criterion and its result", "the forensic period", "by calendar year and by direction", "entry +0 minutes", "stress: spread x 2, entry slippage $0.50, FundingPips $5 per lot per side (UNVERIFIED)", "trades per trading day and the unseen-data power calculation"],
+  "outputs": "research/results/f4fp_2026-12-13.json (aggregates only); research/trials.jsonl lines; docs/four_trades/F4FP_RESULTS.md",
+  "unchanged": "production, alerts, the freeze key, the Pine files, B36 / B37 records, the F4-WF code and results, the forensic evidence",
+  "no_rescue": "no condition, threshold, criterion, stop, target, span or entry delay is changed after the run; a FAIL stays a FAIL"
+}

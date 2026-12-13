@@ -332,6 +332,11 @@ def test_outside_the_engine_and_read_by_nothing_in_production():
     from quantum import holdout
     assert "trade_diag.py" not in holdout.ENGINE_SOURCES
     for root, _, files in os.walk(os.path.join(ROOT, "quantum")):
+        # quantum/research is research only and is never imported by production (tests/test_integrity.py
+        # test_production_never_imports_the_research_package), so a research study reading the G4 records
+        # (QPEE-A / QPEE-B) cannot make production read them; the production guarantee below is unchanged.
+        if os.path.basename(root) == "research":
+            continue
         for fn in files:
             if fn.endswith(".py") and fn != "trade_diag.py" and "__pycache__" not in root:
                 assert "trade_diag" not in _read(os.path.join(root, fn)), fn

@@ -1,0 +1,92 @@
+{
+ "id": "QPEE-B",
+ "title": "QPEE Phase 2 Study B: four-part breakdown of why the existing Quantum entries have not shown positive expectancy (descriptive)",
+ "created_utc": "2026-12-10",
+ "approved_by_operator": true,
+ "approval": "Operator, 2026-12-10 (the same conditional approval as QPEE-A; requirements 1-8). 'Keep directional accuracy, target-first probability, entry-price improvement and trading-frequency effects as separate measurements. Do not present one as proof of another.'",
+ "kind": "DESCRIPTIVE attribution on recorded forward trades. No rule, threshold, stop, filter or method is selected or promoted. The forward record (2026-10-12 .. the pin) is real-time data, but most of it overlaps price history read by B36 / B37 (to 2026-12-02); records after 2026-12-02 22:00 UTC are labelled fresh. Nothing here can validate a strategy (operator requirement 7).",
+ "methodology_document": "docs/qpee/PHASE2_STUDY_METHODS.md (Study B), as corrected by this registration",
+ "data": {
+  "bars": "the same b33.load bars as QPEE-A (research-data 48fd0f87 + the pinned market-data store), data_hash recorded",
+  "ledgers": "forward-ledger branch at the run's pinned head: holdout/<tf>_<arm>.json and holdout/archive/<tf>_<arm>.json (closed trades), trade_diag/*.jsonl (G4), research_forward/CONFIRM-LIVE.json, B9-GRAB-FWD.json, B15e-ENGINE-FWD.json. Records closing after the pin are excluded. Commit and file sha256 recorded."
+ },
+ "populations": {
+  "P1": "PRIMARY: every closed H4 trade, tf in {5m, 15m, 30m, 1h, 4h}, entry 2026-10-12 .. pin, all eight freeze keys. Reported per timeframe, and per timeframe x key where a key has >= 30 trades. The signal's fill is the ledger entry (the signal bar's close, vendor mid); its path starts at the first 5m bar opening at or after the close (G4 convention). A trade whose fill time has no 5m bar within 5 minutes is excluded and counted.",
+  "P1b": "other arms (treatment, challenger, control, h2, h3, h5, h6): n per arm x tf, and Parts 1 and 4 only where an arm x tf has >= 30 closed trades.",
+  "P2": "confirm panel (B19 rule F0 / E1 / S13, run live): every row of CONFIRM-LIVE.json with status CONFIRMED, INVALIDATED or EXPIRED; counts by backfill flag. Trigger = the row's p0 at t_close; confirmation = t_conf.",
+  "P3": "B9-GRAB-FWD (38) and B15e-ENGINE-FWD (7): counts and the Part 1 measures only; labelled INSUFFICIENT for inference.",
+  "P4": "recorded references, NOT re-run: B36 arm 1 (engine signals from B34, 220 decided), B36 entry methods, B37's identity (research/results/b36_2026-12-07.json, b37_2026-12-08.json).",
+  "P5": "the operator's 7 executed positions (aggregates in EXECUTION_DATA_REQUIREMENTS.md section 7)."
+ },
+ "horizon": "Primary: 288 consecutive cleaned 5-minute bars from the fill bar (as QPEE-A; clock-time span reported). Secondary: the G4 record's own 7-day clock horizon, as recorded. Timeouts are excluded from rates and marked to the closing price in expectancy.",
+ "matching": {
+  "definition": "For each P1 trade (fill bar k, direction d, own stop S): candidate random entries are fill bars j with (a) the same direction d; (b) the 5-minute clock time of day within +-60 minutes of the trade's; (c) the same volatility tercile; (d) the same ISO calendar week; (e) a different New York trading day; (f) j at least 30 days after the start of the bars. Each candidate is raced with the trade's own S and the same targets, entered at its bar's open (market entry).",
+  "volatility_tercile": "as-of percentile of b36 features' ATR_1h at the last B36 grid point <= the fill bar, ranked against the previous 480 grid points (~20 trading days); tercile = min(floor(3 x percentile), 2).",
+  "control_value": "the mean outcome over ALL candidates of the trade (deterministic, no random draw). Fewer than 5 candidates: the window widens to +-120 minutes; still fewer than 5: the trade is excluded from matched comparisons and counted.",
+  "difference": "trade outcome minus its control value, averaged over trades; day-cluster bootstrap interval."
+ },
+ "statistics": {
+  "clusters": "New York trading day of the fill. Forward trades overlap heavily within a day and across timeframes.",
+  "intervals": "day-cluster bootstrap: 10,000 resamples of trading days, seed 20261210, percentile 95%. Wilson 95% beside simple rates.",
+  "effective_n": "deff = bootstrap variance / iid variance; n_eff = n / deff; within-day intraclass correlation reported per timeframe. Expected resolution stated in advance: about 8-9 points on 5m and 15m.",
+  "small": "fewer than 30 decided or fewer than 10 trading days: INSUFFICIENT, no rate claim",
+  "holm": "Holm within each family below, per timeframe, at alpha 0.05 two-sided"
+ },
+ "part1_direction": {
+  "separate_measurement": "DIRECTIONAL ACCURACY. It is not target-first probability and not proof of either.",
+  "measures": [
+   "symmetric race on the mid from the fill: +X before -X in the called direction, X in {10, 15, 20} (b32.race at zero cost)",
+   "sign of d x (mid close - fill) after 3, 12, 48 and 288 bars (15 min, 1 h, 4 h, 24 trading hours)"
+  ],
+  "controls": "50% and the matched-random value",
+  "family": "per timeframe: 3 symmetric races x 2 controls = 6 tests",
+  "strata": "direction; ledger session; ledger regime; volatility tercile; freeze key (descriptive, no tests)",
+  "classification": "direction-informative if the lower 95% bound exceeds BOTH 50% and the matched control; direction-adverse if the upper bound is below 50%; otherwise 'no directional information demonstrated'"
+ },
+ "part1b_target_first": {
+  "separate_measurement": "TARGET-FIRST PROBABILITY at the trade's own recorded stop. Reported apart from directional accuracy.",
+  "measures": "+$15 and +$20 before the own stop (b32.race, mid, zero cost) and executable (b36.Sim C2, levels from the fill); per-trade p0 = S / (S + T) and p0e; matched-random value",
+  "family": "per timeframe: 2 targets x matched control = 2 tests"
+ },
+ "part2_timing": {
+  "separate_measurement": "ENTRY TIMING",
+  "descriptive": [
+   "MAE on the closing side in the first 3, 6, 12 bars, in $ and as a share of S",
+   "share reaching -0.5 S before +$5",
+   "bars from the fill to the first +$5, +$10, +$15 (no stop; within the horizon)",
+   "entry delay: the 5m open after the close minus the ledger fill ($), and the G4 next_open distance",
+   "signal deterioration: share of trades closed by FLIP within 1, 3, 6 bars of their timeframe, with their realised R",
+   "whether the MAE preceded the MFE inside the horizon"
+  ],
+  "counterfactual": "market entry (b36.Sim C2, legs 1 primary, legs 2 reported) at the fill bar + delta, delta in {0, 1, 3, 6, 12} bars (0, 5, 15, 30, 60 min): (a) levels re-anchored to the delayed fill with the own S and T in {15, 20}; the trade always enters; (b) levels kept at the delta = 0 executable fill's prices; the trade enters only if neither level was touched on the closing side before the delayed fill, else MISSED at 0 R. Net R per signal; the share of T already travelled at entry. Earlier-than-signal entry is NOT tested (it needs future information).",
+  "family": "per timeframe: 4 delays x 2 anchors x 2 targets = 16 paired tests against delta = 0 on net R per signal"
+ },
+ "part3_entry_price": {
+  "separate_measurement": "ENTRY-PRICE IMPROVEMENT (fill quality on the same signals). Not evidence of direction or of selection.",
+  "prices": "signal price = ledger fill (vendor mid); executable price = next 5m open's ask / bid +- 0.20 (MODELLED: no historical bid / ask exists); actual MT5 fills for P5 only",
+  "methods": "b36.Sim.trade unchanged with the trade's own stop and T in {15, 20} expressed in units of s: A (market, next 5m open), A5, A15 (delayed market), B (limit close -+ 2 s), C (limit close -+ 0.5 ATR_1h), G (limit close -+ 0.5 sigma_1h sqrt 2), H (no trade). Orders live 12 bars; unfilled = MISSED at 0 R; a limit at or near the stop is not placed (B36 rule). Levels primary: anchored to the market reference (B36 registered primary); secondary: relative to each fill. Method E is permanently rejected and NOT run; D and F are not run. The 'best later price' is never an entry: the MAE before the target is reported only as a HINDSIGHT DIAGNOSTIC, not available in real time.",
+  "measures": "placed, fill rate; fill quality = method fill vs market fill on the same signals ($ / oz and R); target-first per fill and per signal (missed = 0); MFE / MAE from the fill; net R per fill and per signal; vs NO TRADE",
+  "identity": "per-signal difference vs A = f x E[X - M | filled] - (1 - f) x E[M | not filled]  (price-and-timing term, abstention term); selection checked separately: market R of the filled signals vs their matched-random value",
+  "family": "per timeframe: 5 non-A methods (A5, A15, B, C, G) x 2 targets = 10 paired tests on net R per signal vs A"
+ },
+ "part4_frequency": {
+  "separate_measurement": "TRADING-FREQUENCY EFFECT (abstention). Never reported as accuracy.",
+  "P2": "every setup raced from the trigger (immediate market entry at the first 5m open >= t_close; b36.Sim C2; S = 13; T in {15, 20}; levels from the fill); CONFIRMED setups also from the confirmation (first 5m open >= t_conf). Measures: (i) selection = immediate-entry outcome of CONFIRMED minus that of REJECTED (INVALIDATED + EXPIRED), and each vs matched random; (ii) price-and-timing on CONFIRMED = confirmation entry minus immediate entry, paired; (iii) per-signal accounting of the confirmation strategy (X = confirmation R if confirmed, else 0) vs immediate entry on all (M), decomposed by the Part 3 identity; (iv) missed opportunity = immediate-entry R of the rejected setups.",
+  "arms": "for each P1b arm x tf, the share of its trades that coincide with an H4 trade (same tf, fill time and direction). Used as a gated-vs-ungated split only if >= 95%; otherwise stated as not usable.",
+  "family": "P2: 2 targets x 3 contrasts (selection, price-and-timing, per-signal) = 6 tests",
+  "attribution": "any per-signal improvement over immediate entry is split into: direction (matched lift of the taken signals), timing (Part 2), price (fill quality), avoided conditions (the strata of 'adverse_conditions'), frequency (abstention term). Each shown with its interval; their sum equals the total."
+ },
+ "adverse_conditions": "P1, outcome = stop before +$15 at the own stop (mid, gross). Concentration ratio per stratum = its stop-first rate / the overall stop-first rate, with a day-cluster interval. Strata: ledger session; ledger regime; volatility tercile; NFP / CPI / FOMC window (quantum.trade_diag.news, within +-30 min of the fill; the calendar's coverage stated); first 30 minutes after a weekly reopening; spread band by entry hour (MODELLED profile). Descriptive, no tests.",
+ "loss_attribution": "P1, per trade, R unit = S + c + 0.07 (the $650 rule's risk per oz, before lot rounding): realised net R (FundedNext C2 legs 1; legs 2 and C3 as bounds) = race R (gross mid race at the own S to +$15, timeout marked to the close) + exit management (realised gross R from the ledger's gross_pts minus race R) - cost R (C2 re-priced). The three add up exactly. Secondary with T = the trade's own TP1.",
+ "reproduction_first": "Before the new results: the headline gross expectancy of docs/final_audit/H4_FORWARD_DIAGNOSIS.md (key 1f88aad357497da4:4440d52587f5cc6b, trades closed by 2026-11-26 13:53 UTC; 5m -0.037 R, 15m -0.007 R, 1h -0.270 R) is recomputed from the archive ledger with that report's definition (audit/tools/h4_forward_diagnosis.py, read for the definition). Match within 0.005 R = REPRODUCED; otherwise the difference is reported. research/03 (market-data 0bb2c8a96, an offline engine replay) is reproduced only if that commit is still reachable; otherwise stated as not reproducible from current records.",
+ "ninety_percent": "For P1 and P2: the highest target-first rate in any registered cell (timeframe x target x stratum with >= 30 decided), its interval, its p0 and its matched control, with the number of cells scanned stated. Fixed wording: '90% is supported' only if a lower 95% bound reaches 90% AND the cell's matched control is below it; otherwise 'not supported by this data'.",
+ "outputs": {
+  "code": "quantum/research/qpee_b.py (research only)",
+  "tests": "tests/test_qpee_b.py: no look-ahead (truncating bars after a trade's horizon leaves its measures unchanged), matching rules by hand, the Part 3 identity sums exactly, the loss attribution sums exactly, bootstrap reproducible with the seed, Holm by hand",
+  "results": "research/results/qpee_b_<run date>.json with every input commit and sha256 and the code sha256",
+  "report": "docs/qpee/STUDY_B_RESULTS.md: 1 primary cause, 2 secondary causes, 3 improvable deficiencies, 4 factors existing data cannot resolve, 5 evidence, 6 answers to the ten questions (ANSWERED / PARTLY / CANNOT BE ANSWERED WITH EXISTING DATA), 7 the 90% question",
+  "trial_log": "one line per family per timeframe in research/trials.jsonl, marked descriptive, with its Holm-adjusted p-values"
+ },
+ "disclosure": "Same as QPEE-A: field names and counts only were read before freezing, except one already-published confirm-panel row's result printed during the schema check.",
+ "no_rescue": "One run. Nothing is changed after the numbers are read. A bug found after the run is reported, fixed in a dated amendment, and the run repeated in full, with both runs kept."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "QPEE-SW1-A1",
+  "amends": "QPEE-SW1",
+  "created_utc": "2026-12-11",
+  "kind": "pre-data amendment: data source and route (no event, feature or outcome of any source had been computed)",
+  "operator_instruction": "2026-12-11: 'I want you to work anywhere without involving PC or some offline data, as I have to manage each and everything cloud based on GitHub. So please give me the solution accordingly and complete the project as soon as possible'; and 'OANDA is not available in Pakistan'.",
+  "why": {
+    "dukascopy_route_a": "From this cloud session the datafeed answered about 26 hour files per hour (13 of 48 in a 30-minute pilot; connection resets and HTTP 503).",
+    "dukascopy_github": "From GitHub's runners, 31 of 96 requests returned HTTP 200 (probe 2, four runners, one trading day each); the rest were HTTP 503 or timeouts: about 150 files per hour per runner, about 17 days for the 63,092 files. Spreading the download over many runners to beat a per-server limit would circumvent Dukascopy's rate limiting, so it is not done. Dukascopy's bulk route (S3 Requester Pays) is paid and the study is zero-cost.",
+    "route_b": "The operator's PC is excluded by the operator's instruction of 2026-12-11.",
+    "oanda": "Not available to the operator (Pakistan); no token is set."
+  },
+  "new_source": {
+    "name": "HistData.com XAUUSD tick data, Generic ASCII, one zip per month (public download form; no account)",
+    "format": "DateTime,Bid,Ask,Volume; DateTime 'YYYYMMDD HHMMSSmmm' in Eastern Standard Time WITHOUT daylight saving (HistData FAQ), converted to UTC by +5 h; Volume always 0 (FAQ: 'we decided to remove the volume information from the delivered data').",
+    "coverage": "Listed for every year 2009-2026 (probe 3). Probe 3 decoded two monthly files to check the format only (2010-01: 671,417 ticks, bid 1,074.90-1,159.53, spread 0.550 at the median and 90th percentile; 2015-06: 1,024,637 ticks, bid 1,162.86-1,204.71, spread 0.350). No event, feature or outcome has been computed from any HistData file.",
+    "never_read_before": "This project has never read HistData; its prices 2010-2019 are as unseen as Dukascopy's were.",
+    "terms": "HistData's FAQ: free data shared 'to help you out testing your own/bought strategies and expert advisors'; 'Since it's free data, you'll not get from us any kind of warranty or certification. Use the data at your own will and risk.' No terms page was found (404). As with Dukascopy, raw ticks and minute bars are never committed or published; only aggregate results are.",
+    "provider": "HistData does not name its quote source on the pages read. The integrity scan's independent check against GC futures daily closes (Yahoo) and the UTC / daily-break check therefore gate the study (gate unchanged)."
+  },
+  "route": "GitHub Actions only (.github/workflows/qpee-sw1.yml on the research branch): one job downloads the 120 months one at a time (a pause between months), converts them to the study's hour-file cache outside the repository (kept only in the repository's Actions cache), runs the tests, the integrity scan, the pre-specified data gate, the development run, the validation run, and the sealed run only if validation passes; each step commits only its aggregate result file.",
+  "changes": {
+    "data_source": "HistData replaces Dukascopy (section data). Partitions unchanged: development 2010-2015, validation 2016-2017, sealed 2018-2019.",
+    "time_zone": "EST without daylight saving -> UTC (+5 h); every UTC hour is written from exactly one monthly file.",
+    "F4": "Cont-Kukanov-Stoikov order-flow imbalance computed with UNIT sizes (HistData has no sizes): the count-based form of the same formula over the sweep bar; 'divided by the mean shown depth' becomes division by 1. The search still tries its top and bottom development terciles (15 rules unchanged).",
+    "era_cost": "HistData's quoted spread is constant within a file (probe 3), so the era-cost table uses that constant spread; it stays descriptive. The primary economic test uses today's FundedNext cost on mid, unchanged.",
+    "tick_volume": "F3 (tick count ratio) and the missing-ticks exclusion use HistData's tick counts, as registered."
+  },
+  "unchanged": "Every other definition of QPEE-SW1 and docs/qpee/SWEEP_STUDY_IMPLEMENTATION.md: levels, events, exclusions, entries, delay, stops, targets, horizon, costs, sizing, controls, the search, the pass rules, the sealed lock, the 90% wording, the statistics, the data gate, production, the freeze key, Pine, B9 / B15, the alerts, zero expenditure.",
+  "data_read_so_far": "Dukascopy: the 13 pilot hour files of 2010-01-04 (cloud session) and the probe responses (counted, not stored); HistData: the two probe months above (format and ranges only). No events, features or outcomes from either."
+}

@@ -1,0 +1,125 @@
+{
+ "id": "QPEE-SW1",
+ "title": "Liquidity sweeps on XAUUSD at tick level: which sweeps of major levels lead to +$15 / +$20 before the stop, from which executable entry, on data this project has never read (Dukascopy ticks 2010-2019)",
+ "created_utc": "2026-12-10",
+ "status": "REGISTRATION WRITTEN, NOT APPROVED TO RUN. Nothing is downloaded, coded or run until the operator approves this registration and chooses the data route (section 'data.access').",
+ "operator_instruction": "2026-12-10: 'Forget about the price difference of broker or anything. I need you to focus on our target. As we analyze the market, there are several opportunities in which the price sweep and the price liquidate. So I want you to identify those opportunities and alert me timely so that we can enter into the trade manually on MT5 ... make a possible way to enter into the market at best price level.' Then: 'Yes approved, write the sweep study registration'. This instruction puts this sweep study ahead of the broker-cost evidence step of the 2026-12-08 decision; the operating decision NO VALIDATED EDGE = NO TRADE is unchanged.",
+ "objective": "Find, if it exists, a pre-defined kind of sweep of a major liquidity level and a real-time entry after it from which price reaches +$15 (and +$20) before the stop more often than matched random entries AND with positive net expectancy, on years never read by this project. If one passes the sealed test it becomes a candidate for timely phone alerts (separate approval). If none passes, that is the answer.",
+ "why_this_is_new_evidence": {
+  "prior_sweep_tests_on_read_data": "B2 (SMC liquidity sweep), B16 / B17 (level sweeps and confirmations), B21 (liquidity alerts), B31 module A (sweep reversal), B34 mechanism A (sweep reversal, 12,916 OOS trades, lift CI 5m [-2.2, +0.6]), B36 Bot 2 (liquidity), B37 Method E (stop-entry after a sweep, REJECTED). All on Twelve Data mid bars 2020-2026; none showed an edge.",
+  "live_record_2026_11_06_to_2026_12_10": "SETUP-LIVE sweeps (B16 rules, +$15 before -$13): 125 decided, 40.0% [31.8, 48.8] vs 46.4% random; breakouts 240, 51.2% [45.0, 57.5]; B9-GRAB-FWD (+$13 before -$13): 21 TP / 18 SL. These live numbers motivated the continuation entry C1 below; they are not evidence for it.",
+  "what_is_new_here": "(1) data never read: Dukascopy XAUUSD ticks 2010-2019 (Twelve Data history starts 2020-01-24); (2) tick-level sweep anatomy: rejection speed, penetration, tick activity, quote imbalance at the breach; (3) real-time execution with a manual-entry delay; (4) the continuation side registered beside the reversal side; (5) a sealed test period.",
+  "method_E_note": "Entry R3 (displacement after the sweep) is related to the rejected Method E. research/REJECTIONS.md allows a rejected family to be reopened only by a new registered study on genuinely new, independent evidence, approved by the operator. This registration is that study; R3 is reopened only inside it, and it differs from E (market entry 60 s after a 15-minute close, not a stop order at the 5-minute bar's extreme)."
+ },
+ "data": {
+  "source": "Dukascopy Bank SA historical tick data (SWFX ECN), symbol XAUUSD: per-hour files datafeed.dukascopy.com/datafeed/XAUUSD/YYYY/MM(0-based)/DD/HHh_ticks.bi5, LZMA-compressed records (ms offset, ask, bid, ask volume, bid volume). Free; no account.",
+  "span": "2010-01-04 00:00 UTC to 2019-12-31 23:59 UTC.",
+  "access": "BLOCKED today from this cloud session (proxy refuses datafeed.dukascopy.com) and Dukascopy refuses GitHub's servers (xcheck-dukascopy.yml). Route chosen by the operator before anything runs: (A) the operator allows datafeed.dukascopy.com in the repository's environment settings and the study runs in a cloud session (if Dukascopy then refuses cloud addresses, route B); or (B) the operator runs the downloader on their own PC (python -m quantum.research.qpee_sweep_data) and the study runs there; only aggregate results are committed.",
+  "terms": "Dukascopy's terms restrict redistribution: raw ticks and per-minute bars are NEVER committed or published; only aggregate results (rates, counts, intervals) are. The official terms page is re-read and quoted in the data report before the first download.",
+  "reduction": "Each hour file is decoded and reduced at once to (i) 1-minute bars of bid and ask (open, high, low, close), tick count and bid / ask volume sums, kept in a local cache outside the repository; (ii) for each sweep event, the raw ticks of its hour(s) re-fetched for the tick-level features and for any race whose stop and target fall in the same minute. Price divisor, timestamps (UTC) and DST handling are verified on the first files against independent daily closes (GC futures daily, Yahoo) before any event is formed.",
+  "integrity_scan_before_any_outcome": "hours missing per month; crossed or zero spreads; spread percentiles by hour and year; 8-sigma one-minute moves; weekend and holiday gaps; daily-break bars. Reported with event COUNTS per partition (counts are not outcomes). A month with more than 5% of trading hours missing is listed; events in missing hours are excluded and counted."
+ },
+ "partitions": {
+  "development": "2010-01-04 .. 2015-12-31 (open: the only place any choice is made)",
+  "validation": "2016-01-01 .. 2017-12-31 (read once, after the development choices are frozen in a committed file)",
+  "sealed": "2018-01-01 .. 2019-12-31 (code refuses to load these years unless the committed validation result says PASS for at least one candidate; read once)",
+  "never_used": "Dukascopy 2020-2026 overlaps history already read through Twelve Data and is not used for any verdict."
+ },
+ "units": {
+  "price_scale": "s = price / 3600 at the sweep bar's close (the B33-B37 convention). Distances in this registration are in units of s, so +15 s is +$15 at $3,600, +$4.4 at $1,050 (near the 2015 low), +$5.3 at $1,280 (2010s average). This keeps the operator's move size as a share of price across years. Fixed-dollar results are reported as a secondary, descriptive table.",
+  "mid": "mid = (bid + ask) / 2 from ticks"
+ },
+ "bars_and_sessions": {
+  "sweep_timeframe": "15-minute bars of mid built from ticks (the cadence of the live sweep alerts). 5-minute sweeps are a secondary, descriptive table only.",
+  "trading_day": "New York 17:00 rollover (DST-aware); week = Sunday 17:00 to Friday 17:00 New York.",
+  "sessions_utc": "Asia 22:00-07:00, London 07:00-12:00, New York 12:00-20:00, late 20:00-22:00."
+ },
+ "levels": {
+  "PDH_PDL": "previous completed trading day's mid high / low",
+  "PWH_PWL": "previous completed week's mid high / low",
+  "ASH_ASL": "the current trading day's completed Asia session high / low, swept during London or New York",
+  "LOH_LOL": "the current day's completed London session high / low, swept during New York",
+  "EQH_EQL": "two or more confirmed 15-minute pivots (5 bars each side, confirmed 5 bars later) of the last 5 trading days within 0.5 s of each other; level = the highest of them (lowest for EQL)",
+  "intact": "a level counts only while no 15-minute bar has CLOSED beyond it since it was formed",
+  "hierarchy": "when one bar sweeps several levels on one side, the event is tagged with all of them and keyed to the highest in PWH > PDH > LOH > ASH > EQH (mirror for lows)"
+ },
+ "event": {
+  "definition": "A buy-side sweep of an intact high L: a 15-minute bar whose mid high exceeds L and whose mid close is below L (wick through, close back inside). Sell-side mirrors. One event per level (its first sweep).",
+  "exclusions": "bars containing the daily break or the first 15 minutes after the weekly open; events whose hour has missing ticks.",
+  "decision_time": "the sweep bar's close. Nothing after it is known to any rule."
+ },
+ "entries": {
+  "delay": "the operator enters by hand from a phone alert: every market order fills at the first tick at or after the trigger time + 60 seconds (sensitivity 0 s and 180 s, reported, not chosen). Buys fill at the ask, sells at the bid.",
+  "R1": "REVERSAL, immediate: market in the reversal direction (sell after a buy-side sweep) at decision + 60 s.",
+  "R2": "REVERSAL, retest limit: a limit at L in the reversal direction, live from decision + 60 s for 60 minutes; fills when the bid (sell limit) / ask (buy limit) reaches L; unfilled = MISSED (0 R per signal).",
+  "R3": "REVERSAL, displacement: market in the reversal direction 60 s after the first of the next four 15-minute bars that closes beyond the sweep bar's opposite extreme (below its low after a buy-side sweep); none within four bars = MISSED.",
+  "C1": "CONTINUATION, failed sweep: market in the sweep's direction (buy after a buy-side sweep) 60 s after the first of the next four 15-minute bars that closes back beyond L; none = MISSED.",
+  "no_hindsight": "no entry uses any price after its own trigger time; the best later price is reported only as a labelled hindsight diagnostic."
+ },
+ "exits": {
+  "stop_primary_structural": "R1-R3: beyond the sweep wick's extreme by 0.5 s (above the sweep high after a buy-side sweep). C1: beyond the sweep bar's opposite extreme by 0.5 s. Distance from the fill clamped to at least 5 s; a distance above 30 s is NOT TAKEN (counted as missed).",
+  "stop_secondary_fixed": "13 s from the fill (the operator's $13 at $3,600), descriptive table.",
+  "targets": "+15 s and +20 s from the fill.",
+  "resolution": "on ticks: a stop fills at the first closing-side tick at or through it (the tick's price: real slippage included); a target fills at its level when the closing-side quote reaches it; stop and target in the same minute are resolved by tick order. Horizon: 24 hours of trading time from the fill; not decided = TIMEOUT, excluded from target-first rates, marked to the closing-side quote at the horizon in expectancy.",
+  "one_trade_per_entry_per_event": "events can overlap in time; all are kept; statistics cluster by trading day"
+ },
+ "costs": {
+  "primary_today": "the operator said to ignore broker differences; the economic test still charges today's FundedNext cost so a pass means something today: spread 0.37 / 0.50 / 0.80 by UTC hour (the B36 profile), commission 0.0016% of the opening value, swap -1.07 (long) / -0.47 (short) per oz per rollover with Wednesday x3, all scaled by s (today's dollars expressed at the event's price). Commission on both sides is reported beside it.",
+  "secondary_era": "the actual Dukascopy spread at each fill and exit (real quotes of that time), plus commission and swap; descriptive.",
+  "zero_cost": "the same trades at mid with no cost: the pure direction / timing measurement.",
+  "sizing": "$650 risk including cost at the fill's own stop distance (qpee_formulas.lots, unchanged), in today's dollars (distances / s)"
+ },
+ "control": "Matched random entries (as QPEE-B, unchanged): fill times in the same ISO week, other trading days, clock time within +-60 minutes, same volatility tercile (as-of ATR of 1-hour mid bars, percentile over the previous 20 trading days), same direction, the same stop distance and target, the same 60-second delay and executable fills. Control value = mean over all candidates (deterministic); fewer than 5 candidates: window +-120 min; still fewer: excluded and counted.",
+ "measures": [
+  "events and entries per partition, level type, session, direction",
+  "fill rate, missed, not taken (stop too wide)",
+  "TP-first at +15 s and +20 s among decided, Wilson and day-cluster bootstrap 95%",
+  "lift = TP-first minus matched random, day-cluster bootstrap 95% and one-sided p",
+  "net R per trade and per signal (missed = 0) under today's cost, era cost and zero cost",
+  "MFE / MAE from the fill; time to target / stop; entry price against the immediate fill (R2, R3, C1 vs R1 on the same events)",
+  "the B37 identity for R2, R3 against R1: price-and-timing term + abstention term",
+  "the 60 s delay against 0 s and 180 s"
+ ],
+ "features_for_the_only_search": {
+  "computed_at_decision_time_only": {
+   "F1_rejection_speed": "seconds from the first tick beyond L to the first tick back inside L",
+   "F2_penetration": "the sweep extreme's distance beyond L, in s",
+   "F3_tick_activity": "tick count of the sweep bar / mean tick count of the previous 16 bars",
+   "F4_quote_imbalance": "Cont-Kukanov-Stoikov order-flow imbalance on Dukascopy's best bid / ask over the sweep bar, divided by the mean shown depth (as B5c); Dukascopy's own book, not market-wide order flow",
+   "F5_trend_context": "sign agreement of the entry direction with the 4-hour EMA20 / EMA100 slope (as-of)",
+   "F6_session": "London or New York vs Asia / late",
+   "F7_level_type": "PWH/PWL or PDH/PDL vs session or equal levels"
+  },
+  "search": "Development only. For each entry (R1, R2, R3, C1) and target (+15 s, +20 s), candidate rules = no filter, or the top or the bottom development tercile of one of F1-F4, or one value of F5, F6 or F7 (15 rules: none + 8 + 2 + 2 + 2). Selected: the rule with the highest development lower 95% bound of net R per trade (today's cost, structural stop) among rules with at least 300 development trades. Ties: the simpler rule (no filter first, then F1..F7 order). Tercile cut points are frozen from development. At most 8 candidates (4 entries x 2 targets) are carried; the full table of all 120 rules (15 x 4 entries x 2 targets) is published.",
+  "frozen_before_validation": "research/results/qpee_sw1_selection.json committed and pushed before any validation file is loaded"
+ },
+ "primary_family_and_pass_rules": {
+  "family": "the carried candidates (at most 8)",
+  "validation_pass": "for a candidate: lift > 0 with Holm-adjusted one-sided p < 0.05 across the carried candidates AND the day-cluster lower 95% bound of net R per trade (today's cost) > 0. Candidates that fail are closed.",
+  "sealed": "opened once, only for candidates that passed validation, with the same two conditions (Holm over those candidates). Sealed n below 600 decided trades for a candidate = UNDERPOWERED (not a pass).",
+  "if_none_passes": "verdict 'NO SWEEP EDGE FOUND ON UNSEEN DATA'; the sweep alerts stay information only; no rescue: no new filter, level, stop, target or timeframe is tried on these years.",
+  "if_one_passes": "verdict 'CANDIDATE': its exact rule, entry, stop, targets, sizing and measured rates are proposed to the operator for a silent forward test on the live website (power-sized, separate approval). Only after that would phone ENTRY alerts carry it.",
+  "never": "no result is called validated, accurate or calibrated from this study alone (operator requirement 7, 2026-12-10)"
+ },
+ "power": "Event counts per partition are computed before any outcome and reported. With a design effect near 1.5, about 600 sealed trades detect a lift of about 6-7 points; a lift near the cost gap (about 3-4 points) needs about 1,300-2,000.",
+ "ninety_percent": "The highest TP-first rate among all registered cells with at least 100 decided, with its interval, matched control and stop / target ratio, is reported with the number of cells scanned. Fixed wording: '90% is supported' only if a sealed cell's lower 95% bound reaches 90% AND exceeds its matched control's; otherwise '90% is not supported by this data'.",
+ "statistics": "Clusters: the New York trading day of the fill. Day-cluster bootstrap, 10,000 resamples, seed 20261210 (qpee_stats, unchanged). Holm as above. Design effect and effective n reported. Fewer than 30 decided: INSUFFICIENT.",
+ "outputs": {
+  "code": "quantum/research/qpee_sweep_data.py (downloader / reducer), quantum/research/qpee_sw1.py (events, entries, races, controls, selection, verdicts); research only, never imported by production",
+  "tests": "tests/test_qpee_sw1.py on synthetic ticks: bi5 decoding, level and event definitions by hand, intact-level rule, no look-ahead (truncation), 60 s delay, limit fill on the correct side, tick-order resolution, structural stop clamp, matched control rule, the sealed-period lock, selection reproducibility",
+  "results": "research/results/qpee_sw1_integrity.json (counts, no outcomes), qpee_sw1_selection.json (development), qpee_sw1_validation.json, qpee_sw1_sealed.json (only if opened); each with input hashes and code sha256",
+  "report": "docs/qpee/SWEEP_STUDY_RESULTS.md",
+  "trial_log": "one line per rule in development (120), per carried candidate in validation and sealed"
+ },
+ "order_of_work_after_approval": [
+  "1. operator: approve this registration and choose route A or B",
+  "2. re-read and quote Dukascopy's terms; code and tests committed and pushed (no data read)",
+  "3. download / reduce; integrity scan and event counts committed (no outcomes)",
+  "4. development run; selection file committed and pushed",
+  "5. validation run once; committed",
+  "6. sealed run once, only if validation passed; committed",
+  "7. report; stop. No forward test, alert or production change without separate approval"
+ ],
+ "unchanged": "production, the freeze key, Pine v32 and v110, B9 / B15, the 15-minute alerts, the ledgers, B36 / B37 records, Method E's rejection outside this study. Zero expenditure.",
+ "no_rescue": "Each partition is read once. Nothing is changed after outcomes are seen. A bug found after a run is reported, fixed in a dated amendment, and that run repeated in full with both kept (as QPEE-A-A1 / QPEE-B-A1)."
+}

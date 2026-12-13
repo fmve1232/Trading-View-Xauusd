@@ -1,0 +1,13 @@
+{
+  "id": "QPEE-SW1-A2",
+  "amends": "QPEE-SW1 (with QPEE-SW1-A1)",
+  "created_utc": "2026-12-11",
+  "kind": "pre-outcome amendment: the HistData clock (no event outcome, feature value or trade had been computed; the first integrity scan computed event COUNTS only)",
+  "finding": {
+    "gate": "The first run's data gate (research/results/qpee_sw1_gate.json at commit 993bd19ff) stopped the study: under HistData's stated clock (EST without daylight saving, UTC = stamp + 5 h) the daily-break hour fell at 22:00 UTC in New York summer AND winter, while the metals break (17:00 New York) is 21:00 UTC in summer; and the GC reference download had returned non-daily bars (90 matched days; a plumbing error, fixed by requesting daily bars by date).",
+    "clock_check": "research/results/qpee_sw1_tzcheck.json (commit 24f664076; code quantum/research/qpee_sw1_tzcheck.py, rule stated before it ran): the minute of the largest one-minute move between 11:00 and 15:59 UTC on weekdays. Under 'fixed_est' the summer peak is 13:30 UTC (175 days), an hour after the 08:30 New York releases (12:30 UTC in summer). Under 'new_york' (stamps are New York wall-clock time, DST-aware) the summer peaks are 12:30 (172 days), 12:20 (78, the 08:20 COMEX open) and 14:00 (62, 10:00 releases), and the winter peaks 13:30 / 13:20 / 15:00. GC futures daily closes: 2,513 days, median level gap 0.14%, daily-return correlation 0.896 at lag 0 (best lag 0). Rule met by 'new_york' only."
+  },
+  "change": "HistData stamps are read as New York local time (America/New_York, DST-aware) and converted to UTC (quantum/research/qpee_sw1_histdata.py --clock new_york). Each monthly file covers its New York month; wall times that do not exist or repeat at a DST change (Sunday 01:00-03:00 New York, market shut) are dropped and counted. The data are downloaded again with this clock into a new cache (key v2); the first cache is not used.",
+  "unchanged": "Everything else in QPEE-SW1 and QPEE-SW1-A1, including the data gate, which is applied again to the new data before the development run.",
+  "outcomes_seen_before_this_amendment": "None. The first integrity scan reported event counts per partition (counts are not outcomes, as registered); no entry, race, feature value, control or statistic was computed."
+}

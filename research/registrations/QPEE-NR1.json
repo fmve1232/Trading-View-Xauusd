@@ -1,0 +1,69 @@
+{
+  "id": "QPEE-NR1",
+  "title": "Breakout acceptance (no-retest probability), pullback-band entries and current-day high / low levels on XAUUSD, tick-resolved, on HistData 2010-2019",
+  "created_utc": "2026-12-12",
+  "status": "REGISTERED before any code or outcome of this study",
+  "operator_instruction": "2026-12-12: 'Approved, run the no-retest and pullback band studies' and 'considering the previously low, previously high, we may get the alert on current day low and current day high, as that will be helpful for liquidity sweep and price breakout as well.'",
+  "questions": {
+    "Q1_no_retest": "After a 15-minute close beyond an intact level, how often does price NOT trade back to the level within 15 / 30 / 60 / 240 minutes and the rest of the session, and is that more than for a random price line at the same distance (matched control)?",
+    "Q2_no_retest_entries": "Does entering in the breakout direction immediately, or after 15 / 30 / 60 minutes without a retest (observable in real time), reach +15 s / +20 s before -13 s more often than matched random entries, with positive net R after today's cost?",
+    "Q3_pullback_bands": "Do limit entries at fixed retracement depths of the breakout leg (10, 20, 30, 40, 50, 61.8, 78.6 %) reach the target first more often than matched random entries, with positive net R, and how do they compare with immediate entry per signal (missed = 0)?",
+    "Q4_current_day_levels": "Do sweeps of the current day's high / low (reversal R1, continuation C1) carry an edge? (Breakouts of the current day's high / low are inside Q1-Q3 as a level type.)"
+  },
+  "data": {
+    "source": "HistData.com XAUUSD ticks, New York clock (QPEE-SW1-A1, -A2), the same cache the QPEE-SW1 run used (GitHub Actions cache key sw1-histdata-xauusd-2010-2019-v2-*). The minute files' input hash is recorded and compared with QPEE-SW1's for the same years.",
+    "partitions": {"development": "2010-2015 (descriptive; no choice is made on it)", "validation": "2016-2017 (the test)", "sealed": "2018-2019 (never read for any outcome; opened only for candidates that pass validation)"},
+    "prior_use_disclosed": "2010-2017 were read by QPEE-SW1 for sweep outcomes of other levels. Breakout, no-retest, pullback-band and current-day-level outcomes have never been computed on them. 2018-2019 have never been read for any outcome."
+  },
+  "bars_and_exclusions": "15-minute mid bars, trading day on the New York 17:00 rollover, weekend trading dates dropped, and the exclusions of QPEE-SW1 (daily-break hour, first bar of the week, fewer than 50 of the 60 minutes before the close with ticks). Units: s = price / 3600 at the event bar's close.",
+  "levels": {
+    "PDH_PDL": "previous trading day's high / low",
+    "PWH_PWL": "previous trading week's high / low",
+    "ASH_ASL": "current day's Asia (22-07 UTC) high / low, live 07-20 UTC",
+    "LOH_LOL": "current day's London (07-12 UTC) high / low, live 12-20 UTC",
+    "CDH_CDL": "current trading day's running high / low over the bars before the current bar; eligible only when at least 16 bars (4 h) of the trading day have closed and the bar that set it closed at least 4 bars (1 h) earlier. Each new eligible extreme is a new level instance.",
+    "intact": "a level counts until a 15-minute bar closes beyond it; one event per level instance",
+    "hierarchy": "when one bar acts on several levels on one side, one event keyed to PWH > PDH > LOH > ASH > CDH (mirror for lows), tagged with all of them"
+  },
+  "events": {
+    "breakout": "the first 15-minute bar whose mid close is beyond an intact level (close > L for a high, < L for a low); direction d = the side broken",
+    "cd_sweep": "Q4 only: a CDH (CDL) sweep = mid high > L and mid close < L (mirror), strict, on an intact eligible current-day level",
+    "decision_time": "the event bar's close (t0). Nothing after t0 is known to any rule."
+  },
+  "Q1_measurement": {
+    "retest": "mid price trades back to L (minute mid low <= L after an upside break; mirror) after t0",
+    "horizons": "15, 30, 60, 240 minutes after t0, and the end of the session containing t0 (Asia 07:00, London 12:00, New York 20:00, late 22:00 UTC)",
+    "control": "for each event, the QPEE-SW1 matched candidate times (same ISO week, other trading days, clock time within +-60 min, else +-120; same volatility tercile; fewer than 5 = excluded and counted); at each, a pseudo-level at the same distance from that bar's close as the event's close is from L, on the same side; P(no touch) at the same horizons; control value = mean over candidates",
+    "reported": "P(no retest) per horizon, overall, by level type and by breakout-bar features (close beyond L in ATR(14) terciles; body / range terciles; cut points from development), Wilson and day-cluster bootstrap 95%, lift over control with its bootstrap interval. Descriptive (no pass rule)."
+  },
+  "Q2_entries": {
+    "E0": "market in direction d at the first tick at or after t0 + 60 s",
+    "W15_W30_W60": "if no retest has occurred by t0 + H minutes (H = 15 / 30 / 60), market in d at the first tick at or after t0 + H min + 60 s; otherwise no trade (MISSED, 0 R per signal)"
+  },
+  "Q3_entries": {
+    "leg": "origin O = the lowest mid low of the breakout bar and the 7 bars before it (upside break; mirror); running extreme E = the highest mid high since the breakout bar's open, updated with COMPLETED minutes only. If O is not below L (above, for a downside break) the event has no leg and its band entries are MISSED and counted.",
+    "bands": "f = 0.10, 0.20, 0.30, 0.40, 0.50, 0.618, 0.786",
+    "order": "a buy limit at P_f = E - f (E - O) (sell limit mirror), live from t0 + 60 s for 4 hours, re-priced each minute as E moves; it fills when the ask (bid for sells) reaches P_f, at P_f. It is cancelled at the close of the first 15-minute bar that closes back beyond L. Unfilled = MISSED (0 R per signal).",
+    "conservative_fill_minute": "a stop touch inside the fill's own minute counts as a loss at the stop; the target is checked from the next minute"
+  },
+  "Q4_entries": "QPEE-SW1 R1 (reversal market entry at t0 + 60 s) and C1 (continuation 60 s after the first of the next four 15-minute bars that closes back beyond L), with QPEE-SW1's structural stop (beyond the wick / the bar's other end by 0.5 s, minimum 5 s, above 30 s not taken)",
+  "exits_costs_sizing": "Q2 and Q3: stop 13 s from the fill (the operator's $13 at $3,600); targets +15 s and +20 s; Q4: the structural stop above. All races tick-resolved over 24 trading hours as QPEE-SW1 (stop fills at the tick's price, target at its level; TIMEOUT excluded from target-first, marked to the closing-side quote in R). Today's FundedNext cost (spread 0.37 / 0.50 / 0.80 by UTC hour, commission 0.0016%, swap -1.07 / -0.47 with Wednesday x3, all x s). Sizing: $650 including cost (qpee_formulas.lots).",
+  "controls": "QPEE-SW1's matched random entries at each fill: same direction, stop distance, targets, delay, cost.",
+  "families_and_pass_rules": {
+    "families": {"NR": "E0, W15, W30, W60 x +15 s, +20 s (8)", "PB": "7 bands x +15 s, +20 s (14)", "CD": "R1, C1 x +15 s, +20 s (4)"},
+    "no_selection": "Every candidate is fixed here. Development is reported and is not a gate; every candidate is tested on validation.",
+    "validation_pass": "lift over matched random > 0 with Holm-adjusted one-sided p < 0.05 within its family AND the day-cluster lower 95% bound of net R per trade (today's cost) > 0. Fewer than 30 decided = INSUFFICIENT.",
+    "sealed": "opened once, only for candidates that passed validation, same test with Holm over those; fewer than 600 decided = UNDERPOWERED (not a pass)",
+    "verdict_wording": "a candidate that passes sealed = 'CANDIDATE FOR A SILENT FORWARD TEST' (separate approval); none = 'NO EDGE FOUND ON UNSEEN DATA'"
+  },
+  "also_reported": "per signal net R with missed = 0; the identity against E0 for W15-W60 and every band (price-and-timing term + abstention term); fill rate; fill price against the immediate fill; MFE / MAE; minutes to target / stop; by level type including CDH / CDL; the 90% fixed wording of QPEE-SW1",
+  "statistics": "day clusters (New York trading day of the fill), bootstrap 10,000 resamples, seed 20261210 (qpee_stats); Holm per family",
+  "outputs": {
+    "code": "quantum/research/qpee_nr1.py (uses qpee_sw1 functions unchanged); tests/test_qpee_nr1.py on synthetic ticks",
+    "results": "research/results/qpee_nr1_{development,validation,sealed}.json with input and code hashes",
+    "report": "docs/qpee/NR1_RESULTS.md",
+    "trial_log": "one line per candidate per partition"
+  },
+  "unchanged": "production, the freeze key, Pine, B9 / B15, the alerts, the ledgers, B36 / B37 records, QPEE-SW1 results. Zero expenditure.",
+  "no_rescue": "each partition read once; no change after outcomes; a bug found after a run is fixed in a dated amendment and that run repeated in full, both kept"
+}

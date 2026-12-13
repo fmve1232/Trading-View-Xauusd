@@ -1,0 +1,14 @@
+{
+ "created_utc": "2026-12-10",
+ "kind": "AMENDMENT after the first run (the registration's no_rescue rule: 'A bug found after the run is reported, fixed in a dated amendment, and the run repeated in full, with both runs kept'). No measurement definition, grid, threshold, horizon, cost scenario, family or test is changed.",
+ "run1_kept": "research/results/qpee_a_2026-12-10.json",
+ "repeat": "Both studies are re-run in full on the same pinned inputs (research-data 48fd0f87, market-data 8f41707c, forward-ledger 74142680, pin 2026-12-10T21:09:13+00:00) into *_r2.json. Run 1 stays committed. The report states which numbers differ between the runs; everything outside the fixed parts must be identical (deterministic code).",
+ "id": "QPEE-A-A1",
+ "amends": "QPEE-A",
+ "bugs": [
+  {
+   "what": "A3 strata 'arm x timeframe x freeze key' grouped trades by the first 16 characters of the ledger's freeze_key, merging the eight engine keys into four (5e4630924d663fc5 has four sub-keys, 0302b60eab39b86c two).",
+   "fix": "group by the ledger's full freeze_key string (key:config:hash). The all-keys groups were not affected."
+  }
+ ]
+}

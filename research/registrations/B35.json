@@ -1,0 +1,80 @@
+{
+ "id": "B35",
+ "title": "Forensic audit, mandate section 11: do Bayesian, competing-risk, regime, change-point, entropy, volatility-clustering, conditional, cross-asset, sweep-event and sequential techniques add out-of-sample information about +$10 before a $13 stop, beyond the base rate and matched random entries?",
+ "created_utc": "2026-12-07",
+ "approved_by_operator": true,
+ "approval": "Operator, 2026-12-07, forensic audit mandate: section 11 \"Evaluate whether additional mathematical techniques provide predictive information beyond existing strategies ... For each technique, demonstrate whether it adds measurable out-of-sample predictive value. Compare each technique against the existing engine and matched random baseline\"; section 8 \"Every new strategy must have a unique experiment ID and immutable registration before testing\"; section 15 \"Keep all new experiments in separate research branches\".",
+ "partitions": ["validation", "holdout"],
+ "production": "None. Research code only (never imported by production; test_integrity). Branch claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-forensic-audit. Freeze key, Pine files and every ledger untouched.",
+ "order_of_work": "1 this registration, committed and pushed before any B35 code; 2 code and tests, committed before the run; 3 one run, the only run; 4 results file, trial-log lines (one per technique) and a results document. No change to any rule after step 1.",
+ "data": {
+  "bars": "research-data branch (48fd0f87) TD_XAU_USD_5min, Twelve Data XAU/USD 5-minute mid prices 2020-03 .. 2026-11-18 21:40, then the production market-data store's XAU_USD_5m bars after it to the run; loaded with quantum/research/b33.load unchanged (integrity scan, market-closed bars dropped).",
+  "cross_asset": "research-data TD_EUR_USD_15min (to 2026-11-18). After it the feature is missing and set to 0; the count of rows without it is reported.",
+  "hash": "recorded in the results file (harness.data_hash)."
+ },
+ "partitions_definition": {
+  "development": "warm-up end (2020-04-15) .. 2023-01-24 02:00 UTC: every model is fitted and every threshold is fixed here only.",
+  "validation": "2023-01-24 02:00 .. 2024-07-01: PREVIOUSLY READ by B4-RN-V1, B13, B14, B16-B23, B30-B34, W1-W3 and BASE-RATES. Scored once; reported as a contaminated second look, not as untouched data.",
+  "oos": "2024-07-01 .. 2026-12-02 22:00: PREVIOUSLY READ by B19-B23, B30-B34, W1-W3 and BASE-RATES. Scored once; same label.",
+  "fresh": "2026-12-02 22:00 .. the run: read by no study. Reported only; too small for a verdict."
+ },
+ "units": "Every 12th 5-minute bar from the warm-up end (about hourly, as BASE-RATES), both directions. Decision at the bar's close; entry at the next 5-minute open. Primary geometry: stop $13 x s, target $10 x s, s = price / 3600 (as BASE-RATES and B34); horizon 288 five-minute bars (24 h). Outcome by quantum/research/b32.race unchanged: WIN, LOSS, AMBIGUOUS (both levels in one bar: counted as LOSS), TIMEOUT. TP-first rate = WIN / (WIN + LOSS + AMBIGUOUS). No-edge rate of the geometry: 13 / 23 = 56.52%.",
+ "features": {
+  "rule": "Every feature at a decision bar uses only bars closed by that bar. g = the decision grid; r_g = log return between consecutive grid closes.",
+  "sess": "UTC hour of the decision bar: Asia 0-7, London 7-12, New York 12-17, Late 17-24.",
+  "agree24": "sign(close_g - close_{g-24}) x direction.",
+  "struct": "sign(EMA20 - EMA100 of grid closes) x direction.",
+  "vratio": "EWMA volatility (lambda 0.94, RiskMetrics) of r_g, as the expected 24-hour move in $ (sigma x sqrt 24 x close) divided by the stop distance. Terciles fixed on development.",
+  "hmm": "Two-state Gaussian hidden Markov model of r_g, fitted by Baum-Welch on development grid returns only (50 iterations, fixed start); the forward filter gives P(high-variance state) at g using returns to g only; hmm_dir = sign of the filtered expected return x direction.",
+  "changepoint": "Page's two-sided CUSUM on z_g = r_g / sigma_{g-1}: S+ = max(0, S+ + z - 0.5), S- = max(0, S- - z - 0.5); an alarm when either exceeds 5, after which both reset. cp_dir = sign of the last alarm x direction (0 if none in the last 48 grid points); cp_recency = exp(-hours since that alarm / 24).",
+  "entropy": "Permutation entropy (order 3, delay 1, Bandt and Pompe 2002) of the last 48 grid closes, normalised by log 6.",
+  "eur": "EUR/USD 15-minute close at or before the decision time: eur1 = sign of its 1-hour change x direction, eur4 = sign of its 4-hour change x direction (a weaker dollar = a bullish sign for gold).",
+  "sweep": "In the decision hour's 12 five-minute bars, a bar traded above the previous trading day's high and the decision bar closed below it: sweep = -1 (bearish); below the previous day's low and closed above it: +1; else 0. Feature = sweep x direction."
+ },
+ "techniques": {
+  "T0_BASE": "The constant development TP-first rate. The simple benchmark every technique must beat.",
+  "T1_BAYES_SEQ": "Beta-binomial rate per context cell (sess x agree24 in -1, 0, +1): prior mean = T0, prior strength 50; posterior from development; then updated sequentially in each scored partition with outcomes whose exit bar is before the decision bar only (sections 11.1 and 11.10).",
+  "T2_COMPETING": "Competing risks at the 24-hour horizon (section 11.2): two cause-specific logistic models, P(WIN by 24 h) and P(LOSS by 24 h), each on [1, sess one-hot, agree24, struct, log vratio]; probability = pW / (pW + pL).",
+  "T3_HMM": "Logistic on [1, P(high-variance), hmm_dir, P(high-variance) x hmm_dir].",
+  "T4_CHANGEPOINT": "Logistic on [1, cp_dir, cp_dir x cp_recency].",
+  "T5_ENTROPY": "Logistic on [1, entropy, agree24, entropy x agree24].",
+  "T6_VOLCLUSTER": "Logistic on [1, log vratio, (log vratio)^2].",
+  "T7_CONDITIONAL": "Smoothed rate per cell sess x struct (prior mean T0, strength 50), development only (section 11.7).",
+  "T8_CROSSASSET": "Logistic on [1, eur1, eur4] (section 11.8).",
+  "T9_SWEEP": "Smoothed rate per value of sweep x direction (prior T0, strength 50) (section 11.9), plus the event study below.",
+  "T10_TREND": "The simple trend-following baseline: smoothed rate per value of agree24.",
+  "T11_COMBINED": "L2 logistic (lambda 1) on every feature above together: does complexity add anything over the simple models?"
+ },
+ "fitting": "quantum/research/b32.logit_fit (L2, lambda 1 unless stated) on development decided rows; TIMEOUT rows excluded from the binary fits and kept for T2. Nothing is refitted on a scored partition except T1's registered sequential update.",
+ "metrics": {
+  "per_partition": "validation, oos and fresh separately; validation + oos pooled is reported too.",
+  "brier_skill": "BSS = 1 - Brier(p) / Brier(T0) on decided rows, with a day-clustered bootstrap 95% interval (2,000 resamples, seed 35).",
+  "auc": "Rank AUC on decided rows.",
+  "calibration": "Logistic recalibration of the outcome on logit(p): intercept and slope.",
+  "selection": "Threshold = the 80th percentile of the technique's p on development rows. Selected rows: p at or above it. Lift = TP-first rate of the selected rows minus their matched expectation: the mean, over the selected rows, of the TP-first rate of ALL rows of the same partition in the same stratum (sess x direction x vratio tercile); this is the expected rate of random entries matched on session, direction and volatility. Day-clustered bootstrap 95% interval; one-sided p = share of resampled lifts at or below 0.",
+  "net_r": "Per row: loss at the stop including cost = 1 R. WIN: (10 s - c) / (13 s + c); LOSS or AMBIGUOUS: -(13 s + c + 0.07) / (13 s + c); TIMEOUT: (signed move to the 24 h close - c) / (13 s + c). c = harness.cost_pts with the broker figures of Amendment I (spread 0.37 in session, 0.50 off, slippage 0.20 a side, commission $6 per lot); 0.07 = the largest stop slippage on the operator's five fills (ASSUMED beyond them). Reported at 1x and 1.5x cost, for the selected rows and for their matched random expectation.",
+  "multiplicity": "Holm over T1-T11 within each partition on the selection p. The programme-level count of trials (all branches' trial logs plus B35) is reported."
+ },
+ "verdicts": {
+  "SUPPORTED_FOR_FORWARD_TEST": "Only if, in BOTH validation and oos: BSS lower bound > 0; Holm-adjusted selection p < 0.05; selected net R lower bound > 0 at 1x cost and mean > 0 at 1.5x cost; at least 300 selected decided rows. Even then the label is a forward-test candidate, never production: both periods were read before.",
+  "INSUFFICIENT": "Fewer than 300 selected decided rows in either partition.",
+  "NO_DEMONSTRATED_EDGE": "Every other case.",
+  "probability_display": "A probability may be called calibrated only for a SUPPORTED technique whose oos calibration slope interval contains 1 and intercept interval contains 0."
+ },
+ "descriptive": {
+  "geometry": "All grid rows (no selection): TP-first rate, net R at 1x and 1.5x cost and its break-even rate, for stop 8 / 13 / 20 x s and target 10 / 15 / 20 x s, per partition, session and vratio tercile, and in the 30 minutes around 08:30 New York (b32 news30).",
+  "path": "Median and 90th percentile bars to exit; median and 90th percentile adverse excursion before the target on WIN rows.",
+  "event_study": "For sweep rows (sweep != 0) in the scored partitions: mean signed move in the sweep's reversal direction at +1, +4, +12 and +24 grid points, against all rows of the same hour and direction, with day-clustered 95% intervals."
+ },
+ "tests_before_run": [
+  "no look-ahead: every feature of the rows before a cut is identical when the data after the cut is removed",
+  "HMM: the filter at g uses returns to g only; Baum-Welch separates two planted variances",
+  "CUSUM: alarms on a planted mean shift within 10 points; the reset works",
+  "permutation entropy: 0 for a monotonic series, close to 1 for an i.i.d. series",
+  "T1 sequential update uses no outcome whose exit is at or after the decision",
+  "driftless synthetic walk: every technique's BSS interval contains 0 and its lift interval contains 0",
+  "planted signal: a feature that shifts the drift is found (BSS > 0, lift > 0)",
+  "matched expectation and Holm by hand on a small example"
+ ],
+ "trial_log": "One line per technique (12) appended to research/trials.jsonl, with this registration id, the code hash and the data hash."
+}

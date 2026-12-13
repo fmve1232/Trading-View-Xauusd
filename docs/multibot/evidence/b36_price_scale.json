@@ -1,0 +1,27 @@
+{
+ "development": {
+  "median_price": 1804.68005,
+  "median_s": 0.5013000138888889,
+  "min_price": 1454.12,
+  "max_price": 2071.78003
+ },
+ "validation": {
+  "median_price": 1987.060059,
+  "median_s": 0.5519611274999999,
+  "min_price": 1807.29004,
+  "max_price": 2449.73999
+ },
+ "oos": {
+  "median_price": 3645.66,
+  "median_s": 1.0126833333333334,
+  "min_price": 2319.43994,
+  "max_price": 5590.6188
+ },
+ "fresh": {
+  "median_price": 3748.792555,
+  "median_s": 1.0413312652777778,
+  "min_price": 3631.96586,
+  "max_price": 3822.84507
+ },
+ "data_hash": "ddf82fb7151572f8"
+}

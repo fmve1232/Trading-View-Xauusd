@@ -1,0 +1,1854 @@
+{
+ "broker_span_utc": [
+  "2026-09-06 22:00:00+00:00",
+  "2026-10-26 17:28:00+00:00"
+ ],
+ "raw_m1_rows": 54839,
+ "rows_with_measured_offset": 47274,
+ "utc_hours_without_bars": [
+  20,
+  21
+ ],
+ "ledger_trades_by_arm_all_keys": {
+  "h2|15m": 5,
+  "h2|1h": 1,
+  "h2|30m": 4,
+  "h2|4h": 1,
+  "h2|5m": 24,
+  "h3|15m": 24,
+  "h3|1h": 6,
+  "h3|30m": 4,
+  "h3|5m": 56,
+  "h4|15m": 684,
+  "h4|1h": 176,
+  "h4|30m": 232,
+  "h4|4h": 58,
+  "h4|5m": 2057,
+  "h5|15m": 4,
+  "h5|30m": 1,
+  "h5|5m": 19,
+  "h6|15m": 5,
+  "h6|1h": 2,
+  "h6|30m": 3,
+  "h6|4h": 1,
+  "h6|5m": 4
+ },
+ "ledger_trades_by_arm_in_span": {
+  "h2|15m": 2,
+  "h2|4h": 1,
+  "h2|5m": 6,
+  "h3|15m": 10,
+  "h3|1h": 2,
+  "h3|5m": 10,
+  "h4|15m": 176,
+  "h4|1h": 43,
+  "h4|4h": 16,
+  "h4|5m": 539,
+  "h5|5m": 2
+ },
+ "replay_status": {
+  "replayed": 780,
+  "no broker quote within 2 minutes of the entry": 25,
+  "broker price already beyond the alert's stop": 2
+ },
+ "arms_lift_intervals": {
+  "h2|15m": {},
+  "h2|4h": {},
+  "h2|5m": {
+   "plus10": {
+    "n": 6,
+    "lift": -0.22100840336134453,
+    "ci95_day_clusters": [
+     -0.5857142857142856,
+     0.14285714285714285
+    ],
+    "ci95_3day_blocks": [
+     -0.6285714285714286,
+     -0.13949579831932774
+    ],
+    "mean_stop_usd": 7.053999999999784,
+    "no_information_rate": 0.38246380779148254
+   },
+   "plus15": {
+    "n": 6,
+    "lift": -0.11512605042016806,
+    "ci95_day_clusters": [
+     -0.45714285714285713,
+     0.20408163265306123
+    ],
+    "ci95_3day_blocks": [
+     -0.5428571428571428,
+     -0.02957983193277311
+    ],
+    "mean_stop_usd": 7.053999999999784,
+    "no_information_rate": 0.29879831979207355
+   }
+  },
+  "h3|15m": {
+   "plus10": {
+    "n": 10,
+    "lift": 0.08168067226890759,
+    "ci95_day_clusters": [
+     -0.16638655462184873,
+     0.4571428571428571
+    ],
+    "ci95_3day_blocks": [
+     -0.09523809523809523,
+     0.1575030012004802
+    ],
+    "mean_stop_usd": 6.716400000000067,
+    "no_information_rate": 0.38241146143935156
+   },
+   "plus15": {
+    "n": 10,
+    "lift": -0.046722689075630264,
+    "ci95_day_clusters": [
+     -0.3619047619047619,
+     0.25079365079365085
+    ],
+    "ci95_3day_blocks": [
+     -0.36190476190476195,
+     0.08835534213685474
+    ],
+    "mean_stop_usd": 6.716400000000067,
+    "no_information_rate": 0.2958864980910504
+   }
+  },
+  "h3|1h": {},
+  "h3|5m": {
+   "plus10": {
+    "n": 10,
+    "lift": -0.10285714285714284,
+    "ci95_day_clusters": [
+     -0.30649350649350643,
+     0.14603174603174604
+    ],
+    "ci95_3day_blocks": [
+     -0.12857142857142856,
+     -0.0857142857142857
+    ],
+    "mean_stop_usd": 4.439100000000098,
+    "no_information_rate": 0.29163359934634914
+   },
+   "plus15": {
+    "n": 10,
+    "lift": -0.048571428571428564,
+    "ci95_day_clusters": [
+     -0.24155844155844156,
+     0.1873015873015873
+    ],
+    "ci95_3day_blocks": [
+     -0.06428571428571431,
+     -0.038095238095238106
+    ],
+    "mean_stop_usd": 4.439100000000098,
+    "no_information_rate": 0.21860031565549326
+   }
+  },
+  "h4|15m": {
+   "plus10": {
+    "n": 166,
+    "lift": -0.05073863061106149,
+    "ci95_day_clusters": [
+     -0.11873809391867911,
+     0.03216878210360895
+    ],
+    "ci95_3day_blocks": [
+     -0.13114807587749058,
+     0.05621485553983143
+    ],
+    "mean_stop_usd": 12.006108433734914,
+    "no_information_rate": 0.5294938161528279
+   },
+   "plus15": {
+    "n": 166,
+    "lift": -0.03875900853221902,
+    "ci95_day_clusters": [
+     -0.10037090525689335,
+     0.041053098885579745
+    ],
+    "ci95_3day_blocks": [
+     -0.08398797862979575,
+     0.02497967423552119
+    ],
+    "mean_stop_usd": 12.006108433734914,
+    "no_information_rate": 0.4314230351633477
+   }
+  },
+  "h4|1h": {
+   "plus10": {
+    "n": 40,
+    "lift": -0.039868220015278844,
+    "ci95_day_clusters": [
+     -0.17901334411361147,
+     0.09920082546085222
+    ],
+    "ci95_3day_blocks": [
+     -0.13239834527292907,
+     0.07205282112845136
+    ],
+    "mean_stop_usd": 25.910999999999923,
+    "no_information_rate": 0.7024220411240499
+   },
+   "plus15": {
+    "n": 40,
+    "lift": -0.11310224089635854,
+    "ci95_day_clusters": [
+     -0.21298314860234357,
+     -0.022318404634581082
+    ],
+    "ci95_3day_blocks": [
+     -0.1846559078176725,
+     -0.06294954345374512
+    ],
+    "mean_stop_usd": 25.910999999999923,
+    "no_information_rate": 0.6139014039950142
+   }
+  },
+  "h4|4h": {
+   "plus10": {
+    "n": 13,
+    "lift": 0.020232708468002583,
+    "ci95_day_clusters": [
+     -0.15163292589763175,
+     0.17142857142857143
+    ],
+    "ci95_3day_blocks": [
+     -0.15182072829131654,
+     0.2571428571428571
+    ],
+    "mean_stop_usd": 46.26507692307685,
+    "no_information_rate": 0.8168895001179431
+   },
+   "plus15": {
+    "n": 11,
+    "lift": -0.06669213139801375,
+    "ci95_day_clusters": [
+     -0.2115546218487395,
+     0.08732492997198882
+    ],
+    "ci95_3day_blocks": [
+     -0.09131652661064427,
+     -0.03714285714285712
+    ],
+    "mean_stop_usd": 44.33263636363633,
+    "no_information_rate": 0.741282501580418
+   }
+  },
+  "h4|5m": {
+   "plus10": {
+    "n": 525,
+    "lift": -0.049854171971819024,
+    "ci95_day_clusters": [
+     -0.08459066876221369,
+     -0.01623223801182557
+    ],
+    "ci95_3day_blocks": [
+     -0.08349637375611403,
+     -0.01639270758325078
+    ],
+    "mean_stop_usd": 7.080453333333342,
+    "no_information_rate": 0.3895397379125273
+   },
+   "plus15": {
+    "n": 525,
+    "lift": -0.03789384844847029,
+    "ci95_day_clusters": [
+     -0.0718947646444566,
+     -0.0003490308550909191
+    ],
+    "ci95_3day_blocks": [
+     -0.059510940250978195,
+     -0.024419408355308286
+    ],
+    "mean_stop_usd": 7.080453333333342,
+    "no_information_rate": 0.30303289512670906
+   }
+  },
+  "h5|5m": {}
+ },
+ "ledger_costs": {
+  "h2|15m": {
+   "n": 2,
+   "mean_r": -1.04745,
+   "mean_gross_r": -1.0000000000000164,
+   "mean_cost_r": 0.04748950465165981,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 19.366499999999633
+  },
+  "h2|4h": {
+   "n": 1,
+   "mean_r": -1.0241,
+   "mean_gross_r": -0.999999999999973,
+   "mean_cost_r": 0.02413339183852502,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 31.90600000000086
+  },
+  "h2|5m": {
+   "n": 6,
+   "mean_r": -0.6853666666666666,
+   "mean_gross_r": -0.5547780158592056,
+   "mean_cost_r": 0.13055543317404936,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 7.654999999999745
+  },
+  "h3|15m": {
+   "n": 10,
+   "mean_r": 0.07993999999999998,
+   "mean_gross_r": 0.23571321828238184,
+   "mean_cost_r": 0.15572352552145857,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 5.701500000000351
+  },
+  "h3|1h": {
+   "n": 2,
+   "mean_r": 0.32719999999999994,
+   "mean_gross_r": 0.3790447838467563,
+   "mean_cost_r": 0.05181073402165863,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 14.883500000000367
+  },
+  "h3|5m": {
+   "n": 10,
+   "mean_r": -0.022720000000000073,
+   "mean_gross_r": 0.22619703436703342,
+   "mean_cost_r": 0.24888166832435657,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 3.42699999999968
+  },
+  "h4|15m": {
+   "n": 177,
+   "mean_r": -0.12398870056497176,
+   "mean_gross_r": -0.04096257762795841,
+   "mean_cost_r": 0.0830251605174399,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 10.881999999999607
+  },
+  "h4|1h": {
+   "n": 43,
+   "mean_r": -0.18998837209302324,
+   "mean_gross_r": -0.15304930891002477,
+   "mean_cost_r": 0.03694338180337459,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 23.916999999999916
+  },
+  "h4|4h": {
+   "n": 16,
+   "mean_r": 0.011243749999999997,
+   "mean_gross_r": 0.03081444067006492,
+   "mean_cost_r": 0.019573528271152392,
+   "median_cost_usd": 0.97,
+   "median_risk_usd": 50.011999999999944
+  },
+  "h4|5m": {
+   "n": 541,
+   "mean_r": -0.20033863216266173,
+   "mean_gross_r": -0.04593613905772014,
+   "mean_cost_r": 0.15440710249370435,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 5.9699999999998
+  },
+  "h5|5m": {
+   "n": 2,
+   "mean_r": 0.4516,
+   "mean_gross_r": 0.5188785573400662,
+   "mean_cost_r": 0.06721882671320277,
+   "median_cost_usd": 0.77,
+   "median_risk_usd": 11.521500000000287
+  }
+ },
+ "geometry_costs": {
+  "entries_per_direction": 3152,
+  "horizon_minutes": 4320,
+  "utc_days": 44,
+  "cost_inputs": {
+   "commission_rate": 1.6e-05,
+   "entry_slippage_usd_assumed": 0.2,
+   "stop_slippage_usd": 0.07,
+   "swap_usd_per_oz_night": {
+    "1": -1.07,
+    "-1": -0.47
+   },
+   "spread": "inside the broker quotes (ask = bid + the M1 spread field)"
+  },
+  "cells": [
+   {
+    "target": 10.0,
+    "stop": 5,
+    "entries": 6304,
+    "decided": 6300,
+    "open_at_horizon": 4,
+    "hit_rate_quotes": 0.32063492063492066,
+    "hit_rate_mid": 0.3333333333333333,
+    "no_information_rate": 0.3333333333333333,
+    "mean_hours_held": 0.6128199027072757,
+    "usd_per_oz": {
+     "gross_mid": 0.0,
+     "spread_effect": -0.1904631979695431,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2475253807106599,
+     "swap": -0.043686548223350254,
+     "net": -0.5492435815989845,
+     "net_ci95_day_clusters": [
+      -0.711589207700064,
+      -0.3874359950883487
+     ],
+     "net_ci95_3day_blocks": [
+      -0.6533159640962283,
+      -0.45172108249835924
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.7775716272842635
+    },
+    "net_r": -0.1098487163197969,
+    "net_r_ci95_3day_blocks": [
+     -0.13066319281924565,
+     -0.09034421649967185
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 1.26,
+     "win_usd_net": 1251.4867262897728,
+     "loss_usd_net": -647.3332737102272,
+     "expectancy_usd": -69.20469128147204,
+     "break_even_hit_rate": 0.3409134481995277
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 8,
+    "entries": 6304,
+    "decided": 6298,
+    "open_at_horizon": 6,
+    "hit_rate_quotes": 0.43235947919974593,
+    "hit_rate_mid": 0.4438621565824996,
+    "no_information_rate": 0.4444444444444444,
+    "mean_hours_held": 0.9513034052453468,
+    "usd_per_oz": {
+     "gross_mid": -0.010797112944162445,
+     "spread_effect": -0.2064284581218273,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2396970177664975,
+     "swap": -0.0626998730964467,
+     "net": -0.5871909166243648,
+     "net_ci95_day_clusters": [
+      -0.725990268348878,
+      -0.45065107997356874
+     ],
+     "net_ci95_3day_blocks": [
+      -0.702429366798893,
+      -0.48387370548532777
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8155189623096439
+    },
+    "net_r": -0.0733988645780456,
+    "net_r_ci95_3day_blocks": [
+     -0.08780367084986163,
+     -0.06048421318566597
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.79,
+     "win_usd_net": 784.6623125150163,
+     "loss_usd_net": -642.8676874849837,
+     "expectancy_usd": -46.388082413324824,
+     "break_even_hit_rate": 0.4503356759472541
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 10,
+    "entries": 6304,
+    "decided": 6296,
+    "open_at_horizon": 8,
+    "hit_rate_quotes": 0.48602287166454894,
+    "hit_rate_mid": 0.49872935196950446,
+    "no_information_rate": 0.5,
+    "mean_hours_held": 1.1508671742808798,
+    "usd_per_oz": {
+     "gross_mid": -0.025380710659898477,
+     "spread_effect": -0.25401967005076137,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2359327411167513,
+     "swap": -0.07296795685279188,
+     "net": -0.655869533375634,
+     "net_ci95_day_clusters": [
+      -0.7470232154328302,
+      -0.5733608033697253
+     ],
+     "net_ci95_3day_blocks": [
+      -0.7494849736587688,
+      -0.5702243126799224
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.884197579060913
+    },
+    "net_r": -0.0655869533375634,
+    "net_r_ci95_3day_blocks": [
+     -0.07494849736587687,
+     -0.05702243126799224
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.64,
+     "win_usd_net": 635.6757974805196,
+     "loss_usd_net": -648.8042025194804,
+     "expectancy_usd": -41.97565013604058,
+     "break_even_hit_rate": 0.505110396829441
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 13,
+    "entries": 6304,
+    "decided": 6291,
+    "open_at_horizon": 13,
+    "hit_rate_quotes": 0.5565092989985694,
+    "hit_rate_mid": 0.5658877761882054,
+    "no_information_rate": 0.5652173913043478,
+    "mean_hours_held": 1.481823709813875,
+    "usd_per_oz": {
+     "gross_mid": 0.009723984771573633,
+     "spread_effect": -0.21562499999999987,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2309803299492386,
+     "swap": -0.09111516497461929,
+     "net": -0.5955649648477153,
+     "net_ci95_day_clusters": [
+      -0.7566607544340698,
+      -0.4219574832074604
+     ],
+     "net_ci95_3day_blocks": [
+      -0.7294017682686027,
+      -0.4578031655645978
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8238930105329942
+    },
+    "net_r": -0.0458126896036704,
+    "net_r_ci95_3day_blocks": [
+     -0.05610782832835405,
+     -0.03521562812035368
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.49,
+     "win_usd_net": 486.6892824460228,
+     "loss_usd_net": -643.7407175539772,
+     "expectancy_usd": -29.182683277538047,
+     "break_even_hit_rate": 0.5694653517280833
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 20,
+    "entries": 6304,
+    "decided": 6288,
+    "open_at_horizon": 16,
+    "hit_rate_quotes": 0.6580788804071247,
+    "hit_rate_mid": 0.664864005089868,
+    "no_information_rate": 0.6666666666666666,
+    "mean_hours_held": 2.0989451142131976,
+    "usd_per_oz": {
+     "gross_mid": -0.06672430203045687,
+     "spread_effect": -0.20101522842639577,
+     "commission": -0.06756845469543148,
+     "slippage": -0.22387373096446703,
+     "swap": -0.11483661167512689,
+     "net": -0.6740183277918773,
+     "net_ci95_day_clusters": [
+      -1.1095352634158386,
+      -0.2481797654620598
+     ],
+     "net_ci95_3day_blocks": [
+      -1.0286984665554404,
+      -0.2783967248718159
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.9023463734771566
+    },
+    "net_r": -0.03370091638959387,
+    "net_r_ci95_3day_blocks": [
+     -0.05143492332777202,
+     -0.013919836243590795
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.32,
+     "win_usd_net": 317.8378987402598,
+     "loss_usd_net": -644.4021012597402,
+     "expectancy_usd": -21.568586489340074,
+     "break_even_hit_rate": 0.669689579792713
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 30,
+    "entries": 6304,
+    "decided": 6287,
+    "open_at_horizon": 17,
+    "hit_rate_quotes": 0.756481628757754,
+    "hit_rate_mid": 0.7630030221091141,
+    "no_information_rate": 0.75,
+    "mean_hours_held": 2.922559750423012,
+    "usd_per_oz": {
+     "gross_mid": 0.5059279822335025,
+     "spread_effect": -0.26063293147208105,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2170003172588833,
+     "swap": -0.15164498730964465,
+     "net": -0.19091870850253737,
+     "net_ci95_day_clusters": [
+      -1.125537666010289,
+      0.7505772150931689
+     ],
+     "net_ci95_3day_blocks": [
+      -0.8797163041217355,
+      0.5721351456782763
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.4192467541878167
+    },
+    "net_r": -0.006363956950084579,
+    "net_r_ci95_3day_blocks": [
+     -0.02932387680405785,
+     0.01907117152260921
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.21,
+     "win_usd_net": 208.58112104829547,
+     "loss_usd_net": -632.8888789517046,
+     "expectancy_usd": -4.009292878553285,
+     "break_even_hit_rate": 0.7521229264878184
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 50,
+    "entries": 6304,
+    "decided": 6260,
+    "open_at_horizon": 44,
+    "hit_rate_quotes": 0.8523961661341853,
+    "hit_rate_mid": 0.8551812230560434,
+    "no_information_rate": 0.8333333333333334,
+    "mean_hours_held": 4.6401173857868026,
+    "usd_per_oz": {
+     "gross_mid": 1.2254179885786802,
+     "spread_effect": -0.16704076776649704,
+     "commission": -0.06756845469543148,
+     "slippage": -0.21026015228426395,
+     "swap": -0.24192734771573607,
+     "net": 0.5386212661167521,
+     "net_ci95_day_clusters": [
+      -1.3300090354544025,
+      2.3304521697331646
+     ],
+     "net_ci95_3day_blocks": [
+      -0.7113445440856653,
+      1.9049908450934252
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.310293220431473
+    },
+    "net_r": 0.010772425322335043,
+    "net_r_ci95_3day_blocks": [
+     -0.014226890881713306,
+     0.038099816901868505
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.12,
+     "win_usd_net": 119.18921202759742,
+     "loss_usd_net": -601.6507879724026,
+     "expectancy_usd": 6.463455193401025,
+     "break_even_hit_rate": 0.8346523333505391
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 75,
+    "entries": 6304,
+    "decided": 6226,
+    "open_at_horizon": 78,
+    "hit_rate_quotes": 0.8938323160938002,
+    "hit_rate_mid": 0.8956493819232622,
+    "no_information_rate": 0.8823529411764706,
+    "mean_hours_held": 6.43923434856176,
+    "usd_per_oz": {
+     "gross_mid": 1.0037452411167513,
+     "spread_effect": -0.15470812182741048,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2073397842639594,
+     "swap": -0.341315038071066,
+     "net": 0.23281384225888527,
+     "net_ci95_day_clusters": [
+      -2.229351515543646,
+      2.6136033271496983
+     ],
+     "net_ci95_3day_blocks": [
+      -1.5189982050962083,
+      2.213256321625739
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.004485796573606498
+    },
+    "net_r": 0.0031041845634518037,
+    "net_r_ci95_3day_blocks": [
+     -0.02025330940128278,
+     0.029510084288343185
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.08,
+     "win_usd_net": 79.45947468506495,
+     "loss_usd_net": -601.100525314935,
+     "expectancy_usd": 1.8625107380710821,
+     "break_even_hit_rate": 0.883243983359197
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 100,
+    "entries": 6304,
+    "decided": 6162,
+    "open_at_horizon": 142,
+    "hit_rate_quotes": 0.9294060370009737,
+    "hit_rate_mid": 0.9309226528295768,
+    "no_information_rate": 0.9090909090909091,
+    "mean_hours_held": 8.353862626903553,
+    "usd_per_oz": {
+     "gross_mid": 1.8278688134517775,
+     "spread_effect": -0.1854893718274107,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20483026649746192,
+     "swap": -0.4566846446700508,
+     "net": 0.9132960757614234,
+     "net_ci95_day_clusters": [
+      -1.7583851888975812,
+      3.4669668106192955
+     ],
+     "net_ci95_3day_blocks": [
+      -1.536717694587511,
+      3.3210005499129007
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.6849680300761446
+    },
+    "net_r": 0.009132960757614234,
+    "net_r_ci95_3day_blocks": [
+     -0.015367176945875109,
+     0.03321000549912901
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.06,
+     "win_usd_net": 59.59460601379871,
+     "loss_usd_net": -600.8253939862012,
+     "expectancy_usd": 5.47977645456854,
+     "break_even_hit_rate": 0.9097625662248285
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 135,
+    "entries": 6304,
+    "decided": 5952,
+    "open_at_horizon": 352,
+    "hit_rate_quotes": 0.9690860215053764,
+    "hit_rate_mid": 0.9696308724832214,
+    "no_information_rate": 0.9310344827586207,
+    "mean_hours_held": 9.934758354483925,
+    "usd_per_oz": {
+     "gross_mid": 2.4245431472081216,
+     "spread_effect": -0.14448604060913722,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20204314720812183,
+     "swap": -0.557577728426396,
+     "net": 1.4528677762690356,
+     "net_ci95_day_clusters": [
+      -1.657188970933169,
+      4.211165485228167
+     ],
+     "net_ci95_3day_blocks": [
+      -1.6907103732030881,
+      4.381715380912337
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.2245397305837566
+    },
+    "net_r": 0.010761983527918783,
+    "net_r_ci95_3day_blocks": [
+     -0.012523780542245098,
+     0.032457150969721016
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 39.729737342532474,
+     "loss_usd_net": -540.5502626574676,
+     "expectancy_usd": 5.8114711050761425,
+     "break_even_hit_rate": 0.9315335056480795
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 150,
+    "entries": 6304,
+    "decided": 5907,
+    "open_at_horizon": 397,
+    "hit_rate_quotes": 0.9764685965803285,
+    "hit_rate_mid": 0.9770076077768386,
+    "no_information_rate": 0.9375,
+    "mean_hours_held": 10.16555361675127,
+    "usd_per_oz": {
+     "gross_mid": 2.3859295685279194,
+     "spread_effect": -0.1622810913705588,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2015434644670051,
+     "swap": -0.5690371192893401,
+     "net": 1.3854994387055841,
+     "net_ci95_day_clusters": [
+      -1.9029435908211427,
+      4.245544210093603
+     ],
+     "net_ci95_3day_blocks": [
+      -2.020817761766497,
+      4.4928765522947245
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.1571713930203054
+    },
+    "net_r": 0.009236662924703895,
+    "net_r_ci95_3day_blocks": [
+     -0.013472118411776647,
+     0.029952510348631497
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 39.729737342532474,
+     "loss_usd_net": -600.5502626574676,
+     "expectancy_usd": 5.5419977548223365,
+     "break_even_hit_rate": 0.9379494325255632
+    }
+   },
+   {
+    "target": 10.0,
+    "stop": 200,
+    "entries": 6304,
+    "decided": 5791,
+    "open_at_horizon": 513,
+    "hit_rate_quotes": 0.9960283198065965,
+    "hit_rate_mid": 0.9960358497069975,
+    "no_information_rate": 0.9523809523809523,
+    "mean_hours_held": 10.644162436548223,
+    "usd_per_oz": {
+     "gross_mid": 2.3949666878172593,
+     "spread_effect": -0.15053775380710743,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20025539340101525,
+     "swap": -0.5955155456852792,
+     "net": 1.381089540228427,
+     "net_ci95_day_clusters": [
+      -2.3833793850401372,
+      4.475135851993574
+     ],
+     "net_ci95_3day_blocks": [
+      -2.604655452619161,
+      4.661229549296842
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.1527614945431484
+    },
+    "net_r": 0.006905447701142134,
+    "net_r_ci95_3day_blocks": [
+     -0.013023277263095805,
+     0.02330614774648421
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.03,
+     "win_usd_net": 29.797303006899355,
+     "loss_usd_net": -600.4126969931007,
+     "expectancy_usd": 4.143268620685281,
+     "break_even_hit_rate": 0.9527184541551239
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 5,
+    "entries": 6304,
+    "decided": 6292,
+    "open_at_horizon": 12,
+    "hit_rate_quotes": 0.2396694214876033,
+    "hit_rate_mid": 0.24789448593675512,
+    "no_information_rate": 0.25,
+    "mean_hours_held": 0.8595706429780035,
+    "usd_per_oz": {
+     "gross_mid": -0.033454949238578766,
+     "spread_effect": -0.16280456852791853,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2531218274111675,
+     "swap": -0.05661802030456853,
+     "net": -0.5735678201776646,
+     "net_ci95_day_clusters": [
+      -0.8347500180649253,
+      -0.3137868790179808
+     ],
+     "net_ci95_3day_blocks": [
+      -0.787683309860286,
+      -0.39006028970390105
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8018958658629439
+    },
+    "net_r": -0.11471356403553293,
+    "net_r_ci95_3day_blocks": [
+     -0.1575366619720572,
+     -0.07801205794078021
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 1.26,
+     "win_usd_net": 1881.4867262897728,
+     "loss_usd_net": -647.3332737102272,
+     "expectancy_usd": -72.26954534238574,
+     "break_even_hit_rate": 0.2559823450108063
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 8,
+    "entries": 6304,
+    "decided": 6290,
+    "open_at_horizon": 14,
+    "hit_rate_quotes": 0.33831478537360893,
+    "hit_rate_mid": 0.34546899841017487,
+    "no_information_rate": 0.34782608695652173,
+    "mean_hours_held": 1.345455266497462,
+    "usd_per_oz": {
+     "gross_mid": -0.04583835659898494,
+     "spread_effect": -0.1622723667512687,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2462151015228427,
+     "swap": -0.0830964467005076,
+     "net": -0.6049907262690347,
+     "net_ci95_day_clusters": [
+      -0.8876364179950047,
+      -0.3264771821883884
+     ],
+     "net_ci95_3day_blocks": [
+      -0.8145338287675408,
+      -0.398472274737773
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8333187719543139
+    },
+    "net_r": -0.07562384078362934,
+    "net_r_ci95_3day_blocks": [
+     -0.1018167285959426,
+     -0.04980903434222163
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.79,
+     "win_usd_net": 1179.6623125150163,
+     "loss_usd_net": -642.8676874849837,
+     "expectancy_usd": -47.794267375253746,
+     "break_even_hit_rate": 0.3527336655555649
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 10,
+    "entries": 6304,
+    "decided": 6288,
+    "open_at_horizon": 16,
+    "hit_rate_quotes": 0.38788167938931295,
+    "hit_rate_mid": 0.3954523771664812,
+    "no_information_rate": 0.4,
+    "mean_hours_held": 1.6343882191201355,
+    "usd_per_oz": {
+     "gross_mid": -0.10483819796954323,
+     "spread_effect": -0.18749682741116722,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2427395304568528,
+     "swap": -0.09704949238578679,
+     "net": -0.699692502918781,
+     "net_ci95_day_clusters": [
+      -0.9594443568998059,
+      -0.4421192993249501
+     ],
+     "net_ci95_3day_blocks": [
+      -0.87853898069069,
+      -0.5119687242900213
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.9280205486040602
+    },
+    "net_r": -0.0699692502918781,
+    "net_r_ci95_3day_blocks": [
+     -0.087853898069069,
+     -0.05119687242900213
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.64,
+     "win_usd_net": 955.6757974805196,
+     "loss_usd_net": -648.8042025194804,
+     "expectancy_usd": -44.78032018680199,
+     "break_even_hit_rate": 0.40437038948411974
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 13,
+    "entries": 6304,
+    "decided": 6283,
+    "open_at_horizon": 21,
+    "hit_rate_quotes": 0.4539232850549101,
+    "hit_rate_mid": 0.45957988542329725,
+    "no_information_rate": 0.4642857142857143,
+    "mean_hours_held": 2.0856995558375635,
+    "usd_per_oz": {
+     "gross_mid": -0.12842639593908636,
+     "spread_effect": -0.15671637055837528,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2380980329949239,
+     "swap": -0.12048381979695431,
+     "net": -0.7112930739847708,
+     "net_ci95_day_clusters": [
+      -0.892611219925242,
+      -0.5377327048248556
+     ],
+     "net_ci95_3day_blocks": [
+      -0.8331465477579119,
+      -0.5863500112139629
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.9396211196700497
+    },
+    "net_r": -0.05471485184498237,
+    "net_r_ci95_3day_blocks": [
+     -0.06408819598137784,
+     -0.045103847016458684
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.49,
+     "win_usd_net": 731.6892824460228,
+     "loss_usd_net": -643.7407175539772,
+     "expectancy_usd": -34.85336062525377,
+     "break_even_hit_rate": 0.4680287019724575
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 20,
+    "entries": 6304,
+    "decided": 6280,
+    "open_at_horizon": 24,
+    "hit_rate_quotes": 0.5652866242038217,
+    "hit_rate_mid": 0.5692675159235668,
+    "no_information_rate": 0.5714285714285714,
+    "mean_hours_held": 3.0061204526226732,
+    "usd_per_oz": {
+     "gross_mid": -0.07955742385786813,
+     "spread_effect": -0.13528553299492344,
+     "commission": -0.06756845469543148,
+     "slippage": -0.23031408629441627,
+     "swap": -0.14926554568527917,
+     "net": -0.6619910435279175,
+     "net_ci95_day_clusters": [
+      -1.0193076794302112,
+      -0.30264733176844183
+     ],
+     "net_ci95_3day_blocks": [
+      -0.9678258243989797,
+      -0.31065159991144964
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8903190892131967
+    },
+    "net_r": -0.033099552176395874,
+    "net_r_ci95_3day_blocks": [
+     -0.048391291219948986,
+     -0.015532579995572482
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.32,
+     "win_usd_net": 477.8378987402598,
+     "loss_usd_net": -644.4021012597402,
+     "expectancy_usd": -21.18371339289336,
+     "break_even_hit_rate": 0.5742105977863382
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 30,
+    "entries": 6304,
+    "decided": 6267,
+    "open_at_horizon": 37,
+    "hit_rate_quotes": 0.672091910004787,
+    "hit_rate_mid": 0.6770899808551372,
+    "no_information_rate": 0.6666666666666666,
+    "mean_hours_held": 4.255528236040609,
+    "usd_per_oz": {
+     "gross_mid": 0.4727879124365482,
+     "spread_effect": -0.22239609771573535,
+     "commission": -0.06756845469543148,
+     "slippage": -0.22281884517766498,
+     "swap": -0.2092084390862944,
+     "net": -0.24920392423857773,
+     "net_ci95_day_clusters": [
+      -1.3627043725915786,
+      0.9053285494681264
+     ],
+     "net_ci95_3day_blocks": [
+      -1.092215447275478,
+      0.6857242550453585
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.47753196992385677
+    },
+    "net_r": -0.008306797474619258,
+    "net_r_ci95_3day_blocks": [
+     -0.03640718157584926,
+     0.022857475168178615
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.21,
+     "win_usd_net": 313.5811210482955,
+     "loss_usd_net": -632.8888789517046,
+     "expectancy_usd": -5.233282409010132,
+     "break_even_hit_rate": 0.6686835070860191
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 50,
+    "entries": 6304,
+    "decided": 6221,
+    "open_at_horizon": 83,
+    "hit_rate_quotes": 0.7932808230188073,
+    "hit_rate_mid": 0.7957576731479994,
+    "no_information_rate": 0.7692307692307693,
+    "mean_hours_held": 6.988071065989848,
+    "usd_per_oz": {
+     "gross_mid": 1.6337769670050764,
+     "spread_effect": -0.15859771573603934,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2142798223350254,
+     "swap": -0.35169892131979696,
+     "net": 0.8416320529187823,
+     "net_ci95_day_clusters": [
+      -1.5596789332936891,
+      3.21312546658155
+     ],
+     "net_ci95_3day_blocks": [
+      -0.6753142245519704,
+      2.8324634267291002
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.6133040072335041
+    },
+    "net_r": 0.016832641058375647,
+    "net_r_ci95_3day_blocks": [
+     -0.013506284491039409,
+     0.056649268534582006
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.12,
+     "win_usd_net": 179.18921202759742,
+     "loss_usd_net": -601.6507879724026,
+     "expectancy_usd": 10.099584635025387,
+     "break_even_hit_rate": 0.770517376123665
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 75,
+    "entries": 6304,
+    "decided": 6183,
+    "open_at_horizon": 121,
+    "hit_rate_quotes": 0.8476467734109655,
+    "hit_rate_mid": 0.8497978981406629,
+    "no_information_rate": 0.8333333333333334,
+    "mean_hours_held": 9.55975306683587,
+    "usd_per_oz": {
+     "gross_mid": 1.3387730012690358,
+     "spread_effect": -0.19081138959390712,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2104600253807107,
+     "swap": -0.4902189086294417,
+     "net": 0.37971422296954627,
+     "net_ci95_day_clusters": [
+      -2.9609003848044018,
+      3.6340669731611643
+     ],
+     "net_ci95_3day_blocks": [
+      -2.390773428196631,
+      3.34779348779468
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.15138617728426748
+    },
+    "net_r": 0.005062856306260617,
+    "net_r_ci95_3day_blocks": [
+     -0.031876979042621746,
+     0.044637246503929064
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.08,
+     "win_usd_net": 119.45947468506495,
+     "loss_usd_net": -601.100525314935,
+     "expectancy_usd": 3.03771378375637,
+     "break_even_hit_rate": 0.8342130083753401
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 100,
+    "entries": 6304,
+    "decided": 6062,
+    "open_at_horizon": 242,
+    "hit_rate_quotes": 0.8995381062355658,
+    "hit_rate_mid": 0.9010880316518298,
+    "no_information_rate": 0.8695652173913043,
+    "mean_hours_held": 12.275785215736041,
+    "usd_per_oz": {
+     "gross_mid": 2.504520145939088,
+     "spread_effect": -0.18829552664974444,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20676237309644668,
+     "swap": -0.6518607233502538,
+     "net": 1.3900330681472122,
+     "net_ci95_day_clusters": [
+      -2.432715251554246,
+      5.010442295013999
+     ],
+     "net_ci95_3day_blocks": [
+      -2.610101496817321,
+      5.216105802332378
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.1617050224619323
+    },
+    "net_r": 0.013900330681472122,
+    "net_r_ci95_3day_blocks": [
+     -0.026101014968173207,
+     0.052161058023323784
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.06,
+     "win_usd_net": 89.59460601379871,
+     "loss_usd_net": -600.8253939862012,
+     "expectancy_usd": 8.340198408883273,
+     "break_even_hit_rate": 0.8702317342866679
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 135,
+    "entries": 6304,
+    "decided": 5746,
+    "open_at_horizon": 558,
+    "hit_rate_quotes": 0.9552732335537766,
+    "hit_rate_mid": 0.9561891515994436,
+    "no_information_rate": 0.9,
+    "mean_hours_held": 14.348730964467004,
+    "usd_per_oz": {
+     "gross_mid": 3.168867385786802,
+     "spread_effect": -0.16736199238578417,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20285374365482234,
+     "swap": -0.7870621827411168,
+     "net": 1.9440210123096477,
+     "net_ci95_day_clusters": [
+      -2.5159628050323866,
+      5.975287320774668
+     ],
+     "net_ci95_3day_blocks": [
+      -3.0149960749459486,
+      6.516259317482595
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.7156929666243677
+    },
+    "net_r": 0.014400155646738131,
+    "net_r_ci95_3day_blocks": [
+     -0.022333304258858877,
+     0.04826858753690811
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 59.729737342532474,
+     "loss_usd_net": -540.5502626574676,
+     "expectancy_usd": 7.776084049238591,
+     "break_even_hit_rate": 0.9004968725552536
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 150,
+    "entries": 6304,
+    "decided": 5688,
+    "open_at_horizon": 616,
+    "hit_rate_quotes": 0.965014064697609,
+    "hit_rate_mid": 0.9659290481208289,
+    "no_information_rate": 0.9090909090909091,
+    "mean_hours_held": 14.678331218274113,
+    "usd_per_oz": {
+     "gross_mid": 3.0820986675126902,
+     "spread_effect": -0.19027284263959138,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20220970812182743,
+     "swap": -0.8003473984771574,
+     "net": 1.8217002635786819,
+     "net_ci95_day_clusters": [
+      -2.83150951037953,
+      5.948133611076516
+     ],
+     "net_ci95_3day_blocks": [
+      -3.4503472277505374,
+      6.613871699157959
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.5933722178934038
+    },
+    "net_r": 0.012144668423857878,
+    "net_r_ci95_3day_blocks": [
+     -0.023002314851670248,
+     0.04409247799438639
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 59.729737342532474,
+     "loss_usd_net": -600.5502626574676,
+     "expectancy_usd": 7.2868010543147275,
+     "break_even_hit_rate": 0.9095387754550609
+    }
+   },
+   {
+    "target": 15.0,
+    "stop": 200,
+    "entries": 6304,
+    "decided": 5512,
+    "open_at_horizon": 792,
+    "hit_rate_quotes": 0.9958272859216255,
+    "hit_rate_mid": 0.9958355965960529,
+    "no_information_rate": 0.9302325581395349,
+    "mean_hours_held": 15.32518242385787,
+    "usd_per_oz": {
+     "gross_mid": 3.276157994923857,
+     "spread_effect": -0.1589419416243612,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20025539340101525,
+     "swap": -0.8365006345177666,
+     "net": 2.012891570685283,
+     "net_ci95_day_clusters": [
+      -2.88923029441488,
+      6.304414996090984
+     ],
+     "net_ci95_3day_blocks": [
+      -3.538301917987687,
+      6.858253066030351
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.7845635250000045
+    },
+    "net_r": 0.010064457853426413,
+    "net_r_ci95_3day_blocks": [
+     -0.017691509589938436,
+     0.034291265330151754
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.03,
+     "win_usd_net": 44.797303006899355,
+     "loss_usd_net": -600.4126969931007,
+     "expectancy_usd": 6.038674712055848,
+     "break_even_hit_rate": 0.9305694223479187
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 5,
+    "entries": 6304,
+    "decided": 6291,
+    "open_at_horizon": 13,
+    "hit_rate_quotes": 0.195517405817835,
+    "hit_rate_mid": 0.20235256715943412,
+    "no_information_rate": 0.2,
+    "mean_hours_held": 1.0631583121827413,
+    "usd_per_oz": {
+     "gross_mid": 0.07148318527918776,
+     "spread_effect": -0.1709026015228424,
+     "commission": -0.06756845469543148,
+     "slippage": -0.256197652284264,
+     "swap": -0.06564403553299493,
+     "net": -0.4888295587563449,
+     "net_ci95_day_clusters": [
+      -0.8115463703130563,
+      -0.15433877205126656
+     ],
+     "net_ci95_3day_blocks": [
+      -0.6923919889448543,
+      -0.2958403116846388
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.717157604441624
+    },
+    "net_r": -0.09776591175126897,
+    "net_r_ci95_3day_blocks": [
+     -0.13847839778897086,
+     -0.059168062336927764
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 1.26,
+     "win_usd_net": 2511.486726289773,
+     "loss_usd_net": -647.3332737102272,
+     "expectancy_usd": -61.59252440329946,
+     "break_even_hit_rate": 0.20492882586226097
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 8,
+    "entries": 6304,
+    "decided": 6289,
+    "open_at_horizon": 15,
+    "hit_rate_quotes": 0.2822388297026554,
+    "hit_rate_mid": 0.2886450381679389,
+    "no_information_rate": 0.2857142857142857,
+    "mean_hours_held": 1.6765810067681897,
+    "usd_per_oz": {
+     "gross_mid": 0.09431551395939079,
+     "spread_effect": -0.17877776015228394,
+     "commission": -0.06756845469543148,
+     "slippage": -0.25012373096446705,
+     "swap": -0.09654029187817258,
+     "net": -0.49869472373096374,
+     "net_ci95_day_clusters": [
+      -0.953709005594357,
+      -0.03468620422913942
+     ],
+     "net_ci95_3day_blocks": [
+      -0.8777101561352036,
+      -0.15398249710637002
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.7270227694162429
+    },
+    "net_r": -0.06233684046637047,
+    "net_r_ci95_3day_blocks": [
+     -0.10971376951690046,
+     -0.019247812138296252
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.79,
+     "win_usd_net": 1574.6623125150163,
+     "loss_usd_net": -642.8676874849837,
+     "expectancy_usd": -39.39688317474614,
+     "break_even_hit_rate": 0.28990258868424945
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 10,
+    "entries": 6304,
+    "decided": 6287,
+    "open_at_horizon": 17,
+    "hit_rate_quotes": 0.32575155081915064,
+    "hit_rate_mid": 0.33322729441705107,
+    "no_information_rate": 0.3333333333333333,
+    "mean_hours_held": 2.0437685067681897,
+    "usd_per_oz": {
+     "gross_mid": 0.009617703045685296,
+     "spread_effect": -0.2241481598984769,
+     "commission": -0.06756845469543148,
+     "slippage": -0.247070114213198,
+     "swap": -0.1125222081218274,
+     "net": -0.641691233883248,
+     "net_ci95_day_clusters": [
+      -1.1151410552721797,
+      -0.13518979631253672
+     ],
+     "net_ci95_3day_blocks": [
+      -1.0696946368408262,
+      -0.24188403769335587
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.8700192795685272
+    },
+    "net_r": -0.0641691233883248,
+    "net_r_ci95_3day_blocks": [
+     -0.10696946368408262,
+     -0.024188403769335586
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.64,
+     "win_usd_net": 1275.6757974805196,
+     "loss_usd_net": -648.8042025194804,
+     "expectancy_usd": -41.06823896852787,
+     "break_even_hit_rate": 0.3371322136470529
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 13,
+    "entries": 6304,
+    "decided": 6282,
+    "open_at_horizon": 22,
+    "hit_rate_quotes": 0.38522763451130215,
+    "hit_rate_mid": 0.39175421840178287,
+    "no_information_rate": 0.3939393939393939,
+    "mean_hours_held": 2.621951670896785,
+    "usd_per_oz": {
+     "gross_mid": -0.06473191624365478,
+     "spread_effect": -0.21525856598984738,
+     "commission": -0.06756845469543148,
+     "slippage": -0.24288388324873098,
+     "swap": -0.13800602791878172,
+     "net": -0.728448848096446,
+     "net_ci95_day_clusters": [
+      -1.1912031042856581,
+      -0.26366353806110054
+     ],
+     "net_ci95_3day_blocks": [
+      -1.1181594899897096,
+      -0.349788246593968
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.956776893781725
+    },
+    "net_r": -0.0560345267766497,
+    "net_r_ci95_3day_blocks": [
+     -0.08601226846074689,
+     -0.026906788199536
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.49,
+     "win_usd_net": 976.6892824460228,
+     "loss_usd_net": -643.7407175539772,
+     "expectancy_usd": -35.69399355672586,
+     "break_even_hit_rate": 0.3972653663249737
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 20,
+    "entries": 6304,
+    "decided": 6279,
+    "open_at_horizon": 25,
+    "hit_rate_quotes": 0.49323140627488454,
+    "hit_rate_mid": 0.498407136030583,
+    "no_information_rate": 0.5,
+    "mean_hours_held": 3.8024164551607447,
+    "usd_per_oz": {
+     "gross_mid": -0.06345177664974619,
+     "spread_effect": -0.20445590101522804,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2353331218274112,
+     "swap": -0.19095970812182742,
+     "net": -0.7617689623096439,
+     "net_ci95_day_clusters": [
+      -0.9215777337415398,
+      -0.6277502485009034
+     ],
+     "net_ci95_3day_blocks": [
+      -0.887203644466956,
+      -0.6659653291270186
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.9900970079949227
+    },
+    "net_r": -0.03808844811548219,
+    "net_r_ci95_3day_blocks": [
+     -0.0443601822233478,
+     -0.03329826645635093
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.32,
+     "win_usd_net": 637.8378987402598,
+     "loss_usd_net": -644.4021012597402,
+     "expectancy_usd": -24.376606793908604,
+     "break_even_hit_rate": 0.5025596622003214
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 30,
+    "entries": 6304,
+    "decided": 6243,
+    "open_at_horizon": 61,
+    "hit_rate_quotes": 0.6013134710876181,
+    "hit_rate_mid": 0.6059247397918335,
+    "no_information_rate": 0.6,
+    "mean_hours_held": 5.496050126903553,
+    "usd_per_oz": {
+     "gross_mid": 0.33053458121827417,
+     "spread_effect": -0.23931789340101398,
+     "commission": -0.06756845469543148,
+     "slippage": -0.22763800761421324,
+     "swap": -0.27738895939086294,
+     "net": -0.48137873388324676,
+     "net_ci95_day_clusters": [
+      -1.3917704154539623,
+      0.4838906531465786
+     ],
+     "net_ci95_3day_blocks": [
+      -1.1789227319058697,
+      0.3179833160576739
+     ],
+     "net_if_spread_were_screen_readings_approx": -0.7097067795685265
+    },
+    "net_r": -0.016045957796108224,
+    "net_r_ci95_3day_blocks": [
+     -0.039297424396862325,
+     0.01059944386858913
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.21,
+     "win_usd_net": 418.5811210482955,
+     "loss_usd_net": -632.8888789517046,
+     "expectancy_usd": -10.108953411548182,
+     "break_even_hit_rate": 0.6019086411896721
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 50,
+    "entries": 6304,
+    "decided": 6172,
+    "open_at_horizon": 132,
+    "hit_rate_quotes": 0.7478937135450421,
+    "hit_rate_mid": 0.75,
+    "no_information_rate": 0.7142857142857143,
+    "mean_hours_held": 9.29449820219966,
+    "usd_per_oz": {
+     "gross_mid": 2.3744297271573607,
+     "spread_effect": -0.1562730012690333,
+     "commission": -0.06756845469543148,
+     "slippage": -0.2172779187817259,
+     "swap": -0.46015862944162433,
+     "net": 1.4731517229695454,
+     "net_ci95_day_clusters": [
+      -1.018109582735223,
+      3.8787129293329183
+     ],
+     "net_ci95_3day_blocks": [
+      -0.35431770176176475,
+      3.70273556582421
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.2448236772842662
+    },
+    "net_r": 0.02946303445939091,
+    "net_r_ci95_3day_blocks": [
+     -0.007086354035235295,
+     0.0740547113164842
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.12,
+     "win_usd_net": 239.18921202759742,
+     "loss_usd_net": -601.6507879724026,
+     "expectancy_usd": 17.677820675634546,
+     "break_even_hit_rate": 0.7155354026597244
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 75,
+    "entries": 6304,
+    "decided": 6124,
+    "open_at_horizon": 180,
+    "hit_rate_quotes": 0.8115610711952972,
+    "hit_rate_mid": 0.8131832272801436,
+    "no_information_rate": 0.7894736842105263,
+    "mean_hours_held": 12.491254230118443,
+    "usd_per_oz": {
+     "gross_mid": 1.9947684010152291,
+     "spread_effect": -0.1698096446700486,
+     "commission": -0.06756845469543148,
+     "slippage": -0.21281408629441623,
+     "swap": -0.6244971446700508,
+     "net": 0.9200790706852833,
+     "net_ci95_day_clusters": [
+      -2.723722336670793,
+      4.48354669168695
+     ],
+     "net_ci95_3day_blocks": [
+      -2.582955326163511,
+      4.521174533952502
+     ],
+     "net_if_spread_were_screen_readings_approx": 0.6917510250000045
+    },
+    "net_r": 0.012267720942470443,
+    "net_r_ci95_3day_blocks": [
+     -0.03443940434884681,
+     0.060282327119366694
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.08,
+     "win_usd_net": 159.45947468506495,
+     "loss_usd_net": -601.100525314935,
+     "expectancy_usd": 7.360632565482266,
+     "break_even_hit_rate": 0.7903393884965486
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 100,
+    "entries": 6304,
+    "decided": 5947,
+    "open_at_horizon": 357,
+    "hit_rate_quotes": 0.8742222969564486,
+    "hit_rate_mid": 0.8755249454056778,
+    "no_information_rate": 0.8333333333333334,
+    "mean_hours_held": 15.840024851945854,
+    "usd_per_oz": {
+     "gross_mid": 3.3445931154822364,
+     "spread_effect": -0.171319003807104,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20830583756345178,
+     "swap": -0.8220939086294415,
+     "net": 2.075305910786808,
+     "net_ci95_day_clusters": [
+      -2.2675166686328194,
+      6.1114328423300455
+     ],
+     "net_ci95_3day_blocks": [
+      -2.9062775667764855,
+      6.870241794917514
+     ],
+     "net_if_spread_were_screen_readings_approx": 1.8469778651015285
+    },
+    "net_r": 0.02075305910786808,
+    "net_r_ci95_3day_blocks": [
+     -0.029062775667764856,
+     0.06870241794917514
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.06,
+     "win_usd_net": 119.59460601379871,
+     "loss_usd_net": -600.8253939862012,
+     "expectancy_usd": 12.451835464720848,
+     "break_even_hit_rate": 0.8339932178259921
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 135,
+    "entries": 6304,
+    "decided": 5556,
+    "open_at_horizon": 748,
+    "hit_rate_quotes": 0.9438444924406048,
+    "hit_rate_mid": 0.9446441409058232,
+    "no_information_rate": 0.8709677419354839,
+    "mean_hours_held": 18.25175285532995,
+    "usd_per_oz": {
+     "gross_mid": 4.332327093908629,
+     "spread_effect": -0.1671272208121795,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20346446700507617,
+     "swap": -0.9931551395939087,
+     "net": 2.9010118118020345,
+     "net_ci95_day_clusters": [
+      -2.29170667299229,
+      7.563004006839328
+     ],
+     "net_ci95_3day_blocks": [
+      -3.426048917626292,
+      8.630275768906502
+     ],
+     "net_if_spread_were_screen_readings_approx": 2.6726837661167546
+    },
+    "net_r": 0.021488976383718775,
+    "net_r_ci95_3day_blocks": [
+     -0.025378140130565125,
+     0.06392796865856669
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 79.72973734253247,
+     "loss_usd_net": -540.5502626574676,
+     "expectancy_usd": 11.604047247208138,
+     "break_even_hit_rate": 0.8714616990028174
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 150,
+    "entries": 6304,
+    "decided": 5476,
+    "open_at_horizon": 828,
+    "hit_rate_quotes": 0.9576333089846604,
+    "hit_rate_mid": 0.9584245076586433,
+    "no_information_rate": 0.8823529411764706,
+    "mean_hours_held": 18.67399799069374,
+    "usd_per_oz": {
+     "gross_mid": 4.254484454314721,
+     "spread_effect": -0.19052982233502233,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20257614213197972,
+     "swap": -1.0086468908629442,
+     "net": 2.7851631442893434,
+     "net_ci95_day_clusters": [
+      -2.6081063001760434,
+      7.668338155092494
+     ],
+     "net_ci95_3day_blocks": [
+      -3.8513623816511413,
+      8.72761547335176
+     ],
+     "net_if_spread_were_screen_readings_approx": 2.5568350986040644
+    },
+    "net_r": 0.01856775429526229,
+    "net_r_ci95_3day_blocks": [
+     -0.02567574921100761,
+     0.058184103155678395
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.04,
+     "win_usd_net": 79.72973734253247,
+     "loss_usd_net": -600.5502626574676,
+     "expectancy_usd": 11.140652577157374,
+     "break_even_hit_rate": 0.8827986456421879
+    }
+   },
+   {
+    "target": 20.0,
+    "stop": 200,
+    "entries": 6304,
+    "decided": 5267,
+    "open_at_horizon": 1037,
+    "hit_rate_quotes": 0.9956331877729258,
+    "hit_rate_mid": 0.9956431142261792,
+    "no_information_rate": 0.9090909090909091,
+    "mean_hours_held": 19.40836505922166,
+    "usd_per_oz": {
+     "gross_mid": 4.5802006662436545,
+     "spread_effect": -0.16802109771573098,
+     "commission": -0.06756845469543148,
+     "slippage": -0.20025539340101525,
+     "swap": -1.0502315989847715,
+     "net": 3.0941241214467055,
+     "net_ci95_day_clusters": [
+      -2.2917550328324032,
+      8.06606404681069
+     ],
+     "net_ci95_3day_blocks": [
+      -3.5036019974757013,
+      8.927192441192886
+     ],
+     "net_if_spread_were_screen_readings_approx": 2.865796075761427
+    },
+    "net_r": 0.015470620607233527,
+    "net_r_ci95_3day_blocks": [
+     -0.017518009987378506,
+     0.044635962205964434
+    ],
+    "per_position_650": {
+     "mean_price": 4222.854022930152,
+     "lots": 0.03,
+     "win_usd_net": 59.797303006899355,
+     "loss_usd_net": -600.4126969931007,
+     "expectancy_usd": 9.282372364340116,
+     "break_even_hit_rate": 0.9094268444784245
+    }
+   }
+  ]
+ },
+ "source": "broker M1 bid bars, ask = bid + the bar's recorded spread (OBSERVED); aggregates only"
+}
