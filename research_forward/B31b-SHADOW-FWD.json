@@ -6754,6 +6754,30 @@
 "vol_ratio": 0.157,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "A|1795164300|1|ASL|3553.41",
+"module": "A",
+"dir": 1,
+"kind": "ASL",
+"lv": 3553.41,
+"order_t": 1795164300,
+"order_close": 1795165200,
+"recorded_utc": 1797256163,
+"timely": false,
+"entry_type": "FVG",
+"limit": 3566.68,
+"market": null,
+"p_ref": 3566.68,
+"stop": 3546.5146,
+"inval": 3549.5,
+"false_break": false,
+"vwap": null,
+"session": "LONDON",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
