@@ -8,6 +8,21 @@
        itself also forces it: <html class="web-view"> makes the page 1600 px wide and every width rule act as at 1600 px
        (site/style.css; audit/tools/webview_css.py). -->
   <meta name="viewport" content="width=1600">
+  <!-- A phone (a touch screen whose short side is under 600 px): the same web layout, drawn 1200 px wide instead of 1600,
+       so everything is a third larger on its screen, with the phone sizes in site/style.css (html.phone): a slim right
+       panel with the essentials, a larger header, dashboard and chart (operator 2026-12-14: "The layout is ok so please
+       dont revert it back to mobile"; "Sqeez right columns and give necessary information only, slim the width and add
+       the size in main chart & header with optimised cell & text size"). ?view=desktop keeps the 1600 px sizes. -->
+  <script>
+    (function () {
+      try {
+        if (/[?&]view=desktop\b/.test(location.search)) return;
+        if (!matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) >= 600) return;
+        document.documentElement.classList.add("phone");
+        document.querySelector('meta[name="viewport"]').setAttribute("content", "width=1200");
+      } catch (e) { /* the 1600 px sizes */ }
+    })();
+  </script>
   <meta name="theme-color" content="#0e1117">
   <title>XAUUSD Quantum</title>
   <!-- Installable as an app (site/pwa.js, site/sw.js; operator 2026-11-29). The service worker never caches data/. -->

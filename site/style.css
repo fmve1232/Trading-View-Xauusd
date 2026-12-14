@@ -933,3 +933,83 @@ header.top { padding: 4px 10px; gap: 6px 12px; }
    operator's screen, whatever width the browser reports (a phone in "Desktop site" mode reports about 980 px); every
    width rule above acts as at 1600 px (audit/tools/webview_css.py rewrites them; --check is a test). Pinch to zoom. */
 html.web-view body { min-width: 1600px; }
+
+/* ═══ Phone sizes inside the web view (operator 2026-12-14: "The layout is ok so please dont revert it back to mobile";
+   "Sqeez right columns and give necessary information only, slim the width and add the size in main chart & header with
+   optimised cell & text size"). index.html marks a phone (a touch screen whose short side is under 600 px) html.phone and
+   draws the same layout 1200 px wide instead of 1600, so everything is a third larger on its screen; these rules then
+   enlarge the header, the dashboard, the chart's labels and the plan strip, slim the right panel to its essentials (the
+   market brief and gold sentiment move under the chart, app.js) and stack the dashboard above the chart so it covers no
+   candle. Nothing is removed. Display only; the PC keeps its 1600 px sizes. No width rule here (webview_css.py). ═══ */
+html.web-view.phone body { min-width: 1200px; }
+/* the header: brand, price and timeframes a size up; the controls wrap to a second row */
+html.web-view.phone header.top { flex-wrap: wrap; position: static; padding: 6px 10px; gap: 6px 14px; }   /* two rows, not pinned: */
+html.web-view.phone .chips { flex-wrap: wrap; }                       /* a pinned two-row header would hide a quarter of the screen */
+html.phone .quote { flex: none; }
+html.phone .brand { font-size: 17px; }
+html.phone .brand .logo { width: 34px; height: 34px; font-size: 15px; }
+html.phone .brand small { font-size: 12px; }
+html.phone .quote .sym b { font-size: 16px; }
+html.phone .quote .sym span { font-size: 12.5px; }
+html.phone .quote #q-px { font-size: 30px; }
+html.phone .quote #q-chg { font-size: 17px; }
+html.phone .mkt { font-size: 13px; }
+html.phone .tf-tabs button { font-size: 16px; padding: 6px 13px; }
+html.phone .chip, html.phone .ctrl { font-size: 13.5px; }
+html.phone .ctrl input, html.phone .ctrl select { font-size: 13.5px; }
+html.phone .icon-btn, html.phone .install-btn { font-size: 14px; }
+/* the terminal band, the toolbar and the chart legend */
+html.phone .bbg-strip { font-size: 13.5px; gap: 2px 14px; }
+html.phone .bbg-strip .bbg-final { font-size: 14px; }
+html.phone .bbg-more { font-size: 13px; }
+html.phone .toggle { font-size: 13.5px; padding: 3px 8px; }
+html.phone #legend, html.phone .legend { font-size: 14px; }
+html.phone .legend .lt { font-size: 13px; }
+html.phone .legend .tag { font-size: 12.5px; }
+/* the dashboard: above the chart (app.js dashWide), five columns to a row, Pine's three text sizes raised */
+html.phone .tvdash { --tvt-tiny: 13px; --tvt-small: 14px; --tvt-normal: 16.5px; }
+html.phone .tvd-cols, html.phone .tvd-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 3px; }
+html.phone .tvd-col > div, html.phone .tvd-tile > div { padding: 3px 6px; }
+html.phone .tvd-strip { margin-top: 3px; }
+/* the chart fills the screen's height under the dashboard, at most 900 px (a phone held upright) */
+html.phone #chart { height: clamp(480px, calc(100vh - 40px), 900px); height: clamp(480px, calc(100dvh - 40px), 900px); }
+html.phone #subchart { height: 150px; }
+html.phone .tvplan { font-size: 13px; gap: 3px 12px; }
+html.phone .tvplan .pl-tag, html.phone .tvplan .pl-ref, html.phone .tvplan .uncal { font-size: 12.5px; }
+/* the right panel beside the chart: slim, the essentials only (symbol, last, change %; the price box, volume, news,
+   performance); the absolute change column and the two explanatory lines move to the hover titles */
+html.web-view.phone .tv-body { grid-template-columns: minmax(0, 1fr) 210px; }
+html.web-view.phone .terminal.no-rpanel .tv-body { grid-template-columns: minmax(0, 1fr); }
+html.phone .rpanel { font-size: 14px; }
+html.phone .rp-hd { padding: 8px 8px 6px; }
+html.phone .rp-hd b { font-size: 16px; }
+html.phone .rp-hd .dim, html.phone .rp-note, html.phone .rp-desc.dim { display: none; }
+html.phone .rp-cols, html.phone .rp-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 0.95fr); gap: 4px; padding: 0 8px; }
+html.phone .rp-cols > :nth-child(3), html.phone .rp-row > :nth-child(3) { display: none; }
+html.phone .rp-cols { font-size: 12.5px; }
+html.phone .rp-row { font-size: 14px; min-height: 32px; }
+html.phone .rp-row.sel { margin: 0 2px; padding: 0 6px; }
+html.phone .rp-sec { padding: 6px 8px 3px; font-size: 12px; }
+html.phone .rp-det { padding: 10px 8px; }
+html.phone .rp-desc { font-size: 13px; }
+html.phone .rp-px { font-size: 27px; }
+html.phone .rp-chg { font-size: 15.5px; }
+html.phone .rp-mkt, html.phone .rp-fut, html.phone .rp-k, html.phone .rp-more { font-size: 13px; }
+html.phone .rp-vol b, html.phone .rp-news a:not(.rp-more), html.phone .rp-news > span { font-size: 13.5px; }
+html.phone .rp-news { padding: 8px; }
+html.phone .rp-perf { gap: 3px; }
+html.phone .rp-pf { padding: 6px 2px 5px; }
+html.phone .rp-pf b { font-size: 13px; }
+html.phone .rp-pf span { font-size: 12px; }
+/* the market brief and the gold sentiment, moved under the chart (app.js), at the top of the column below */
+.rp-out { padding: 0; overflow: hidden; }
+.rp-out .brief { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.rp-out .rp-gsw { border-top: 4px solid var(--bg); }
+/* scrolling: a list that reaches its end hands the swipe on to the page (no column traps the finger) */
+html.phone .rp-in, html.phone aside.side, html.phone .scroll, html.phone .fp-bd { overscroll-behavior: auto; }
+/* the footprint strip and the lower cards a size up */
+html.phone .fp-hd { font-size: 13px; }
+html.phone .fp-t { font-size: 12.5px; }
+html.phone .fp-nt .note { font-size: 12.5px; }
+html.phone .card .hd h3 { font-size: 15px; }
+html.phone .card .bd { font-size: 13.5px; }

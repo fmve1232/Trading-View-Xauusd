@@ -3,6 +3,10 @@
 
 const TFS = ["5m", "15m", "30m", "1h", "4h"];
 const $ = (s) => document.querySelector(s);
+// a phone (index.html: a touch screen whose short side is under 600 px): the web layout drawn 1200 px wide with the phone
+// sizes (style.css html.phone, operator 2026-12-14); TOUCH: a finger, not a mouse, drives the chart
+const PHONE = document.documentElement.classList.contains("phone");
+const TOUCH = (() => { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } })();
 const store = {
   get(k, d) { try { const v = localStorage.getItem("q5." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("q5." + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -940,13 +944,13 @@ function renderRPanel() {
     : `<div class="rp-news"><div class="rp-k">News</div><span class="dim">${E ? "No gold / USD / rates headline in the last 48 h." : "Not published yet."}</span>` +
       `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`;
   const sc = sc0 ? sc0.scrollTop : 0;
-  el.innerHTML = `<div class="rp-hd"><b>Watchlist</b><span class="dim">gold &amp; macro · display only</span></div>
+  el.innerHTML = `<div class="rp-hd" title="Gold and macro, display only. Change from the last daily close (17:00 New York), as TradingView; live = streaming, otherwise 15-minute data."><b>Watchlist</b><span class="dim">gold &amp; macro · display only</span></div>
     <div class="rp-cols"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
     <div class="rp-sec">▾ GOLD &amp; MACRO</div>
     <div id="rp-watch">${rpWatchHtml(D)}</div>
     <div class="rp-note dim">Change from the last daily close (17:00 New York), as TradingView · <i>live</i> = streaming, otherwise 15-minute data</div>
     <div class="rp-det">
-      <div class="rp-sym"><span class="au">Au</span><b>XAUUSD</b></div>
+      <div class="rp-sym" title="Commodity · Spot"><span class="au">Au</span><b>XAUUSD</b></div>
       <div class="rp-desc">Gold Spot / U.S. Dollar · ${esc(src)}</div>
       <div class="rp-desc dim">Commodity · Spot</div>
       <div class="rp-pxl"><span id="rp-px" class="rp-px">—</span><small>USD</small></div>
@@ -2293,8 +2297,9 @@ function renderPlanStrip() {
 }
 // Wide screens: the table floats over the chart and the price scale starts below it; narrow screens: it stacks above.
 const DASH_WIDE = matchMedia("(min-width: 1100px)");
-// web view (operator 2026-12-09): the dashboard floats over the chart as at 1600 px, whatever width the browser reports
-const dashWide = () => document.documentElement.classList.contains("web-view") || DASH_WIDE.matches;
+// web view (operator 2026-12-09): the dashboard floats over the chart as at 1600 px, whatever width the browser reports;
+// on a phone it stacks above the chart in larger cells, so it covers no candle (operator 2026-12-14)
+const dashWide = () => !PHONE && (document.documentElement.classList.contains("web-view") || DASH_WIDE.matches);
 function placeDash() {
   const pane = $("#tv-pane"), dash = $("#tvdash"), plan = $("#tvplan"); if (!pane || !dash) return;
   const on = S.toggles.dash !== false;
@@ -2316,6 +2321,18 @@ function placeDash() {
 }
 DASH_WIDE.addEventListener ? DASH_WIDE.addEventListener("change", placeDash) : DASH_WIDE.addListener(placeDash);
 new ResizeObserver(() => placeDash()).observe(document.querySelector("#tv-pane"));
+// a phone: the right panel keeps the essentials; the market brief and the gold sentiment move to the top of the column under
+// the chart, whole (operator 2026-12-14: "Sqeez right columns and give necessary information only"). They are written by
+// id, so their renderers do not change.
+(function moveBriefOnPhone() {
+  if (!PHONE) return;
+  const col = document.querySelector(".layout .main-col"), brief = $("#brief"), gsw = document.querySelector(".rp-gsw");
+  if (!col || !brief || !gsw) return;
+  const box = document.createElement("section");
+  box.className = "card rp-out"; box.id = "rp-out"; box.setAttribute("aria-label", "Market brief and gold sentiment");
+  box.append(brief, gsw);
+  col.prepend(box);
+})();
 
 /* ---------- chart ---------- */
 let C = null;
@@ -2384,13 +2401,14 @@ class LabelsPrimitive {
     const ctx = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio, ts = this.chart.timeScale(), se = this.series;
     const W = sc.bitmapSize.width / hr, xEnd = this.lastT !== null ? ts.timeToCoordinate(this.lastT) : null;
     if (xEnd === null) return;
-    const font = (px, w = 600) => `${w} ${px * vr}px Inter, system-ui, sans-serif`;
+    const LK = PHONE ? 1.2 : 1;                         // a phone: the labels a size up, as the axes
+    const font = (px, w = 600) => `${w} ${px * LK * vr}px Inter, system-ui, sans-serif`;
     const pill = (x, y, text, bg, fg, border) => {     // x, y in CSS px; returns width
       ctx.font = font(10.5, 700);
-      const tw = ctx.measureText(text).width / hr, w = tw + 10, h = 16;
+      const tw = ctx.measureText(text).width / hr, w = tw + 10 * LK, h = 16 * LK;
       ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x * hr, (y - h / 2) * vr, w * hr, h * vr, 3 * hr); ctx.fill();
       if (border) { ctx.strokeStyle = border; ctx.lineWidth = 1 * hr; ctx.stroke(); }
-      ctx.fillStyle = fg; ctx.textBaseline = "middle"; ctx.fillText(text, (x + 5) * hr, y * vr + 0.5 * vr);
+      ctx.fillStyle = fg; ctx.textBaseline = "middle"; ctx.fillText(text, (x + 5 * LK) * hr, y * vr + 0.5 * vr);
       return w;
     };
     // 1 level segments: origin bar -> current candle
@@ -2408,7 +2426,7 @@ class LabelsPrimitive {
       const y = se.priceToCoordinate(g.price); if (y !== null) tags.push({ ...g, y, ty: y });
     }
     tags.sort((a, b) => a.y - b.y);
-    for (let k = 1; k < tags.length; k++) if (tags[k].ty - tags[k - 1].ty < 17) tags[k].ty = tags[k - 1].ty + 17;
+    for (let k = 1; k < tags.length; k++) if (tags[k].ty - tags[k - 1].ty < 17 * LK) tags[k].ty = tags[k - 1].ty + 17 * LK;
     const x = xEnd + 10;
     for (const g of tags) {
       if (Math.abs(g.ty - g.y) > 1) { ctx.strokeStyle = g.color; ctx.lineWidth = 1 * hr; ctx.beginPath(); ctx.moveTo(xEnd * hr, g.y * vr); ctx.lineTo((x - 2) * hr, g.ty * vr); ctx.stroke(); }
@@ -2445,17 +2463,17 @@ class LabelsPrimitive {
       const hl = this.hl.get(e.t); if (!hl) continue;
       const above = e.above !== undefined ? e.above : e.dir < 0, base = se.priceToCoordinate(above ? hl[0] : hl[1]); if (base === null) continue;
       ctx.font = e.tv ? font(9, 600) : font(10.5, 700);
-      const w = ctx.measureText(e.text).width / hr + (e.tv ? 8 : 10), x0 = xb - w / 2, bh = e.tv ? 14 : 18;
+      const w = ctx.measureText(e.text).width / hr + (e.tv ? 8 : 10) * LK, x0 = xb - w / 2, bh = (e.tv ? 14 : 18) * LK;
       // place the label clear of every label already drawn (true box collision), moving away from the bar
       const boxes = placed[above ? "up" : "dn"].concat(placed[above ? "dn" : "up"]);
-      const gap = e.tv ? 13 : 22;
+      const gap = (e.tv ? 13 : 22) * LK;
       let y = above ? base - gap : base + gap, tries = 0;
       const hit = (yy) => boxes.some((r) => x0 < r.x1 + 3 && x0 + w > r.x0 - 3 && Math.abs(yy - r.y) < bh);
       while (tries < 3 && hit(y)) { y += above ? -bh : bh; tries++; }
       if (hit(y)) continue;                                             // too crowded: the shape and the legend still show it
       placed[above ? "up" : "dn"].push({ x0, x1: x0 + w, y });
       if (e.tv) {
-        const h = 14, top = y - h / 2;
+        const h = 14 * LK, top = y - h / 2;
         ctx.fillStyle = e.color; ctx.beginPath(); ctx.roundRect(x0 * hr, top * vr, w * hr, h * vr, 2 * hr); ctx.fill();
         // the pointer: down from a label above the bar, up from one below (label_down / label_up)
         const tipY = above ? top + h + 4 : top - 4, baseY = above ? top + h : top;
@@ -2522,14 +2540,16 @@ function tickFmt(t, type) {
 function chartOpts() {
   const tf = (t) => { try { return isNum(t) ? tfmt(t, true) : ""; } catch (e) { return ""; } };
   return {
-    layout: { background: { type: "solid", color: css("--tv-bg") || css("--card") }, textColor: css("--muted"), fontFamily: "Inter, system-ui, sans-serif", fontSize: 11, attributionLogo: true },
+    layout: { background: { type: "solid", color: css("--tv-bg") || css("--card") }, textColor: css("--muted"), fontFamily: "Inter, system-ui, sans-serif", fontSize: PHONE ? 13 : 11, attributionLogo: true },
     grid: { vertLines: { color: css("--tv-grid") || css("--grid") }, horzLines: { color: css("--tv-grid") || css("--grid") } },
     rightPriceScale: { borderColor: css("--line") },
     watermark: { visible: true, text: `XAUUSD · ${S.tf}`, color: css("--text") + "0d", fontSize: 44, fontFamily: "Inter, system-ui, sans-serif", fontStyle: "800" },
     timeScale: { borderColor: css("--line"), timeVisible: true, secondsVisible: false, rightOffset: 14, tickMarkFormatter: tickFmt },
     crosshair: { mode: 0, vertLine: { color: css("--dim"), style: 3, labelBackgroundColor: css("--card-2") }, horzLine: { color: css("--dim"), style: 3, labelBackgroundColor: css("--card-2") } },
     localization: { timeFormatter: tf, locale: LOCALE },
-    handleScroll: true, handleScale: true,
+    // a finger: an up / down swipe on the chart scrolls the page, a sideways one moves the chart, a pinch zooms the chart
+    // (operator 2026-12-14: scrolling up and down was difficult); a mouse keeps every chart gesture
+    handleScroll: TOUCH ? { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false } : true, handleScale: true,
   };
 }
 function rebuildCharts() {
