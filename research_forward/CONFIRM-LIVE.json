@@ -23340,6 +23340,33 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1797208200
+  },
+  {
+   "key": "BREAK|15m|1797206400|1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1797206400,
+   "t_close": 1797207300,
+   "dir": 1,
+   "p0": 3744.0,
+   "what": "PDH 3739.52 broken",
+   "id": 635,
+   "seen": 1797207539,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3759.0,
+   "invalid_at": 3731.0,
+   "cap_at": 3764.0,
+   "confirm20_at": 3764.0,
+   "status": "INVALIDATED",
+   "bars": 4,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797210900
   }
  ]
 }
