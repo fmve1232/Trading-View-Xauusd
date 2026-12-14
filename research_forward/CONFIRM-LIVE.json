@@ -23421,6 +23421,33 @@
    "scan_t": null,
    "why": "an opposite 15m structure break came first",
    "t_done": 1797220800
+  },
+  {
+   "key": "BREAKOUT|15m|1795134600|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1795134600,
+   "t_close": 1795135500,
+   "dir": -1,
+   "p0": 3595.57,
+   "what": "breakout at TDL 3599.31",
+   "id": 637,
+   "seen": 1797230944,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3580.57,
+   "invalid_at": 3608.57,
+   "cap_at": 3575.57,
+   "confirm20_at": 3575.57,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1795137300,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
