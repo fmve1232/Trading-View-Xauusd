@@ -16688,6 +16688,119 @@
    "mae": 8.269999999999982,
    "bars": 27,
    "path": "5m"
+  },
+  {
+   "id": 457,
+   "tf": "15m",
+   "t": 1797219000,
+   "t_dec": 1797219900,
+   "dir": 1,
+   "entry": 3703.08,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "TDL",
+     3703.05
+    ],
+    [
+     "1HL",
+     3703.05
+    ]
+   ],
+   "zones": [
+    "value-area low 3700.24"
+   ],
+   "sl": 3690.08,
+   "tp": 3718.08,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1797220189,
+   "result": "SL",
+   "t_res": 1797236100,
+   "mfe": 13.700000000000273,
+   "mae": 15.360000000000127,
+   "bars": 55,
+   "path": "5m"
+  },
+  {
+   "id": 458,
+   "tf": "15m",
+   "t": 1797221700,
+   "t_dec": 1797222600,
+   "dir": 1,
+   "entry": 3704.75,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "TDL",
+     3700.96
+    ],
+    [
+     "1HL",
+     3700.96
+    ]
+   ],
+   "zones": [
+    "value-area low 3700.24"
+   ],
+   "sl": 3691.75,
+   "tp": 3719.75,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1797222860,
+   "result": "SL",
+   "t_res": 1797236100,
+   "mfe": 12.0300000000002,
+   "mae": 17.0300000000002,
+   "bars": 46,
+   "path": "5m"
+  },
+  {
+   "id": 460,
+   "tf": "15m",
+   "t": 1797233400,
+   "t_dec": 1797234300,
+   "dir": 1,
+   "entry": 3705.08,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3704.53
+    ]
+   ],
+   "zones": [
+    "value-area low 3707.41"
+   ],
+   "sl": 3692.08,
+   "tp": 3720.08,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1797234602,
+   "result": "SL",
+   "t_res": 1797236100,
+   "mfe": 3.019999999999982,
+   "mae": 17.360000000000127,
+   "bars": 7,
+   "path": "5m"
   }
  ],
  "live": {
@@ -16696,7 +16809,7 @@
    38
   ],
   "SWEEP": [
-   131,
+   134,
    52
   ],
   "BREAKOUT": [
