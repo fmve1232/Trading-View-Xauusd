@@ -250,8 +250,9 @@ function connectStream() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.type === "hello" || m.type === "status") { STREAM.status = String(m.status || "").slice(0, 80); if (m.last) onTick(m.last, true); if (m.mhist) addHist(m.mhist); if (m.macro) onMacro(m.macro); if (Array.isArray(m.bars)) { STREAM.mbars = m.bars.map((x) => x.slice()); replayBars(); } renderLive(); }
-    if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true); }   // the MT5 tick footprint (display only)
-    else if (m.type === "fp") onFp(m, false);
+    if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); }   // the tick footprints (display only)
+    else if (m.type === "fp") onFp(m, false, "pc");
+    else if (m.type === "fpc") onFp(m, false, "cloud");
     else if (m.type === "macro") onMacro(m.q);
     else if (m.type === "tick") onTick(m, false);
   };
@@ -432,14 +433,19 @@ function renderMt5() {
     `<p class="note">Read in the cloud through MetaApi on each update (about every 15 minutes); the live chip above streams OANDA. Display only: the engine never reads this feed.</p>`;
 }
 
-/* ---------- MT5 tick footprint from the operator's PC (DISPLAY ONLY; relay /footprint, mt5/README.md) ---------- */
+/* ---------- Tick footprint: the relay's 24/7 cloud stream or the operator's MT5 PC (DISPLAY ONLY; relay/README.md, mt5/README.md) ---------- */
 // The Expert Advisor mt5/XAU_Footprint_Sender.mq5 in the operator's own MT5 sends the up- and down-ticks per price level
 // of each 5-minute candle through the relay (operator 2026-12-13, $0). The page adds them up to the chart's timeframe and
 // draws one column per candle under the chart. A PROXY: a tick is a change of the broker's bid / ask, classed by the tick
 // rule (quantum/mt5.py footprint()); spot gold has no traded volume anywhere, so these are not orders. Nothing here
 // reaches the engine, the alerts or the forward test.
+// Two sources (operator 2026-12-14: "I want no dependency on the PC ... real-time data continuously 24/7"): "cloud", the
+// relay's own footprint of the OANDA gold stream it receives from Finnhub, kept 24/7 by the relay (the default), and "pc",
+// the Expert Advisor's. The same format; the cloud feed carries no spread.
 const FP_KEEP = 12 * 3600;
-const FP = { bars: new Map(), meta: null, skew: 0, hello: false, relayHas: false, timer: 0, hl: null, view: "", open: store.get("fp_open", true) };
+const FP = { sets: { cloud: { bars: new Map(), meta: null, has: false }, pc: { bars: new Map(), meta: null, has: false } },
+  src: store.get("fp_src", "cloud") === "pc" ? "pc" : "cloud", skew: 0, hello: false, timer: 0, hl: null, view: "", open: store.get("fp_open", true) };
+const fpSet = () => FP.sets[FP.src];
 // fp-model-start (tests/test_site_footprint.py runs this block in Node)
 const FP_ROWS_CANDLE = 12, FP_ROWS_MAX = 120;
 const FP_STEPS_UI = [0.1, 0.25, 0.5, 1, 2, 2.5, 5, 10, 25, 50];
@@ -459,13 +465,14 @@ function fpAgg(bars, tf, starts) {
   for (const b of [...bars].sort((x, y) => x.t - y.t)) {
     const t = fpStart(b.t, tf, starts);
     let a = out.get(t);
-    if (!a) { a = { t, o: b.o, h: b.h, l: b.l, c: b.c, n: 0, up: 0, dn: 0, spn: 0, parts: 0, lv: new Map() }; out.set(t, a); }
+    if (!a) { a = { t, o: b.o, h: b.h, l: b.l, c: b.c, n: 0, up: 0, dn: 0, spn: 0, spw: 0, parts: 0, lv: new Map() }; out.set(t, a); }
     a.h = Math.max(a.h, b.h); a.l = Math.min(a.l, b.l); a.c = b.c;
-    a.n += b.n; a.up += b.up; a.dn += b.dn; a.spn += b.sp * b.n; a.parts++;
+    a.n += b.n; a.up += b.up; a.dn += b.dn; a.parts++;
+    if (Number.isFinite(b.sp)) { a.spn += b.sp * b.n; a.spw += b.n; }              // the cloud feed has no spread (null)
     for (const [p, u, d] of b.lv) { const e = a.lv.get(p) || [0, 0]; e[0] += u; e[1] += d; a.lv.set(p, e); }
   }
   const list = [...out.values()];
-  for (const a of list) { a.sp = a.n ? a.spn / a.n : null; a.expect = Math.max(1, Math.round(tf / 300)); }
+  for (const a of list) { a.sp = a.spw ? a.spn / a.spw : null; a.expect = Math.max(1, Math.round(tf / 300)); }
   return list;
 }
 // the smallest display step (a whole multiple of the sent step) that shows a typical candle (the median range) in at most
@@ -502,29 +509,42 @@ function fpModel(bars, tf, ncol, step, starts) {
 // fp-model-end
 const fpN = (v) => (v >= 100000 ? Math.round(v / 1000) + "k" : v >= 10000 ? (v / 1000).toFixed(1) + "k" : String(v));
 function fpSoon() { if (FP.timer) return; FP.timer = setTimeout(() => { FP.timer = 0; if (!document.hidden) renderFp(); }, 700); }
-// the relay's hello (reset) or a {type:"fp"} update; an old relay's hello has no fp at all
-function onFp(x, reset) {
-  if (reset) { FP.bars.clear(); FP.relayHas = !!x; FP.meta = null; }
+// the relay's hello (reset) or an update of one source ({type:"fp"} = the PC's, {type:"fpc"} = the cloud's); an older relay's
+// hello has no fp or no fpc at all
+function onFp(x, reset, src = "pc") {
+  const P = FP.sets[src];
+  if (reset) { P.bars.clear(); P.has = !!x; P.meta = null; }
   if (x && typeof x === "object") {
     if (isNum(x.now)) FP.skew = Date.now() - x.now;
-    if (x.meta && typeof x.meta === "object" && isNum(x.meta.seen)) FP.meta = x.meta;
+    if (x.meta && typeof x.meta === "object" && (src === "cloud" || isNum(x.meta.seen))) P.meta = x.meta;
     for (const b of Array.isArray(x.bars) ? x.bars : []) {
-      if (b && isNum(b.t) && Array.isArray(b.lv) && [b.o, b.h, b.l, b.c, b.n, b.up, b.dn, b.sp].every(isNum) &&
-          b.lv.every((e) => Array.isArray(e) && e.length === 3 && e.every(isNum))) FP.bars.set(b.t, b);
+      if (b && isNum(b.t) && Array.isArray(b.lv) && [b.o, b.h, b.l, b.c, b.n, b.up, b.dn].every(isNum) && (b.sp === null || isNum(b.sp)) &&
+          b.lv.every((e) => Array.isArray(e) && e.length === 3 && e.every(isNum))) P.bars.set(b.t, b);
     }
     let newest = -Infinity;
-    for (const t of FP.bars.keys()) newest = Math.max(newest, t);
-    for (const t of [...FP.bars.keys()]) if (t < newest - FP_KEEP) FP.bars.delete(t);
+    for (const t of P.bars.keys()) newest = Math.max(newest, t);
+    for (const t of [...P.bars.keys()]) if (t < newest - FP_KEEP) P.bars.delete(t);
   }
   fpSoon();
 }
+const fpAgo = (age) => (age < 120 ? Math.round(age) + " s" : age < 7200 ? Math.round(age / 60) + " min" : (age / 3600).toFixed(1) + " h");
 function fpState() {
+  const P = fpSet(), cloud = FP.src === "cloud";
   if (!STREAM.url) return ["UNAVAILABLE", "", "the page has no relay address (repository variable STREAM_URL)"];
   if (!FP.hello) return ["CONNECTING", "", "waiting for the relay"];
-  if (!FP.relayHas) return ["UNAVAILABLE", "", "the relay has not been redeployed with the footprint endpoint yet"];
-  if (!FP.meta) return ["NOT CONNECTED", "", "nothing received from the Expert Advisor on your PC yet (setup: mt5/README.md)"];
-  const age = Math.max(0, (Date.now() - FP.skew - FP.meta.seen) / 1000);
-  const ago = age < 120 ? Math.round(age) + " s" : age < 7200 ? Math.round(age / 60) + " min" : (age / 3600).toFixed(1) + " h";
+  if (!P.has) return ["UNAVAILABLE", "", cloud ? "the relay has not been redeployed with the 24/7 cloud stream yet" : "the relay has not been redeployed with the footprint endpoint yet"];
+  if (cloud) {
+    const m = P.meta || {}, age = isNum(m.seen) ? Math.max(0, (Date.now() - FP.skew - m.seen) / 1000) : null;
+    const used = isNum(m.msgs_today) && isNum(m.budget) ? ` · ${m.msgs_today.toLocaleString()} of ${m.budget.toLocaleString()} messages today` : "";
+    if (m.market_open === false) return ["MARKET SHUT", "", "gold is shut; the cloud stream resumes when it reopens"];
+    if (age === null) return ["WAITING", "", "no gold tick received yet"];
+    if (m.paused && age > 90) return ["PAUSED", "warn", `today's safety budget is used${used}; the 24/7 stream resumes at 00:00 UTC (it streams while this page is open)`];
+    if (age > 180) return ["OFFLINE", "warn", `no gold tick for ${fpAgo(age)}: the cloud stream is reconnecting`];
+    if (age > 90) return ["STALE", "warn", `last gold tick ${fpAgo(age)} ago`];
+    return ["LIVE", "bull", `${m.always_on ? "cloud stream, 24/7" : "streams while a page is open"} · last tick ${fpAgo(age)} ago${used}${m.paused ? " · budget used: streaming for this page" : ""}`];
+  }
+  if (!P.meta) return ["NOT CONNECTED", "", "nothing received from the Expert Advisor on your PC yet (setup: mt5/README.md)"];
+  const age = Math.max(0, (Date.now() - FP.skew - P.meta.seen) / 1000), ago = fpAgo(age);
   if (age > 180) return ["OFFLINE", "warn", `last heard from your PC ${ago} ago: MT5, the PC or the Expert Advisor is off`];
   if (age > 90) return ["STALE", "warn", `last heard from your PC ${ago} ago`];
   return ["LIVE", "bull", `last heard from your PC ${ago} ago${marketClosed(new Date()) ? " · market shut, no new ticks" : ""}`];
@@ -542,15 +562,18 @@ function renderFp() {
   const hd = $("#fp-hd"), bd = $("#fp-bd"), nt = $("#fp-nt"), box = $("#fpstrip"); if (!hd || !bd || !nt || !box) return;
   const [st, cls, why] = fpState();
   box.classList.toggle("closed", !FP.open);
+  const P = fpSet(), cloud = FP.src === "cloud";
   hd.innerHTML = `<button class="fp-tog" type="button" aria-expanded="${FP.open}">${FP.open ? "▾" : "▸"} Tick footprint</button>
-    <span class="dim">MT5 ticks from your PC · ${esc(S.tf)} candles</span><span class="pill ${cls}">${esc(st)}</span><span class="dim fp-why">${esc(why)}</span>
+    <span class="fp-src" role="group" aria-label="Footprint source"><button type="button" data-src="cloud" class="${cloud ? "on" : ""}" title="The relay's own stream of OANDA gold prices (via Finnhub), 24/7, no PC">Cloud 24/7</button><button type="button" data-src="pc" class="${cloud ? "" : "on"}" title="The Expert Advisor in your MT5">MT5 PC</button></span>
+    <span class="dim">${cloud ? "OANDA ticks via Finnhub" : "MT5 ticks from your PC"} · ${esc(S.tf)} candles</span><span class="pill ${cls}">${esc(st)}</span><span class="dim fp-why">${esc(why)}</span>
     <span class="fp-note">PROXY, not orders: down-ticks × up-ticks per price level (tick rule) · display only</span>`;
   hd.querySelector(".fp-tog").onclick = () => { FP.open = !FP.open; store.set("fp_open", FP.open); renderFp(); };
+  hd.querySelectorAll(".fp-src button").forEach((b) => { b.onclick = () => { FP.src = b.dataset.src === "pc" ? "pc" : "cloud"; store.set("fp_src", FP.src); FP.view = ""; renderFp(); }; });
   if (!FP.open) { bd.innerHTML = ""; nt.innerHTML = ""; return; }
-  const tf = TF_SEC[S.tf] || 900, step = FP.meta && FP_STEPS_UI.includes(FP.meta.step) ? FP.meta.step : 0.5;
+  const tf = TF_SEC[S.tf] || 900, step = P.meta && FP_STEPS_UI.includes(P.meta.step) ? P.meta.step : 0.5;
   const ncol = Math.max(3, Math.min(16, Math.floor(((bd.clientWidth || box.clientWidth || 900) - 20 - 64) / 92)));
   const D = S.data, starts = D && D.chart && D.meta && D.meta.tf_sec === tf && Array.isArray(D.chart.t) ? D.chart.t : null;
-  const M = FP.bars.size ? fpModel([...FP.bars.values()], tf, ncol, step, starts) : null;
+  const M = P.bars.size ? fpModel([...P.bars.values()], tf, ncol, step, starts) : null;
   if (!M) { bd.innerHTML = ""; nt.innerHTML = ""; return; }
   const now = Date.now() / 1000 - FP.skew / 1000, vs = fpVsChart(M.cols, tf);
   const head = M.cols.map((c) => { const dl = c.up - c.dn, forming = c.t + tf > now;
@@ -562,14 +585,14 @@ function renderFp() {
     const bg = dl ? ` style="background:color-mix(in srgb, var(${dl > 0 ? "--bull" : "--bear"}) ${a}%, transparent)"` : "";
     return `<td class="${k}"${bg}>${fpN(x[1])}<i>×</i>${fpN(x[0])}</td>`; }).join("")}</tr>`).join("");
   const foot = M.cols.map((c) => { const miss = c.parts < c.expect && c.t + tf <= now;
-    return `<td>${fpN(c.n)} t · ${f(c.sp, 2)}${miss ? `<br><span class="warn" title="5-minute parts received: ${c.parts} of ${c.expect}; the PC was off for the rest">${c.parts}/${c.expect} parts</span>` : ""}</td>`; }).join("");
-  const chk = vs ? ` · broker close − chart close, median ${fs(vs.med, 2)} over ${vs.n} candles${Math.abs(vs.med) > 3 ? ' <span class="warn">(check the PC clock and time zone)</span>' : ""}` : "";
+    return `<td>${fpN(c.n)} t · ${f(c.sp, 2)}${miss ? `<br><span class="warn" title="5-minute parts received: ${c.parts} of ${c.expect}; ${cloud ? "the cloud stream was paused or offline" : "the PC was off"} for the rest">${c.parts}/${c.expect} parts</span>` : ""}</td>`; }).join("");
+  const chk = vs ? ` · ${cloud ? "OANDA" : "broker"} close − chart close, median ${fs(vs.med, 2)} over ${vs.n} candles${Math.abs(vs.med) > 3 && !cloud ? ' <span class="warn">(check the PC clock and time zone)</span>' : ""}` : "";
   const view = `${S.tf}:${M.ds}:${M.cols.length}`, keep = FP.view === view ? [bd.scrollTop, bd.scrollLeft] : null;
   bd.innerHTML = `<table class="fp-t"><colgroup><col class="fp-pc">${M.cols.map((c) => `<col data-t="${c.t}">`).join("")}</colgroup>
     <thead><tr><th class="fp-p">$${f(M.ds, 2)}</th>${head}</tr></thead><tbody>${body}</tbody>
     <tfoot><tr><th class="fp-p" title="ticks · average spread">t · spr</th>${foot}</tr></tfoot></table>`;
   nt.innerHTML = `<p class="note">Each cell: down-ticks × up-ticks in that $${f(M.ds, 2)} band (green = more up-ticks, red = more down-ticks, boxed = most ticks).
-    Broker mid prices from your MT5${FP.meta && FP.meta.sym ? " (" + esc(FP.meta.sym) + ")" : ""}${chk}. Tick counts are price changes, not traded volume; they decide nothing here.</p>`;
+    ${cloud ? "OANDA gold prices received by the relay from Finnhub, 24/7 (this feed carries no spread: —)" : `Broker mid prices from your MT5${P.meta && P.meta.sym ? " (" + esc(P.meta.sym) + ")" : ""}`}${chk}. Tick counts are price changes, not traded volume; they decide nothing here.</p>`;
   if (keep) { bd.scrollTop = keep[0]; bd.scrollLeft = keep[1]; }
   else {                                                                // a new view: the newest candle's close in sight
     FP.view = view;

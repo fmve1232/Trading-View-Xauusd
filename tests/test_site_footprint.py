@@ -53,6 +53,11 @@ def test_five_minute_candles_add_up_to_the_chart_timeframe():
     assert one == 4, "on the 5m chart each candle is its own column"
     h1 = _run(f"const r = fpAgg({json.dumps(B)}, 3600); return [r.length, r[0].n, r[0].parts, r[0].expect];")
     assert h1 == [1, 23, 4, 12]
+    # the cloud feed carries no spread: its candles' null spread stays null, and a mix averages the known ones only
+    cloud = [{**b, "sp": None} for b in B]
+    assert _run(f"return fpAgg({json.dumps(cloud)}, 900).map((x) => x.sp);") == [None, None]
+    mixed = [B[0], {**B[1], "sp": None}, B[2]]
+    assert _run(f"return fpAgg({json.dumps(mixed)}, 900)[0].sp;") == pytest.approx((0.2 * 10 + 0.3 * 4) / 14)
     unsorted = _run(f"const r = fpAgg({json.dumps(B[::-1])}, 900); return [r[0].o, r[0].c];")
     assert unsorted == [4300.2, 4299.4], "arrival order does not change open and close"
 
@@ -115,23 +120,26 @@ def test_page_wiring_strip_under_the_chart_and_its_labels():
     i_sub, i_fp, i_rp = html.index('id="subchart"'), html.index('id="fpstrip"'), html.index('id="rpanel"')
     assert i_sub < i_fp < i_rp, "under the chart's sub pane, inside the chart column"
     js = _src("site", "app.js")
-    assert 'if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true); }' in js
-    assert 'else if (m.type === "fp") onFp(m, false);' in js
+    assert 'if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); }' in js
+    assert 'else if (m.type === "fp") onFp(m, false, "pc");' in js and 'else if (m.type === "fpc") onFp(m, false, "cloud");' in js
+    # the cloud stream (24/7, no PC) is the default source; the PC's stays one click away (operator 2026-12-14)
+    assert 'src: store.get("fp_src", "cloud") === "pc" ? "pc" : "cloud"' in js
+    assert '<button type="button" data-src="cloud"' in js and '<button type="button" data-src="pc"' in js
     assert "fpHover(prm && prm.time)" in js
-    assert "fpModel([...FP.bars.values()], tf, ncol, step, starts)" in js and "D.meta.tf_sec === tf" in js
+    assert "fpModel([...P.bars.values()], tf, ncol, step, starts)" in js and "D.meta.tf_sec === tf" in js
     assert "renderAll();\n  fpSoon();" in js, "redrawn once a timeframe's own candles are loaded"
     assert "b.lv.every((e) => Array.isArray(e) && e.length === 3 && e.every(isNum))" in js, "only numbers reach the cells"
     # what the numbers are, said on the page
     for s in ("PROXY, not orders", "Tick counts are price changes, not traded volume", "display only", "they decide nothing here"):
         assert s in js
     # every state is named; nothing is shown as live without a recent receipt
-    for s in ('"UNAVAILABLE"', '"CONNECTING"', '"NOT CONNECTED"', '"OFFLINE"', '"STALE"', '"LIVE"'):
+    for s in ('"UNAVAILABLE"', '"CONNECTING"', '"NOT CONNECTED"', '"OFFLINE"', '"STALE"', '"LIVE"', '"MARKET SHUT"', '"WAITING"', '"PAUSED"'):
         assert s in js
-    blk = js[js.index("/* ---------- MT5 tick footprint from the operator's PC"):js.index("/* ---------- upcoming events")]
+    blk = js[js.index("/* ---------- Tick footprint: the relay's 24/7 cloud stream or the operator's MT5 PC"):js.index("/* ---------- upcoming events")]
     # display only: the strip sends nothing anywhere and reads no engine field but the chart's closes for its clock check
     assert "fetch(" not in blk and "WebSocket(" not in blk and "localStorage" not in blk
     assert set(re.findall(r"S\.data\.(\w+)", blk)) == {"chart", "meta"}
-    assert "innerHTML" in blk and "esc(FP.meta.sym)" in blk, "the one free-text field from the relay is escaped"
+    assert "innerHTML" in blk and "esc(P.meta.sym)" in blk, "the one free-text field from the relay is escaped"
     css = _src("site", "style.css")
     for sel in (".fpstrip", ".fp-t td.fp-poc", ".fp-t col.hl"):
         assert sel in css

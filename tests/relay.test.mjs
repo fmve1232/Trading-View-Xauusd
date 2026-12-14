@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, foldMinute, tradesOf, Hub,
-  tokenOk, fpBar, fpParse, fpMerge, fpConfigured, FP_KEEP_SEC } from "../relay/worker.js";
+  tokenOk, fpBar, fpParse, fpMerge, fpConfigured, FP_KEEP_SEC,
+  tapeFold, tapeBar, tapeLoad, alwaysOn, tapeBudget, utcDay, TAPE_BUDGET } from "../relay/worker.js";
 import worker from "../relay/worker.js";
 
 const SYM = "OANDA:XAU_USD";
@@ -271,4 +272,116 @@ test("footprint route: POST with the key only; GET is status only; nothing witho
   const h = await (await worker.fetch(new Request("https://relay.example/health"), { FP_TOKEN: TOKEN })).json();
   assert.equal(h.footprint, true);
   assert.ok(!JSON.stringify(h).includes(TOKEN), "the key is never echoed");
+});
+
+// ---------- the cloud footprint, 24/7 without the PC (operator 2026-12-14) ----------
+const TUE = Date.UTC(2026, 11, 15, 12, 0, 0);                    // Tuesday 15 Dec 2026 12:00 UTC: gold trades
+const SAT = Date.UTC(2026, 11, 19, 12, 0, 0);                    // Saturday: gold shut
+const ON = { SYMBOL: SYM, ALWAYS_ON: "true", MACRO_SYMBOLS: "OANDA:EUR_USD,OANDA:USD_JPY" };
+
+test("cloud footprint: the EA's tick rule and $0.50 levels on the feed's prices, hand-worked", () => {
+  const st = { bars: new Map(), prev: null, dir: 0 }, t0 = 1_797_000_000_000;   // on the 5-minute grid
+  for (const [dt, p] of [[0, 4300.1], [10e3, 4300.4], [20e3, 4300.4], [30e3, 4300.2], [40e3, 4300.6], [300e3, 4300.7]]) tapeFold(st, t0 + dt, p);
+  const [b1, b2] = [...st.bars.values()].map((b) => tapeBar(b));
+  // 4300.1 seeds; 4300.4 up; 4300.4 unchanged = up again; 4300.2 down; 4300.6 up
+  assert.deepEqual(b1, { t: t0 / 1000, o: 4300.1, h: 4300.6, l: 4300.1, c: 4300.6, n: 5, up: 3, dn: 1, sp: null, lv: [[4300.5, 1, 0], [4300, 2, 1]] });
+  assert.deepEqual(b2, { t: t0 / 1000 + 300, o: 4300.7, h: 4300.7, l: 4300.7, c: 4300.7, n: 1, up: 1, dn: 0, sp: null, lv: [[4300.5, 1, 0]] });
+  // the format the EA sends (the relay's own check passes it, the spread aside: the feed carries none)
+  assert.ok(fpBar({ ...b1, sp: 0 }, 0.5, t0 + 600e3).ok);
+  // stored and loaded back, the candle keeps counting where it stopped
+  const re = tapeLoad(JSON.parse(JSON.stringify(b2)));
+  const st2 = { bars: new Map([[re.t, re]]), prev: 4300.7, dir: 1 };
+  tapeFold(st2, t0 + 310e3, 4300.3);
+  assert.deepEqual(tapeBar(st2.bars.get(re.t)).lv, [[4300.5, 1, 0], [4300, 0, 1]]);
+});
+
+test("always-on: wanted while gold trades and today's budget lasts; a page still streams after the budget", () => {
+  assert.ok(alwaysOn(ON) && !alwaysOn({}) && !alwaysOn({ ALWAYS_ON: "1" }));
+  assert.equal(tapeBudget({}), TAPE_BUDGET);
+  assert.equal(tapeBudget({ TAPE_MAX_MSGS: "3" }), 3);
+  assert.equal(tapeBudget({ TAPE_MAX_MSGS: "-5" }), TAPE_BUDGET);
+  const hub = new Hub({}, { ...ON, TAPE_MAX_MSGS: "3" });
+  assert.equal(hub.wantUp(TUE), true, "no viewer needed");
+  assert.equal(hub.wantUp(SAT), false, "gold shut: the scheduler's rule");
+  assert.equal(new Hub({}, { SYMBOL: SYM }).wantUp(TUE), false, "ALWAYS_ON unset: only while a page is open");
+  for (let i = 0; i < 3; i++) hub.onUpstream(JSON.stringify({ type: "ping" }), TUE + i);
+  assert.equal(hub.tapeDay.msgs, 3);
+  assert.equal(hub.wantUp(TUE + 10), false, "budget spent: paused");
+  assert.equal(hub.tapeMeta(TUE + 10).paused, true);
+  hub.clients.add(client());
+  assert.equal(hub.wantUp(TUE + 10), true, "an open page streams as before");
+  hub.clients.clear();
+  const next = Date.UTC(2026, 11, 16, 0, 0, 30);
+  assert.equal(utcDay(next), "2026-12-16");
+  assert.equal(hub.wantUp(next), true, "a new UTC day: the budget starts again");
+  assert.equal(hub.tapeDay.msgs, 0);
+});
+
+test("always-on stream: gold only without a viewer, macro added for a page and dropped after it; ticks folded", async () => {
+  const up = fakeUpstream();
+  globalThis.fetch = async () => ({ status: 101, webSocket: up });
+  const hub = new Hub({}, { ...ON, FINNHUB_KEY: "K" });
+  hub.marketOpen = () => true;                                   // independent of the clock the test runs at
+  await hub.openUpstream();
+  assert.deepEqual(up.sent, [{ type: "subscribe", symbol: SYM }], "nobody watching: gold only");
+  const c = client(); hub.clients.add(c); hub.syncSubs();
+  assert.deepEqual(up.sent.slice(1).map((m) => m.type + ":" + m.symbol), ["subscribe:OANDA:EUR_USD", "subscribe:OANDA:USD_JPY"]);
+  hub.clients.clear(); hub.syncSubs();
+  assert.deepEqual(up.sent.slice(3).map((m) => m.type + ":" + m.symbol), ["unsubscribe:OANDA:EUR_USD", "unsubscribe:OANDA:USD_JPY"]);
+  const t = 1_797_000_000_000;
+  hub.onUpstream(JSON.stringify({ type: "trade", data: [{ s: SYM, p: 4300.1, t }, { s: SYM, p: 4300.6, t: t + 1000 }, { s: "OANDA:EUR_USD", p: 1.1, t }] }), t + 2000);
+  const b = tapeBar(hub.tape.bars.get(t / 1000));
+  assert.deepEqual([b.n, b.up, b.dn], [2, 1, 0], "the gold ticks only");
+  assert.equal(hub.tapeMeta(t + 2000).seen, t + 2000);
+  hub.closeUpstream();
+});
+
+test("minute check: opens the stream when wanted, closes it when the market shuts, and re-arms its alarm", async () => {
+  const up = fakeUpstream(); let alarm = null;
+  globalThis.fetch = async () => { await sleep(20); return { status: 101, webSocket: up }; };   // a slow upstream
+  const hub = new Hub({ storage: { put: async () => {}, delete: async () => {}, getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; } } }, { ...ON, FINNHUB_KEY: "K" });
+  let open = true; hub.marketOpen = () => open;
+  await hub.reconcile();
+  assert.ok(hub.up, "opened without a viewer, before the minute check returns");
+  open = false; await hub.reconcile();
+  assert.equal(hub.up, null); assert.ok(up.closed, "closed while gold is shut");
+  await hub.armAlarm(1000);
+  assert.equal(alarm, 1000 + 60000);
+  await hub.armAlarm(5000);
+  assert.equal(alarm, 61000, "an alarm already set is kept");
+  await hub.alarm();
+  assert.ok(alarm > Date.now(), "the alarm re-arms itself");
+  alarm = null; hub.reconcile = async () => { throw new Error("boom"); };
+  await assert.rejects(hub.alarm());
+  assert.ok(alarm > Date.now(), "re-armed even when the check fails");
+  const off = new Hub({ storage: { setAlarm: async (t) => { alarm = -1; } } }, { SYMBOL: SYM });
+  await off.armAlarm(); assert.notEqual(alarm, -1, "no alarm without ALWAYS_ON");
+});
+
+test("the 5-minute cron wakes the hub only with ALWAYS_ON; every new page gets the cloud footprint in its hello", async () => {
+  const calls = [];
+  const env = { ...ON, HUB: { idFromName: () => "id", get: () => ({ fetch: async (rq) => { calls.push(rq.url); return new Response("{}"); } }) } };
+  const waits = []; const ctx = { waitUntil: (p) => waits.push(p) };
+  await worker.scheduled({}, env, ctx); await Promise.all(waits);
+  assert.deepEqual(calls, ["https://hub/wake"]);
+  await worker.scheduled({}, { ...env, ALWAYS_ON: "false" }, ctx);
+  assert.equal(calls.length, 1);
+  const h = await (await worker.fetch(new Request("https://relay.example/health"), ON)).json();
+  assert.equal(h.always_on, true); assert.equal(h.tape_budget, TAPE_BUDGET);
+  const hub = new Hub({}, ON);
+  const t = 1_797_000_000_000;
+  tapeFold(hub.tape, t, 4300.1); tapeFold(hub.tape, t + 1000, 4300.6);
+  globalThis.WebSocketPair = function () { const mk = () => ({ sent: [], accept() {}, send(s) { this.sent.push(JSON.parse(s)); }, addEventListener() {} }); return [mk(), mk()]; };
+  const OrigResp = globalThis.Response;
+  globalThis.Response = function (b, init) { return { status: (init && init.status) || 200, webSocket: init && init.webSocket }; };
+  hub.up = { send() {} };
+  await hub.fetch();
+  globalThis.Response = OrigResp;
+  const hello = [...hub.clients][0].sent[0];
+  assert.equal(hello.fpc.meta.src, "cloud");
+  assert.deepEqual(hello.fpc.bars.map((b) => [b.t, b.n, b.up]), [[t / 1000, 2, 1]]);
+  hub.tapeChanged.add(t / 1000); hub.tapeFlush(t + 5000);
+  const msg = [...hub.clients][0].sent.at(-1);
+  assert.equal(msg.type, "fpc"); assert.equal(msg.bars.length, 1);
+  hub.clients.clear(); hub.up = null;
 });

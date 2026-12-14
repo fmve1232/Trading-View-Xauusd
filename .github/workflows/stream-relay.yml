@@ -22,7 +22,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15   # the deploy, then up to 7 minutes waiting for the cloud footprint's first tick
     steps:
       - uses: actions/checkout@v5
       - name: Check the secrets are set (names only; values are never printed)
@@ -95,3 +95,29 @@ jobs:
             echo "(allow \`$(echo "$URL" | sed -E 's#/*$##')\` in MT5: Tools > Options > Expert Advisors > Allow WebRequest for listed URL; setup: mt5/README.md)"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=STREAM_URL::$WSS"
+
+      # Read-only: the public /health and GET /footprint (counts and times only, no key). The 24/7 cloud footprint
+      # starts at the Worker's next 5-minute cron; this waits up to 7 minutes for its first gold tick and reports.
+      - name: Check the 24/7 cloud footprint (report only)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          base="$(echo "$URL" | sed -E 's#/*$##')"
+          h=$(curl -fsS --max-time 20 "$base/health" | jq -c '{always_on, tape_budget, footprint}') || h="unreachable"
+          echo "::notice title=health::$h"
+          # LIVE = the stream is open and a gold tick arrived in the last 2 minutes (a tick saved before the deploy does not count)
+          verdict='if (.cloud // null) == null then "none" elif .cloud.market_open == false then "shut" elif .cloud.open and .cloud.seen != null and (.now - .cloud.seen) < 120000 then "live" else "none" end'
+          r="{}"; v="none"
+          for i in $(seq 1 14); do
+            r=$(curl -fsS --max-time 20 "$base/footprint") || r="{}"
+            v=$(echo "$r" | jq -r "$verdict" 2>/dev/null || echo none)
+            if [ "$v" != none ]; then break; fi
+            sleep 30
+          done
+          c=$(echo "$r" | jq -c '.cloud // null' 2>/dev/null || echo null)
+          echo "::notice title=cloud footprint ($v)::$c"
+          { echo ""; echo "### 24/7 cloud footprint: $v"; echo ""; echo "Health: \`$h\`"; echo ""; echo "GET /footprint cloud: \`$c\`"; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$v" = none ]; then
+            echo "::warning title=cloud footprint::no gold tick in 7 minutes while gold trades (or ALWAYS_ON is off); see relay/README.md"
+          fi
