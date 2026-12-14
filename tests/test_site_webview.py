@@ -37,7 +37,8 @@ def test_style_css_every_width_rule_in_web_view_form():
 
 def test_dashboard_overlay_follows_web_view():
     js = _read("site", "app.js")
-    assert 'const dashWide = () => document.documentElement.classList.contains("web-view") || DASH_WIDE.matches;' in js
+    # a phone stacks the dashboard above the chart (operator 2026-12-14; tests/test_site_phone.py); elsewhere it floats over it
+    assert 'const dashWide = () => !PHONE && (document.documentElement.classList.contains("web-view") || DASH_WIDE.matches);' in js
     body = js[js.index("function placeDash"):js.index("DASH_WIDE.addEventListener")]
     assert "DASH_WIDE.matches" not in body
     assert body.count("dashWide()") == 2
