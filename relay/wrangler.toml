@@ -11,6 +11,15 @@ MACRO_SYMBOLS = "OANDA:EUR_USD,OANDA:USD_JPY,OANDA:GBP_USD,OANDA:USD_CAD,OANDA:U
 # per-minute history the hub keeps (3 h) so a browser can anchor the live 10Y yield estimate on connect
 HIST_SYMBOLS = "OANDA:USB10Y_USD"
 ALLOWED_ORIGINS = "https://fmve1232.github.io"
+# 24/7 cloud footprint without the PC (operator 2026-12-14): keep the gold stream open while gold trades, viewer or not.
+# "false" goes back to streaming only while a page is open.
+ALWAYS_ON = "true"
+# the always-on stream's safety budget: upstream messages a UTC day before it pauses until 00:00 UTC, so the account's
+# free Durable Object limits (shared with the fast lane) are never reached (relay/README.md)
+TAPE_MAX_MSGS = "60000"
+
+[triggers]
+crons = ["*/5 * * * *"]   # wakes the hub after a restart or a deploy; the hub's own alarm runs every minute after that
 
 [[durable_objects.bindings]]
 name = "HUB"
