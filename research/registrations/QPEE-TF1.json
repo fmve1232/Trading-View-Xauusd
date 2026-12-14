@@ -1,0 +1,66 @@
+{
+  "id": "QPEE-TF1",
+  "title": "Tick flow inside the alert bar: does it raise the share of sweep and breakout alerts that reach the target before the stop?",
+  "created_utc": "2026-12-14",
+  "status": "REGISTERED before any code or outcome of this study. Phase 1 approved by the operator on 2026-12-14 (\"Approved\"). No data has been read for it.",
+  "operator_instruction": "2026-12-14: \"Site is now reading the tick data as well. Can we improve the accuracy?\" -> \"2\" (the alerts, not the footprint) -> on docs/qpee/PROPOSAL_QPEE_TF1.md: \"Approved, but I will use the demo account for privacy matters, as MT5 is giving real-time information, but I want no dependency on the PC, as my PC can get off at any time, but I want the real-time data continuously 24/7.\"",
+  "proposal": "docs/qpee/PROPOSAL_QPEE_TF1.md (commit 934fb1b1b)",
+  "question": "Among QPEE-LB1's sweep and breakout events, do the events whose tick flow inside the event bar passes a fixed filter reach +10 s before the stop more often than matched random entries, with positive net R after today's cost?",
+  "prior_evidence": {
+    "B5": "74.5 million real COMEX gold-futures trades with aggressor side (2020-01..2023-01): all 18 trials rejected, out-of-fold AUC 0.50, best +$10 rate 52.0% vs 49.8% random; a $0.3 reversal drift after the strongest hour of flow (research/B5_DEVELOPMENT_RESULTS.md).",
+    "literature": "order-flow imbalance explains price at the same time and predicts about two price changes ahead (research/ORDER_FLOW_RESEARCH.md section 2).",
+    "QPEE-LB1": "the same events are at random (sweeps) or below random (breakouts, -9.1 points on 2018-2019) without a filter.",
+    "expected_result": "NO TICK-FLOW EDGE. Run because it is $0, one run on cached data, and B5 never conditioned on the alert bar."
+  },
+  "data": {
+    "source": "HistData.com XAUUSD ticks (bid / ask, no sizes), New York clock as corrected by QPEE-SW1-A1 / -A2, 2010-01-04 .. 2019-12-31; the GitHub Actions cache used by QPEE-SW1, -NR1 and -LB1; if the cache has expired, the same job downloads the monthly files again, one at a time, as QPEE-SW1-A1.",
+    "read_status": "every year's prices and the base events' outcomes were read by QPEE-SW1 / -NR1 / -LB1; no tick-flow feature has ever been computed on them. The filters are new; the data is not unseen. A pass therefore reads PROMISING ON READ DATA, never a validated edge.",
+    "partitions": "one partition, 2010-2019, read once. There is no development partition because nothing is fitted: every filter is a sign or a ratio against a fixed number.",
+    "rules": "raw ticks and bars never enter the repository; only aggregate results go to research/results/."
+  },
+  "reused_unchanged": {
+    "registration": "research/registrations/QPEE-LB1.json: bars_and_exclusions, levels, events (sweep, breakout), entries R1 (sweeps) and E0 (breakouts), exits_costs_sizing, controls, statistics.",
+    "code_sha256_16_at_registration": {
+      "quantum/research/qpee_lb1.py": "6c35929c2e603395",
+      "quantum/research/qpee_sw1.py": "ed29fce354ced78a",
+      "quantum/research/qpee_stats.py": "92330621a21ea861",
+      "quantum/research/qpee_formulas.py": "df6ae74c20355cf1",
+      "quantum/mt5.py": "08122118944974e3"
+    },
+    "summary": "15-minute mid bars, New York 17:00 trading day, SW1's exclusions; decision time t0 = the event bar's close, direction d; R1 = market in d at the first tick at or after t0 + 60 s with SW1's structural stop (beyond the wick by 0.5 s, at least 5 s, above 30 s or a fill beyond it = NOT TAKEN); E0 = market in d at t0 + 60 s, stop 13 s; s = price / 3600 at the event bar's close; tick-resolved race over 24 trading hours, TIMEOUT excluded from target-first; today's FundedNext cost x s; $650 sizing, R = $650; matched random control as SW1. Trend variants (R1T, E0T) and H2C are NOT part of this study."
+  },
+  "features": {
+    "ticks": "mid = (bid + ask) / 2 of each HistData tick.",
+    "tick_rule": "as the site's footprint (mt5/XAU_Footprint_Sender.mq5, quantum/mt5.py footprint()): a mid above the previous mid = up, below = down, unchanged = the last direction; run through the trading day from its first tick (the first tick of the day is not classed).",
+    "no_look_ahead": "every feature uses only ticks with time strictly before t0 (the event bar's close).",
+    "Fd": "bar flow in d: d x (up - dn) / (up + dn) over the event bar's classed ticks; MISSING when fewer than 20 classed ticks.",
+    "Fw": "flow beyond the swept level, against d (sweeps only): -d x (up - dn) / (up + dn) over the event bar's classed ticks whose mid is beyond L (mid > L for a swept high, mid < L for a swept low); MISSING when fewer than 5 such ticks.",
+    "Fl": "flow in the bar's last 5 minutes, in d: d x (up - dn) / (up + dn) over classed ticks with t0 - 300 s <= time < t0; MISSING when fewer than 5.",
+    "N": "activity: classed ticks in the event bar / the median classed ticks of the same 15-minute clock slot (New York clock) over the previous 20 trading days that have ticks in that slot; MISSING when fewer than 10 such days.",
+    "missing": "a MISSING feature makes its filter say NO; counted per filter, never imputed."
+  },
+  "filters": {
+    "TF-S1": "sweeps, entry R1: keep when Fw > 0 (the flow beyond the level ran against the reversal: traders trapped there)",
+    "TF-S2": "sweeps, entry R1: keep when Fl > 0 (the flow had turned in d before the close)",
+    "TF-B1": "breakouts, entry E0: keep when Fd > 0 (the bar's flow agrees with the breakout)",
+    "TF-B2": "breakouts, entry E0: keep when Fd > 0 and N > 1 (agreeing flow on above-normal activity)"
+  },
+  "family_and_pass_rule": {
+    "family": "the four filters at +10 s (one family; Holm over 4)",
+    "pass": "a filter passes when ALL hold on its kept events: (1) lift over matched random > 0 with Holm-adjusted one-sided p < 0.05; (2) the day-cluster lower 95% bound of net R per trade at today's cost > 0; (3) at least 300 decided trades (fewer = INSUFFICIENT).",
+    "reported_not_deciding": "+15 s and +20 s; the lift of the kept events over the events the filter drops (two-sample, day clusters); the unfiltered family; each filter's minimum detectable lift (80% power, one-sided, from its own bootstrap standard error); counts of MISSING features and NOT TAKEN / excluded events.",
+    "verdict_wording": "a filter that passes = 'PROMISING ON READ DATA: a forward test (Phase 2) is needed, separately proposed and approved'; none = 'NO TICK-FLOW EDGE'.",
+    "power_at_registration": "a sign filter keeps about half: about 1,000 sweeps (TF-S1, TF-S2), 1,300 breakouts (TF-B1), 650 (TF-B2); detectable lift at a 45% base rate, 80% power, one-sided 1.25% = about 4.8, 4.3 and 6.0 points."
+  },
+  "statistics": "as QPEE-LB1: day clusters on the New York trading day of the fill, bootstrap 10,000 resamples, seed 20261210 (qpee_stats); Holm over the family of four.",
+  "phase_2_outline": "only after a Phase 1 pass and its own proposal and approval: the frozen filter(s) applied silently to the live sweep and breakout alerts; at least 100 decided kept alerts, the same pass rule, capped at six months. Source: not the operator's PC (the operator, 2026-12-14: 'I want no dependency on the PC ... real-time data continuously 24/7'; MT5 stays on a demo account for privacy): a cloud tick feed recorded continuously, defined in that proposal.",
+  "outputs": "research/results/qpee_tf1.json (aggregates only), four lines in research/trials.jsonl, docs/qpee/TF1_RESULTS.md, a docs/DECISION_LOG.md entry.",
+  "order_of_work": [
+    "1. This registration, committed and pushed before any code.",
+    "2. quantum/research/qpee_tf1.py reusing qpee_lb1 unchanged, plus the features, filters and family above; tests on synthetic ticks (no look-ahead; the tick rule equal to quantum/mt5.py footprint(); every MISSING rule; the filters; Holm); a mutation test; committed before the run.",
+    "3. One run on GitHub Actions on the HistData cache.",
+    "4. The results document and the decision log entry."
+  ],
+  "unchanged": "the alerts, the engine, the freeze key, the Pine files, the B36 / B37 records and every forward test; NO VALIDATED EDGE = NO TRADE; $0.",
+  "no_rescue": "the partition is read once; nothing changes after outcomes; a bug found after the run is fixed in a dated amendment and the run repeated in full, both kept."
+}
