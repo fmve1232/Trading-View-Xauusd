@@ -21,6 +21,22 @@ DXY currency pairs (USD/JPY among them; the site shows it inverted as JPY/USD), 
 with the ICE formula and reads the 10Y yield's direction from the T-note price. If Finnhub does not send a
 symbol on your plan, that box simply stays on its 15-minute data. `/health` lists the macro symbols.
 
+**MT5 tick footprint (optional, operator 2026-12-13).** The Expert Advisor `mt5/XAU_Footprint_Sender.mq5`, run in the
+operator's own MT5, POSTs the tick footprint of the latest 5-minute candles to `/footprint` every 15 s. Each candle
+carries its up-ticks and down-ticks per price level, classed by the tick rule: a PROXY, not orders.
+
+- **Authentication.** A request must carry `Authorization: Bearer <FP_TOKEN>`. `FP_TOKEN` is a Worker secret of 24 or
+  more random characters that the operator makes; it is not a broker login. Without it, `/footprint` answers 503.
+- **Checks.** Every number is checked: the 5-minute grid, prices, high / low, counts, levels on the step and inside the
+  candle, and level totals equal to the candle's. A post with one bad candle is refused with the reason.
+- **Fields kept.** Account fields are never read. Unknown fields are dropped.
+- **Storage.** The hub keeps 12 hours, saves at most once a minute, sends them in every hello as `fp`, and sends each
+  update to the open pages as `{type:"fp", now, meta, bars}`.
+- **Status.** `GET /footprint` gives the counts and the last receipt time only, for checking the setup.
+
+The site draws them under the chart (`site/app.js` `renderFp`). The setup is in `mt5/README.md`; the tests are in
+`tests/relay.test.mjs`, `tests/test_site_footprint.py` and `tests/test_mt5_footprint_ea.py`.
+
 ## Setup (about 10 minutes, one time)
 
 1. **Finnhub:** sign up at https://finnhub.io and copy your API key.

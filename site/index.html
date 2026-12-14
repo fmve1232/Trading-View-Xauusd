@@ -69,6 +69,9 @@
       <div class="tvplan" id="tvplan" aria-label="Engine plan strip"></div>
     </div>
     <div id="subchart"><div class="legend sublegend"><div class="lrow keys"><span class="lt">Scores</span><span class="lk"><i class="sw solid" style="--c:var(--bull)"></i>Long score</span><span class="lk"><i class="sw solid" style="--c:var(--neutral)"></i>Range</span><span class="lk"><i class="sw solid" style="--c:var(--bear)"></i>Short score</span><span class="lk"><i class="sw bar" style="--c:var(--accent)"></i>Trade quality (bars)</span></div></div></div>
+    <!-- the MT5 tick footprint under the chart (operator 2026-12-13): down- and up-ticks per price level of each candle, from
+         the Expert Advisor on the operator's PC through the relay (mt5/README.md). A PROXY, not orders. Display only. -->
+    <section class="fpstrip" id="fpstrip" aria-label="MT5 tick footprint"><div class="fp-hd" id="fp-hd"></div><div class="fp-bd" id="fp-bd"></div><div class="fp-nt" id="fp-nt"></div></section>
     </div>
     <!-- operator 2026-12-09 (marked-up screenshot): the market brief and the gold sentiment (gauge and its details) sit
          in this panel beside the chart; the gauge card that was under the chart is removed (moved, nothing dropped) -->
