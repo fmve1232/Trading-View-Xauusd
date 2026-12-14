@@ -6294,6 +6294,30 @@
 "vol_ratio": 3.065,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1795746600|1|PWH|3614.63",
+"module": "C",
+"dir": 1,
+"kind": "PWH",
+"lv": 3614.63,
+"order_t": 1795746600,
+"order_close": 1795747500,
+"recorded_utc": 1797233677,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3614.63,
+"market": null,
+"p_ref": 3614.63,
+"stop": 3588.4393999999998,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
