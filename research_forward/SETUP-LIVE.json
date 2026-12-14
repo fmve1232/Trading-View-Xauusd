@@ -16632,12 +16632,68 @@
    "mae": 7.470000000000255,
    "bars": 13,
    "path": "5m"
+  },
+  {
+   "id": 456,
+   "tf": "15m",
+   "t": 1797212700,
+   "t_dec": 1797213600,
+   "dir": -1,
+   "entry": 3712.81,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3725.81,
+   "tp": 3697.81,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1797213849,
+   "result": "TP",
+   "t_res": 1797235500,
+   "mfe": 16.940000000000055,
+   "mae": 9.210000000000036,
+   "bars": 74,
+   "path": "5m"
+  },
+  {
+   "id": 459,
+   "tf": "15m",
+   "t": 1797227100,
+   "t_dec": 1797228000,
+   "dir": -1,
+   "entry": 3708.51,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3721.51,
+   "tp": 3693.51,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1797228234,
+   "result": "TP",
+   "t_res": 1797235800,
+   "mfe": 15.070000000000164,
+   "mae": 8.269999999999982,
+   "bars": 27,
+   "path": "5m"
   }
  ],
  "live": {
   "4H BREAKOUT": [
-   74,
-   36
+   76,
+   38
   ],
   "SWEEP": [
    131,
