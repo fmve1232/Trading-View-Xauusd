@@ -3,6 +3,9 @@
 #   CLOUDFLARE_API_TOKEN   token from the "Edit Cloudflare Workers" template
 #   CLOUDFLARE_ACCOUNT_ID  from the Cloudflare dashboard (Workers & Pages -> right-hand panel)
 #   FINNHUB_KEY            free key from finnhub.io; uploaded as a Worker secret, never to the site
+#   FP_TOKEN               OPTIONAL: the MT5 tick footprint's write key (24+ random characters you make; the same value
+#                          goes into the Expert Advisor mt5/XAU_Footprint_Sender.mq5). Not a broker login or password.
+#                          Without it the relay's /footprint answers 503 and the site's strip says NOT CONNECTED.
 # After the first deploy, set the repository VARIABLE STREAM_URL to wss://<your worker host>/stream
 # (the URL is printed in this run's summary) and the site starts streaming on its next run.
 name: stream-relay
@@ -31,6 +34,8 @@ jobs:
           V_CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           S_FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
           V_FINNHUB_KEY: ${{ vars.FINNHUB_KEY }}
+          S_FP_TOKEN: ${{ secrets.FP_TOKEN }}
+          V_FP_TOKEN: ${{ vars.FP_TOKEN }}
         run: |
           ready=true
           for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FINNHUB_KEY; do
@@ -40,6 +45,12 @@ jobs:
             else ready=false; msg="$n: not visible to this workflow. Check the exact name, and that it is a Repository secret (not an Environment, Codespaces or Dependabot secret)."; fi
             echo "- $msg" >> "$GITHUB_STEP_SUMMARY"; echo "::notice title=secret check::$msg"   # names only, never values
           done
+          # optional: the MT5 tick footprint's write key (names and lengths only, never values)
+          if [ -n "$V_FP_TOKEN" ]; then msg="FP_TOKEN: saved under Variables, where anyone with read access sees it. Delete the variable and add it as a Secret."
+          elif [ -z "$S_FP_TOKEN" ]; then msg="FP_TOKEN: not set (optional). The tick footprint stays off until it is."
+          elif [ "${#S_FP_TOKEN}" -lt 24 ]; then msg="FP_TOKEN: shorter than 24 characters, so the relay will refuse it. Make a longer one."
+          else msg="FP_TOKEN: found"; fi
+          echo "- $msg" >> "$GITHUB_STEP_SUMMARY"; echo "::notice title=secret check::$msg"
           echo "ready=$ready" >> "$GITHUB_OUTPUT"
           if [ "$ready" != true ]; then echo "::warning::Not deployed: see the run summary for which secret is missing."; fi
 
@@ -51,6 +62,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          FP_TOKEN: ${{ secrets.FP_TOKEN }}
         run: |
           # wrangler's own messages go to annotations so a failure is readable without the log;
           # it never prints the token values
@@ -61,6 +73,10 @@ jobs:
           echo "::notice title=deployed::$url"
           out=$(printf '%s' "$FINNHUB_KEY" | npx --yes wrangler@4 secret put FINNHUB_KEY 2>&1) || fail "wrangler secret put" "$out"
           echo "::notice title=secret stored::FINNHUB_KEY stored as a Worker secret"
+          if [ -n "$FP_TOKEN" ]; then
+            out=$(printf '%s' "$FP_TOKEN" | npx --yes wrangler@4 secret put FP_TOKEN 2>&1) || fail "wrangler secret put FP_TOKEN" "$out"
+            echo "::notice title=secret stored::FP_TOKEN stored as a Worker secret (the tick footprint's write key)"
+          fi
 
       - name: Report the stream URL
         if: steps.cfg.outputs.ready == 'true'
@@ -74,5 +90,8 @@ jobs:
             echo "Health: \`$URL/health\`"
             echo ""
             echo "Set the repository **variable** \`STREAM_URL\` to: \`$WSS\`"
+            echo ""
+            echo "MT5 tick footprint (optional): the Expert Advisor's \`InpUrl\` is \`$(echo "$URL" | sed -E 's#/*$##')/footprint\`"
+            echo "(allow \`$(echo "$URL" | sed -E 's#/*$##')\` in MT5: Tools > Options > Expert Advisors > Allow WebRequest for listed URL; setup: mt5/README.md)"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=STREAM_URL::$WSS"

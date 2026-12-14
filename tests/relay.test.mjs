@@ -1,7 +1,9 @@
 // node --test tests/relay.test.mjs  (run by tests/test_relay.py)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, foldMinute, tradesOf, Hub } from "../relay/worker.js";
+import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, foldMinute, tradesOf, Hub,
+  tokenOk, fpBar, fpParse, fpMerge, fpConfigured, FP_KEEP_SEC } from "../relay/worker.js";
+import worker from "../relay/worker.js";
 
 const SYM = "OANDA:XAU_USD";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -131,4 +133,142 @@ test("per-minute gold bars: OHLC per minute, 4 hours, sent in every hello (opera
   assert.deepEqual(server.sent[0].bars, [[m0, 3664.2, 3677.3, 3664.2, 3677.3]]);
   assert.equal(r.status, 101);
   hub.clients.clear(); hub.up = null;
+});
+
+// ---------- MT5 tick footprint from the operator's PC (operator 2026-12-13; display only) ----------
+const NOW = 1_797_000_000_000;                                   // ms; 1797000000 s is on the 5-minute grid
+const T0 = 1_797_000_000 - 600;                                  // a candle 10 minutes before NOW
+const TOKEN = "k".repeat(32);
+const bar = (over = {}) => ({ t: T0, o: 4300.15, h: 4301.4, l: 4299.6, c: 4300.9, n: 9, up: 5, dn: 3, sp: 0.21,
+  lv: [[4299.5, 0, 2], [4300.0, 2, 1], [4301.0, 3, 0]], ...over });
+const body = (bars, over = {}) => JSON.stringify({ v: 1, sym: "XAUUSD", tf: 300, step: 0.5, off: 7200, sent: NOW - 900, bars, ...over });
+
+test("footprint write key: Bearer FP_TOKEN, 24+ characters, exact match", () => {
+  assert.ok(tokenOk("Bearer " + TOKEN, TOKEN));
+  assert.ok(!tokenOk("Bearer " + TOKEN.slice(1) + "x", TOKEN));
+  assert.ok(!tokenOk("Bearer " + TOKEN + " ", TOKEN));
+  assert.ok(!tokenOk(TOKEN, TOKEN), "the Bearer prefix is required");
+  assert.ok(!tokenOk(null, TOKEN));
+  assert.ok(!tokenOk("Bearer short", "short"), "a short key never matches");
+  assert.ok(!fpConfigured({ FP_TOKEN: "short" }) && fpConfigured({ FP_TOKEN: TOKEN }) && !fpConfigured({}));
+});
+
+test("footprint candle: valid one kept, levels sorted high to low, numbers rounded", () => {
+  const r = fpBar(bar({ lv: [[4300.0, 2, 1], [4301.0, 3, 0], [4299.5, 0, 2]] }), 0.5, NOW);
+  assert.ok(r.ok, r.why);
+  assert.deepEqual(r.bar.lv, [[4301, 3, 0], [4300, 2, 1], [4299.5, 0, 2]]);
+  assert.equal(fpBar(bar({ o: 4300.12345, l: 4299.6 }), 0.5, NOW).bar.o, 4300.123);
+});
+
+test("footprint candle: every malformed field is refused with its reason", () => {
+  const bad = [
+    [{ t: T0 + 1 }, /5-minute grid/], [{ t: (NOW + 3600e3) / 1000 - ((NOW + 3600e3) / 1000) % 300 }, /ahead/],
+    [{ t: T0 - 8 * 86400 }, /7 days/], [{ o: "4300" }, /prices/], [{ h: 4300.0 }, /high \/ low/],
+    [{ h: 4900, lv: [] , up: 0, dn: 0 }, /high \/ low/], [{ n: 7 }, /tick counts/], [{ up: -1 }, /tick counts/],
+    [{ sp: -0.1 }, /spread/], [{ lv: "x" }, /levels/], [{ lv: [[4300.2, 2, 1]] }, /on the step/],
+    [{ lv: [[4310.0, 5, 3]] }, /outside/], [{ lv: [[4300.0, 2, 1], [4300.0, 3, 2]] }, /repeated/],
+    [{ lv: [[4300.0, 5, 2]] }, /add up/], [{ lv: [[4300.0, 5]] }, /\[price, up, down\]/], [{ lv: [[4300.0, 1.5, 0]] }, /level values/],
+  ];
+  for (const [over, why] of bad) { const r = fpBar(bar(over), 0.5, NOW); assert.ok(!r.ok, JSON.stringify(over)); assert.match(r.why, why); }
+  assert.ok(!fpBar(null, 0.5, NOW).ok && !fpBar([1], 0.5, NOW).ok);
+});
+
+test("footprint post: header fields checked, one bad candle refuses the post, no account data accepted", () => {
+  const ok = fpParse(body([bar()]), NOW);
+  assert.ok(ok.ok, ok.why);
+  assert.deepEqual(ok.meta, { sym: "XAUUSD", step: 0.5, tf: 300, off: 7200, sent: NOW - 900, seen: NOW });
+  assert.deepEqual(Object.keys(ok.meta).sort(), ["off", "seen", "sent", "step", "sym", "tf"], "only these fields are kept");
+  const extra = fpParse(body([bar()], { login: 12345678, server: "Broker-Live" }), NOW);
+  assert.ok(extra.ok && !("login" in extra.meta) && !JSON.stringify(extra).includes("12345678"), "unknown fields are dropped");
+  for (const [b, why] of [["{", /not JSON/], [body([], { v: 2 }), /version/], [body([], { tf: 900 }), /tf/], [body([], { step: 0.3 }), /step/],
+    [body([], { sym: "XAU USD" }), /symbol/], [body([], { off: 3.5 }), /offset/], [body([], { off: 15 * 3600 }), /offset/],
+    [body(Array(49).fill(bar())), /bars/], [body([bar(), bar({ n: 1 })]), /tick counts/], ["x".repeat(262145), /too large/]]) {
+    const r = fpParse(b, NOW); assert.ok(!r.ok); assert.match(r.why, why);
+  }
+  assert.ok(fpParse(body([]), NOW).ok, "an empty post is the EA's heartbeat");
+  assert.ok(fpParse(body([bar({ lv: [[4300.3, 5, 3]] })], { step: 0.1 }), NOW).ok, "0.1 steps");
+});
+
+test("footprint store: replaced by time, unchanged candles not re-sent, 12 hours behind the newest", () => {
+  const m = new Map();
+  let r = fpMerge(m, [bar(), bar({ t: T0 + 300 })]);
+  assert.deepEqual(r.changed.map((b) => b.t), [T0, T0 + 300]);
+  r = fpMerge(m, [bar(), bar({ t: T0 + 300, c: 4301.0 })]);
+  assert.deepEqual(r.changed.map((b) => b.t), [T0 + 300], "only what changed");
+  assert.equal(m.get(T0 + 300).c, 4301.0);
+  r = fpMerge(m, [bar({ t: T0 + FP_KEEP_SEC + 300 })]);
+  assert.deepEqual(r.dropped, [T0], "older than 12 hours behind the newest");
+  r = fpMerge(m, [bar({ t: T0 - 300 })]);
+  assert.deepEqual(r.changed, [], "a candle too old to keep is not reported as changed");
+  assert.ok(!m.has(T0 - 300));
+});
+
+test("footprint in the hub: validated, broadcast to open pages, in every hello, saved at most once a minute", async () => {
+  const puts = [], dels = [];
+  const hub = new Hub({ storage: { put: async (o) => { puts.push(o); }, delete: async (k) => { dels.push(k); } } }, { SYMBOL: SYM });
+  const c = client(); hub.clients.add(c);
+  let r = hub.onFootprint(body([bar()]), NOW);
+  assert.equal(r.status, 200);
+  assert.deepEqual(JSON.parse(await r.text()), { ok: true, stored: 1, changed: 1, oldest: T0, newest: T0 });
+  assert.equal(c.sent.at(-1).type, "fp");
+  assert.equal(c.sent.at(-1).now, NOW);
+  assert.equal(c.sent.at(-1).bars.length, 1);
+  assert.deepEqual(Object.keys(puts[0]).sort(), ["fp:" + T0, "fpmeta"]);
+  hub.onFootprint(body([bar({ c: 4301.1 })]), NOW + 15000);           // within the minute: not saved yet
+  assert.equal(puts.length, 1);
+  hub.onFootprint(body([]), NOW + 30000);                              // heartbeat: broadcast with no candles
+  assert.deepEqual(c.sent.at(-1).bars, []);
+  assert.equal(c.sent.at(-1).meta.seen, NOW + 30000);
+  hub.onFootprint(body([]), NOW + 61000);
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1]["fp:" + T0].c, 4301.1, "the change made inside the minute is saved with the next save");
+  r = hub.onFootprint(body([bar({ n: 1 })]), NOW + 62000);
+  assert.equal(r.status, 400);
+  assert.match(JSON.parse(await r.text()).why, /tick counts/);
+  assert.equal(hub.fp.get(T0).c, 4301.1, "a refused post changes nothing");
+  const st = await (await hub.fetch({ url: "https://hub/fpstatus" })).json();
+  assert.equal(st.stored, 1); assert.equal(st.last_received_ms, NOW + 61000); assert.equal(st.symbol, "XAUUSD");
+  assert.ok(!("bars" in st), "the status carries no candles");
+  globalThis.WebSocketPair = function () { const mk = () => ({ sent: [], accept() {}, send(s) { this.sent.push(JSON.parse(s)); }, addEventListener() {} }); return [mk(), mk()]; };
+  const OrigResp = globalThis.Response;
+  globalThis.Response = function (b, init) { return { status: (init && init.status) || 200, webSocket: init && init.webSocket }; };
+  hub.up = {};
+  await hub.fetch();
+  globalThis.Response = OrigResp;
+  const server = [...hub.clients].at(-1);
+  assert.equal(server.sent[0].type, "hello");
+  assert.equal(server.sent[0].fp.bars.length, 1);
+  assert.equal(server.sent[0].fp.meta.sym, "XAUUSD");
+  hub.clients.clear(); hub.up = null;
+});
+
+test("footprint store reloads from storage in a new hub instance", async () => {
+  const kv = new Map([["fpmeta", { sym: "XAUUSD", seen: NOW }], ["fp:" + T0, bar()], ["gbars", []]]);
+  let done;
+  const state = { storage: { get: async (k) => kv.get(k), list: async ({ prefix }) => new Map([...kv].filter(([k]) => k.startsWith(prefix))) },
+    blockConcurrencyWhile: (f) => { done = f(); } };
+  const hub = new Hub(state, { SYMBOL: SYM });
+  await done;
+  assert.deepEqual([...hub.fp.keys()], [T0]);
+  assert.equal(hub.fpMeta.sym, "XAUUSD");
+});
+
+test("footprint route: POST with the key only; GET is status only; nothing without FP_TOKEN", async () => {
+  const seen = [];
+  const env = { FP_TOKEN: TOKEN, HUB: { idFromName: () => "id", get: () => ({ fetch: async (rq) => { seen.push([rq.url, rq.method, await rq.text()]); return new Response("{}"); } }) } };
+  const rq = (method, headers = {}, b) => new Request("https://relay.example/footprint", { method, headers, body: b });
+  assert.equal((await worker.fetch(rq("POST", {}, "{}"), env)).status, 401);
+  assert.equal((await worker.fetch(rq("POST", { Authorization: "Bearer nope" }, "{}"), env)).status, 401);
+  assert.equal((await worker.fetch(rq("POST", { Authorization: "Bearer " + TOKEN }, "{}"), { ...env, FP_TOKEN: "" })).status, 503);
+  assert.equal((await worker.fetch(rq("PUT", { Authorization: "Bearer " + TOKEN }, "{}"), env)).status, 405);
+  assert.equal((await worker.fetch(rq("POST", { Authorization: "Bearer " + TOKEN }, "x".repeat(262145)), env)).status, 413);
+  assert.equal(seen.length, 0, "nothing reached the hub");
+  assert.equal((await worker.fetch(rq("POST", { Authorization: "Bearer " + TOKEN }, body([bar()])), env)).status, 200);
+  assert.deepEqual(seen.at(-1).slice(0, 2), ["https://hub/fp", "POST"]);
+  assert.equal(seen.at(-1)[2], body([bar()]));
+  await worker.fetch(rq("GET"), env);
+  assert.equal(seen.at(-1)[0], "https://hub/fpstatus");
+  const h = await (await worker.fetch(new Request("https://relay.example/health"), { FP_TOKEN: TOKEN })).json();
+  assert.equal(h.footprint, true);
+  assert.ok(!JSON.stringify(h).includes(TOKEN), "the key is never echoed");
 });

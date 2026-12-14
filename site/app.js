@@ -83,7 +83,7 @@ $("#mt5").oninput = (e) => { S.mt5 = Number(e.target.value) || 0; store.set("mt5
 $("#tz").value = S.tz;
 $("#tz").onchange = (e) => { S.tz = e.target.value; store.set("tz", S.tz); rebuildCharts(); renderAll(); };
 $("#tf-tabs").innerHTML = TFS.map((t) => `<button data-tf="${t}">${t}</button>`).join("");
-$("#tf-tabs").onclick = (e) => { const t = e.target.dataset.tf; if (t) { S.tf = t; store.set("tf", t); load(); } };
+$("#tf-tabs").onclick = (e) => { const t = e.target.dataset.tf; if (t) { S.tf = t; store.set("tf", t); load(); fpSoon(); } };
 $("#tabs").onclick = (e) => { const t = e.target.dataset.tab; if (t) showTab(t); };
 function showTab(t) {
   S.tab = t; store.set("tab", t);
@@ -146,12 +146,13 @@ async function load() {
     return;
   }
   renderAll();
+  fpSoon();                                                   // the footprint strip on this timeframe's own candles
   loadEvents();
   loadMacroPanel();
   loadReference();
   loadMt5();
   pollLive();
-  startStream();
+  startStream().then(fpSoon);
 }
 setInterval(async () => {
   try {
@@ -245,6 +246,8 @@ function connectStream() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.type === "hello" || m.type === "status") { STREAM.status = String(m.status || "").slice(0, 80); if (m.last) onTick(m.last, true); if (m.mhist) addHist(m.mhist); if (m.macro) onMacro(m.macro); if (Array.isArray(m.bars)) { STREAM.mbars = m.bars.map((x) => x.slice()); replayBars(); } renderLive(); }
+    if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true); }   // the MT5 tick footprint (display only)
+    else if (m.type === "fp") onFp(m, false);
     else if (m.type === "macro") onMacro(m.q);
     else if (m.type === "tick") onTick(m, false);
   };
@@ -424,6 +427,161 @@ function renderMt5() {
       <p class="note">${esc(label)}. Tick volume is the count of price changes, not traded volume.</p>` : "") +
     `<p class="note">Read in the cloud through MetaApi on each update (about every 15 minutes); the live chip above streams OANDA. Display only: the engine never reads this feed.</p>`;
 }
+
+/* ---------- MT5 tick footprint from the operator's PC (DISPLAY ONLY; relay /footprint, mt5/README.md) ---------- */
+// The Expert Advisor mt5/XAU_Footprint_Sender.mq5 in the operator's own MT5 sends the up- and down-ticks per price level
+// of each 5-minute candle through the relay (operator 2026-12-13, $0). The page adds them up to the chart's timeframe and
+// draws one column per candle under the chart. A PROXY: a tick is a change of the broker's bid / ask, classed by the tick
+// rule (quantum/mt5.py footprint()); spot gold has no traded volume anywhere, so these are not orders. Nothing here
+// reaches the engine, the alerts or the forward test.
+const FP_KEEP = 12 * 3600;
+const FP = { bars: new Map(), meta: null, skew: 0, hello: false, relayHas: false, timer: 0, hl: null, view: "", open: store.get("fp_open", true) };
+// fp-model-start (tests/test_site_footprint.py runs this block in Node)
+const FP_ROWS_CANDLE = 12, FP_ROWS_MAX = 120;
+const FP_STEPS_UI = [0.1, 0.25, 0.5, 1, 2, 2.5, 5, 10, 25, 50];
+// the start of the chart candle that holds time t: the latest of the chart's own starts at or before t (the site's 4h
+// candles start on the New York session, not on UTC multiples of 4 h), its grid continued past a gap or the last candle;
+// UTC multiples of tf when the chart's times are not loaded
+function fpStart(t, tf, starts) {
+  if (!starts || !starts.length) return Math.floor(t / tf) * tf;
+  if (t < starts[0]) return starts[0] - Math.ceil((starts[0] - t) / tf) * tf;
+  let lo = 0, hi = starts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= t) lo = mid; else hi = mid - 1; }
+  return starts[lo] + Math.floor((t - starts[lo]) / tf) * tf;
+}
+// 5-minute candles -> the chart's candles: OHLC, counts, tick-weighted spread, levels summed, 5-minute parts received
+function fpAgg(bars, tf, starts) {
+  const out = new Map();
+  for (const b of [...bars].sort((x, y) => x.t - y.t)) {
+    const t = fpStart(b.t, tf, starts);
+    let a = out.get(t);
+    if (!a) { a = { t, o: b.o, h: b.h, l: b.l, c: b.c, n: 0, up: 0, dn: 0, spn: 0, parts: 0, lv: new Map() }; out.set(t, a); }
+    a.h = Math.max(a.h, b.h); a.l = Math.min(a.l, b.l); a.c = b.c;
+    a.n += b.n; a.up += b.up; a.dn += b.dn; a.spn += b.sp * b.n; a.parts++;
+    for (const [p, u, d] of b.lv) { const e = a.lv.get(p) || [0, 0]; e[0] += u; e[1] += d; a.lv.set(p, e); }
+  }
+  const list = [...out.values()];
+  for (const a of list) { a.sp = a.n ? a.spn / a.n : null; a.expect = Math.max(1, Math.round(tf / 300)); }
+  return list;
+}
+// the smallest display step (a whole multiple of the sent step) that shows a typical candle (the median range) in at most
+// FP_ROWS_CANDLE rows and the whole visible span in at most FP_ROWS_MAX rows (the strip scrolls vertically)
+function fpDisplayStep(step, span, typical) {
+  const ok = FP_STEPS_UI.filter((x) => x >= step - 1e-9 && Math.abs(x / step - Math.round(x / step)) < 1e-6);
+  for (const x of ok) if (typical / x <= FP_ROWS_CANDLE && span / x <= FP_ROWS_MAX) return x;
+  return ok[ok.length - 1];
+}
+// the last `ncol` candles on one price axis: rows high to low, each candle's cells re-binned, its POC (most ticks; ties to
+// the higher price, as quantum/mt5.py) and the largest |up - down| for the shading
+function fpModel(bars, tf, ncol, step, starts) {
+  const cols = fpAgg(bars, tf, starts).slice(-ncol);
+  if (!cols.length) return null;
+  const lo = Math.min(...cols.map((c) => c.l)), hi = Math.max(...cols.map((c) => c.h));
+  const rg = cols.map((c) => c.h - c.l).sort((a, b) => a - b), typical = rg[Math.floor((rg.length - 1) / 2)];
+  const ds = fpDisplayStep(step, hi - lo, typical);
+  const key = (p) => Math.round(Math.floor(p / ds + 1e-9) * ds * 100) / 100;
+  const rows = [];
+  for (let p = key(hi); p >= key(lo) - 1e-9; p = Math.round((p - ds) * 100) / 100) rows.push(p);
+  let mx = 1;
+  for (const c of cols) {
+    const m = new Map();
+    for (const [p, e] of c.lv) { const k = key(p), x = m.get(k) || [0, 0]; x[0] += e[0]; x[1] += e[1]; m.set(k, x); }
+    let poc = null, best = -1;
+    for (const [k, x] of m) {
+      if (x[0] + x[1] > best || (x[0] + x[1] === best && k > poc)) { best = x[0] + x[1]; poc = k; }
+      mx = Math.max(mx, Math.abs(x[0] - x[1]));
+    }
+    Object.assign(c, { cells: m, poc, top: key(c.h), bot: key(c.l), b1: key(Math.max(c.o, c.c)), b0: key(Math.min(c.o, c.c)) });
+  }
+  return { cols, rows, ds, mx, key };
+}
+// fp-model-end
+const fpN = (v) => (v >= 100000 ? Math.round(v / 1000) + "k" : v >= 10000 ? (v / 1000).toFixed(1) + "k" : String(v));
+function fpSoon() { if (FP.timer) return; FP.timer = setTimeout(() => { FP.timer = 0; if (!document.hidden) renderFp(); }, 700); }
+// the relay's hello (reset) or a {type:"fp"} update; an old relay's hello has no fp at all
+function onFp(x, reset) {
+  if (reset) { FP.bars.clear(); FP.relayHas = !!x; FP.meta = null; }
+  if (x && typeof x === "object") {
+    if (isNum(x.now)) FP.skew = Date.now() - x.now;
+    if (x.meta && typeof x.meta === "object" && isNum(x.meta.seen)) FP.meta = x.meta;
+    for (const b of Array.isArray(x.bars) ? x.bars : []) {
+      if (b && isNum(b.t) && Array.isArray(b.lv) && [b.o, b.h, b.l, b.c, b.n, b.up, b.dn, b.sp].every(isNum) &&
+          b.lv.every((e) => Array.isArray(e) && e.length === 3 && e.every(isNum))) FP.bars.set(b.t, b);
+    }
+    let newest = -Infinity;
+    for (const t of FP.bars.keys()) newest = Math.max(newest, t);
+    for (const t of [...FP.bars.keys()]) if (t < newest - FP_KEEP) FP.bars.delete(t);
+  }
+  fpSoon();
+}
+function fpState() {
+  if (!STREAM.url) return ["UNAVAILABLE", "", "the page has no relay address (repository variable STREAM_URL)"];
+  if (!FP.hello) return ["CONNECTING", "", "waiting for the relay"];
+  if (!FP.relayHas) return ["UNAVAILABLE", "", "the relay has not been redeployed with the footprint endpoint yet"];
+  if (!FP.meta) return ["NOT CONNECTED", "", "nothing received from the Expert Advisor on your PC yet (setup: mt5/README.md)"];
+  const age = Math.max(0, (Date.now() - FP.skew - FP.meta.seen) / 1000);
+  const ago = age < 120 ? Math.round(age) + " s" : age < 7200 ? Math.round(age / 60) + " min" : (age / 3600).toFixed(1) + " h";
+  if (age > 180) return ["OFFLINE", "warn", `last heard from your PC ${ago} ago: MT5, the PC or the Expert Advisor is off`];
+  if (age > 90) return ["STALE", "warn", `last heard from your PC ${ago} ago`];
+  return ["LIVE", "bull", `last heard from your PC ${ago} ago${marketClosed(new Date()) ? " · market shut, no new ticks" : ""}`];
+}
+// broker close minus the chart's close (the engine's feed) on the same candles: a wrong PC clock or time zone shows here
+function fpVsChart(cols, tf) {
+  const ch = S.data && S.data.chart; if (!ch || !Array.isArray(ch.t) || S.data.meta.tf_sec !== tf) return null;
+  const at = new Map(ch.t.map((t, i) => [t, ch.c[i]])), now = Date.now() / 1000, d = [];
+  for (const c of cols) { const x = at.get(c.t); if (isNum(x) && c.t + (S.data.meta.tf_sec || 0) <= now) d.push(c.c - x); }
+  if (!d.length) return null;
+  d.sort((a, b) => a - b);
+  return { n: d.length, med: d[Math.floor((d.length - 1) / 2)] };
+}
+function renderFp() {
+  const hd = $("#fp-hd"), bd = $("#fp-bd"), nt = $("#fp-nt"), box = $("#fpstrip"); if (!hd || !bd || !nt || !box) return;
+  const [st, cls, why] = fpState();
+  box.classList.toggle("closed", !FP.open);
+  hd.innerHTML = `<button class="fp-tog" type="button" aria-expanded="${FP.open}">${FP.open ? "▾" : "▸"} Tick footprint</button>
+    <span class="dim">MT5 ticks from your PC · ${esc(S.tf)} candles</span><span class="pill ${cls}">${esc(st)}</span><span class="dim fp-why">${esc(why)}</span>
+    <span class="fp-note">PROXY, not orders: down-ticks × up-ticks per price level (tick rule) · display only</span>`;
+  hd.querySelector(".fp-tog").onclick = () => { FP.open = !FP.open; store.set("fp_open", FP.open); renderFp(); };
+  if (!FP.open) { bd.innerHTML = ""; nt.innerHTML = ""; return; }
+  const tf = TF_SEC[S.tf] || 900, step = FP.meta && FP_STEPS_UI.includes(FP.meta.step) ? FP.meta.step : 0.5;
+  const ncol = Math.max(3, Math.min(16, Math.floor(((bd.clientWidth || box.clientWidth || 900) - 20 - 64) / 92)));
+  const D = S.data, starts = D && D.chart && D.meta && D.meta.tf_sec === tf && Array.isArray(D.chart.t) ? D.chart.t : null;
+  const M = FP.bars.size ? fpModel([...FP.bars.values()], tf, ncol, step, starts) : null;
+  if (!M) { bd.innerHTML = ""; nt.innerHTML = ""; return; }
+  const now = Date.now() / 1000 - FP.skew / 1000, vs = fpVsChart(M.cols, tf);
+  const head = M.cols.map((c) => { const dl = c.up - c.dn, forming = c.t + tf > now;
+    return `<th data-t="${c.t}" title="${esc(tfmt(c.t))}${forming ? " · forming" : ""}">${esc(tfmt(c.t, false))}${forming ? '<span class="dim"> ·f</span>' : ""}<br><span class="${dl > 0 ? "bull" : dl < 0 ? "bear" : "dim"}">Δ ${fs(dl, 0)}</span></th>`; }).join("");
+  const body = M.rows.map((p) => `<tr><th class="fp-p">${f(p, 2)}</th>${M.cols.map((c) => {
+    if (p > c.top || p < c.bot) return "<td></td>";
+    const x = c.cells.get(p) || [0, 0], dl = x[0] - x[1], a = Math.round(Math.min(1, Math.abs(dl) / M.mx) * 45);
+    const k = (p <= c.b1 && p >= c.b0 ? (c.c >= c.o ? "fp-up" : "fp-dn") : "fp-wk") + (p === c.poc ? " fp-poc" : "");
+    const bg = dl ? ` style="background:color-mix(in srgb, var(${dl > 0 ? "--bull" : "--bear"}) ${a}%, transparent)"` : "";
+    return `<td class="${k}"${bg}>${fpN(x[1])}<i>×</i>${fpN(x[0])}</td>`; }).join("")}</tr>`).join("");
+  const foot = M.cols.map((c) => { const miss = c.parts < c.expect && c.t + tf <= now;
+    return `<td>${fpN(c.n)} t · ${f(c.sp, 2)}${miss ? `<br><span class="warn" title="5-minute parts received: ${c.parts} of ${c.expect}; the PC was off for the rest">${c.parts}/${c.expect} parts</span>` : ""}</td>`; }).join("");
+  const chk = vs ? ` · broker close − chart close, median ${fs(vs.med, 2)} over ${vs.n} candles${Math.abs(vs.med) > 3 ? ' <span class="warn">(check the PC clock and time zone)</span>' : ""}` : "";
+  const view = `${S.tf}:${M.ds}:${M.cols.length}`, keep = FP.view === view ? [bd.scrollTop, bd.scrollLeft] : null;
+  bd.innerHTML = `<table class="fp-t"><colgroup><col class="fp-pc">${M.cols.map((c) => `<col data-t="${c.t}">`).join("")}</colgroup>
+    <thead><tr><th class="fp-p">$${f(M.ds, 2)}</th>${head}</tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><th class="fp-p" title="ticks · average spread">t · spr</th>${foot}</tr></tfoot></table>`;
+  nt.innerHTML = `<p class="note">Each cell: down-ticks × up-ticks in that $${f(M.ds, 2)} band (green = more up-ticks, red = more down-ticks, boxed = most ticks).
+    Broker mid prices from your MT5${FP.meta && FP.meta.sym ? " (" + esc(FP.meta.sym) + ")" : ""}${chk}. Tick counts are price changes, not traded volume; they decide nothing here.</p>`;
+  if (keep) { bd.scrollTop = keep[0]; bd.scrollLeft = keep[1]; }
+  else {                                                                // a new view: the newest candle's close in sight
+    FP.view = view;
+    const last = M.cols[M.cols.length - 1], i = M.rows.indexOf(M.key(last.c)), row = bd.querySelectorAll("tbody tr")[Math.max(0, i)];
+    if (row) bd.scrollTop = Math.max(0, row.offsetTop - bd.clientHeight / 2);
+    bd.scrollLeft = bd.scrollWidth;
+  }
+  fpHover(FP.hl);
+}
+// the chart's crosshair candle (its start time, which is the column's), outlined in the strip
+function fpHover(t) {
+  FP.hl = isNum(t) ? t : null;
+  document.querySelectorAll("#fp-bd [data-t]").forEach((e) => e.classList.toggle("hl", Number(e.dataset.t) === FP.hl));
+}
+setInterval(() => { if (FP.hello) fpSoon(); }, 15000);                    // the "last heard" age
+window.addEventListener("resize", () => { FP.view = ""; fpSoon(); });
 
 /* ---------- upcoming events (DISPLAY ONLY) ---------- */
 async function loadEvents() {
@@ -2414,7 +2572,7 @@ function buildCharts() {
   let syncing = false;
   main.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (!r || syncing) return; syncing = true; sub.timeScale().setVisibleLogicalRange(r); syncing = false; });
   sub.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (!r || syncing) return; syncing = true; main.timeScale().setVisibleLogicalRange(r); syncing = false; });
-  main.subscribeCrosshairMove((prm) => legend(prm));
+  main.subscribeCrosshairMove((prm) => { legend(prm); fpHover(prm && prm.time); });
   C = { main, sub, candles, zones, labels, L, subS, priceLines: [], fitted: false };
 }
 function series(t, arr, breaks) {
