@@ -1,1 +1,1 @@
-{"stage": "lb1", "registration": "QPEE-LB1", "note": "operator 2026-12-12: 'Yes please' (approval to run QPEE-LB1: development 2010-2017 descriptive, test 2018-2019 once)"}
+{"stage": "tf1", "registration": "QPEE-TF1", "note": "operator 2026-12-14: 'Approved' (QPEE-TF1 Phase 1: one run on HistData ticks 2010-2019, read data; code f29b093d0 committed before this run)"}
