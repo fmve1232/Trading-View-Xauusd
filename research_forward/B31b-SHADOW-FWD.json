@@ -6608,6 +6608,31 @@
 "cost": 0.97,
 "status": "REJECTED",
 "why": "reward"
+},
+{
+"key": "C|1797245100|-1|NYL|3684.87",
+"module": "C",
+"dir": -1,
+"kind": "NYL",
+"lv": 3684.87,
+"order_t": 1797245100,
+"order_close": 1797246000,
+"recorded_utc": 1797246245,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3684.87,
+"market": null,
+"p_ref": 3684.87,
+"stop": 3691.5262000000002,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 1.736,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
