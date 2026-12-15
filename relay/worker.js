@@ -23,6 +23,24 @@
 // to the open pages as {type:"fp", now, meta, bars}. Counts only: no account, login or server name is accepted. Each
 // tick is a broker price change classed by the tick rule on the mid, as quantum/mt5.py footprint(): a PROXY, not orders.
 // GET /footprint gives the counts and the last receipt time only, for checking the setup from a browser.
+//
+// Cloud footprint, 24/7, no PC (operator 2026-12-14: "I want no dependency on the PC, as my PC can get off at any time,
+// but I want the real-time data continuously 24/7"). With ALWAYS_ON = "true" the hub keeps the Finnhub gold stream open
+// whenever gold trades (the scheduler's goldShut rule), with or without a viewer, and folds every gold tick into the
+// same 5-minute footprint as the Expert Advisor (the tick rule on the feed's price, $0.50 levels), kept 12 hours, in
+// each hello as fpc and sent to the open pages as {type:"fpc", now, meta, bars} at most every 5 s. The macro symbols
+// are subscribed only while someone watches. An alarm every minute and the Worker's 5-minute cron reopen the stream
+// after a restart.
+// Safety budget: a Durable Object held open all day uses about 11,060 of the free plan's 13,000 GB-s a day, and how
+// the stream's incoming messages count against the 100,000 requests a day is not documented. A free limit that runs
+// out makes every Durable Object operation on the account fail until 00:00 UTC, the fast lane's included. So the
+// always-on stream stops for the rest of the UTC day once it has received TAPE_MAX_MSGS messages (default 1,000,000),
+// and while the market is shut; a page that is open still streams as before. /health and GET /footprint show the day's
+// count. Measured 15 Dec 2026 (stream-relay run 49486379457): 235,361 messages from 00:00 to 07:16 UTC (9.0 a second)
+// with every Durable Object call still answering, so the messages do not count one request each; a full day at that
+// rate is about 778,000 (operator 2026-12-15: "Yes please" to 1,000,000). A PROXY, not orders, as the EA's footprint.
+
+import { goldShut } from "../scheduler/worker.js";
 
 const MAX_CLIENTS = 200;
 const SEND_EVERY_MS = 250;
@@ -36,6 +54,13 @@ export const FP_MAX_BARS = 48;               // candles per POST (the EA sends 1
 export const FP_MAX_LEVELS = 600;            // price levels per candle
 export const FP_STEPS = [0.1, 0.25, 0.5, 1]; // allowed level steps ($)
 export const FP_MIN_TOKEN = 24;              // characters; a shorter FP_TOKEN counts as not set
+export const TAPE_BUDGET = 1000000;          // upstream messages a UTC day for the always-on stream (env TAPE_MAX_MSGS)
+export const TAPE_STEP = 0.5;                // the cloud footprint's level step ($), as the EA's default
+export const TAPE_SEND_MS = 5000;            // a page gets the cloud footprint's changes at most every 5 s
+export const ALARM_MS = 60000;               // the always-on check
+export const alwaysOn = (env) => String((env && env.ALWAYS_ON) || "").toLowerCase() === "true";
+export const tapeBudget = (env) => { const n = Number(env && env.TAPE_MAX_MSGS); return Number.isFinite(n) && n > 0 ? Math.floor(n) : TAPE_BUDGET; };
+export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 export const histSymbols = (env) => String((env && env.HIST_SYMBOLS) || "").split(",").map((s) => s.trim()).filter(Boolean);
 export const macroSymbols = (env) => String((env && env.MACRO_SYMBOLS) || "").split(",").map((s) => s.trim()).filter(Boolean);
 
@@ -55,7 +80,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/health") {
       return new Response(JSON.stringify({ ok: true, symbol: env.SYMBOL || "OANDA:XAU_USD", macro: macroSymbols(env), key: Boolean(env.FINNHUB_KEY),
-        footprint: fpConfigured(env) }),
+        footprint: fpConfigured(env), always_on: alwaysOn(env), tape_budget: tapeBudget(env) }),
         { headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/footprint") return footprintRoute(req, env);
@@ -63,6 +88,11 @@ export default {
     if ((req.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
     if (!originAllowed(req.headers.get("Origin") || "", env.ALLOWED_ORIGINS)) return new Response("origin not allowed", { status: 403 });
     return env.HUB.get(env.HUB.idFromName("xau")).fetch(req);
+  },
+  // the 5-minute cron: wakes the hub so the always-on stream and its alarm come back after a restart or a deploy
+  async scheduled(event, env, ctx) {
+    if (!alwaysOn(env)) return;
+    ctx.waitUntil(env.HUB.get(env.HUB.idFromName("xau")).fetch(new Request("https://hub/wake")));
   },
 };
 
@@ -152,6 +182,36 @@ export function fpMerge(map, bars, keepSec = FP_KEEP_SEC) {
   return { changed: changed.filter((b) => map.has(b.t)).sort((u, v) => u.t - v.t), dropped };
 }
 
+// One price into the cloud footprint: st = {bars: Map(t -> candle with lvm: Map(level index -> [up, dn])), prev, dir}.
+// The tick rule as the EA and quantum/mt5.py: a price above the previous one = up, below = down, unchanged = the last
+// direction; the first price after a (re)connect only seeds it (counted in n, not classed). t in ms.
+export function tapeFold(st, t, p, step = TAPE_STEP) {
+  const t5 = Math.floor(t / 1000 / FP_TF) * FP_TF;
+  let b = st.bars.get(t5);
+  if (!b) { b = { t: t5, o: p, h: p, l: p, c: p, n: 0, up: 0, dn: 0, sp: null, lvm: new Map() }; st.bars.set(t5, b); }
+  b.h = Math.max(b.h, p); b.l = Math.min(b.l, p); b.c = p; b.n++;
+  if (st.prev !== null) {
+    const d = p > st.prev ? 1 : p < st.prev ? -1 : st.dir;
+    st.dir = d;
+    if (d) {
+      const k = Math.floor(p / step + 1e-7), e = b.lvm.get(k) || [0, 0];
+      e[d > 0 ? 0 : 1]++; b.lvm.set(k, e);
+      if (d > 0) b.up++; else b.dn++;
+    }
+  }
+  st.prev = p;
+  return b;
+}
+// a cloud candle in the EA's format (levels high to low; no spread: the feed carries none)
+export function tapeBar(b, step = TAPE_STEP) {
+  const lv = [...b.lvm].filter(([, e]) => e[0] || e[1]).sort((u, v) => v[0] - u[0]).map(([k, e]) => [Math.round(k * step * 100) / 100, e[0], e[1]]);
+  return { t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, n: b.n, up: b.up, dn: b.dn, sp: null, lv };
+}
+// a stored candle back into the working form
+export function tapeLoad(x, step = TAPE_STEP) {
+  return { ...x, lvm: new Map((x.lv || []).map(([p, u, d]) => [Math.round(p / step), [u, d]])) };
+}
+
 export function originAllowed(origin, list) {
   const allowed = String(list || "").split(",").map((s) => s.trim()).filter(Boolean);
   return allowed.length === 0 || allowed.includes(origin);
@@ -193,11 +253,16 @@ export class Hub {
     this.mlast = {}; this.mpend = {}; this.mtimer = null;
     this.mhist = {}; this.histSaved = 0; this.gbars = []; this.barsSaved = 0;
     this.fp = new Map(); this.fpMeta = null; this.fpDirty = new Set(); this.fpDrop = new Set(); this.fpSaved = 0;
+    this.tape = { bars: new Map(), prev: null, dir: 0 }; this.tapeDay = { day: "", msgs: 0, last_msg_ms: null, last_tick_ms: null };
+    this.tapeDirty = new Set(); this.tapeDrop = new Set(); this.tapeSaved = 0; this.tapeSent = 0; this.tapeChanged = new Set(); this.tapeTimer = null;
+    this.subs = new Set();
     if (state && state.storage && state.blockConcurrencyWhile) {
       state.blockConcurrencyWhile(async () => {
         this.mhist = (await state.storage.get("mhist")) || {}; this.gbars = (await state.storage.get("gbars")) || [];
         this.fpMeta = (await state.storage.get("fpmeta")) || null;
         for (const [k, v] of await state.storage.list({ prefix: "fp:" })) this.fp.set(Number(k.slice(3)), v);
+        this.tapeDay = (await state.storage.get("tapeday")) || this.tapeDay;
+        for (const [k, v] of await state.storage.list({ prefix: "fpc:" })) this.tape.bars.set(Number(k.slice(4)), tapeLoad(v));
       });
     }
   }
@@ -256,25 +321,106 @@ export class Hub {
     for (let i = 0; i < gone.length; i += 100) st.delete(gone.slice(i, i + 100)).catch(() => {});
   }
 
+  // ---- the always-on stream and the cloud footprint ----
+  marketOpen(now = Date.now()) { return !goldShut(new Date(now)); }
+  // the day's upstream messages; a new UTC day starts at zero
+  rollDay(now = Date.now()) { const d = utcDay(now); if (this.tapeDay.day !== d) this.tapeDay = { ...this.tapeDay, day: d, msgs: 0 }; }
+  budgetSpent(now = Date.now()) { this.rollDay(now); return this.tapeDay.msgs >= tapeBudget(this.env); }
+  // the stream is wanted while a page is open, or (always-on) while gold trades and today's budget lasts
+  wantUp(now = Date.now()) { return this.clients.size > 0 || (alwaysOn(this.env) && this.marketOpen(now) && !this.budgetSpent(now)); }
+  tapeMeta(now = Date.now()) {
+    this.rollDay(now);
+    return { src: "cloud", feed: this.sym(), step: TAPE_STEP, tf: FP_TF, seen: this.tapeDay.last_tick_ms, last_msg_ms: this.tapeDay.last_msg_ms,
+      open: Boolean(this.up), market_open: this.marketOpen(now), always_on: alwaysOn(this.env), msgs_today: this.tapeDay.msgs,
+      budget: tapeBudget(this.env), paused: alwaysOn(this.env) && this.budgetSpent(now) };
+  }
+  tapeState(now = Date.now()) {
+    return { now, meta: this.tapeMeta(now), bars: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => tapeBar(b)) };
+  }
+  // the gold ticks of one upstream message into the cloud footprint; 12 hours kept; pages told at most every 5 s
+  tapeIn(trades, now = Date.now()) {
+    if (!trades.length) return;
+    for (const x of [...trades].sort((u, v) => u.t - v.t)) { const b = tapeFold(this.tape, x.t, x.p); this.tapeChanged.add(b.t); this.tapeDirty.add(b.t); }
+    this.tapeDay.last_tick_ms = now;
+    let newest = -Infinity;
+    for (const t of this.tape.bars.keys()) newest = Math.max(newest, t);
+    for (const t of [...this.tape.bars.keys()]) if (t < newest - FP_KEEP_SEC) { this.tape.bars.delete(t); this.tapeDirty.delete(t); this.tapeChanged.delete(t); this.tapeDrop.add(t); }
+    this.tapeSave(now);
+    this.tapeSoon(now);
+  }
+  tapeSoon(now = Date.now()) {
+    if (this.tapeTimer) return;
+    this.tapeTimer = setTimeout(() => { this.tapeTimer = null; this.tapeFlush(); }, Math.max(0, this.tapeSent + TAPE_SEND_MS - now));
+  }
+  tapeFlush(now = Date.now()) {
+    this.tapeSent = now;
+    const bars = [...this.tapeChanged].filter((t) => this.tape.bars.has(t)).sort((u, v) => u - v).map((t) => tapeBar(this.tape.bars.get(t)));
+    this.tapeChanged.clear();
+    if (this.clients.size) this.broadcast({ type: "fpc", now, meta: this.tapeMeta(now), bars });
+  }
+  // saved at most once a minute: the changed candles as fpc:<t> and the day's count as tapeday
+  tapeSave(now = Date.now(), force = false) {
+    const st = this.state && this.state.storage;
+    if (!st || (!force && now - this.tapeSaved < 60000)) return;
+    this.tapeSaved = now;
+    const keys = [...this.tapeDirty];
+    this.tapeDirty.clear();
+    for (let i = 0; i < keys.length || i === 0; i += 100) {
+      const put = i === 0 ? { tapeday: this.tapeDay } : {};
+      for (const t of keys.slice(i, i + 100)) if (this.tape.bars.has(t)) put["fpc:" + t] = tapeBar(this.tape.bars.get(t));
+      st.put(put).catch(() => {});
+    }
+    const gone = [...this.tapeDrop].map((t) => "fpc:" + t);
+    this.tapeDrop.clear();
+    for (let i = 0; i < gone.length; i += 100) st.delete(gone.slice(i, i + 100)).catch(() => {});
+  }
+  // gold always; the macro symbols only while a page is open (fewer messages when nobody watches)
+  syncSubs() {
+    if (!this.up) return;
+    const want = new Set([this.sym(), ...(this.clients.size ? macroSymbols(this.env) : [])]);
+    for (const s of want) if (!this.subs.has(s)) { try { this.up.send(JSON.stringify({ type: "subscribe", symbol: s })); } catch (e) { /* reconnects */ } }
+    for (const s of this.subs) if (!want.has(s)) { try { this.up.send(JSON.stringify({ type: "unsubscribe", symbol: s })); } catch (e) { /* reconnects */ } }
+    this.subs = want;
+  }
+  // the minute check: open the stream when it is wanted, close it when nobody needs it (market shut or budget spent)
+  async reconcile(now = Date.now()) {
+    if (this.wantUp(now) && !this.up) await this.openUpstream();      // awaited: the alarm returns with the stream open
+    else if (!this.wantUp(now) && this.up && this.clients.size === 0) this.closeUpstream("always-on paused");
+    this.tapeSave(now);
+  }
+  async armAlarm(now = Date.now()) {
+    const st = this.state && this.state.storage;
+    if (!alwaysOn(this.env) || !st || !st.setAlarm) return;
+    const cur = st.getAlarm ? await st.getAlarm() : null;
+    if (!cur || cur < now) await st.setAlarm(now + ALARM_MS);
+  }
+  async alarm() {
+    const st = this.state && this.state.storage;
+    try { await this.reconcile(); } finally { if (alwaysOn(this.env) && st && st.setAlarm) await st.setAlarm(Date.now() + ALARM_MS); }
+  }
+
   async fetch(req) {
     const path = req && req.url ? new URL(req.url).pathname : "";
+    if (path === "/wake") { await this.reconcile(); await this.armAlarm(); return jsonResp({ ok: true, cloud: this.tapeMeta() }); }
     if (path === "/fp") return this.onFootprint(await req.text());
     if (path === "/fpstatus") {
       const ts = [...this.fp.keys()], m = this.fpMeta;
       return jsonResp({ ok: true, stored: ts.length, oldest: ts.length ? Math.min(...ts) : null, newest: ts.length ? Math.max(...ts) : null,
-        last_received_ms: m ? m.seen : null, symbol: m ? m.sym : null, step: m ? m.step : null, now: Date.now() });
+        last_received_ms: m ? m.seen : null, symbol: m ? m.sym : null, step: m ? m.step : null, now: Date.now(),
+        cloud: { ...this.tapeMeta(), stored: this.tape.bars.size } });
     }
     if (this.clients.size >= MAX_CLIENTS) return new Response("too many viewers", { status: 503 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     server.accept();
     this.clients.add(server);
-    const bye = () => { this.clients.delete(server); if (this.clients.size === 0) this.closeUpstream(); };
+    const bye = () => { this.clients.delete(server); if (this.clients.size === 0 && !this.wantUp()) this.closeUpstream(); else this.syncSubs(); };
     server.addEventListener("close", bye);
     server.addEventListener("error", bye);
     server.send(JSON.stringify({ type: "hello", symbol: this.sym(), status: this.status, last: this.last, macro: this.mlast, mhist: this.mhist, bars: this.gbars,
-      fp: this.fpState() }));
-    if (!this.up) this.openUpstream();
+      fp: this.fpState(), fpc: this.tapeState() }));
+    if (!this.up) this.openUpstream(); else this.syncSubs();
+    this.armAlarm().catch(() => {});
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -285,7 +431,7 @@ export class Hub {
   setStatus(status) { this.status = status; this.broadcast({ type: "status", status }); }
 
   async openUpstream() {
-    if (this.up || this.clients.size === 0) return;
+    if (this.up || !this.wantUp()) return;
     if (!this.env.FINNHUB_KEY) { this.setStatus("no Finnhub key configured"); return; }
     this.setStatus("connecting");
     try {
@@ -293,9 +439,8 @@ export class Hub {
       const ws = resp.webSocket;
       if (!ws) throw new Error("upstream refused (HTTP " + resp.status + ")");
       ws.accept();
-      this.up = ws;
-      ws.send(JSON.stringify({ type: "subscribe", symbol: this.sym() }));
-      for (const m of macroSymbols(this.env)) ws.send(JSON.stringify({ type: "subscribe", symbol: m }));
+      this.up = ws; this.subs = new Set(); this.tape.prev = null;     // a new connection: the tick rule seeds again
+      this.syncSubs();
       this.backoff = 1000;
       this.setStatus("live");
       ws.addEventListener("message", (ev) => this.onUpstream(ev.data));
@@ -309,18 +454,22 @@ export class Hub {
     }
   }
   retry() {
-    if (this.clients.size === 0) return;
+    if (!this.wantUp()) return;
     const d = this.backoff; this.backoff = Math.min(this.backoff * 2, 60000);
     setTimeout(() => this.openUpstream(), d);
   }
-  closeUpstream() {
-    if (this.up) { try { this.up.close(1000, "no viewers"); } catch (e) { /* already closed */ } }
-    this.up = null; this.status = "idle";
+  closeUpstream(reason = "no viewers") {
+    if (this.up) { try { this.up.close(1000, reason); } catch (e) { /* already closed */ } }
+    this.up = null; this.subs = new Set(); this.status = "idle";
   }
 
-  onUpstream(data) {
+  onUpstream(data, now = Date.now()) {
+    this.rollDay(now); this.tapeDay.msgs++; this.tapeDay.last_msg_ms = now;   // every incoming message counts toward the day's budget
+    // nobody watching and not wanted any more (budget spent, market shut): this message is the last one taken
+    if (this.up && this.clients.size === 0 && !this.wantUp(now)) this.closeUpstream("always-on paused");
     let m; try { m = JSON.parse(data); } catch (e) { return; }
     if (m.type === "error") { this.setStatus("upstream: " + String(m.msg || "error").slice(0, 120)); return; }
+    this.tapeIn(tradesOf(m, this.sym()), now);
     const mq = pickMacro(m, macroSymbols(this.env));
     if (mq) { Object.assign(this.mpend, mq); this.macroSoon(); }
     const k = pickTicks(m, this.sym());

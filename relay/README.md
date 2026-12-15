@@ -10,7 +10,8 @@ Finnhub WebSocket ──(one connection, key in a Worker secret)──► Cloudf
                                                                  └──► every open browser tab (wss://…/stream)
 ```
 
-- **One** upstream connection, opened while someone is watching and closed when the last viewer leaves.
+- **One** upstream connection. It is open while someone is watching and, with `ALWAYS_ON = "true"`, while gold trades
+  (below); otherwise it closes when the last viewer leaves.
 - **Only your site may connect** (`ALLOWED_ORIGINS` in `wrangler.toml`), so nobody else can spend your key.
 - The **key never reaches a browser**. Messages from browsers are ignored.
 - Cost: Cloudflare Workers free plan (Durable Objects included); Finnhub free plan.
@@ -36,6 +37,59 @@ carries its up-ticks and down-ticks per price level, classed by the tick rule: a
 
 The site draws them under the chart (`site/app.js` `renderFp`). The setup is in `mt5/README.md`; the tests are in
 `tests/relay.test.mjs`, `tests/test_site_footprint.py` and `tests/test_mt5_footprint_ea.py`.
+
+**Cloud footprint, 24/7, no PC (operator 2026-12-14).** Operator: "I want no dependency on the PC, as my PC can get off
+at any time, but I want the real-time data continuously 24/7." With `ALWAYS_ON = "true"` (`wrangler.toml`) the hub keeps
+the Finnhub gold stream open whenever gold trades, with or without a viewer, and builds the same 5-minute footprint from
+it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default, and **MT5 PC** is one click away.
+
+- **What it counts.** Every OANDA gold price the relay receives from Finnhub, classed by the same tick rule as the EA and
+  `quantum/mt5.py`. Prices sit on $0.50 levels.
+  - An unchanged price keeps the last direction.
+  - The first price after a (re)connect only seeds the rule: it is counted in the candle's ticks but not classed.
+  - The feed carries no spread, so the spread cell shows `—`.
+  - It is a PROXY, not orders, as the EA's footprint is.
+  - OANDA's prices are not your broker's, so the counts differ from the PC's.
+- **When it runs.**
+  - Gold's hours are the scheduler's `goldShut` rule: shut Friday 17:00 to Sunday 18:00 New York, and 17:00 to 18:00
+    New York every day.
+  - While gold is shut, the stream closes unless a page is open.
+  - The macro symbols are subscribed only while a page is open, so nobody watching means gold messages only.
+- **Restarts.**
+  - The hub sets an alarm every minute, which reopens the stream after a drop.
+  - The Worker's 5-minute cron (`[triggers]`) wakes the hub after a deploy or an eviction.
+  - The candles are saved at most once a minute (`fpc:<t>` keys) and kept 12 hours.
+- **What a page gets.** Each hello carries them as `fpc`. The open pages get `{type:"fpc", now, meta, bars}` at most
+  every 5 s.
+- **Safety budget (`TAPE_MAX_MSGS`, default 1,000,000 messages a UTC day; 60,000 until 15 Dec).**
+  - Why: if a free-plan limit runs out, every Durable Object operation on the account fails until 00:00 UTC, the fast
+    lane's included. Nothing is charged.
+  - Duration: one object held open all day is 86,400 s × 128 MB = about 11,060 GB-s, against the free plan's 13,000 GB-s
+    a day. The fast lane uses about 370 GB-s a day. This bound holds whatever the message count.
+  - Requests: the free plan allows 100,000 a day. Cloudflare bills incoming messages on a WebSocket a Durable Object
+    *accepts* at 20 messages per request. **How messages on the outbound connection to Finnhub count is not
+    documented.** Measured on 15 Dec (stream-relay run 49486379457): 235,361 messages between 00:00 and 07:16 UTC, about
+    9 a second, and the Durable Object still answered every call. So they do not count one request each, or the free
+    100,000 would have run out. At the documented 20 messages a request, a full day at that rate (about 778,000) is
+    about 39,000 requests, plus about 3,000 for the fast lane and the alarms.
+  - When the day's count reaches the budget, the always-on stream stops until 00:00 UTC. A page that is open still
+    streams, and the strip says PAUSED.
+  - Every message counts, a viewer's included.
+- **Checking it.**
+  - `/health` shows `always_on` and `tape_budget`.
+  - After each deploy, the `stream-relay` workflow waits up to 7 minutes and reports in its run summary: **live** (the
+    stream is open, with a gold tick in the last 2 minutes), **shut** (gold is shut), or a warning. It reads only the two
+    public endpoints.
+  - `GET /footprint` shows `cloud`: the day's message count, the last tick time, the candles stored, and whether the
+    stream is open or paused.
+  - The Cloudflare dashboard (*Workers & Pages → xau-stream → Metrics*, and *Durable Objects*) shows the account's real
+    usage. Check it the first days after the deploy.
+- **Switching it off.** Set `ALWAYS_ON = "false"` in `wrangler.toml` and push. The relay is then as before: open only
+  while someone watches.
+- **Measured.** The first budget, 60,000, ran out at about 02:00 UTC on 15 Dec, leaving the always-on stream paused
+  (it stayed live only because a page was open). The operator approved 1,000,000 ("Yes please", 15 Dec): a full day at
+  the measured rate with about 28 % to spare. If it is still reached, the strip shows PAUSED for the rest of that UTC
+  day and `GET /footprint` shows the count. Check the request count in the Cloudflare dashboard the first days.
 
 ## Setup (about 10 minutes, one time)
 

@@ -101,7 +101,7 @@ header.top {
 .banner.info { background: color-mix(in srgb, var(--info) 10%, transparent); border-color: color-mix(in srgb, var(--info) 40%, transparent); }
 
 main { padding: 12px 16px 40px; max-width: 1680px; margin: 0 auto; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }   /* start: the chart card must not stretch to the side column's height */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 12px; align-items: start; }   /* start: the chart card must not stretch to the side column's height; 440 px (was 360): the space audit of 2026-12-15 measured 42,000 px of side content wrapped in 360 px, 21% less at 440 */
 .main-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sumstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); overflow: hidden; }
 .sumstrip .sc { background: var(--card); padding: 8px 10px; display: grid; gap: 1px; min-width: 0; }
@@ -908,6 +908,9 @@ header.top { padding: 4px 10px; gap: 6px 12px; }
 .fp-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 10px; font: 11px var(--sans); color: var(--muted); }
 .fp-hd .fp-tog { font: 700 10.5px var(--sans); color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; }
 .fp-hd .fp-why { flex: 1 1 220px; }
+.fp-src { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.fp-src button { font: 600 10.5px var(--sans); color: var(--muted); background: none; border: 0; padding: 2px 8px; cursor: pointer; }
+.fp-src button.on { color: var(--text); background: var(--card-2); box-shadow: inset 0 -2px 0 var(--accent); }
 .fp-hd .fp-note { font-size: 10.5px; }
 .fpstrip.closed .fp-note { display: none; }
 .fp-bd { max-height: 340px; overflow: auto; margin: 0 10px; }
@@ -933,6 +936,20 @@ header.top { padding: 4px 10px; gap: 6px 12px; }
    operator's screen, whatever width the browser reports (a phone in "Desktop site" mode reports about 980 px); every
    width rule above acts as at 1600 px (audit/tools/webview_css.py rewrites them; --check is a test). Pinch to zoom. */
 html.web-view body { min-width: 1600px; }
+
+/* ---------- Space audit (operator 2026-12-15: "conduct the audit of all the website to optimize the spaces" and "move the
+   gauge along with the live price"). Display only. ---------- */
+/* the gold sentiment gauge sits right under the live price in the right panel's XAUUSD details: the gauge beside its
+   verdict, the indicator details folded below */
+#rp-top .rp-gsw { margin: 8px -12px 4px; padding: 8px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#rp-top .rp-gsw > .rp-h { margin: 0 12px 2px; }
+#rp-top .rp-gsw .gs-top { padding: 2px 12px 4px; }
+#rp-top .rp-gsw .gs-overall { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; text-align: left; }
+#rp-top .rp-gsw .gs-gauge { width: 118px; }
+/* the side column's key / value lists: the label column takes at most 40 % so the values wrap less */
+.side .kv { grid-template-columns: fit-content(40%) minmax(0, 1fr); }
+/* the macro drivers' key fills the rest of the last row of tiles instead of leaving a tile slot empty (app.js mpKeyFill) */
+.mp-key.mp-key-cell { padding: 12px 14px; line-height: 1.6; }
 
 /* ═══ Phone sizes inside the web view (operator 2026-12-14: "The layout is ok so please dont revert it back to mobile";
    "Sqeez right columns and give necessary information only, slim the width and add the size in main chart & header with
@@ -1009,6 +1026,7 @@ html.phone .rp-pf span { font-size: 12px; }
 html.phone .rp-in, html.phone aside.side, html.phone .scroll, html.phone .fp-bd { overscroll-behavior: auto; }
 /* the footprint strip and the lower cards a size up */
 html.phone .fp-hd { font-size: 13px; }
+html.phone .fp-src button { font-size: 12.5px; padding: 3px 10px; }
 html.phone .fp-t { font-size: 12.5px; }
 html.phone .fp-nt .note { font-size: 12.5px; }
 html.phone .card .hd h3 { font-size: 15px; }

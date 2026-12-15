@@ -9,6 +9,10 @@ your MT5 (XAU_Footprint_Sender EA) --HTTPS POST every 15 s--> your Cloudflare re
                                                                 └──► every open page of the website (strip under the chart)
 ```
 
+**Optional since 14 Dec 2026.** The relay now builds a footprint itself, 24/7, from the OANDA gold prices it receives
+(**Cloud 24/7** on the strip; `relay/README.md`), so the strip no longer depends on your PC. This EA still works and is
+shown under **MT5 PC**: your broker's own prices and spread, while your PC is on.
+
 ## What it is, and what it is not
 
 - **A PROXY, not orders.** A *tick* is a change in your broker's bid or ask price. Each tick is classed by the tick rule:
