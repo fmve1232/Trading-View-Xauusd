@@ -61,14 +61,17 @@ it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default
   - The candles are saved at most once a minute (`fpc:<t>` keys) and kept 12 hours.
 - **What a page gets.** Each hello carries them as `fpc`. The open pages get `{type:"fpc", now, meta, bars}` at most
   every 5 s.
-- **Safety budget (`TAPE_MAX_MSGS`, default 60,000 messages a UTC day).**
+- **Safety budget (`TAPE_MAX_MSGS`, default 1,000,000 messages a UTC day; 60,000 until 15 Dec).**
   - Why: if a free-plan limit runs out, every Durable Object operation on the account fails until 00:00 UTC, the fast
     lane's included. Nothing is charged.
   - Duration: one object held open all day is 86,400 s × 128 MB = about 11,060 GB-s, against the free plan's 13,000 GB-s
     a day. The fast lane uses about 370 GB-s a day. This bound holds whatever the message count.
   - Requests: the free plan allows 100,000 a day. Cloudflare bills incoming messages on a WebSocket a Durable Object
     *accepts* at 20 messages per request. **How messages on the outbound connection to Finnhub count is not
-    documented.** The budget keeps the day's count under 100,000 even if each one counted as a full request.
+    documented.** Measured on 15 Dec (stream-relay run 49486379457): 235,361 messages between 00:00 and 07:16 UTC, about
+    9 a second, and the Durable Object still answered every call. So they do not count one request each, or the free
+    100,000 would have run out. At the documented 20 messages a request, a full day at that rate (about 778,000) is
+    about 39,000 requests, plus about 3,000 for the fast lane and the alarms.
   - When the day's count reaches the budget, the always-on stream stops until 00:00 UTC. A page that is open still
     streams, and the strip says PAUSED.
   - Every message counts, a viewer's included.
@@ -83,9 +86,10 @@ it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default
     usage. Check it the first days after the deploy.
 - **Switching it off.** Set `ALWAYS_ON = "false"` in `wrangler.toml` and push. The relay is then as before: open only
   while someone watches.
-- **Not measured yet.** How many messages Finnhub sends a day for gold could not be measured from the development
-  environment, which cannot reach workers.dev or Finnhub. If 60,000 is too few, the strip shows PAUSED for the rest of
-  that UTC day, and `GET /footprint` shows the count.
+- **Measured.** The first budget, 60,000, ran out at about 02:00 UTC on 15 Dec, leaving the always-on stream paused
+  (it stayed live only because a page was open). The operator approved 1,000,000 ("Yes please", 15 Dec): a full day at
+  the measured rate with about 28 % to spare. If it is still reached, the strip shows PAUSED for the rest of that UTC
+  day and `GET /footprint` shows the count. Check the request count in the Cloudflare dashboard the first days.
 
 ## Setup (about 10 minutes, one time)
 
