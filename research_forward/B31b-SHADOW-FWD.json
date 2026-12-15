@@ -8686,7 +8686,13 @@
 "ranging": true,
 "vol_ratio": 1.282,
 "cost": 0.77,
-"status": "PENDING"
+"status": "OPEN",
+"fill_t": 1797361200,
+"fill_bar_t": 1797361200,
+"day": "2026-12-15",
+"entry": 3712.23,
+"D": 6.54,
+"lots": 0.889
 },
 {
 "key": "D|1797358500|-1|VWAP|3714.89",
