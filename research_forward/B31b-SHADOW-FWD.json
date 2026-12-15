@@ -8591,6 +8591,30 @@
 ],
 "ladder_r": -1.0
 }
+},
+{
+"key": "C|1795421700|-1|ASL|3621.61",
+"module": "C",
+"dir": -1,
+"kind": "ASL",
+"lv": 3621.61,
+"order_t": 1795421700,
+"order_close": 1795422600,
+"recorded_utc": 1797342567,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3621.61,
+"market": null,
+"p_ref": 3621.61,
+"stop": 3629.9254,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
