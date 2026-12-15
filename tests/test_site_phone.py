@@ -1,12 +1,14 @@
-"""Phone sizes inside the web view (operator 2026-12-14: "The layout is ok so please dont revert it back to mobile";
-"Sqeez right columns and give necessary information only, slim the width and add the size in main chart & header with
-optimised cell & text size"; scrolling up and down over the chart was difficult and a pinch behaved differently).
+"""Phones get the same web layout as the PC (operator 2026-12-15, with screenshots of the phone: "make the layout similar
+to the web layout, as I will zoom in if required, or use horizontal as per my requirement"), 1600 px wide; the gold
+sentiment gauge sits with the live price ("move the gauge along with the live price").
 
-A phone keeps the desktop layout, drawn 1200 px wide instead of 1600, with larger header, dashboard and chart text, a slim
-right panel (the brief and sentiment move under the chart, whole), the dashboard stacked above the chart, and a finger
-that scrolls the page vertically and moves or pinches the chart. The PC keeps its 1600 px sizes. Display only.
-The header script is run in Node here; the on-screen sizes, the swipe, the pinch and the unchanged desktop pixels were
-checked in Chromium (docs/DECISION_LOG.md 2026-12-14)."""
+The phone sizes of 2026-12-14 (operator: "The layout is ok so please dont revert it back to mobile"; "Sqeez right columns
+and give necessary information only, slim the width and add the size in main chart & header with optimised cell & text
+size") are kept, on request only (?view=phone): the page drawn 1200 px wide, larger header, dashboard and chart text, a slim
+right panel (the brief moves under the chart), the dashboard stacked above the chart. On every touch screen a finger
+scrolls the page up and down over the chart and moves or pinches the chart. Display only.
+The header script is run in Node here; the layout on an emulated phone upright and sideways, the swipe, the pinch on and
+off the chart and the gauge's place were checked in Chromium (docs/DECISION_LOG.md 2026-12-15)."""
 import json
 import os
 import re
@@ -47,15 +49,18 @@ console.log(JSON.stringify({{ cls: [...cls].sort(), content }}));"""
 
 
 @node
-def test_a_phone_gets_the_web_layout_1200_px_wide_and_nothing_else_changes():
+def test_every_device_gets_the_1600_px_web_layout_and_the_phone_sizes_only_on_request():
     phone = {"cls": ["phone", "web-view"], "content": "width=1200"}
     desk = {"cls": ["web-view"], "content": "width=1600"}
-    assert _run(True, 412, 915) == phone                      # a phone held upright
-    assert _run(True, 915, 412) == phone                      # the same phone sideways (the operator's view)
+    assert _run(True, 412, 915) == desk                       # a phone held upright: the PC's layout
+    assert _run(True, 915, 412) == desk                       # the same phone sideways (the operator's view)
     assert _run(False, 1600, 900) == desk                     # a PC with a mouse
-    assert _run(True, 800, 1280) == desk                      # a tablet keeps the 1600 px sizes
-    assert _run(True, 412, 915, "?view=desktop") == desk      # the phone, asked for the PC sizes
-    assert _run(True, 412, 915, "?x=1&view=desktop") == desk
+    assert _run(True, 800, 1280) == desk                      # a tablet
+    assert _run(True, 412, 915, "?view=desktop") == desk
+    assert _run(True, 412, 915, "?view=phone") == phone       # the phone sizes of 2026-12-14, asked for
+    assert _run(True, 412, 915, "?x=1&view=phone") == phone
+    assert _run(False, 1600, 900, "?view=phone") == phone
+    assert _run(True, 412, 915, "?view=phones") == desk
 
 
 def test_the_web_view_stays_on_every_device():
@@ -92,10 +97,54 @@ def test_app_js_phone_wiring():
             "handleScale: true,") in js
     assert "fontSize: PHONE ? 13 : 11" in js
     assert "const LK = PHONE ? 1.2 : 1;" in js and "${px * LK * vr}px" in js
-    # the brief and the sentiment move whole to the top of the column under the chart, on a phone only
+    # the phone sizes (?view=phone) move the brief whole to the top of the column under the chart; the gauge stays with
+    # the live price
     mv = js[js.index("(function moveBriefOnPhone() {"):]
     mv = mv[:mv.index("})();")]
-    assert "if (!PHONE) return;" in mv and 'box.append(brief, gsw);' in mv and "col.prepend(box);" in mv
+    assert "if (!PHONE) return;" in mv and "box.append(brief);" in mv and "col.prepend(box);" in mv and "gsw" not in mv
     # the lines the slim panel hides stay in the hover titles
     assert 'title="Gold and macro, display only. Change from the last daily close (17:00 New York)' in js
     assert '<div class="rp-sym" title="Commodity · Spot">' in js
+
+
+def test_the_gauge_sits_with_the_live_price():
+    js = _read("site", "app.js")
+    rp = js[js.index("function renderRPanel() {"):]
+    rp = rp[:rp.index("\n}\n") + 3]
+    # its slot follows the price, the change and the market status, before the futures line and everything else
+    i_px, i_chg, i_mkt = rp.index('<span id="rp-px"'), rp.index('<div id="rp-chg"'), rp.index('<div id="rp-mkt"')
+    i_slot, i_fut, i_vol = rp.index('<div id="rp-gs-slot"></div>'), rp.index('<div id="rp-fut"'), rp.index("${vol}")
+    assert i_px < i_chg < i_mkt < i_slot < i_fut < i_vol
+    # the same node is lifted out before the panel's HTML is rewritten and put into the slot after: its renderer
+    # (renderGoldArrows, by id) and its open details stay
+    assert rp.index("if (gsw && el.contains(gsw)) gsw.remove();") < rp.index("el.innerHTML = ") < rp.index("if (slot && gsw) slot.replaceWith(gsw);")
+    html = _read("site", "index.html")
+    assert html.count('class="rp-gsw"') == 1 and html.count('id="gold-arrows"') == 1
+    css = _read("site", "style.css")
+    assert "#rp-top .rp-gsw .gs-overall { flex-direction: row;" in css and "#rp-top .rp-gsw .gs-gauge { width: 118px; }" in css
+
+
+@node
+def test_the_macro_key_fills_the_last_row_of_tiles():
+    js = _read("site", "app.js")
+    f = js[js.index("function mpKeyFill() {"):]
+    f = f[:f.index("\n}\n") + 2]
+    assert "mpKeyFill();\n  updRPanelWatch();" in js and 'id="mp-key"' in js
+    out = []
+    for cols, n in ((3, 11), (3, 12), (3, 10), (2, 11), (3, 0)):
+        run = f"""
+const k = {{ style: {{}}, classList: {{ on: null, toggle(c, v) {{ this.on = v; }} }} }};
+const el = {{ querySelectorAll: () => ({{ length: {n} }}) }};
+const $ = (s) => (s === "#macro-panel" ? el : k);
+const getComputedStyle = () => ({{ gridTemplateColumns: {json.dumps(" ".join(["100px"] * cols))} }});
+{f}
+mpKeyFill(); console.log(JSON.stringify([k.style.gridColumn, k.classList.on]));"""
+        out.append(json.loads(subprocess.run(["node", "-e", run], capture_output=True, text=True, check=True).stdout))
+    assert out == [["span 1", True], ["span 3", False], ["span 2", True], ["span 1", True], ["span 3", False]]
+
+
+def test_space_audit_side_column_and_key_value_lists():
+    css = _read("site", "style.css")
+    # 440 px (was 360): 42,000 px of side content measured wrapped in 360 px, 21 % less at 440 (DECISION_LOG 2026-12-15)
+    assert ".layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px;" in css
+    assert ".side .kv { grid-template-columns: fit-content(40%) minmax(0, 1fr); }" in css
