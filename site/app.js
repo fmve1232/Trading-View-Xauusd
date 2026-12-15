@@ -873,8 +873,17 @@ function renderMacroPanel() {
       ${lv && lv.est ? `<div class="dim mnote">${esc(estNote(it))}</div>` : ""}
       ${dirOnly !== null ? `<div class="dim mnote">live: T-note ${dirOnly > 0 ? "falling → yield rising" : dirOnly < 0 ? "rising → yield falling" : "flat"}</div>` : ""}
     </div>`;
-  }).join("") + `<div class="mp-key dim">24 h change · 2-day 15-minute line in colour, gold dashed grey · <span class="bull">green = supports gold up</span> · <span class="bear">red = supports gold down</span> · r = correlation of 15-minute returns with gold over the last day</div>`;
+  }).join("") + `<div class="mp-key dim" id="mp-key">24 h change · 2-day 15-minute line in colour, gold dashed grey · <span class="bull">green = supports gold up</span> · <span class="bear">red = supports gold down</span> · r = correlation of 15-minute returns with gold over the last day</div>`;
+  mpKeyFill();
   updRPanelWatch();
+}
+// the key fills the rest of the grid's last row of tiles, so no tile slot stays empty (the space audit, 2026-12-15)
+function mpKeyFill() {
+  const el = $("#macro-panel"), k = $("#mp-key"); if (!el || !k) return;
+  const cols = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+  const n = el.querySelectorAll(":scope > .mbox").length, free = n % cols ? cols - (n % cols) : cols;
+  k.style.gridColumn = `span ${free}`;
+  k.classList.toggle("mp-key-cell", free < cols);
 }
 
 /* ---------- the right panel (operator 2026-12-09: "Add the right panel ... just like TradingView"): watchlist, gold
@@ -947,7 +956,9 @@ function updRPanelGold() {
   updRPanelWatch();
 }
 // The panel's own part (watchlist, XAUUSD details, news, performance) renders into #rp-top; the market brief (#brief,
-// renderBrief) and the gold sentiment with its details (#gold-arrows, renderGoldArrows) follow it in the same panel.
+// renderBrief) follows it in the same panel. The gold sentiment gauge with its details (.rp-gsw: #gold-arrows,
+// renderGoldArrows) sits in the XAUUSD details, right under the live price (operator 2026-12-15: "move the gauge along
+// with the live price"): the same node is moved into its slot on every render, so its renderer and open state stay.
 function renderRPanel() {
   const el = $("#rp-top"), sc0 = $("#rp-in"), D = S.data; if (!el || !D) return;
   showRPanel();
@@ -967,6 +978,8 @@ function renderRPanel() {
     : `<div class="rp-news"><div class="rp-k">News</div><span class="dim">${E ? "No gold / USD / rates headline in the last 48 h." : "Not published yet."}</span>` +
       `${nx ? `<div class="rp-k">Next high-impact: ${esc(nx.title)} in ${until(nx.t - now)}</div>` : ""}<a class="rp-more" href="#cal-card">More events ›</a></div>`;
   const sc = sc0 ? sc0.scrollTop : 0;
+  const gsw = document.querySelector(".rp-gsw");
+  if (gsw && el.contains(gsw)) gsw.remove();          // keep the gauge node: the panel's HTML is rewritten below
   el.innerHTML = `<div class="rp-hd" title="Gold and macro, display only. Change from the last daily close (17:00 New York), as TradingView; live = streaming, otherwise 15-minute data."><b>Watchlist</b><span class="dim">gold &amp; macro · display only</span></div>
     <div class="rp-cols"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
     <div class="rp-sec">▾ GOLD &amp; MACRO</div>
@@ -979,12 +992,15 @@ function renderRPanel() {
       <div class="rp-pxl"><span id="rp-px" class="rp-px">—</span><small>USD</small></div>
       <div id="rp-chg" class="rp-chg">—</div>
       <div id="rp-mkt" class="rp-mkt">—</div>
+      <div id="rp-gs-slot"></div>
       <div id="rp-fut" class="rp-fut" title="COMEX gold futures, the front month (Yahoo GC=F, delayed): the price, its change from the last daily close and its premium over the spot price now"></div>
       ${vol}
       ${news}
       <div class="rp-h">Performance</div>
       <div class="rp-perf" id="rp-perf"></div>
     </div>`;
+  const slot = $("#rp-gs-slot");
+  if (slot && gsw) slot.replaceWith(gsw);
   if (sc0) sc0.scrollTop = sc;
   updRPanelGold();
 }
@@ -2344,16 +2360,16 @@ function placeDash() {
 }
 DASH_WIDE.addEventListener ? DASH_WIDE.addEventListener("change", placeDash) : DASH_WIDE.addListener(placeDash);
 new ResizeObserver(() => placeDash()).observe(document.querySelector("#tv-pane"));
-// a phone: the right panel keeps the essentials; the market brief and the gold sentiment move to the top of the column under
-// the chart, whole (operator 2026-12-14: "Sqeez right columns and give necessary information only"). They are written by
-// id, so their renderers do not change.
+// the phone sizes (?view=phone only): the right panel keeps the essentials; the market brief moves to the top of the column
+// under the chart, whole (operator 2026-12-14: "Sqeez right columns and give necessary information only"). It is written by
+// id, so its renderer does not change. The gold sentiment stays with the live price in the panel (operator 2026-12-15).
 (function moveBriefOnPhone() {
   if (!PHONE) return;
-  const col = document.querySelector(".layout .main-col"), brief = $("#brief"), gsw = document.querySelector(".rp-gsw");
-  if (!col || !brief || !gsw) return;
+  const col = document.querySelector(".layout .main-col"), brief = $("#brief");
+  if (!col || !brief) return;
   const box = document.createElement("section");
-  box.className = "card rp-out"; box.id = "rp-out"; box.setAttribute("aria-label", "Market brief and gold sentiment");
-  box.append(brief, gsw);
+  box.className = "card rp-out"; box.id = "rp-out"; box.setAttribute("aria-label", "Market brief");
+  box.append(brief);
   col.prepend(box);
 })();
 

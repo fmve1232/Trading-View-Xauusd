@@ -8,19 +8,18 @@
        itself also forces it: <html class="web-view"> makes the page 1600 px wide and every width rule act as at 1600 px
        (site/style.css; audit/tools/webview_css.py). -->
   <meta name="viewport" content="width=1600">
-  <!-- A phone (a touch screen whose short side is under 600 px): the same web layout, drawn 1200 px wide instead of 1600,
-       so everything is a third larger on its screen, with the phone sizes in site/style.css (html.phone): a slim right
-       panel with the essentials, a larger header, dashboard and chart (operator 2026-12-14: "The layout is ok so please
-       dont revert it back to mobile"; "Sqeez right columns and give necessary information only, slim the width and add
-       the size in main chart & header with optimised cell & text size"). ?view=desktop keeps the 1600 px sizes. -->
+  <!-- Every device, phones included, gets the same web layout 1600 px wide (operator 2026-12-15, with screenshots of the
+       phone: "make the layout similar to the web layout, as I will zoom in if required, or use horizontal as per my
+       requirement"). The phone sizes of 2026-12-14 (site/style.css html.phone: the page drawn 1200 px wide, a slim right
+       panel, the dashboard stacked above the chart, larger text) are kept, on request only: ?view=phone. A finger still
+       scrolls the page up and down over the chart and moves the chart sideways on every touch screen (site/app.js TOUCH). -->
   <script>
     (function () {
       try {
-        if (/[?&]view=desktop\b/.test(location.search)) return;
-        if (!matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) >= 600) return;
+        if (!/[?&]view=phone\b/.test(location.search)) return;
         document.documentElement.classList.add("phone");
         document.querySelector('meta[name="viewport"]').setAttribute("content", "width=1200");
-      } catch (e) { /* the 1600 px sizes */ }
+      } catch (e) { /* the 1600 px web layout */ }
     })();
   </script>
   <meta name="theme-color" content="#0e1117">
