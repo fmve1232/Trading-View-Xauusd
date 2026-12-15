@@ -31,12 +31,14 @@
 // each hello as fpc and sent to the open pages as {type:"fpc", now, meta, bars} at most every 5 s. The macro symbols
 // are subscribed only while someone watches. An alarm every minute and the Worker's 5-minute cron reopen the stream
 // after a restart.
-// Safety budget: a Durable Object held open all day uses about 11,060 of the free plan's 13,000 GB-s a day, and
-// whether the stream's incoming messages also count against the 100,000 requests a day is not documented. A free limit
-// that runs out makes every Durable Object operation on the account fail until 00:00 UTC, the fast lane's included.
-// So the always-on stream stops for the rest of the UTC day once it has received TAPE_MAX_MSGS messages (default
-// 60,000), and while the market is shut; a page that is open still streams as before. /health and GET /footprint show
-// the day's count. A PROXY, not orders, as the EA's footprint.
+// Safety budget: a Durable Object held open all day uses about 11,060 of the free plan's 13,000 GB-s a day, and how
+// the stream's incoming messages count against the 100,000 requests a day is not documented. A free limit that runs
+// out makes every Durable Object operation on the account fail until 00:00 UTC, the fast lane's included. So the
+// always-on stream stops for the rest of the UTC day once it has received TAPE_MAX_MSGS messages (default 1,000,000),
+// and while the market is shut; a page that is open still streams as before. /health and GET /footprint show the day's
+// count. Measured 15 Dec 2026 (stream-relay run 49486379457): 235,361 messages from 00:00 to 07:16 UTC (9.0 a second)
+// with every Durable Object call still answering, so the messages do not count one request each; a full day at that
+// rate is about 778,000 (operator 2026-12-15: "Yes please" to 1,000,000). A PROXY, not orders, as the EA's footprint.
 
 import { goldShut } from "../scheduler/worker.js";
 
@@ -52,7 +54,7 @@ export const FP_MAX_BARS = 48;               // candles per POST (the EA sends 1
 export const FP_MAX_LEVELS = 600;            // price levels per candle
 export const FP_STEPS = [0.1, 0.25, 0.5, 1]; // allowed level steps ($)
 export const FP_MIN_TOKEN = 24;              // characters; a shorter FP_TOKEN counts as not set
-export const TAPE_BUDGET = 60000;            // upstream messages a UTC day for the always-on stream (env TAPE_MAX_MSGS)
+export const TAPE_BUDGET = 1000000;          // upstream messages a UTC day for the always-on stream (env TAPE_MAX_MSGS)
 export const TAPE_STEP = 0.5;                // the cloud footprint's level step ($), as the EA's default
 export const TAPE_SEND_MS = 5000;            // a page gets the cloud footprint's changes at most every 5 s
 export const ALARM_MS = 60000;               // the always-on check
