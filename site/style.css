@@ -951,6 +951,134 @@ html.web-view body { min-width: 1600px; }
 /* the macro drivers' key fills the rest of the last row of tiles instead of leaving a tile slot empty (app.js mpKeyFill) */
 .mp-key.mp-key-cell { padding: 12px 14px; line-height: 1.6; }
 
+/* ═══ Quantum layer (operator 2026-12-15: "Improve website without compromising on features", with the Quantum Hi-Tech
+   brief). Visual only: no element is added, removed or hidden; every rule below restyles what is already there. The chart
+   pane, the TradingView table on it and the TradingView-style right panel keep their own look (operator 2026-12-09 /
+   2026-12-01), so this layer never touches .tv-pane, .tvdash, .tvplan, #subchart or .rpanel internals, and it leaves the
+   colour tokens the chart reads (--bull, --bear, --text, --muted, --grid, --card …) unchanged at the root, where the
+   chart reads them; only --dim (and the light theme's --accent) are lifted inside the cards below the terminal, for
+   contrast. Design notes: docs/design/QUANTUM_DESIGN_SYSTEM.md. ═══ */
+:root {
+  --q-bg: #070a10;
+  --q-surface: rgba(16, 22, 33, 0.78);
+  --q-surface-2: rgba(24, 31, 46, 0.86);
+  --q-border: rgba(148, 163, 184, 0.13);
+  --q-border-hi: rgba(148, 163, 184, 0.26);
+  --q-highlight: rgba(255, 255, 255, 0.05);
+  --q-cyan: #38d6f5;
+  --q-violet: #a78bfa;
+  --q-gold: var(--accent);
+  --q-grad: linear-gradient(90deg, var(--q-cyan), var(--q-violet));
+  --q-glow-a: rgba(56, 214, 245, 0.07);
+  --q-glow-b: rgba(167, 139, 250, 0.06);
+  --q-radius: 10px;
+  --q-radius-sm: 7px;
+  --q-shadow: 0 1px 0 var(--q-highlight) inset, 0 14px 34px -16px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.22);
+  --q-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-theme="light"] {
+  --q-bg: #edf1f6; --q-surface: rgba(255, 255, 255, 0.9); --q-surface-2: #f7f9fc; --q-border: rgba(15, 23, 42, 0.1);
+  --q-border-hi: rgba(15, 23, 42, 0.2); --q-highlight: rgba(255, 255, 255, 0.9); --q-cyan: #0284c7; --q-violet: #7c3aed;
+  --q-glow-a: rgba(2, 132, 199, 0.06); --q-glow-b: rgba(124, 58, 237, 0.05);
+  --q-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 30px -16px rgba(15, 23, 42, 0.22);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --q-bg: #edf1f6; --q-surface: rgba(255, 255, 255, 0.9); --q-surface-2: #f7f9fc; --q-border: rgba(15, 23, 42, 0.1);
+    --q-border-hi: rgba(15, 23, 42, 0.2); --q-highlight: rgba(255, 255, 255, 0.9); --q-cyan: #0284c7; --q-violet: #7c3aed;
+    --q-glow-a: rgba(2, 132, 199, 0.06); --q-glow-b: rgba(124, 58, 237, 0.05);
+    --q-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 30px -16px rgba(15, 23, 42, 0.22);
+  }
+}
+/* small-text contrast: in the cards below the chart, --dim (and the light theme's --accent) are lifted just enough to
+   clear WCAG AA 4.5:1 on both card surfaces. Scoped, so the chart and the terminal, which read the root tokens, are
+   unchanged. */
+:is(.layout, #tabs, .tab, footer) { --dim: #7d879a; }
+:root[data-theme="light"] :is(.layout, #tabs, .tab, footer) { --dim: #687182; --accent: #946900; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) :is(.layout, #tabs, .tab, footer) { --dim: #687182; --accent: #946900; }
+}
+/* the backdrop: deep navy with two faint light sources. It stays the body's own fixed background, as before, because
+   the attachment decides how a phone's pinch outside the chart is handled (measured: scroll attachment changes it). */
+html { background: var(--q-bg); }
+body { background: radial-gradient(900px 520px at 12% -120px, var(--q-glow-a), transparent 70%),
+                    radial-gradient(1100px 620px at 100% 0%, var(--q-glow-b), transparent 70%), var(--q-bg);
+       background-attachment: fixed; }
+/* header: glass, a cyan-to-violet hairline under it */
+header.top { background: color-mix(in srgb, var(--q-bg) 82%, transparent); backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid var(--q-border); box-shadow: none; }
+header.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--q-cyan) 55%, transparent) 30%, color-mix(in srgb, var(--q-violet) 55%, transparent) 70%, transparent); }
+.brand .logo { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset, 0 0 18px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
+.chip, .ctrl input, .ctrl select, .icon-btn { border-color: var(--q-border); transition: border-color 0.15s var(--q-ease), color 0.15s var(--q-ease); }
+.chip { background: color-mix(in srgb, var(--q-surface) 60%, transparent); border-radius: 999px; }
+/* the terminal band: the decision as a status beacon (colour = the engine's state: amber wait / no trade, green buy, red sell) */
+.bbg { border-radius: var(--q-radius-sm); border-color: var(--q-border); box-shadow: var(--q-shadow); overflow: hidden; }
+.bbg-strip .bbg-final { display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent); background: color-mix(in srgb, currentColor 13%, transparent);
+  box-shadow: 0 0 18px -6px currentColor; letter-spacing: 0.06em; }
+/* a steady dot, not a pulse: the band redraws up to once a second while ticks stream, which would restart any animation
+   mid-cycle, and an endless animation keeps the main thread busy all day (measured) */
+.bbg-strip .bbg-final::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  box-shadow: 0 0 8px currentColor; }
+/* the chart terminal: framed like the cards around it; nothing inside it changes */
+.terminal { border-radius: var(--q-radius); border-color: var(--q-border); box-shadow: var(--q-shadow), 0 0 0 1px color-mix(in srgb, var(--q-cyan) 6%, transparent); }
+/* cards: glass surfaces, a crisp hairline, one soft shadow; the title marker is the quantum gradient */
+.layout .card, .tab .card, .tab > .card { background: linear-gradient(180deg, var(--q-surface-2), var(--q-surface) 160px);
+  border: 1px solid var(--q-border); border-radius: var(--q-radius); box-shadow: var(--q-shadow);
+  transition: border-color 0.2s var(--q-ease), box-shadow 0.2s var(--q-ease); }
+.layout .card:hover, .tab .card:hover { border-color: var(--q-border-hi); }
+.layout .card > .hd, .tab .card > .hd { background: linear-gradient(180deg, color-mix(in srgb, var(--q-surface-2) 70%, transparent), transparent);
+  border-bottom: 1px solid var(--q-border); border-radius: var(--q-radius) var(--q-radius) 0 0; }
+.layout .card h3::before, .tab .card h3::before { width: 3px; height: 13px; margin-top: -6.5px; background: linear-gradient(180deg, var(--q-cyan), var(--q-violet));
+  box-shadow: 0 0 8px -1px color-mix(in srgb, var(--q-cyan) 70%, transparent); }
+.layout .card h3, .tab .card h3 { letter-spacing: 0.12em; }
+.layout .card.h5card h3::before, #h2-card h3::before, #h3-card h3::before { background: linear-gradient(180deg, var(--q-violet), color-mix(in srgb, var(--q-violet) 40%, var(--q-cyan))); }
+/* the decision: the page's status hero, tinted by its state (WAIT = the neutral quantum tone) */
+.side .decision { --q-state: var(--q-cyan); border: 1px solid transparent;
+  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--q-state) 16%, transparent), transparent 58%) padding-box,
+              linear-gradient(180deg, var(--q-surface-2), var(--q-surface)) padding-box,
+              linear-gradient(140deg, color-mix(in srgb, var(--q-state) 65%, transparent), var(--q-border) 42%, color-mix(in srgb, var(--q-violet) 35%, transparent)) border-box;
+  box-shadow: var(--q-shadow), 0 0 34px -14px color-mix(in srgb, var(--q-state) 70%, transparent); }
+.side .decision.buy { --q-state: var(--bull); } .side .decision.sell { --q-state: var(--bear); }
+.side .decision.notrade, .side .decision.risk { --q-state: var(--warn); }
+.side .decision::before { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, var(--q-state), transparent 75%); }
+.side .decision .label { font: 800 36px/1.05 var(--sans); letter-spacing: 0.06em; text-shadow: 0 0 26px color-mix(in srgb, var(--q-state) 40%, transparent); }
+/* section tabs: one segmented glass bar; the open tab is raised with a cyan baseline */
+.tabs { gap: 4px; padding: 4px; margin: 18px 0 12px; border: 1px solid var(--q-border); border-radius: 12px; background: var(--q-surface); box-shadow: var(--q-shadow); }
+.tabs button { border: 0; border-radius: 8px; padding: 8px 14px; transition: color 0.15s var(--q-ease), background 0.15s var(--q-ease), box-shadow 0.15s var(--q-ease); }
+.tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--q-cyan) 7%, transparent); }
+.tabs button.active { color: var(--text); background: var(--q-surface-2); border-bottom-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--q-cyan), 0 0 0 1px var(--q-border), 0 6px 18px -10px color-mix(in srgb, var(--q-cyan) 80%, transparent); }
+/* tables, pills, macro tiles, lists (outside the chart terminal only) */
+:is(.layout, .tab) table.t th { background: color-mix(in srgb, var(--q-surface-2) 92%, transparent); border-bottom-color: var(--q-border-hi); }
+:is(.layout, .tab) table.t th, :is(.layout, .tab) table.t td { border-bottom-color: var(--q-border); }
+:is(.layout, .tab) table.t tbody tr:hover td, :is(.layout, .tab) table.t tr:hover td { background: color-mix(in srgb, var(--q-cyan) 6%, transparent); }
+:is(.layout, .tab) .pill { border-color: var(--q-border); border-radius: 999px; padding: 3px 9px; }
+.layout .mgrid { background: var(--q-border); border-radius: 0 0 var(--q-radius) var(--q-radius); overflow: hidden; }
+.layout .mbox { background: var(--q-surface); transition: background 0.2s var(--q-ease); }
+.layout .mbox:hover { background: var(--q-surface-2); }
+.layout .evl { border-bottom-color: var(--q-border); transition: background 0.15s var(--q-ease); }
+.layout .evl:hover { background: color-mix(in srgb, var(--q-cyan) 5%, transparent); }
+:is(.layout, .tab) .plan-grid .cell { border-color: var(--q-border); border-radius: var(--q-radius-sm); background: color-mix(in srgb, var(--q-surface-2) 80%, transparent); }
+:is(.layout, .tab) :is(.meter, .bar3) { background: color-mix(in srgb, var(--q-border) 70%, transparent); }
+footer { border-top: 1px solid var(--q-border); background: transparent; }
+/* loading, in the cards below the terminal: a shimmering skeleton line instead of a spinning ring (it is replaced by the
+   content as soon as the data arrives; the right panel keeps its own ring) */
+.layout .spinner { display: block; width: min(240px, 70%); height: 10px; margin: 14px 0; border: 0; border-radius: 6px;
+  background: linear-gradient(90deg, var(--q-surface-2) 0%, color-mix(in srgb, var(--q-cyan) 18%, var(--q-surface-2)) 50%, var(--q-surface-2) 100%);
+  background-size: 200% 100%; animation: q-shimmer 1.4s linear infinite; }
+@keyframes q-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+/* keyboard: every control outside the chart terminal shows where the focus is in the quantum tone (the terminal keeps its gold) */
+:is(header.top, .bbg, .layout, #tabs, .tab, footer) :where(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--q-cyan); outline-offset: 2px; border-radius: 4px; }
+/* scrollbars in the quantum tone: the page and the sections below the terminal (the terminal keeps its own) */
+html, :is(.layout, .tab) * { scrollbar-color: color-mix(in srgb, var(--q-border-hi) 90%, transparent) transparent; }
+/* motion only for those who want it */
+@media (prefers-reduced-motion: reduce) {
+  .layout .spinner { animation: none; }
+  .layout .card, .tab .card, .tabs button, .layout .mbox, .layout .evl, .chip { transition: none; }
+}
+
 /* ═══ Phone sizes inside the web view (operator 2026-12-14: "The layout is ok so please dont revert it back to mobile";
    "Sqeez right columns and give necessary information only, slim the width and add the size in main chart & header with
    optimised cell & text size"). index.html marks a phone (a touch screen whose short side is under 600 px) html.phone and
