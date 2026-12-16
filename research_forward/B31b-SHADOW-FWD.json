@@ -9202,6 +9202,30 @@
 "cost": 0.77,
 "status": "REJECTED",
 "why": "stop"
+},
+{
+"key": "C|1797463800|1|NYH|3658.6",
+"module": "C",
+"dir": 1,
+"kind": "NYH",
+"lv": 3658.6,
+"order_t": 1797463800,
+"order_close": 1797464700,
+"recorded_utc": 1797464970,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3658.6,
+"market": null,
+"p_ref": 3658.6,
+"stop": 3651.324,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": false,
+"vol_ratio": 0.745,
+"cost": 0.97,
+"status": "PENDING"
 }
 ],
 "days": [
