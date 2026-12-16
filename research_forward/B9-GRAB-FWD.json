@@ -1255,6 +1255,60 @@
    },
    "t_res": 1797433500,
    "bars": 14
+  },
+  {
+   "tf": "1h",
+   "t": 1797454800,
+   "t_close": 1797458400,
+   "dir": 1,
+   "pools": [
+    "PDL"
+   ],
+   "levels": [
+    3654.97
+   ],
+   "wick": 3652.83,
+   "entry": 3657.83,
+   "tp": 3670.83,
+   "sl": 3644.83,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 44,
+   "alert": {
+    "t": 1797458665,
+    "px": 3657.83,
+    "t_px": 1797458400,
+    "live": false
+   }
+  },
+  {
+   "tf": "4h",
+   "t": 1797444000,
+   "t_close": 1797458400,
+   "dir": 1,
+   "pools": [
+    "PWL"
+   ],
+   "levels": [
+    3642.59
+   ],
+   "wick": 3615.09,
+   "entry": 3657.83,
+   "tp": 3670.83,
+   "sl": 3644.83,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 45,
+   "alert": {
+    "t": 1797458665,
+    "px": 3657.83,
+    "t_px": 1797458400,
+    "live": false
+   }
   }
  ],
  "checks": [
