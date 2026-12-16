@@ -190,3 +190,73 @@ Design choices behind these numbers:
 - `site/app.js`, `site/bbg.js`, `site/index.html`;
 - every engine file, the freeze key, the Pine artefacts, the relay, the fast lane;
 - alerts.
+
+## Second step: sideways phone, Focus, macro rows, decision card, folds (16 Dec 2026)
+
+**Request (operator, 16 Dec 2026):** "further slim the right panel and enhance the size of chart for more better view on mobile screen while showing it horizontal ... change the shape of indicators of macro". After the review of the editor's advice, the operator said: "Yes, build them and send the pictures".
+
+It is display only:
+- no value is computed, no element is removed, and no probability is added;
+- the engine, the alerts, the freeze key and the Pine files are untouched.
+
+The new rules sit in their own block after the phone sizes in `site/style.css`, so the terminal layer's own promises above still hold, including "never touches `.rpanel` internals".
+
+### What changed
+
+| # | Item | Where it applies | What it does |
+|---|---|---|---|
+| 1 | Slimmer right panel, header scrolls away | touch screen held sideways only (`hover: none`, `pointer: coarse`, landscape); the PC and `?view=phone` are unchanged | Right panel 300 → **230 px**, with every column kept and tighter rows. The narrowest column keeps at least 3.6 px (about 8 %) spare width, measured with Inter. The header scrolls away instead of staying pinned, and the chart grows by its height. |
+| 2 | **Focus** button in the toolbar | everywhere | Hides the right panel and the top strip; the chart takes the full width. One tap restores both. The choice is remembered with the other toolbar toggles, and the Watchlist toggle keeps its own state underneath. |
+| 3 | Macro drivers as rows | everywhere | One row per instrument, as a TradingView watchlist: name and source, value and change, the 2-day line, a "supports gold ▲ / ▼" chip, and r vs gold. Ordered by \|r\| (strongest first), then the daily series, then the instruments without data. Every value of the former tiles stays. |
+| 4 | Decision card | everywhere | Bias / Trigger / Invalidation / Why, from values the page already publishes. **With no signal**, the trigger is the plan card's if-then levels and says "levels to watch, not a signal"; the invalidation is the stop distance the plan card states. **With a signal**, they are the entry and the engine stop. The Why row holds the first line of the reasoning; the 7 conditions are one tap away ("Full reasoning"). |
+| 5 | Folding sections | everywhere | Macro drivers, Calendar & news and the right panel's Performance fold on a tap. They are open by default, and the choice is remembered on the device. |
+
+### Measured
+
+The same test data was used for the old and the new version.
+
+**Phone held sideways (Android, 915 × 412):**
+
+| | Before | After |
+|---|---|---|
+| Chart | 1,286 × 609 px | 1,356 × 644 px (+5 % wide, +6 % tall), reaching the bottom edge |
+| Chart with Focus | — | 1,586 × 669 px (+23 % wide) |
+| Right panel | 300 px | 230 px (0 with Focus) |
+
+**PC:**
+
+| | Before | After |
+|---|---|---|
+| Macro block | 543 px | 357 px (−34 %); about 383 px (−29 %) when all 11 feeds are live, at 28 px a row |
+| Decision card, ranging market | 314 px | 403 px (+89: the Trigger and Invalidation rows) |
+| Decision card, WAIT missing two conditions | 513 px | 413 px (−100) |
+| Decision card, BUY signal | 457 px | 341 px (−116) |
+| Right panel | 300 px | 300 px (unchanged) |
+
+**Information parity:** `audit/tools/site_content_parity.mjs`, old main (c80af942f) against new, every tab opened.
+
+| Check | Result |
+|---|---|
+| Words and numbers of the old page still present | all 25,197 |
+| Element ids | 128 = 128; none lost or hidden |
+| Chart terminal computed styles | 4 differences, all intended: the Focus button (which shifts the Fit button's position) and the Performance fold arrow |
+
+Result: **CONTENT PARITY passed.**
+
+**Rendered parity:** `audit/tools/site_parity.mjs`.
+- Same: the 7 tabs, the heights above the chart on the PC, and every phone gesture's behaviour, upright and sideways.
+- Different, as intended: the page text (+201 characters: the card's labels and values, Focus and the fold arrows) and the toolbar's new button.
+
+**Decision card in states the test data does not hold**, checked by patching the data in the browser:
+
+| State | Trigger | Invalidation | Why | Behind "Full reasoning" |
+|---|---|---|---|---|
+| WAIT missing two conditions | the if-then levels | the stop distance | "A long still needs: London or New York hours; A trigger candle …" | the 7 conditions |
+| BUY signal | "▲ BUY · entry 3660.29" | "SL 3656.42 · engine stop · Swing" | "7 of 7 met" | the 7 conditions |
+
+No script errors in either state.
+
+**Tests:**
+- `tests/test_site_sideways.py`: 5 tests (sideways rules, Focus, the macro order, the decision card's sources, the folds).
+- A mutation run of those tests killed 14 of 14 mutants, including "the card adds a probability" and "the sideways rule leaks to `?view=phone`".
+- `tests/test_site_phone.py`: its phone-block test now reads the phone block only, up to the next section marker.

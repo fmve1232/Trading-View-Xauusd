@@ -97,7 +97,7 @@ function showTab(t) {
 }
 const TOGGLES = [["dash", "Dashboard"], ["ema", "EMA 20/100/200"], ["vwap", "VWAP D/W/M"], ["bb", "Bollinger"], ["levels", "Levels"], ["zones", "OB / FVG"],
   ["sr", "S/R"], ["vp", "Value area"], ["signals", "Signals"], ["structure", "BOS / CHoCH"], ["sweeps", "Sweeps"], ["plan", "Plan"], ["cone", "Vol cone"], ["h2", "H2 signals"], ["h3", "H3 signals"],
-  ["delta", "Δ volume"], ["sess", "Sessions"], ["panel", "Watchlist"]];
+  ["delta", "Δ volume"], ["sess", "Sessions"], ["panel", "Watchlist"], ["focus", "⛶ Focus"]];
 if (S.toggles.h2 === undefined) S.toggles.h2 = true;   // added after viewers saved their toggles
 if (S.toggles.panel === undefined) S.toggles.panel = true;   // the right panel (operator 2026-12-09), shown by default
 if (S.toggles.h3 === undefined) S.toggles.h3 = true;
@@ -123,7 +123,19 @@ $("#toolbar").onclick = (e) => {
   if (k === "dash") placeDash();
   if (k === "plan") renderPlanStrip();
   if (k === "panel") showRPanel();
+  if (k === "focus") { applyFocus(); placeDash(); }
 };
+applyFocus();                                        // Focus as last chosen (function applyFocus, by the right panel code)
+// the Performance heading folds its grid (one listener on the panel: the panel's HTML is rewritten on every render)
+{
+  const flipPerf = (h) => { const open = h.classList.contains("collapsed"); foldSave("perf", open); h.classList.toggle("collapsed", !open);
+    h.setAttribute("aria-expanded", String(open)); const g = $("#rp-perf"); if (g) g.hidden = !open; };
+  const top = $("#rp-top");
+  if (top) {
+    top.addEventListener("click", (e) => { const h = e.target.closest(".rp-fold"); if (h) flipPerf(h); });
+    top.addEventListener("keydown", (e) => { const h = e.target.closest(".rp-fold"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flipPerf(h); } });
+  }
+}
 
 /* ---------- data ---------- */
 async function getJSON(u) {
@@ -768,6 +780,21 @@ document.querySelectorAll(".card.fold").forEach((card) => {
   hd.addEventListener("click", () => set(card.classList.contains("collapsed")));
   hd.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(card.classList.contains("collapsed")); } });
 });
+/* ---------- collapsible sections, open by default (operator 2026-12-16): Macro drivers, Calendar & news and the right
+   panel's Performance. A tap on the title folds or unfolds the section; the choice is remembered on this device. Folding
+   only hides the section's body until the next tap; nothing is computed or removed. ---------- */
+const foldKey = (k) => "fold2:" + k;
+const foldIsOpen = (k) => { try { return localStorage.getItem(foldKey(k)) !== "0"; } catch (e) { return true; } };
+const foldSave = (k, open) => { try { localStorage.setItem(foldKey(k), open ? "1" : "0"); } catch (e) { /* private mode: this visit only */ } };
+document.querySelectorAll(".card.fold-open").forEach((card) => {
+  const hd = card.querySelector(":scope > .hd"), k = card.dataset.fold; if (!hd || !k) return;
+  hd.setAttribute("role", "button"); hd.tabIndex = 0;
+  const set = (open, save) => { card.classList.toggle("collapsed", !open); hd.setAttribute("aria-expanded", String(open)); if (save) foldSave(k, open); };
+  set(foldIsOpen(k), false);
+  const flip = (e) => { if (e.target.closest("a, input, select, button")) return; set(card.classList.contains("collapsed"), true); };
+  hd.addEventListener("click", flip);
+  hd.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
+});
 /* ---------- gold arrows (Pine v53-v73 GOLD ARROWS grid; computed by report.gold_arrows; DISPLAY ONLY) ----------
    Every indicator by what it means for gold: green supports up, red down, grey neutral, — no data; CLIMAX amber
    (exhaustion either way). The five drivers take the macro panel's own verdict (one verdict per instrument on the
@@ -837,7 +864,13 @@ function renderMacroPanel() {
   const el = $("#macro-panel"); if (!el) return;
   const M = S.macroPanel;
   if (!M || !Array.isArray(M.items)) { el.innerHTML = `<div class="mp-empty muted">Macro panel appears after the next pipeline run.</div>`; return; }
-  el.innerHTML = M.items.map((it) => {
+  // one row per instrument, as a TradingView watchlist (operator 2026-12-16: "change the shape of indicators of macro"):
+  // the intraday rows by the strength of their measured correlation with gold (|r|, strongest first), then the daily
+  // series, then the instruments without data. Every value of the former tiles stays in its row.
+  const rank = (it) => (!it.ok ? 2 : it.daily ? 1 : 0);
+  const items = M.items.map((it, i) => ({ it, i })).sort((x, y) => rank(x.it) - rank(y.it) ||
+    (rank(x.it) === 0 ? (isNum(y.it.corr) ? Math.abs(y.it.corr) : -1) - (isNum(x.it.corr) ? Math.abs(x.it.corr) : -1) : 0) || x.i - y.i).map((x) => x.it);
+  el.innerHTML = items.map((it) => {
     if (!it.ok) {
       const lv0 = liveMacro(it.key);                 // no 15-minute data, but the relay may still have a live quote
       return `<div class="mbox"><div class="mh"><b>${esc(it.label)}</b><span class="lt ${lv0 ? "on" : ""}">${lv0 ? "live" : esc(it.symbol)}</span></div>` +
@@ -909,7 +942,11 @@ function macroNow(it) {
   return { last, chg, pct: base && isNum(chg) ? chg / base * 100 : null, live, est: !!(lv && lv.est),
     since: isNum(it.prev_close) && it.prev_close ? "the last daily close" : "24 hours ago" };
 }
-function showRPanel() { const t = $("#terminal"); if (t) t.classList.toggle("no-rpanel", S.toggles.panel === false); }
+function showRPanel() { const t = $("#terminal"); if (t) t.classList.toggle("no-rpanel", S.toggles.panel === false || !!S.toggles.focus); }
+// Focus (operator 2026-12-16: "enhance the size of chart for more better view on mobile screen while showing it
+// horizontal"): the chart takes the full width; the right panel and the top strip are hidden until Focus is tapped
+// again. The choice is remembered with the other toolbar toggles. Display only: nothing is computed or removed.
+function applyFocus() { document.documentElement.classList.toggle("focus", !!S.toggles.focus); showRPanel(); }
 function rpRow(sym, tip, last, chg, pct, dec, tag, sel) {
   return `<div class="rp-row${sel ? " sel" : ""}" title="${esc(tip)}"><span class="s">${esc(sym)}${tag ? `<i>${tag}</i>` : ""}</span>` +
     `<span class="n">${nfmt(last, dec)}</span><span class="n ${sgc(chg)}">${isNum(chg) ? (chg > 0 ? "+" : "") + nfmt(chg, dec) : "—"}</span>` +
@@ -996,8 +1033,8 @@ function renderRPanel() {
       <div id="rp-fut" class="rp-fut" title="COMEX gold futures, the front month (Yahoo GC=F, delayed): the price, its change from the last daily close and its premium over the spot price now"></div>
       ${vol}
       ${news}
-      <div class="rp-h">Performance</div>
-      <div class="rp-perf" id="rp-perf"></div>
+      <div class="rp-h rp-fold${foldIsOpen("perf") ? "" : " collapsed"}" role="button" tabindex="0" aria-expanded="${foldIsOpen("perf")}" aria-controls="rp-perf"><span class="chev">▸</span>Performance</div>
+      <div class="rp-perf" id="rp-perf"${foldIsOpen("perf") ? "" : " hidden"}></div>
     </div>`;
   const slot = $("#rp-gs-slot");
   if (slot && gsw) slot.replaceWith(gsw);
@@ -1748,6 +1785,23 @@ function renderSide() {
     : dec === "WARMUP" ? `statistics warming up: ROLL effective N ${d.oos_neff}/10`
     : `No trade setup${d.blk_why ? ": " + whyPlain(d.blk_why) : ""}`;
   const b = d.bull_score, s = d.bear_score, r = d.range_score;
+  // The decision as Bias / Trigger / Invalidation / Why (operator 2026-12-16), from what the page already publishes: the
+  // bias line; the trigger is the signal's entry, or with no signal the if-then levels of the plan card (H4's playbook,
+  // levels to watch, not a signal); the invalidation is the engine stop, or with no signal the stop distance the plan
+  // card states; the why is the first line of the reasoning, whose full condition list is one tap away. No new number.
+  const sig0 = dec === "BUY" || dec === "SELL";
+  const lp0 = livePrice(), pb0 = sig0 ? null : playbook(D, isNum(lp0) ? lp0 : d.close);
+  const trig = sig0 ? `${dec === "BUY" ? "▲" : "▼"} ${esc(dec)} · entry ${px(p.entry)}`
+    : pb0 && (pb0.buy || pb0.sell) ? [pb0.buy ? `<span class="bull">▲ BUY</span> on a ${esc(M.tf)} close above ${px(pb0.buy.trigger)}` : "",
+        pb0.sell ? `<span class="bear">▼ SELL</span> on a ${esc(M.tf)} close below ${px(pb0.sell.trigger)}` : ""].filter(Boolean).join(" · ") +
+      ` <span class="dim">· levels to watch, not a signal</span>`
+    : `<span class="dim">no if-then levels published</span>`;
+  const inval = sig0 ? `SL ${px(p.sl)} <span class="dim">· engine stop · ${esc(p.sl_basis)}</span>`
+    : pb0 && isNum(pb0.stopD) ? `engine stop ${f(pb0.stopD, 2)} beyond the trigger <span class="dim">· the model's volatility-based stop</span>`
+    : `<span class="dim">—</span>`;
+  const whyFull = whyHtml(d, D), ranging = /^RANGE/.test(String(d.decision_log || ""));
+  const lead = (whyFull.match(/<p class="lead">([^<]*)<\/p>/) || [])[1] || (whyFull.match(/<div class="rhead"><b>([^<]*)<\/b>/) || [])[1] || "";
+  const whyLine = ranging ? "the market is ranging, so neither side has an edge. The model trades only in a trend." : lead;
   $("#decision").className = "card decision " + cls;
   $("#decision").innerHTML = `
     <div class="sub">MODEL DECISION · ${esc(M.tf)} · candle closed ${tfmt(Date.parse(M.last_bar_close) / 1000)}</div>
@@ -1755,8 +1809,14 @@ function renderSide() {
     <div class="sub">${esc(sub)}</div>
     <div class="bar3" title="Bull / Range / Bear composite"><span style="width:${b}%;background:var(--bull)"></span><span style="width:${r}%;background:var(--neutral)"></span><span style="width:${s}%;background:var(--bear)"></span></div>
     <div class="dchips"><span class="bull">Long ${f(b, 0)}</span><span>Range ${f(r, 0)}</span><span class="bear">Short ${f(s, 0)}</span></div>
-    <div class="sub" title="${esc(`bias ${d.bias_label} · regime ${d.regime.label} ${d.regime.vol_tag} · session ${d.session.label} · ${d.decision_log}`)}">Bias: <b>${esc(BIAS[d.bias_label] || d.bias_label)}</b> · market ${esc(REGIME[d.regime.label] || d.regime.label)} · ${d.session.quality >= 30 ? esc(d.session.label.toLowerCase()) + " session" : "off-hours"}</div>
-    ` + whyHtml(d, D) + lastSignalHtml(D);
+    <div class="kv dkv">
+      <div>Bias</div><div title="${esc(`bias ${d.bias_label} · regime ${d.regime.label} ${d.regime.vol_tag} · session ${d.session.label} · ${d.decision_log}`)}"><b>${esc(BIAS[d.bias_label] || d.bias_label)}</b> · market ${esc(REGIME[d.regime.label] || d.regime.label)} · ${d.session.quality >= 30 ? esc(d.session.label.toLowerCase()) + " session" : "off-hours"}</div>
+      <div>Trigger</div><div>${trig}</div>
+      <div>Invalidation</div><div>${inval}</div>
+      ${whyLine ? `<div>${dec === "WAIT" ? "Why no trade" : "Why"}</div><div>${whyLine}</div>` : ""}
+    </div>
+    ${whyFull && !ranging ? `<details class="dwhy"><summary>Full reasoning · the 7 conditions</summary>${whyFull}</details>` : whyLine ? "" : whyFull}
+    ` + lastSignalHtml(D);
 
   const sig = dec === "BUY" || dec === "SELL";
   $("#plan-dir").textContent = sig ? (p.long ? "LONG" : "SHORT") : "playbook";

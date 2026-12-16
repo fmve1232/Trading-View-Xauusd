@@ -73,7 +73,8 @@ def test_the_web_view_stays_on_every_device():
 
 def test_phone_rules_slim_panel_larger_text_stacked_dashboard_free_scrolling():
     css = _read("site", "style.css")
-    block = css[css.index("/* ═══ Phone sizes inside the web view"):]
+    i = css.index("/* ═══ Phone sizes inside the web view")
+    block = css[i:css.find("/* ═══", i + 1) if css.find("/* ═══", i + 1) > 0 else len(css)]   # the phone block only
     for rule in ("html.web-view.phone .tv-body { grid-template-columns: minmax(0, 1fr) 210px; }",      # slim right panel
                  "html.phone .rp-cols > :nth-child(3), html.phone .rp-row > :nth-child(3) { display: none; }",
                  "html.phone .tvdash { --tvt-tiny: 13px; --tvt-small: 14px; --tvt-normal: 16.5px; }",   # was 7.5 / 8.5 / 10
