@@ -24666,6 +24666,34 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "ENG|15m|1797426900|-1",
+   "kind": "ENG",
+   "tf": "15m",
+   "t": 1797426900,
+   "t_close": 1797427800,
+   "dir": -1,
+   "p0": 3641.52,
+   "what": "engine 15m signal, TQ 72",
+   "id": 677,
+   "seen": 1797428069,
+   "backfill": false,
+   "late": false,
+   "repeats": 7,
+   "confirm_at": 3626.52,
+   "invalid_at": 3654.52,
+   "cap_at": 3621.52,
+   "confirm20_at": 3621.52,
+   "status": "EXPIRED",
+   "bars": 10,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $21.31 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "overshoot_usd": 21.31,
+   "why": "the first 15m close $15 beyond was $21.31 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1797436800
   }
  ]
 }
