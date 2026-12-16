@@ -9177,6 +9177,31 @@
 "cost": 0.77,
 "status": "REJECTED",
 "why": "reward"
+},
+{
+"key": "C|1797448500|1|EQH|3629.5",
+"module": "C",
+"dir": 1,
+"kind": "EQH",
+"lv": 3629.5,
+"order_t": 1797448500,
+"order_close": 1797449400,
+"recorded_utc": 1797449627,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3629.5,
+"market": null,
+"p_ref": 3629.5,
+"stop": 3624.7786,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": 1.139,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "stop"
 }
 ],
 "days": [
