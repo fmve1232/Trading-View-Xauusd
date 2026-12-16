@@ -167,6 +167,21 @@
    "late": false,
    "move_alert": 0.35,
    "session": "London"
+  },
+  {
+   "id": 47,
+   "tf": "15m",
+   "dir": -1,
+   "entry": 3641.52,
+   "t_dec": 1797427800,
+   "status": "TP",
+   "result": "TP",
+   "t_res": 1797427800,
+   "tp2_result": "BE",
+   "path": "5m",
+   "late": true,
+   "move_alert": 10.84,
+   "session": "London+NY"
   }
  ],
  "excluded": 0,
