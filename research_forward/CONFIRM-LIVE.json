@@ -24326,6 +24326,33 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1797379200|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1797379200,
+   "t_close": 1797380100,
+   "dir": -1,
+   "p0": 3686.53,
+   "what": "breakout at TDL 3694.26, 1HL 3694.26",
+   "id": 665,
+   "seen": 1797380323,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3671.53,
+   "invalid_at": 3699.53,
+   "cap_at": 3666.53,
+   "confirm20_at": 3666.53,
+   "status": "INVALIDATED",
+   "bars": 2,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797381900
   }
  ]
 }
