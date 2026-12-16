@@ -1155,3 +1155,64 @@ html.phone .fp-t { font-size: 12.5px; }
 html.phone .fp-nt .note { font-size: 12.5px; }
 html.phone .card .hd h3 { font-size: 15px; }
 html.phone .card .bd { font-size: 13.5px; }
+
+/* ═══ Sideways phone, Focus, macro rows, decision card, collapsible sections (operator 2026-12-16: "further slim the right
+   panel and enhance the size of chart for more better view on mobile screen while showing it horizontal ... change the
+   shape of indicators of macro"; then "Yes, build them and send the pictures"). Display only: no value is computed and no
+   element is removed; the PC layout and ?view=phone are unchanged except the macro rows, the decision card's layout and
+   the fold arrows. Design notes: docs/design/TERMINAL_DESIGN_SYSTEM.md. ═══ */
+/* a touch screen held sideways (no hover, coarse pointer, landscape): the header scrolls away instead of staying pinned,
+   so the chart can fill the screen; the right panel is 230 px (was 300) with tighter rows; every column stays, sized so the
+   longest value of each column (XAUUSD, 3,660.29, +0.00106, +1.48 %) keeps at least 3.6 px (about 8 %) spare width,
+   measured with Inter, which is about as wide as the phones' own fonts */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  html.web-view:not(.phone) header.top { position: relative; }
+  html.web-view:not(.phone) aside.side { top: 8px; max-height: calc(100vh - 16px); }
+  html.web-view:not(.phone) .tv-pane.overlay #chart { height: clamp(480px, calc(100dvh - var(--chart-top, 112px) + var(--hdr-h, 35px)), 1100px); }
+  html.web-view:not(.phone) .tv-body { grid-template-columns: minmax(0, 1fr) 230px; }
+  html.web-view:not(.phone) .terminal.no-rpanel .tv-body { grid-template-columns: minmax(0, 1fr); }
+  html.web-view:not(.phone) .rp-hd { padding: 8px 7px 6px; gap: 6px; }
+  html.web-view:not(.phone) .rp-hd b { font-size: 14px; }
+  html.web-view:not(.phone) .rp-hd .dim { font-size: 10px; }
+  html.web-view:not(.phone) .rp-cols, html.web-view:not(.phone) .rp-row { grid-template-columns: minmax(0, 47fr) minmax(0, 51fr) minmax(0, 53fr) minmax(0, 43fr); gap: 2px; padding: 0 7px; }
+  html.web-view:not(.phone) .rp-cols { font-size: 11px; }
+  html.web-view:not(.phone) .rp-row { font-size: 11px; min-height: 27px; }
+  html.web-view:not(.phone) .rp-row.sel { margin: 0 2px; padding: 0 5px; }
+  html.web-view:not(.phone) .rp-sec { padding: 6px 7px 3px; }
+  html.web-view:not(.phone) .rp-note { padding: 4px 7px 8px; font-size: 10px; }
+  html.web-view:not(.phone) .rp-det { padding: 9px 7px; }
+  html.web-view:not(.phone) .rp-sym { font-size: 14px; }
+  html.web-view:not(.phone) .rp-desc { font-size: 11.5px; }
+  html.web-view:not(.phone) .rp-px { font-size: 22px; }
+  html.web-view:not(.phone) .rp-chg { font-size: 13px; }
+  html.web-view:not(.phone) .rp-perf { gap: 3px; }
+  html.web-view:not(.phone) #rp-top .rp-gsw { margin: 8px -7px 4px; }
+  html.web-view:not(.phone) #rp-top .rp-gsw .gs-top { padding: 2px 7px 4px; }
+  html.web-view:not(.phone) #rp-top .rp-gsw .gs-overall { gap: 8px; }
+  html.web-view:not(.phone) #rp-top .rp-gsw .gs-gauge { width: 92px; }
+}
+/* Focus: the chart takes the full width; the right panel (.terminal.no-rpanel) and the top strip wait behind the button */
+html.focus #bbg { display: none; }
+.toolbar .toggle[data-k="focus"].on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+/* macro drivers as watchlist rows: name and source, value and change, the 2-day line, what it means for gold and r */
+.layout .mgrid { grid-template-columns: minmax(0, 1fr); }
+.layout .mbox { grid-template-columns: 230px 250px minmax(110px, 1fr) 270px; align-items: center; column-gap: 16px; row-gap: 1px; padding: 4px 12px 4px 14px; }
+.layout .mbox .mh { grid-column: 1; justify-content: flex-start; }
+.layout .mbox .mv { grid-column: 2; flex-wrap: nowrap; }
+.layout .mbox .mv .num { font-size: 14px; }
+.layout .mbox .spk { grid-column: 3; height: 20px; }
+.layout .mbox .mf { grid-column: 4; align-items: center; }
+.layout .mbox .gi { padding: 1px 6px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 2px; font-size: 10.5px; white-space: nowrap; }
+.layout .mbox .mnote { grid-column: 2 / -1; }
+/* the decision card's Bias / Trigger / Invalidation / Why: sentences in the reading font; the full reasoning one tap away */
+.side .decision .dkv { margin-top: 2px; gap: 4px 12px; font-size: 12.5px; }
+.side .decision .dkv > div:nth-child(even) { font-family: var(--sans); }
+.side .decision .dwhy > summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.side .decision .dwhy[open] > summary { margin-bottom: 4px; }
+/* collapsible sections, open by default; the arrow turns when open */
+.card.fold-open > .hd { cursor: pointer; user-select: none; }
+.card.fold-open .chev, .rp-fold .chev { display: inline-block; width: 1em; margin-right: 4px; text-align: center; transition: transform 0.15s; color: var(--dim); }
+.card.fold-open:not(.collapsed) .chev, .rp-fold:not(.collapsed) .chev { transform: rotate(90deg); }
+.card.fold-open.collapsed > :not(.hd) { display: none; }
+.rp-fold { cursor: pointer; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .card.fold-open .chev, .rp-fold .chev { transition: none; } }
