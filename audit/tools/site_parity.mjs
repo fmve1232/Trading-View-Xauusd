@@ -6,7 +6,10 @@
 //      visual computed style, by DOM path, dark and light;
 //   3. the heights above the chart (header, band, toolbar, legend, --chart-top);
 //   4. on an emulated phone (touch, DPR 2.625) upright and sideways: the layout, the gauge's place, and what a finger does
-//      (vertical and sideways swipe on the chart, pinch on the chart, pinch outside it).
+//      (vertical and sideways swipe on the chart, pinch on the chart, pinch outside it). The gestures are compared by
+//      behaviour (which of page and chart moves or zooms), not by the exact amount: the zoom a synthetic pinch outside the
+//      chart reaches varies from run to run on the same page (measured 2026-12-16: 0.557 / 0.67 / 0.712 / 0.913 on both
+//      the old and the new site), so an exact comparison reports noise. The raw numbers are still printed.
 // Serve the two copies (each with the same data/ folder), then: node audit/tools/site_parity.mjs <old port> <new port>
 // The clock is set to 2026-12-02 22:31 UTC to match the data copy used on 2026-12-15; change it for other data.
 // Exit code 0 when every item is the same, 1 otherwise. Display parity only: it says nothing about the engine.
@@ -110,7 +113,14 @@ for (const scheme of ["dark", "light"]) {
 }
 for (const [name, w, h] of [["upright", 412, 915], ["sideways", 915, 412]]) {
   const a = await phone(pa, w, h), b = await phone(pb, w, h);
-  put(`phone ${name}: layout and gestures`, JSON.stringify(a) === JSON.stringify(b), { old: a, new: b });
+  const behaviour = (g) => ({ cls: g.cls, iw: g.iw, gauge_in: g.gauge_in,
+    swipe_up_scrolls_page_not_chart: g.swipe_up_on_chart.page_px > 0 && g.swipe_up_on_chart.chart_bars === 0,
+    swipe_sideways_moves_chart_not_page: g.swipe_sideways_on_chart.page_px === 0 && g.swipe_sideways_on_chart.chart_bars !== 0,
+    pinch_on_chart_zooms_chart_not_page: g.pinch_on_chart.page_zoom[0] === g.pinch_on_chart.page_zoom[1] && g.pinch_on_chart.bars_visible[1] < g.pinch_on_chart.bars_visible[0],
+    pinch_outside_zooms_page: g.pinch_outside_chart.page_zoom[1] > g.pinch_outside_chart.page_zoom[0] });
+  const ba = behaviour(a), bb = behaviour(b);
+  const allTrue = (x) => Object.entries(x).filter(([k]) => !["cls", "iw", "gauge_in"].includes(k)).every(([, v]) => v === true);
+  put(`phone ${name}: layout and gestures`, JSON.stringify(ba) === JSON.stringify(bb) && allTrue(bb), { behaviour: bb, old: a, new: b });
 }
 await browser.close();
 for (const [k, v] of Object.entries(report)) console.log((v.same ? "SAME  " : "DIFF  ") + k, JSON.stringify({ ...v, same: undefined }));
