@@ -9375,6 +9375,31 @@
 "vol_ratio": 1.356,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1795638600|1|ASH|3560.27",
+"module": "C",
+"dir": 1,
+"kind": "ASH",
+"lv": 3560.27,
+"order_t": 1795638600,
+"order_close": 1795639500,
+"recorded_utc": 1797500969,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3560.27,
+"market": null,
+"p_ref": 3560.27,
+"stop": 3543.6007999999997,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": 0.556,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "reward"
 }
 ],
 "days": [
