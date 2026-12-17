@@ -84,6 +84,17 @@ it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default
     stream is open or paused.
   - The Cloudflare dashboard (*Workers & Pages → xau-stream → Metrics*, and *Durable Objects*) shows the account's real
     usage. Check it the first days after the deploy.
+  - `GET /tape` (operator, 16 Dec: "please ensure that we have an independent and cloud source of live tick data before
+    implementation") gives:
+    - the stream's state;
+    - its per-minute gold bars (4 h);
+    - its 5-minute tick candles without their price levels.
+
+    It is read only and needs no key. It opens no stream, adds no viewer and writes nothing. It shows the same prices
+    every page's hello carries.
+
+    The hourly `tick-source-check` workflow reads it once an hour and compares it with Twelve Data, COMEX futures and
+    Dukascopy (`docs/data/TICK_SOURCE_CHECK.md`). That is one Durable Object request an hour.
 - **Switching it off.** Set `ALWAYS_ON = "false"` in `wrangler.toml` and push. The relay is then as before: open only
   while someone watches.
 - **Measured.** The first budget, 60,000, ran out at about 02:00 UTC on 15 Dec, leaving the always-on stream paused

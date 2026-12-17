@@ -385,3 +385,30 @@ test("the 5-minute cron wakes the hub only with ALWAYS_ON; every new page gets t
   assert.equal(msg.type, "fpc"); assert.equal(msg.bars.length, 1);
   hub.clients.clear(); hub.up = null;
 });
+
+test("GET /tape: read only, no key, no viewer; minute bars and 5-minute candles without levels", async () => {
+  // the Worker route: GET only, straight to the hub's /tape, never the stream
+  const seen = [];
+  const env = { FINNHUB_KEY: "SECRETKEY", HUB: { idFromName: () => "id", get: () => ({ fetch: async (rq) => { seen.push([rq.url, rq.method]); return new Response("{}"); } }) } };
+  assert.equal((await worker.fetch(new Request("https://relay.example/tape", { method: "POST", body: "{}" }), env)).status, 405);
+  assert.equal(seen.length, 0, "a POST reaches nothing");
+  await worker.fetch(new Request("https://relay.example/tape"), env);
+  assert.deepEqual(seen.at(-1), ["https://hub/tape", "GET"]);
+  // the hub's answer: the stream's state, the minute bars and the candles; nothing added, nothing written
+  const puts = [];
+  const hub = new Hub({ storage: { put: async (k, v) => { puts.push(k); } } }, { SYMBOL: SYM, FINNHUB_KEY: "SECRETKEY", ALWAYS_ON: "true" });
+  const t0 = Date.UTC(2026, 11, 15, 10, 0, 0);           // a Tuesday, gold trading
+  foldMinute(hub.gbars, t0 + 1000, 4300.0); foldMinute(hub.gbars, t0 + 61000, 4300.6);
+  tapeFold(hub.tape, t0 + 1000, 4300.0); tapeFold(hub.tape, t0 + 2000, 4300.5); tapeFold(hub.tape, t0 + 3000, 4300.2);
+  const n0 = puts.length, c0 = hub.clients.size;
+  const r = await hub.fetch({ url: "https://hub/tape" });
+  const j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(j.symbol, SYM);
+  assert.deepEqual(j.minutes, hub.gbars, "the per-minute bars as the page receives them");
+  assert.equal(j.candles.length, 1);
+  assert.deepEqual(Object.keys(j.candles[0]).sort(), ["c", "dn", "h", "l", "n", "o", "t", "up"], "no price levels");
+  assert.equal(j.candles[0].n, 3); assert.equal(j.candles[0].h, 4300.5); assert.equal(j.candles[0].l, 4300.0);
+  assert.ok("market_open" in j.meta && "msgs_today" in j.meta && "paused" in j.meta);
+  assert.equal(hub.clients.size, c0, "no viewer added"); assert.equal(puts.length, n0, "nothing written");
+  assert.ok(!JSON.stringify(j).includes("SECRETKEY"), "the key is never echoed");
+});
