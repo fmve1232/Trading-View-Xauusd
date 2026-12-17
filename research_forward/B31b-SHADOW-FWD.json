@@ -9787,6 +9787,30 @@
 "vol_ratio": null,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1795627800|1|LOH|3466.93",
+"module": "C",
+"dir": 1,
+"kind": "LOH",
+"lv": 3466.93,
+"order_t": 1795627800,
+"order_close": 1795628700,
+"recorded_utc": 1797550484,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3466.93,
+"market": null,
+"p_ref": 3466.93,
+"stop": 3460.7295999999997,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
