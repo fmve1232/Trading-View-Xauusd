@@ -3961,3 +3961,12 @@ feed; three positive controls; the inline; the mirror). `refactor_check` (chain 
 **On the chart:** the MACRO cell and score change whenever a feed is not current: overnight and at weekends the S&P 500 /
 EUR/USD / silver drop out on intraday charts, so "Macro" shows fewer factors (or "—") where it used to show a stale vote.
 Run time: six extra values per bar; re-check "Calculated bars" (~950 loaded in v108-v111).
+
+# v113 — records only: web.11 as of 2026-12-17 (2026-12-17)
+
+**Operator:** "Give me updated file for trading view".
+**Website since v112** (5dcd5f2e -> 0f90dae9): no engine change (freeze key still web.11's); display only (terminal design,
+sideways phone, 4-hour high / low lines, the MT5 tick footprint, the hourly live-tick check) and one research study.
+**Records:** retyped as of the ledger at 2026-12-17 22:04 UTC (`fix_v113.py`): Brief H4 5m N 460 (losing, t -4.91), 15m
+N 151 (t -0.84), 1h N 36, 4h N 10; Visuals' banner H4 15m N 151 (58 wins, mean -0.05 R, PF 0.84 -> NO EDGE SHOWN). Verdicts
+unchanged. Only Brief and Visuals change. `v112_check` 1 undoes these record edits before comparing with v111.

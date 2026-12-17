@@ -24,11 +24,11 @@ scope, and no other build of these scripts is in scope.
 | `artefacts/XAUUSD_Quantum_5_0_Strategy_CHALLENGER.pine` | 5470 | 350191 | `441635e7f349bbf57f775c01db6331e36163ae3788731111b4d6dedf1e05d46e` |
 | `artefacts/XAUUSD_Quantum_5_0_Strategy_H2.pine` | 378 | 27298 | `95b281c9081dfd0c46db08753ec9cdc999638535ee8ed79d306af06be26e8a90` |
 | `artefacts/XAUUSD_Quantum_5_0_EdgeCases.pine` | 401 | 29668 | `2007716791180f4e6e43ea1cde135cf9673b4f45d87bc33cdf3379b12fff1354` |
-| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2521 | 191789 | `db16aa7347332dfe141cee1baff5a5ef677fac7326adb1aff0fd7054514192a7` |
+| `artefacts/XAUUSD_Quantum_5_5_Visuals.pine` | 2521 | 191789 | `a461f7ee946a2efd28c81d0e5a377124b67f4626f3094626b1b9e949168b699b` |
 | `artefacts/XAUUSD_Quantum_5_0_Diagnostics.pine` | 5700 | 366554 | `8880cadf70966b759da57d77a453fb8b34addb615eafefa30230b60f13af4049` |
-| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5692 | 366906 | `e425d8ad5492481d3a086bde0156e7df0bf23cd137e116e0549b551a0736ad07` |
+| `artefacts/XAUUSD_Quantum_5_0_Brief.pine` | 5694 | 367090 | `aaba261b48fb90b7cc23224f71696f0cb77f46114431b0594a6ec9d9cd88ebb5` |
 
-> **BUILD v112 — this prompt pins the current build.** The originally audited build
+> **BUILD v113 — this prompt pins the current build.** The originally audited build
 > (v1) is superseded. Findings F-A01, F-A03, F-A04 and F-A06 from
 > `FINDINGS_TRACEABILITY.md` were applied in v2; **F-A07 in v3** (marked basis);
 > **F-A02 and F-A05 in v4** via a calibrated-probability veto folded into `tqVeto`; and
@@ -158,6 +158,7 @@ scope, and no other build of these scripts is in scope.
 > **v110 (F-A97):** web.11 records; the operator's broker costs (the website's D-20: $0.37 spread, $6 commission; strategy() constant 0.415). D-19 (macro values only while current) open.
 > **v111:** records only: web.11 as of 2026-12-13 11:42 UTC (5m H4 now losing on the website).
 > **v112 (F-A91):** the website's D-19: a macro value counts only while its bar ended within 2 of the series' bars (5 days on 1D+); the correlation history keeps values up to 5 days old (`v112_check.py`). The Master's `_dowBiasStr()` written out at its call; the Diagnostics mirror drawn by a function (CE10295).
+> **v113:** records only: web.11 as of 2026-12-17 22:04 UTC (5m H4 still losing, N 460).
 > Data-collection steps: `audit/RUNBOOK.md`.
 >
 > **§4.5 is now CLOSED** — the EdgeCases citations it documents as stale have been

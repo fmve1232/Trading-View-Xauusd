@@ -28,6 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pine_exec as P  # noqa: E402
 import fix_v112 as F  # noqa: E402
+import fix_v113 as G113  # noqa: E402
 
 V111 = "a8f09b05"
 WEB = "origin/claude/audit-prompt-real-artefacts-nekqv6"
@@ -69,6 +70,10 @@ for p in FILES:
     if p.endswith("Diagnostics.pine"):
         back = unmirror(back)
     back = F.unfix(back)
+    # later records-only builds (v113+) retype the typed forward records in Visuals and the Brief: undone here exactly
+    for o_, n_ in (G113.V_REC if p.endswith("Visuals.pine") else G113.P_REC if p.endswith("Brief.pine") else []):
+        assert back.count(n_) == 1, (p, n_[:60])
+        back = back.replace(n_, o_)
     n_has = len(re.findall(r"\b(dxy|yield|silver|eurusd|spx|tips)Has\b", cur))
     n_t = len(re.findall(r"\b_t(DXY|Yield|Silver|EURUSD|SPX|TIPS)\b", cur))
     report(nostamp(back) == nostamp(old) and n_has == 6 * 4 and n_t == 6 * 3,
