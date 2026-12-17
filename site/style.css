@@ -30,6 +30,7 @@
   --ov-ema200: #c98500;
   --ov-vwap: #26c6da;           /* VWAP D cyan, Bollinger violet: as on the TradingView chart (27 Nov 2026) */
   --ov-band: #9575cd;
+  --lvl-4h: #ffd600;            /* the last 4h candle's high / low, bold yellow dots (operator 2026-12-17) */
   --grid: #1c2330;
   --glow: rgba(224, 180, 76, 0.10);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -43,7 +44,7 @@
   --text: #131722; --muted: #5d6676; --dim: #6b7484; --accent: #9a6d00; --accent-2: #c9971c; --accent-ink: #ffffff;
   --bull: #00796b; --bear: #d32f2f; --candle-up: #089981; --candle-dn: #f23645; --warn: #9c5c00; --neutral: #6b7484;
   --info: #2962ff; --arm3: #7a4fd6;
-  --ov-ema20: #6b7484; --ov-ema100: #2a78d6; --ov-ema200: #c98500; --ov-vwap: #00838f; --ov-band: #7e57c2;
+  --ov-ema20: #6b7484; --ov-ema100: #2a78d6; --ov-ema200: #c98500; --ov-vwap: #00838f; --ov-band: #7e57c2; --lvl-4h: #8f7200;
   --grid: #eef1f5; --glow: rgba(154, 109, 0, 0.08);
   --shadow: 0 1px 2px rgba(19, 23, 34, 0.05), 0 8px 24px rgba(19, 23, 34, 0.06);
   color-scheme: light;
@@ -54,7 +55,7 @@
     --text: #131722; --muted: #5d6676; --dim: #6b7484; --accent: #9a6d00; --accent-2: #c9971c; --accent-ink: #ffffff;
     --bull: #00796b; --bear: #d32f2f; --candle-up: #089981; --candle-dn: #f23645; --warn: #9c5c00; --neutral: #6b7484;
     --info: #2962ff; --arm3: #7a4fd6;
-    --ov-ema20: #6b7484; --ov-ema100: #2a78d6; --ov-ema200: #c98500; --ov-vwap: #00838f; --ov-band: #7e57c2;
+    --ov-ema20: #6b7484; --ov-ema100: #2a78d6; --ov-ema200: #c98500; --ov-vwap: #00838f; --ov-band: #7e57c2; --lvl-4h: #8f7200;
     --grid: #eef1f5; --glow: rgba(154, 109, 0, 0.08);
     --shadow: 0 1px 2px rgba(19, 23, 34, 0.05), 0 8px 24px rgba(19, 23, 34, 0.06);
     color-scheme: light;
@@ -354,6 +355,7 @@ footer a { color: var(--muted); }
 .legend .tag { padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line-2); font-size: 10px; letter-spacing: 0.04em; background: color-mix(in srgb, var(--card) 78%, transparent); }
 .sw { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--c); flex: none; }
 .sw.thick { border-top-width: 3px; } .sw.dash { border-top-style: dashed; } .sw.dot { border-top-style: dotted; border-top-width: 2px; }
+.sw.dotb { border-top-style: dotted; border-top-width: 3px; }
 .sw.bar { width: 8px; height: 9px; border: 0; background: color-mix(in srgb, var(--c) 55%, transparent); border-radius: 1px; }
 #subchart { position: relative; }
 .sublegend { top: 4px; }
