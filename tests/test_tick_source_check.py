@@ -234,6 +234,30 @@ def test_a_shut_hour_spends_no_call(monkeypatch, tmp_path):
     assert len(log.read_text().strip().splitlines()) == 1, "an unfinished or misaligned hour is never logged"
 
 
+def test_an_hour_already_logged_spends_no_call(monkeypatch, tmp_path):
+    """The workflow starts after every site run (four an hour): only the first run that reaches an hour checks it."""
+    log = tmp_path / "log.jsonl"
+    calls = []
+    monkeypatch.setattr(T, "fetch_all", lambda relay, h0: calls.append(h0) or (None, "x", None, "x", None, "x", None, "x"))
+    args = ["check", "--relay", "wss://r.example/stream", "--log", str(log), "--hour", "2026-12-15T14:00Z"]
+    assert T.main(args) == 0 and len(calls) == 1
+    assert T.main(args) == 0 and len(calls) == 1, "the second run of the hour fetches nothing"
+    assert len(log.read_text().strip().splitlines()) == 1, "and writes nothing"
+    assert T.main(args + ["--force"]) == 0 and len(calls) == 2, "a named re-check (--force) checks it again"
+    assert len(log.read_text().strip().splitlines()) == 2
+    rec = json.loads(log.read_text().strip().splitlines()[-1])
+    assert rec["hour"] == "2026-12-15T14:00Z" and rec["verdict"] == "RELAY_DOWN"
+
+
+def test_the_workflow_follows_the_site_runs():
+    wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "tick-source-check.yml"), encoding="utf-8").read()
+    assert "workflow_run:\n    workflows: [quantum-site]\n    types: [completed]" in wf
+    assert 'cron: "9 * * * *"' in wf, "GitHub's cron stays as the backup"
+    assert '${HOUR:+--hour "$HOUR" --force}' in wf, "only a hand-named hour is re-checked"
+    site = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "quantum-site.yml"), encoding="utf-8").read()
+    assert "\nname: quantum-site\n" in site, "workflow_run names the site workflow by its name"
+
+
 def test_each_redaction_layer_alone(monkeypatch):
     monkeypatch.setenv("TWELVEDATA_API_KEY", "SECRETKEY12345")
     assert "SECRETKEY12345" not in T.redact("bare key in a message: SECRETKEY12345")       # the key's value, wherever it appears
