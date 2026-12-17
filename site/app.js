@@ -95,12 +95,13 @@ function showTab(t) {
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("hidden", s.id !== "tab-" + t));
   if (t === "backtest") setTimeout(renderEquity, 0);
 }
-const TOGGLES = [["dash", "Dashboard"], ["ema", "EMA 20/100/200"], ["vwap", "VWAP D/W/M"], ["bb", "Bollinger"], ["levels", "Levels"], ["zones", "OB / FVG"],
+const TOGGLES = [["dash", "Dashboard"], ["ema", "EMA 20/100/200"], ["vwap", "VWAP D/W/M"], ["bb", "Bollinger"], ["levels", "Levels"], ["h4lv", "4H H/L"], ["zones", "OB / FVG"],
   ["sr", "S/R"], ["vp", "Value area"], ["signals", "Signals"], ["structure", "BOS / CHoCH"], ["sweeps", "Sweeps"], ["plan", "Plan"], ["cone", "Vol cone"], ["h2", "H2 signals"], ["h3", "H3 signals"],
   ["delta", "Δ volume"], ["sess", "Sessions"], ["panel", "Watchlist"], ["focus", "⛶ Focus"]];
 if (S.toggles.h2 === undefined) S.toggles.h2 = true;   // added after viewers saved their toggles
 if (S.toggles.panel === undefined) S.toggles.panel = true;   // the right panel (operator 2026-12-09), shown by default
 if (S.toggles.h3 === undefined) S.toggles.h3 = true;
+if (S.toggles.h4lv === undefined) S.toggles.h4lv = true;   // the last 4h candle's high / low (operator 2026-12-17), on by default
 // tv-layout (operator 27 Nov 2026): the TradingView chart as sent: dashboard table over the chart, Bollinger ±2σ,
 // numbered S/R, per-bar volume delta and the session backgrounds on by default once (each stays a toggle)
 if (!store.get("tv_v1", false)) { Object.assign(S.toggles, { dash: true, bb: true, sr: true, delta: true, sess: true }); store.set("toggles", S.toggles); store.set("tv_v1", true); }
@@ -110,7 +111,7 @@ if (!store.get("labels_v1", false)) { S.toggles.sweeps = true; S.toggles.structu
 const SWATCH = { ema: [["--ov-ema20", "solid"], ["--ov-ema100", "solid"], ["--ov-ema200", "thick"]], vwap: [["--ov-vwap", "thick"], ["--ov-vwap", "dash"]],
   bb: [["--ov-band", "solid"]], levels: [["--muted", "dot"], ["--dim", "dash"]], vp: [["--text", "dot"]], cone: [["--dim", "dash"]],
   zones: [["--ob", "box"], ["--fvg", "box"]], sweeps: [["#d55181", "dotc"]], h2: [["#9b6dff", "dotc"]], h3: [["#0f9fb3", "dotc"]],
-  sess: [["#26a69a", "box"], ["#ffb300", "box"], ["#5b8cff", "box"]], sr: [["--bear", "dot"], ["--bull", "dot"]] };
+  sess: [["#26a69a", "box"], ["#ffb300", "box"], ["#5b8cff", "box"]], sr: [["--bear", "dot"], ["--bull", "dot"]], h4lv: [["--lvl-4h", "dotb"]] };
 const sw = (k) => (SWATCH[k] || []).map(([c, st]) => `<i class="sw ${st}" style="--c:${c.startsWith("--") ? `var(${c})` : c}"></i>`).join("");
 $("#toolbar").innerHTML = TOGGLES.map(([k, l]) => `<span class="toggle ${S.toggles[k] ? "on" : ""}" data-k="${k}">${sw(k)}${l}</span>`).join("") +
   `<button class="toggle fit" type="button" data-act="fit" title="Fit the latest bars to the screen and re-enable auto price scale">⤢ Fit</button>`;
@@ -2515,10 +2516,12 @@ class LabelsPrimitive {
       const y = se.priceToCoordinate(g.price); if (y === null) continue;
       let x0 = ts.timeToCoordinate(g.t0); if (x0 === null) x0 = 0;
       ctx.strokeStyle = g.color; ctx.lineWidth = (g.w || 1) * hr;
-      ctx.setLineDash(g.dash === 1 ? [2 * hr, 3 * hr] : g.dash === 2 ? [6 * hr, 4 * hr] : []);
+      // 3 = bold round dots (the 4h high / low): a zero-length dash with round caps draws one dot per step
+      ctx.setLineDash(g.dash === 1 ? [2 * hr, 3 * hr] : g.dash === 2 ? [6 * hr, 4 * hr] : g.dash === 3 ? [0.01 * hr, 8 * hr] : []);
+      ctx.lineCap = g.dash === 3 ? "round" : "butt";
       ctx.beginPath(); ctx.moveTo(Math.max(0, x0) * hr, Math.round(y * vr) + 0.5); ctx.lineTo(xEnd * hr, Math.round(y * vr) + 0.5); ctx.stroke();
     }
-    ctx.setLineDash([]);
+    ctx.setLineDash([]); ctx.lineCap = "butt";
     // 2 end tags beside the current candle, spread so they never overlap (a leader joins a moved tag)
     const tags = [];
     for (const g of [...this.segs.map((s) => ({ ...s, label: s.onAxis ? s.name : s.alt || `${s.name} ${px(s.price)}` })), ...this.ends]) {
@@ -2724,6 +2727,37 @@ function sweepMarks(SW, times, tfSec, markers) {
   }
   return out;
 }
+// h4-level-start (tests/test_site_h4_levels.py runs this block in Node)
+// The last COMPLETED 4-hour candle's high and low (operator 2026-12-17: "highlight the 4 hours market level, 4 hour high
+// and 4 hour low, with the bold dotted yellow line"), from the chart's own closed bars on the site's 4h grid: New York
+// wall-clock 17:00 / 21:00 / 01:00 / 05:00 / 09:00 / 13:00 through every DST change, as
+// quantum.data.sources.resample_ny_session builds the 4h candles (the same candle as the alerts' "last 4h high / low",
+// quantum/notify.py setup_levels). Display only: no signal, score or probability.
+const NY_PARTS = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric",
+  month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+// the 4h candle (a bucket number) that holds the instant `sec`: New York wall-clock time + 7 h, floored to 4 h
+function ny4hBucket(sec) {
+  const p = {}; for (const x of NY_PARTS.formatToParts(new Date(sec * 1000))) p[x.type] = x.value;
+  return Math.floor((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) / 1000 + 7 * 3600) / 14400);
+}
+// t: the closed bars' open times (s, ascending); h / l: their highs and lows; tfSec: the bar length. The 4h candle the
+// next bar opens in is the first one not complete; the newest candle before it is returned: its high and low, its first
+// bar (t0) and the first bars where its high and low were made. null when no complete candle lies wholly inside the bars.
+function last4h(t, h, l, tfSec) {
+  const n = t.length; if (!n) return null;
+  const open = ny4hBucket(t[n - 1] + tfSec);
+  let b = null, hi = null, lo = null, th = null, tl = null, t0 = null, k = n - 1;
+  for (; k >= 0; k--) {
+    const bk = ny4hBucket(t[k]);
+    if (bk >= open) continue;
+    if (b === null) b = bk; else if (bk !== b) break;
+    t0 = t[k];
+    if (Number.isFinite(h[k]) && (hi === null || h[k] >= hi)) { hi = h[k]; th = t[k]; }
+    if (Number.isFinite(l[k]) && (lo === null || l[k] <= lo)) { lo = l[k]; tl = t[k]; }
+  }
+  return k >= 0 && hi !== null && lo !== null ? { h: hi, l: lo, t0, th, tl } : null;
+}
+// h4-level-end
 function renderChart() {
   const D = S.data; if (!D) return;
   if (!C) buildCharts();
@@ -2855,6 +2889,12 @@ function renderChart() {
     up.forEach((r, k) => seg(r.price, s0, `R${k + 1} ×${r.touches}`, css("--bear") + (r.touches >= 3 ? "" : "aa"), 1, 1, false, `R${k + 1} ${px(r.price)} ×${r.touches}`));
     dn.forEach((r, k) => seg(r.price, s0, `S${k + 1} ×${r.touches}`, css("--bull") + (r.touches >= 3 ? "" : "aa"), 1, 1, false, `S${k + 1} ${px(r.price)} ×${r.touches}`));
   }
+  // the last complete 4h candle's high and low in bold yellow dots, from that candle's first bar to the current candle
+  // (the pair frames the 4h candle): drawn last, so on top; kept as their own lines when another level sits at the
+  // same price (both names stay readable); live ticks never move them (only CDH / CDL follow the forming bar)
+  const q4 = T.h4lv ? last4h(t, ch.h, ch.l, D.meta.tf_sec) : null;
+  if (q4) for (const [price, name] of [[q4.h, "4H H"], [q4.l, "4H L"]])
+    segs.push({ price, t0: q4.t0, name, color: css("--lvl-4h"), dash: 3, w: 4, solid: false, alt: null, h4: true });
   // overlay lines named at their last point
   const ends = [];
   const NAME = { ema20: ["EMA 20", "--ov-ema20"], ema100: ["EMA 100", "--ov-ema100"], ema200: ["EMA 200", "--ov-ema200"], vwap: ["VWAP D", "--ov-vwap"],
@@ -2874,14 +2914,21 @@ function renderChart() {
     nextSw[e.dir] = e.t;
   }
   const evs = ev.filter((e) => !drop.has(e));
-  // the price axis: current price (the candle series) and only CDH / CDL / PDH / PDL / POC
+  // the price axis: current price (the candle series) and only CDH / CDL / PDH / PDL / POC / 4H H / 4H L
   // a level whose line is drawn shows its name on the line and its value here; an undrawn one keeps its name here
+  const axP = [];
   const ax = (price, color, title) => {
     if (!isNum(price)) return;
-    const sg = segs.find((s) => Math.abs(s.price - price) < 0.005); if (sg) sg.onAxis = true;
+    const sg = segs.find((s) => !s.h4 && Math.abs(s.price - price) < 0.005); if (sg) sg.onAxis = true;
+    axP.push(price);
     C.priceLines.push(C.candles.createPriceLine({ price, color, lineVisible: false, axisLabelVisible: true, title: sg ? "" : title }));
   };
   ax(lq.cdh, "#4dd0e1", "CDH"); ax(lq.cdl, "#4dd0e1", "CDL"); ax(P.PDH, "#f0b04a", "PDH"); ax(P.PDL, "#f0b04a", "PDL"); ax(fl.vpoc, css("--muted"), "POC");
+  for (const s of segs) {                              // the 4h lines' values in yellow, unless that price already has a label
+    if (!s.h4 || axP.some((p) => Math.abs(p - s.price) < 0.005)) continue;
+    s.onAxis = true; axP.push(s.price);
+    C.priceLines.push(C.candles.createPriceLine({ price: s.price, color: s.color, lineVisible: false, axisLabelVisible: true, title: "" }));
+  }
   // per-bar signed volume (the engine's own sign rule, features.vol_delta50: +v when close > open, -v when below)
   const deltas = [];
   if (T.delta && Array.isArray(ch.v)) for (let k = 0; k < n; k++) {
