@@ -9763,6 +9763,30 @@
 "vol_ratio": null,
 "cost": 0.77,
 "status": "MISSED"
+},
+{
+"key": "C|1795627800|1|LOH|3471.44",
+"module": "C",
+"dir": 1,
+"kind": "LOH",
+"lv": 3471.44,
+"order_t": 1795627800,
+"order_close": 1795628700,
+"recorded_utc": 1797550294,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3471.44,
+"market": null,
+"p_ref": 3471.44,
+"stop": 3460.7295999999997,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
@@ -9789,7 +9813,8 @@
 "2026-12-14",
 "2026-12-15",
 "2026-12-16",
-"2026-12-17"
+"2026-12-17",
+"2026-12-18"
 ],
 "verdicts": {}
 }
