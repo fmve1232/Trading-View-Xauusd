@@ -25594,6 +25594,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1795612500|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1795612500,
+   "t_close": 1795613400,
+   "dir": 1,
+   "p0": 3507.72,
+   "what": "PWL 3503.98 swept and rejected",
+   "id": 703,
+   "seen": 1797535130,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3522.72,
+   "invalid_at": 3494.72,
+   "cap_at": 3527.72,
+   "confirm20_at": 3527.72,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1795614300,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
