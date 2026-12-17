@@ -7,12 +7,18 @@
 name: tick-source-check
 
 on:
+  # After each site run (dispatched every 15 minutes while gold trades by scheduler/): GitHub's own cron skipped this
+  # workflow's first two slots (15:09 and 16:09 UTC, 17 Dec), as it delays or drops the site's (scheduler/README.md).
+  # A run whose hour is already in the log spends no call and writes nothing, so one check per hour is made.
+  workflow_run:
+    workflows: [quantum-site]
+    types: [completed]
   schedule:
-    - cron: "9 * * * *"          # minute 9: clear of the site's runs (:01 :16 :31 :46) and the fast lane (each 15m close)
+    - cron: "9 * * * *"          # the backup; minute 9: clear of the site's runs (:01 :16 :31 :46) and the fast lane
   workflow_dispatch:
     inputs:
       hour:
-        description: "Hour to check, YYYY-MM-DDTHH:00Z (empty: the hour that ended at least 60 minutes ago)"
+        description: "Hour to check, YYYY-MM-DDTHH:00Z (empty: the hour that ended at least 60 minutes ago); a named hour is re-checked"
         default: ""
 
 permissions:
@@ -45,7 +51,7 @@ jobs:
           HOUR: ${{ inputs.hour }}
         run: |
           if [ -z "$STREAM_URL" ]; then echo "::warning title=tick check::the repository variable STREAM_URL is not set"; exit 0; fi
-          python3 audit/tools/tick_source_check.py check --relay "$STREAM_URL" --log "$RUNNER_TEMP/tickcheck.jsonl" ${HOUR:+--hour "$HOUR"}
+          python3 audit/tools/tick_source_check.py check --relay "$STREAM_URL" --log "$RUNNER_TEMP/tickcheck.jsonl" ${HOUR:+--hour "$HOUR" --force}
 
       - name: Save the log (one line an hour; counts and differences only)
         run: |

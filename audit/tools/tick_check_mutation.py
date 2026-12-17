@@ -49,6 +49,8 @@ M = [("HOUR_COVERAGE = 0.98", "HOUR_COVERAGE = 0.90", "coverage threshold loosen
      ("    while t < min(end, last):", "    while t < end:", "calendar counts uncheckable hours"),
      ("range=2d", "range=1d", "futures answer too short at the session change"),
      ("        if h0.minute or h0 + timedelta(hours=1) > now:", "        if False:", "an unfinished hour logged"),
+     ("        if not a.force and any(", "        if False and any(", "an hour checked again on every site run"),
+     ("        if not a.force and any(", "        if any(", "a named re-check refused"),
      ("\"last_tick_age_s\": round", "\"last_price\": (m.get(\"last\") or 4300.5), \"last_tick_age_s\": round", "a price stored in the record")]
 
 

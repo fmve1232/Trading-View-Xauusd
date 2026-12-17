@@ -16,7 +16,7 @@ messages, the age of its last tick) and a verdict. One JSON line per hour goes t
 never a price or a tick. `report` reads the log and applies the pass rule stated before the first check
 (docs/data/TICK_SOURCE_CHECK.md).
 
-  python3 audit/tools/tick_source_check.py check  --relay wss://host/stream --log tickcheck.jsonl
+  python3 audit/tools/tick_source_check.py check  --relay wss://host/stream --log tickcheck.jsonl [--hour H --force]
   python3 audit/tools/tick_source_check.py report --log tickcheck.jsonl [--days 14]
 
 Standard library only. The Twelve Data key is read from TWELVEDATA_API_KEY and never printed."""
@@ -413,6 +413,7 @@ def main(argv=None) -> int:
     c.add_argument("--relay", required=True, help="the relay's stream address (wss://host/stream) or its https base")
     c.add_argument("--log", required=True)
     c.add_argument("--hour", help="the hour to check, YYYY-MM-DDTHH:00Z (default: the hour that ended >= 60 min ago)")
+    c.add_argument("--force", action="store_true", help="check the hour even when the log already has it (the latest record wins)")
     r = sub.add_parser("report")
     r.add_argument("--log", required=True)
     r.add_argument("--days", type=int, default=14)
@@ -425,6 +426,9 @@ def main(argv=None) -> int:
             print(f"{h0:%Y-%m-%dT%H:%MZ} is not a complete hour yet (or not on the hour): nothing checked, nothing logged")
             return 2
         log = read_log(a.log)
+        if not a.force and any(r.get("hour") == h0.strftime("%Y-%m-%dT%H:%MZ") for r in log):
+            print(f"{h0:%Y-%m-%dT%H:%MZ} is already in the log: nothing fetched, nothing written")
+            return 0
         a0 = int(h0.timestamp())
         if all(gold_shut(datetime.fromtimestamp(t, UTC)) for t in range(a0, a0 + 3600, 60)):
             rec = build_record(h0, now, None, "not fetched: gold does not trade in this hour", None, "not fetched",

@@ -1,6 +1,8 @@
 # Live tick source check (hourly)
 
-**Status (17 Dec 2026): built, awaiting the operator's merge. Nothing has been measured yet, so the verdict is NOT RUN.**
+**Status (17 Dec 2026): merged at 14:57 UTC (PR #182); the relay redeployed with `GET /tape` (stream live, a tick at 14:58:00
+UTC). The check has not run yet: GitHub's own timer skipped its first two slots (15:09 and 16:09 UTC), so it now also
+starts after every site run (below). Nothing has been measured yet, so the verdict is NOT RUN.**
 
 The operator asked on 16 Dec: "Is there any way to incorporate live tick data in decision engine as it may play a vital
 role in taking acutal trade decision and calculations of accuracy & probability please ensure that we have an
@@ -29,11 +31,14 @@ It does not put ticks into the engine. The engine is frozen by its freeze key. A
 ## When
 
 **Schedule.**
-- The workflow `tick-source-check` runs every hour at minute 9 UTC. It also has a manual start that can name an hour.
+- The workflow `tick-source-check` starts after every completed site run. The scheduler worker dispatches the site every 15 minutes while gold trades, because GitHub's own timer delays or drops runs (`scheduler/README.md`). It skipped this check's first two hourly slots on 17 Dec.
+- GitHub's timer, every hour at minute 9 UTC, stays as a backup. A manual start can name an hour, and a named hour is re-checked.
 - Each run checks the complete hour that ended at least 60 minutes earlier. By then every source has published that hour, and the relay still holds it.
+- The first run that reaches an hour checks it. Later runs in that hour find it in the log, spend no call and write nothing, so each hour is checked once.
 - A run never logs an hour that has not ended.
+- No site runs while gold is shut. Friday's last hour (16:00–17:00 New York) is therefore checked only if the backup timer runs that evening. The report shows the hours checked against the calendar's hours, so such a gap is visible.
 
-**Shut hours.** These hours are logged as CLOSED without any call:
+**Shut hours.** A run that reaches one of these hours logs it as CLOSED without any call:
 - Friday 17:00 to Sunday 18:00 New York;
 - the daily 17:00–18:00 New York break, Monday to Thursday.
 
@@ -126,6 +131,6 @@ These are the same prices every page of the site receives in its hello. The endp
 
 | File | What it covers |
 |---|---|
-| `tests/test_tick_source_check.py` | 14 tests on synthetic data, with no network: parsing, coverage and agreement, the futures premium, Dukascopy decoding, every verdict, holiday hours, the pass rule, records without prices, the key never leaked, the retry rules, no call in a shut hour, no unfinished hour logged. |
-| `audit/tools/tick_check_mutation.py` | 28 of 28 mutants killed. |
+| `tests/test_tick_source_check.py` | 16 tests on synthetic data, with no network: parsing, coverage and agreement, the futures premium, Dukascopy decoding, every verdict, holiday hours, the pass rule, records without prices, the key never leaked, the retry rules, no call in a shut hour, no unfinished hour logged, no second check of a logged hour, and the trigger after the site runs. |
+| `audit/tools/tick_check_mutation.py` | 30 of 30 mutants killed. |
 | `tests/relay.test.mjs` | `GET /tape`: read only, no viewer, no key, candles without levels. |
