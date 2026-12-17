@@ -25648,6 +25648,33 @@
    "scan_t": null,
    "why": "an opposite 15m structure break came first",
    "t_done": 1797537600
+  },
+  {
+   "key": "GRAB|15m|1795627800|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1795627800,
+   "t_close": 1795628700,
+   "dir": 1,
+   "p0": 3516.46,
+   "what": "PWL 3503.98 swept and rejected",
+   "id": 704,
+   "seen": 1797539652,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3531.46,
+   "invalid_at": 3503.46,
+   "cap_at": 3536.46,
+   "confirm20_at": 3536.46,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1795629600,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
