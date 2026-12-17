@@ -1,0 +1,65 @@
+# Hourly check of the cloud live-tick source against independent prices (operator 2026-12-16: "please ensure that we
+# have an independent and cloud source of live tick data before implementation"; then "Yes, build the hourly live-tick
+# check and open the PR"). Read only: the relay's public GET /tape, Twelve Data (one call an hour, only while gold
+# trades), Yahoo GC=F (no key) and Dukascopy (one request; one retry only after a 429). Its only write: one line per hour
+# (counts and differences, never a price) appended to the branch tickcheck-log; the run summary shows the 14-day result
+# against the pass rule in docs/data/TICK_SOURCE_CHECK.md. It changes nothing in the relay, the engine, alerts or site.
+name: tick-source-check
+
+on:
+  schedule:
+    - cron: "9 * * * *"          # minute 9: clear of the site's runs (:01 :16 :31 :46) and the fast lane (each 15m close)
+  workflow_dispatch:
+    inputs:
+      hour:
+        description: "Hour to check, YYYY-MM-DDTHH:00Z (empty: the hour that ended at least 60 minutes ago)"
+        default: ""
+
+permissions:
+  contents: write                # to append to the branch tickcheck-log only
+
+concurrency:
+  group: tick-source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load the log
+        run: |
+          if git fetch -q --depth=1 origin tickcheck-log 2>/dev/null; then
+            git show FETCH_HEAD:tickcheck.jsonl > "$RUNNER_TEMP/tickcheck.jsonl"
+          else
+            : > "$RUNNER_TEMP/tickcheck.jsonl"
+          fi
+          echo "lines: $(wc -l < "$RUNNER_TEMP/tickcheck.jsonl")"
+
+      - name: Check the last complete hour
+        env:
+          STREAM_URL: ${{ vars.STREAM_URL }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          HOUR: ${{ inputs.hour }}
+        run: |
+          if [ -z "$STREAM_URL" ]; then echo "::warning title=tick check::the repository variable STREAM_URL is not set"; exit 0; fi
+          python3 audit/tools/tick_source_check.py check --relay "$STREAM_URL" --log "$RUNNER_TEMP/tickcheck.jsonl" ${HOUR:+--hour "$HOUR"}
+
+      - name: Save the log (one line an hour; counts and differences only)
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth=1 origin tickcheck-log 2>/dev/null; then
+            git checkout -q -B tickcheck-log FETCH_HEAD
+          else
+            git checkout -q --orphan tickcheck-log && git rm -rq --cached .
+          fi
+          cp "$RUNNER_TEMP/tickcheck.jsonl" tickcheck.jsonl
+          git add tickcheck.jsonl
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "tick check $(tail -n 1 tickcheck.jsonl | python3 -c 'import json, sys; r = json.loads(sys.stdin.read()); print(r["hour"], r["verdict"])')"
+          for i in 1 2 3; do git push -q origin tickcheck-log && exit 0; sleep $((10 * i)); done
+          echo "::error title=tick check::the log could not be pushed"; exit 1

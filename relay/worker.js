@@ -84,6 +84,14 @@ export default {
         { headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/footprint") return footprintRoute(req, env);
+    // GET /tape (operator 2026-12-16: "please ensure that we have an independent and cloud source of live tick data before
+    // implementation"): the cloud stream's state, its per-minute gold bars (4 hours) and its 5-minute tick candles without
+    // their price levels, for the hourly check against independent prices (audit/tools/tick_source_check.py). Read only, no
+    // key, like /health and /footprint; it opens no stream and adds no viewer. The prices are the ones the public site shows.
+    if (url.pathname === "/tape") {
+      if (req.method !== "GET") return new Response("GET only", { status: 405 });
+      return env.HUB.get(env.HUB.idFromName("xau")).fetch(new Request("https://hub/tape"));
+    }
     if (url.pathname !== "/stream") return new Response("not found", { status: 404 });
     if ((req.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
     if (!originAllowed(req.headers.get("Origin") || "", env.ALLOWED_ORIGINS)) return new Response("origin not allowed", { status: 403 });
@@ -334,6 +342,11 @@ export class Hub {
       open: Boolean(this.up), market_open: this.marketOpen(now), always_on: alwaysOn(this.env), msgs_today: this.tapeDay.msgs,
       budget: tapeBudget(this.env), paused: alwaysOn(this.env) && this.budgetSpent(now) };
   }
+  // what GET /tape shows: no candle levels, no viewer added, nothing written
+  tapeSnapshot(now = Date.now()) {
+    return { ok: true, now, symbol: this.sym(), status: this.status, meta: this.tapeMeta(now), minutes: this.gbars,
+      candles: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, n: b.n, up: b.up, dn: b.dn })) };
+  }
   tapeState(now = Date.now()) {
     return { now, meta: this.tapeMeta(now), bars: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => tapeBar(b)) };
   }
@@ -403,6 +416,7 @@ export class Hub {
     const path = req && req.url ? new URL(req.url).pathname : "";
     if (path === "/wake") { await this.reconcile(); await this.armAlarm(); return jsonResp({ ok: true, cloud: this.tapeMeta() }); }
     if (path === "/fp") return this.onFootprint(await req.text());
+    if (path === "/tape") return jsonResp(this.tapeSnapshot());
     if (path === "/fpstatus") {
       const ts = [...this.fp.keys()], m = this.fpMeta;
       return jsonResp({ ok: true, stored: ts.length, oldest: ts.length ? Math.min(...ts) : null, newest: ts.length ? Math.max(...ts) : null,
