@@ -9618,6 +9618,30 @@
 "cost": 0.77,
 "status": "REJECTED",
 "why": "room"
+},
+{
+"key": "C|1797531300|1|PDH|3706.65",
+"module": "C",
+"dir": 1,
+"kind": "PDH",
+"lv": 3706.65,
+"order_t": 1797531300,
+"order_close": 1797532200,
+"recorded_utc": 1797532473,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3706.65,
+"market": null,
+"p_ref": 3706.65,
+"stop": 3699.6406,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": 1.547,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [

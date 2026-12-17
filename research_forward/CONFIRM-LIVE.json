@@ -25476,6 +25476,34 @@
    "verdict": "NO TRADE",
    "reason": "the first 15m close $15 beyond was $20.46 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1795612500|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1795612500,
+   "t_close": 1795613400,
+   "dir": -1,
+   "p0": 3507.72,
+   "what": "breakout at 4HL 3512.38",
+   "id": 699,
+   "seen": 1797532473,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3492.72,
+   "invalid_at": 3520.72,
+   "cap_at": 3487.72,
+   "confirm20_at": 3487.72,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 29.78,
+   "why": "the first 15m close $15 beyond was $29.78 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1795614300,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $29.78 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
