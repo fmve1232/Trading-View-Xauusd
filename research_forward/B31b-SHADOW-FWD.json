@@ -9302,6 +9302,30 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1795563000|1|PDH|3556.36",
+"module": "C",
+"dir": 1,
+"kind": "PDH",
+"lv": 3556.36,
+"order_t": 1795563000,
+"order_close": 1795563900,
+"recorded_utc": 1797485635,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3556.36,
+"market": null,
+"p_ref": 3556.36,
+"stop": 3550.6388,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
