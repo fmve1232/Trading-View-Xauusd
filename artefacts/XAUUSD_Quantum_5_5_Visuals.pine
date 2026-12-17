@@ -1,6 +1,6 @@
 //@version=6
 // ╔══════════════════════════════════════════════════════════════════════════════╗
-// ║  BUILD STAMP — this file last CHANGED in v113  (web.11 records to 12-17)            ║
+// ║  BUILD STAMP — this file last CHANGED in v114  (footprint table, free plan)         ║
 // ║  Compare against the build record in chat. If they differ, the copy on your   ║
 // ║  chart is STALE — re-paste. Stale scripts throw errors already fixed here:    ║
 // ║  e.g. a pre-fix EdgeCases threw "Row 70 is out of table bounds" on a build    ║
@@ -2519,3 +2519,204 @@ f_v101Ticker() =>
                 table.cell(tkT, c, 3, "", height = tkLift, bgcolor = color(na))
     0
 f_v101Ticker()
+
+// ═══════════════════ v114 FOOTPRINT TABLE (free plan · 1-minute proxy) ═══════════════════
+// Operator, 2026-12-17: "I need footprint with free TradingView for xauusd spot market". The website's strip (site/app.js
+// fpModel) shows real MT5 / OANDA ticks per price row; Pine cannot read that feed, and spot XAUUSD has no bid / ask or
+// order data on TradingView (its volume is a TICK COUNT). So this is the same LAYOUT from what a free plan can read:
+// 1-minute bars inside each candle. Each minute's ticks are spread evenly over the rows its high-low touched, counted UP
+// when that minute closed up, DOWN when it closed down (half each when flat). Cells read "down × up" as on the website;
+// green / red shading = the larger side, gold text = the row with the most ticks (POC), grey text = wick rows.
+// v114 (operator: "find a possible way to get live price tick data"): on a free plan the ONLY tick-level source is the
+// chart's own realtime updates; `varip` keeps a record of every update while the chart is open (real ticks, see ftTick).
+// Display only: nothing here feeds a signal, a gate or the Master. One request, 1-minute data only while the table is ON.
+grpFT = "Footprint table (v114)"
+ftOn = input.bool(true, "Footprint table: down × up ticks per price row (1-minute proxy, not orders)", group = grpFT, tooltip = "Free plan: built from the 1-minute bars inside each candle (the Intrabar timeframe of the footprint engine above). Spot XAUUSD volume is a tick count; there is no bid / ask or order data. Turn OFF if Visuals reports that it takes too long to calculate.")
+ftCols = input.int(6, "Footprint table: candles (columns)", minval = 2, maxval = 10, group = grpFT)
+ftStep = input.float(0.0, "Footprint table: row size in $ (0 = auto)", minval = 0.0, maxval = 50.0, step = 0.05, group = grpFT)
+ftRows = input.int(24, "Footprint table: rows shown (max)", minval = 6, maxval = 40, group = grpFT)
+ftPos = input.string("Middle Right", "Footprint table: position", options = ["Middle Right", "Middle Left", "Top Left"], group = grpFT)
+ftTick = input.bool(true, "Footprint table: record LIVE ticks while the chart is open (real ticks, free plan)", group = grpFT, tooltip = "varip: every live price update the chart receives is counted at its price row, up if the price rose, down if it fell (unchanged = the previous direction), weighted by the tick volume it added. Real ticks, not a proxy, but only for candles that form while this chart is open: a reload, a timeframe or a settings change starts the record again. TradingView may bundle several ticks into one update: they count at that update's price.")
+
+[ftO, ftH, ftL, ftC, ftV] = request.security_lower_tf(syminfo.tickerid, ftOn ? fpTf : timeframe.period, [open, high, low, close, volume])
+float ftAtr = ta.atr(14)
+var float ftDs = na
+var float[] ftTm = array.new_float()
+var float[] ftOp = array.new_float()
+var float[] ftCl = array.new_float()
+var int[] ftB0 = array.new_int()
+var int[] ftNr = array.new_int()
+var float[] ftUp = array.new_float()
+var float[] ftDn = array.new_float()
+if ftOn and bar_index >= last_bar_index - ftCols + 1
+    if na(ftDs)
+        // the website's rule (fpDisplayStep): the smallest step that shows a typical candle in at most 12 rows; ATR(14) = typical
+        float[] _st = array.from(0.1, 0.25, 0.5, 1.0, 2.0, 2.5, 5.0, 10.0, 25.0, 50.0)
+        ftDs := 50.0
+        for _k = 9 to 0
+            if nz(ftAtr, high - low) / array.get(_st, _k) <= 12.0
+                ftDs := array.get(_st, _k)
+        ftDs := ftStep > 0 ? ftStep : ftDs
+    int _b0 = int(math.floor(low / ftDs))
+    int _nr = math.min(int(math.floor(high / ftDs)) - _b0 + 1, 40)
+    array.push(ftTm, time)
+    array.push(ftOp, open)
+    array.push(ftCl, close)
+    array.push(ftB0, _b0)
+    array.push(ftNr, _nr)
+    for _r = 0 to 39
+        array.push(ftUp, 0.0)
+        array.push(ftDn, 0.0)
+    int _off = (array.size(ftTm) - 1) * 40
+    int _n = array.size(ftV)
+    if _n > 0
+        for _i = 0 to _n - 1
+            float _v = nz(array.get(ftV, _i))
+            int _r0 = math.min(math.max(int(math.floor(array.get(ftL, _i) / ftDs)) - _b0, 0), _nr - 1)
+            int _r1 = math.min(math.max(int(math.floor(array.get(ftH, _i) / ftDs)) - _b0, 0), _nr - 1)
+            float _fu = array.get(ftC, _i) > array.get(ftO, _i) ? 1.0 : array.get(ftC, _i) < array.get(ftO, _i) ? 0.0 : 0.5
+            float _sh = _v / (_r1 - _r0 + 1)
+            for _r = _r0 to _r1
+                array.set(ftUp, _off + _r, array.get(ftUp, _off + _r) + _sh * _fu)
+                array.set(ftDn, _off + _r, array.get(ftDn, _off + _r) + _sh * (1.0 - _fu))
+    while array.size(ftTm) > ftCols
+        array.shift(ftTm)
+        array.shift(ftOp)
+        array.shift(ftCl)
+        array.shift(ftB0)
+        array.shift(ftNr)
+        for _r = 0 to 39
+            array.shift(ftUp)
+            array.shift(ftDn)
+
+// ---- live tick recorder (varip: kept from one realtime update to the next; history cannot be replayed, see the tooltip)
+varip float ftKpx = na
+varip float ftKvl = na
+varip int ftKbi = -1
+varip float ftKdir = 1.0
+varip float[] ftKt = array.new_float()
+varip int[] ftKb = array.new_int()
+varip int[] ftKp = array.new_int()
+varip float[] ftKn = array.new_float()
+varip float[] ftKu = array.new_float()
+varip float[] ftKd = array.new_float()
+if ftOn and ftTick and barstate.isrealtime and not na(ftDs)
+    if bar_index != ftKbi
+        array.push(ftKt, time)
+        array.push(ftKb, int(math.floor(open / ftDs)) - 20)
+        array.push(ftKp, ftKbi < 0 ? 1 : 0)
+        array.push(ftKn, 0.0)
+        for _r = 0 to 39
+            array.push(ftKu, 0.0)
+            array.push(ftKd, 0.0)
+        ftKvl := ftKbi < 0 ? nz(volume) : 0.0
+        ftKbi := bar_index
+        while array.size(ftKt) > ftCols
+            array.shift(ftKt)
+            array.shift(ftKb)
+            array.shift(ftKp)
+            array.shift(ftKn)
+            for _r = 0 to 39
+                array.shift(ftKu)
+                array.shift(ftKd)
+    float _dv = math.max(nz(volume) - ftKvl, 0.0)
+    _dv := _dv == 0.0 and not na(ftKpx) and close != ftKpx ? 1.0 : _dv
+    float _dir = na(ftKpx) ? (close >= open ? 1.0 : 0.0) : close > ftKpx ? 1.0 : close < ftKpx ? 0.0 : ftKdir
+    int _kj = array.size(ftKt) - 1
+    int _kr = math.min(math.max(int(math.floor(close / ftDs)) - array.get(ftKb, _kj), 0), 39)
+    array.set(ftKu, _kj * 40 + _kr, array.get(ftKu, _kj * 40 + _kr) + _dv * _dir)
+    array.set(ftKd, _kj * 40 + _kr, array.get(ftKd, _kj * 40 + _kr) + _dv * (1.0 - _dir))
+    array.set(ftKn, _kj, array.get(ftKn, _kj) + _dv)
+    ftKpx := close
+    ftKvl := nz(volume)
+    ftKdir := _dir
+
+var table ftTab = table.new(ftPos == "Middle Left" ? position.middle_left : ftPos == "Top Left" ? position.top_left : position.middle_right, 11, 44, bgcolor = color.new(#0B0F14, 8), border_color = color.new(#1E2733, 0), border_width = 1, frame_width = 1, frame_color = color.new(#2A3340, 0))
+
+f_ftN(float x) =>
+    x >= 1000.0 ? str.tostring(x / 1000.0, "#.#") + "k" : str.tostring(math.round(x))
+
+// drawn on the last bar only, inside a function (F-A92: display text stays out of the main body)
+f_ftDraw() =>
+    table.clear(ftTab, 0, 0, 10, 43)
+    int _nc = array.size(ftTm)
+    if _nc > 0
+        // each column: the LIVE record when this chart recorded that candle (● whole candle, ◐ from when the chart opened),
+        // otherwise the 1-minute proxy; rows re-based to the traded range
+        int[] _cb = array.new_int()
+        int[] _cn = array.new_int()
+        int[] _cl = array.new_int()
+        float[] _cu = array.new_float(_nc * 40, 0.0)
+        float[] _cd = array.new_float(_nc * 40, 0.0)
+        for _k = 0 to _nc - 1
+            int _j = ftTick ? array.indexof(ftKt, array.get(ftTm, _k)) : -1
+            if _j >= 0 and array.get(ftKn, _j) > 0
+                int _l2 = 40
+                int _h2 = -1
+                for _r = 0 to 39
+                    if array.get(ftKu, _j * 40 + _r) + array.get(ftKd, _j * 40 + _r) > 0
+                        _l2 := math.min(_l2, _r)
+                        _h2 := math.max(_h2, _r)
+                for _r = _l2 to _h2
+                    array.set(_cu, _k * 40 + _r - _l2, array.get(ftKu, _j * 40 + _r))
+                    array.set(_cd, _k * 40 + _r - _l2, array.get(ftKd, _j * 40 + _r))
+                array.push(_cb, array.get(ftKb, _j) + _l2)
+                array.push(_cn, _h2 - _l2 + 1)
+                array.push(_cl, array.get(ftKp, _j) == 1 ? 2 : 1)
+            else
+                for _r = 0 to array.get(ftNr, _k) - 1
+                    array.set(_cu, _k * 40 + _r, array.get(ftUp, _k * 40 + _r))
+                    array.set(_cd, _k * 40 + _r, array.get(ftDn, _k * 40 + _r))
+                array.push(_cb, array.get(ftB0, _k))
+                array.push(_cn, array.get(ftNr, _k))
+                array.push(_cl, 0)
+        int _top = -2147483647
+        int _bot = 2147483647
+        float _mx = 1.0
+        for _k = 0 to _nc - 1
+            _top := math.max(_top, array.get(_cb, _k) + array.get(_cn, _k) - 1)
+            _bot := math.min(_bot, array.get(_cb, _k))
+            for _r = 0 to array.get(_cn, _k) - 1
+                _mx := math.max(_mx, math.abs(array.get(_cu, _k * 40 + _r) - array.get(_cd, _k * 40 + _r)))
+        // more rows than fit: the window is centred on the last close
+        int _cr = int(math.floor(close / ftDs))
+        int _hi = _top - _bot + 1 > ftRows ? math.min(_top, _cr + ftRows / 2) : _top
+        int _lo = math.max(_bot, _hi - ftRows + 1)
+        _hi := math.min(_top, _lo + ftRows - 1)
+        color _hd = color.new(#7D8FA3, 0)
+        table.cell(ftTab, 0, 0, "$" + str.tostring(ftDs), text_color = _hd, text_size = size.tiny)
+        for _k = 0 to _nc - 1
+            float _d = 0.0
+            float _s = 0.0
+            int _pr = -1
+            float _pv = -1.0
+            for _r = 0 to array.get(_cn, _k) - 1
+                float _u = array.get(_cu, _k * 40 + _r)
+                float _w = array.get(_cd, _k * 40 + _r)
+                _d += _u - _w
+                _s += _u + _w
+                if _u + _w >= _pv
+                    _pv := _u + _w
+                    _pr := _r
+            table.cell(ftTab, _k + 1, 0, str.format_time(int(array.get(ftTm, _k)), "HH:mm", syminfo.timezone) + (array.get(_cl, _k) == 1 ? " ●" : array.get(_cl, _k) == 2 ? " ◐" : ""), text_color = _hd, text_size = size.tiny)
+            int _b0 = array.get(_cb, _k)
+            int _bt = int(math.floor(math.max(array.get(ftOp, _k), array.get(ftCl, _k)) / ftDs))
+            int _bb = int(math.floor(math.min(array.get(ftOp, _k), array.get(ftCl, _k)) / ftDs))
+            for _row = _lo to _hi
+                int _r = _row - _b0
+                int _y = _hi - _row + 1
+                if _r >= 0 and _r < array.get(_cn, _k)
+                    float _u = array.get(_cu, _k * 40 + _r)
+                    float _w = array.get(_cd, _k * 40 + _r)
+                    int _a = int(math.round(math.min(1.0, math.abs(_u - _w) / _mx) * 55.0))
+                    color _tc = _r == _pr ? color.new(#FFD54F, 0) : _row <= _bt and _row >= _bb ? color.white : color.new(#8FA3B8, 0)
+                    table.cell(ftTab, _k + 1, _y, f_ftN(_w) + " × " + f_ftN(_u), text_color = _tc, bgcolor = _u == _w ? color(na) : color.new(_u > _w ? cBull : cBear, 100 - _a), text_size = size.tiny)
+            table.cell(ftTab, _k + 1, _hi - _lo + 2, "Δ " + (_d > 0 ? "+" : _d < 0 ? "−" : "") + f_ftN(math.abs(_d)) + "\nΣ " + f_ftN(_s), text_color = _d > 0 ? cBull : _d < 0 ? cBear : _hd, text_size = size.tiny)
+        for _row = _lo to _hi
+            table.cell(ftTab, 0, _hi - _row + 1, str.tostring(_row * ftDs, format.mintick), text_color = _hd, text_size = size.tiny)
+        table.cell(ftTab, 0, _hi - _lo + 2, "Δ ticks", text_color = _hd, text_size = size.tiny)
+        table.cell(ftTab, 0, _hi - _lo + 3, "down × up ticks per $" + str.tostring(ftDs) + " row · ● live ticks recorded on this chart (◐ since it opened) · other columns: 1-minute proxy (" + fpTf + ") · not orders · gold = most ticks", text_color = _hd, text_size = size.tiny)
+        table.merge_cells(ftTab, 0, _hi - _lo + 3, _nc, _hi - _lo + 3)
+    0
+if ftOn and barstate.islast
+    f_ftDraw()

@@ -80,8 +80,15 @@ calls = re.findall(r"request\.security_lower_tf\(([^\n]*)\)\s*$", V, re.M)
 uses = [i for i, l in enumerate(V.split("\n")) if re.search(r"\bltf[COV]\b", l.split("//")[0]) and "security_lower_tf" not in l]
 gate = next(i for i, l in enumerate(V.split("\n")) if l.startswith("if showFP and barstate.isconfirmed"))
 body_end = next(i for i, l in enumerate(V.split("\n")) if i > gate and l and not l.startswith((" ", "\t")))
-report(len(calls) == 1 and "showFP ? fpTf : timeframe.period" in calls[0] and all(gate < i < body_end for i in uses),
-       f"5 v106 Visuals: {len(calls)} intrabar request, 1-minute data only while the footprint is on; its {len(uses)} "
-       f"reads all inside `if showFP` (lines {gate + 1}-{body_end}), so the output is unchanged")
+# v114: the footprint TABLE has its own request, 1-minute data only while the table is ON, every read inside its gate
+VL = V.split("\n")
+uses2 = [i for i, l in enumerate(VL) if re.search(r"\bft[OHLCV]\b", l.split("//")[0]) and "security_lower_tf" not in l]
+gate2 = next(i for i, l in enumerate(VL) if l.startswith("if ftOn and bar_index >= last_bar_index - ftCols + 1"))
+end2 = next(i for i, l in enumerate(VL) if i > gate2 and l and not l.startswith((" ", "\t")))
+report(len(calls) == 2 and "showFP ? fpTf : timeframe.period" in calls[0] and "ftOn ? fpTf : timeframe.period" in calls[1]
+       and all(gate < i < body_end for i in uses) and uses2 and all(gate2 < i < end2 for i in uses2),
+       f"5 v106 / v114 Visuals: {len(calls)} intrabar requests, each 1-minute only while its display is on (footprint engine, "
+       f"v114 table); the engine's {len(uses)} reads inside `if showFP` (lines {gate + 1}-{body_end}), the table's "
+       f"{len(uses2)} inside its gate (lines {gate2 + 1}-{end2})")
 print(f"RESULT: {'PASS' if not fails else 'FAIL'} -- declarations read; TradingView run time NOT measured (needs the chart)")
 sys.exit(1 if fails else 0)

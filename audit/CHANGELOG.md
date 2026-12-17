@@ -3970,3 +3970,26 @@ sideways phone, 4-hour high / low lines, the MT5 tick footprint, the hourly live
 **Records:** retyped as of the ledger at 2026-12-17 22:04 UTC (`fix_v113.py`): Brief H4 5m N 460 (losing, t -4.91), 15m
 N 151 (t -0.84), 1h N 36, 4h N 10; Visuals' banner H4 15m N 151 (58 wins, mean -0.05 R, PF 0.84 -> NO EDGE SHOWN). Verdicts
 unchanged. Only Brief and Visuals change. `v112_check` 1 undoes these record edits before comparing with v111.
+
+# v114 — Visuals: a footprint table on the free plan, with LIVE ticks recorded on the chart (2026-12-17)
+
+**Operator:** "I need footprint with free TradingView for xauusd spot market"; "Think smarter and make it possible with
+free plan of TradingView ... finding a possible way to get live price tick data by any way".
+**What a free plan allows (researched):** `request.footprint()`, the Volume Footprint chart type and seconds / tick
+intervals are paid (Premium and up); a script cannot fetch external data (the website's MT5 / OANDA tick feed). The one
+tick-level source on any plan is the chart's own REALTIME updates: a `varip` variable keeps its value from one update to
+the next instead of rolling back, so a script can record every update while the chart is open.
+**v114 (`fix_v114.py`, block `audit/tools/ft_block_v114.pine`, appended at the END of Visuals: inputs keep positions):**
+a FOOTPRINT TABLE in the website's layout (rows of $ per price, the last N candles, cells "down × up", POC gold, wick
+rows grey, Δ / Σ per candle), default ON at middle right:
+- candles that formed while the chart was open (● whole, ◐ from when it opened): REAL ticks, each update counted at its
+  price row, up if the price rose, down if it fell, unchanged = the previous direction, weighted by the tick volume it
+  added (bundled updates count every tick, at that update's price); a reload / timeframe / settings change restarts it;
+- older candles: a 1-minute proxy (each minute's ticks spread over the rows its high-low touched, by the minute's
+  direction), from one request that loads 1-minute data only while the table is ON;
+- row size: the website's rule (smallest step showing ATR(14) in <= 12 rows) or typed.
+Display only: no engine, MX / SX / H2 block, signal or alert changes. Inputs: 6 new (switch, columns, row size, rows,
+position, live ticks). `v114_check.py` executes the proxy (150 charts), the recorder (200 tick streams) and the drawing
+(120 tables) against references, with two positive controls. Compile estimate Visuals 90,235 / 94,058; main body 18,268.
+**On the chart:** a new table at middle right (move it with "Footprint table: position" if a card uses that corner).
+Visuals now loads 1-minute data: if it reports "takes too long", lower its Calculated bars or turn the table off.
