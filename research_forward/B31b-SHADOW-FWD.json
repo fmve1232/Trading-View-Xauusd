@@ -9593,6 +9593,31 @@
 "vol_ratio": 2.162,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1797530400|1|LOH|3697.68",
+"module": "C",
+"dir": 1,
+"kind": "LOH",
+"lv": 3697.68,
+"order_t": 1797530400,
+"order_close": 1797531300,
+"recorded_utc": 1797531535,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3697.68,
+"market": null,
+"p_ref": 3697.68,
+"stop": 3689.1314,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "NEW YORK",
+"ranging": false,
+"vol_ratio": 2.081,
+"cost": 0.77,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
