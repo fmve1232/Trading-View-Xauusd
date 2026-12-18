@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { originAllowed, pickTicks, pickMacro, macroSymbols, histSymbols, foldMinute, tradesOf, Hub,
   tokenOk, fpBar, fpParse, fpMerge, fpConfigured, FP_KEEP_SEC,
-  tapeFold, tapeBar, tapeLoad, alwaysOn, tapeBudget, utcDay, TAPE_BUDGET } from "../relay/worker.js";
+  tapeFold, tapeBar, tapeLoad, alwaysOn, tapeBudget, utcDay, TAPE_BUDGET, TAPE_SEND_MS } from "../relay/worker.js";
 import worker from "../relay/worker.js";
 
 const SYM = "OANDA:XAU_USD";
@@ -384,6 +384,21 @@ test("the 5-minute cron wakes the hub only with ALWAYS_ON; every new page gets t
   const msg = [...hub.clients][0].sent.at(-1);
   assert.equal(msg.type, "fpc"); assert.equal(msg.bars.length, 1);
   hub.clients.clear(); hub.up = null;
+});
+
+test("cloud footprint: open pages get its changes once a second, one timer at a time (operator 2026-12-18)", () => {
+  assert.equal(TAPE_SEND_MS, 1000);
+  const hub = new Hub({}, ON);
+  const delays = [], orig = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms) => { delays.push(ms); return 1; };
+  try {
+    hub.tapeSent = 1_000_000; hub.tapeSoon(1_000_200);
+    assert.deepEqual(delays, [800], "200 ms after a send: the rest of the second");
+    hub.tapeSoon(1_000_300);
+    assert.equal(delays.length, 1, "a pending send is not doubled");
+    hub.tapeTimer = null; hub.tapeSoon(1_005_000);
+    assert.equal(delays.at(-1), 0, "more than a second since the last send: at once");
+  } finally { globalThis.setTimeout = orig; hub.tapeTimer = null; }
 });
 
 test("GET /tape: read only, no key, no viewer; minute bars and 5-minute candles without levels", async () => {

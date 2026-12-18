@@ -59,8 +59,10 @@ it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default
   - The hub sets an alarm every minute, which reopens the stream after a drop.
   - The Worker's 5-minute cron (`[triggers]`) wakes the hub after a deploy or an eviction.
   - The candles are saved at most once a minute (`fpc:<t>` keys) and kept 12 hours.
-- **What a page gets.** Each hello carries them as `fpc`. The open pages get `{type:"fpc", now, meta, bars}` at most
-  every 5 s.
+- **What a page gets.** Each hello carries them as `fpc`. The open pages get `{type:"fpc", now, meta, bars}` once a
+  second while ticks arrive (operator, 18 Dec: "I want to get data live to be updated on each second"; it was every 5 s).
+  Cloudflare does not bill outgoing WebSocket messages, so this costs nothing; the upstream messages and the budget are
+  unchanged.
 - **Safety budget (`TAPE_MAX_MSGS`, default 1,000,000 messages a UTC day; 60,000 until 15 Dec).**
   - Why: if a free-plan limit runs out, every Durable Object operation on the account fails until 00:00 UTC, the fast
     lane's included. Nothing is charged.
