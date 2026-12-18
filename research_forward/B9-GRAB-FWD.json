@@ -1417,16 +1417,18 @@
    "tp": 3656.87,
    "sl": 3630.87,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
+   "status": "SL",
    "mfe": 5.37,
-   "mae": 9.36,
+   "mae": 13.05,
    "id": 49,
    "alert": {
     "t": 1797601773,
     "px": 3646.74,
     "t_px": 1797601671,
     "live": true
-   }
+   },
+   "t_res": 1797604800,
+   "bars": 12
   }
  ],
  "checks": [
