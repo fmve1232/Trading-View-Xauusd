@@ -25757,6 +25757,34 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1797543900
+  },
+  {
+   "key": "SWEEP|15m|1795624200|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1795624200,
+   "t_close": 1795625100,
+   "dir": 1,
+   "p0": 3452.74,
+   "what": "sweep at TDL 3444.65",
+   "id": 707,
+   "seen": 1797552708,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3467.74,
+   "invalid_at": 3439.74,
+   "cap_at": 3472.74,
+   "confirm20_at": 3472.74,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 39.96,
+   "why": "the first 15m close $15 beyond was $39.96 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1795626900,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $39.96 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
