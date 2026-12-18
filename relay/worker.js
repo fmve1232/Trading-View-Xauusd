@@ -56,7 +56,10 @@ export const FP_STEPS = [0.1, 0.25, 0.5, 1]; // allowed level steps ($)
 export const FP_MIN_TOKEN = 24;              // characters; a shorter FP_TOKEN counts as not set
 export const TAPE_BUDGET = 1000000;          // upstream messages a UTC day for the always-on stream (env TAPE_MAX_MSGS)
 export const TAPE_STEP = 0.5;                // the cloud footprint's level step ($), as the EA's default
-export const TAPE_SEND_MS = 5000;            // a page gets the cloud footprint's changes at most every 5 s
+// a page gets the cloud footprint's changes once a second (operator 2026-12-18: "I want to get data live to be updated
+// on each second"; 5 s before). Outgoing WebSocket messages are not billed by Cloudflare, so this stays $0; the upstream
+// Finnhub messages, the budget and the saving (once a minute) are unchanged.
+export const TAPE_SEND_MS = 1000;
 export const ALARM_MS = 60000;               // the always-on check
 export const alwaysOn = (env) => String((env && env.ALWAYS_ON) || "").toLowerCase() === "true";
 export const tapeBudget = (env) => { const n = Number(env && env.TAPE_MAX_MSGS); return Number.isFinite(n) && n > 0 ? Math.floor(n) : TAPE_BUDGET; };
