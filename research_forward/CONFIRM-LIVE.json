@@ -25785,6 +25785,33 @@
    "verdict": "NO TRADE",
    "reason": "the first 15m close $15 beyond was $39.96 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1797550200|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1797550200,
+   "t_close": 1797551100,
+   "dir": -1,
+   "p0": 3692.23,
+   "what": "sweep at TDH 3699.32",
+   "id": 706,
+   "seen": 1797551379,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3677.23,
+   "invalid_at": 3705.23,
+   "cap_at": 3672.23,
+   "confirm20_at": 3672.23,
+   "status": "INVALIDATED",
+   "bars": 7,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797557400
   }
  ]
 }
