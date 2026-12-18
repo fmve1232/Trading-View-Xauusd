@@ -26335,6 +26335,33 @@
    "verdict": "NO TRADE",
    "reason": "an opposite 15m structure break came first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1797615000|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1797615000,
+   "t_close": 1797615900,
+   "dir": 1,
+   "p0": 3655.74,
+   "what": "sweep at PDL 3652.98",
+   "id": 725,
+   "seen": 1797617076,
+   "backfill": false,
+   "late": true,
+   "repeats": 1,
+   "confirm_at": 3670.74,
+   "invalid_at": 3642.74,
+   "cap_at": 3675.74,
+   "confirm20_at": 3675.74,
+   "status": "INVALIDATED",
+   "bars": 15,
+   "scan_t": null,
+   "verdict": "NO TRADE",
+   "reason": "an opposite 15m structure break came first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "why": "an opposite 15m structure break came first",
+   "t_done": 1797629400
   }
  ]
 }
