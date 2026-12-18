@@ -120,11 +120,20 @@ def test_page_wiring_strip_under_the_chart_and_its_labels():
     i_sub, i_fp, i_rp = html.index('id="subchart"'), html.index('id="fpstrip"'), html.index('id="rpanel"')
     assert i_sub < i_fp < i_rp, "under the chart's sub pane, inside the chart column"
     js = _src("site", "app.js")
-    assert 'if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); }' in js
+    assert ('if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); '
+            'onFp(m.fpt || null, true, "ct"); }') in js
     assert 'else if (m.type === "fp") onFp(m, false, "pc");' in js and 'else if (m.type === "fpc") onFp(m, false, "cloud");' in js
-    # the cloud stream (24/7, no PC) is the default source; the PC's stays one click away (operator 2026-12-14)
-    assert 'src: store.get("fp_src", "cloud") === "pc" ? "pc" : "cloud"' in js
-    assert '<button type="button" data-src="cloud"' in js and '<button type="button" data-src="pc"' in js
+    assert 'else if (m.type === "fpt") onFp(m, false, "ct");' in js, "the cTrader demo feed (operator 2026-12-18)"
+    # the cloud stream (24/7, no PC) is the default source; cTrader and the PC's stay one click away
+    assert 'const FP_SRCS = ["cloud", "ct", "pc"];' in js
+    assert 'src: FP_SRCS.includes(store.get("fp_src", "cloud")) ? store.get("fp_src", "cloud") : "cloud"' in js
+    assert 'FP.src = FP_SRCS.includes(b.dataset.src) ? b.dataset.src : "cloud";' in js, "an unknown stored or clicked source falls back to the cloud"
+    for src in ("cloud", "ct", "pc"):
+        assert f'<button type="button" data-src="{src}"' in js
+    # the cTrader state: not set up, paused with its reason, and LIVE only with a recent quote, showing bid / ask / spread
+    assert '["NOT SET UP", "", "add the four CTRADER_* secrets in GitHub and redeploy the relay (relay/README.md)"]' in js
+    assert "` · bid ${f(m.bid, 2)} · ask ${f(m.ask, 2)} · spread ${f(m.ask - m.bid, 2)}`" in js
+    assert '(src !== "pc" || isNum(x.meta.seen))' in js
     assert "fpHover(prm && prm.time)" in js
     assert "fpModel([...P.bars.values()], tf, ncol, step, starts)" in js and "D.meta.tf_sec === tf" in js
     assert "renderAll();\n  fpSoon();" in js, "redrawn once a timeframe's own candles are loaded"
@@ -133,13 +142,14 @@ def test_page_wiring_strip_under_the_chart_and_its_labels():
     for s in ("PROXY, not orders", "Tick counts are price changes, not traded volume", "display only", "they decide nothing here"):
         assert s in js
     # every state is named; nothing is shown as live without a recent receipt
-    for s in ('"UNAVAILABLE"', '"CONNECTING"', '"NOT CONNECTED"', '"OFFLINE"', '"STALE"', '"LIVE"', '"MARKET SHUT"', '"WAITING"', '"PAUSED"'):
+    for s in ('"UNAVAILABLE"', '"CONNECTING"', '"NOT CONNECTED"', '"NOT SET UP"', '"OFFLINE"', '"STALE"', '"LIVE"', '"MARKET SHUT"', '"WAITING"', '"PAUSED"'):
         assert s in js
     blk = js[js.index("/* ---------- Tick footprint: the relay's 24/7 cloud stream or the operator's MT5 PC"):js.index("/* ---------- upcoming events")]
     # display only: the strip sends nothing anywhere and reads no engine field but the chart's closes for its clock check
     assert "fetch(" not in blk and "WebSocket(" not in blk and "localStorage" not in blk
     assert set(re.findall(r"S\.data\.(\w+)", blk)) == {"chart", "meta"}
-    assert "innerHTML" in blk and "esc(P.meta.sym)" in blk, "the one free-text field from the relay is escaped"
+    assert "innerHTML" in blk and "esc(P.meta.sym)" in blk, "the free-text fields from the relay are escaped"
+    assert "esc(P.meta.broker)" in blk and "esc(P.meta.symbol)" in blk and "esc(why)" in blk
     css = _src("site", "style.css")
     for sel in (".fpstrip", ".fp-t td.fp-poc", ".fp-t col.hl"):
         assert sel in css

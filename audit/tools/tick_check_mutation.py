@@ -48,6 +48,8 @@ M = [("HOUR_COVERAGE = 0.98", "HOUR_COVERAGE = 0.90", "coverage threshold loosen
      ("cal += t >= start and sum(not gold_shut(", "cal += t >= start and sum(gold_shut(", "calendar counts shut hours"),
      ("    while t < min(end, last):", "    while t < end:", "calendar counts uncheckable hours"),
      ("range=2d", "range=1d", "futures answer too short at the session change"),
+     ("    if (ct.get(\"meta\") or {}).get(\"configured\"):", "    if False:", "cTrader never compared"),
+     ("rec[\"ct_td\"] = compare(ctm, td_minutes(td, h0), market)", "rec[\"ct_td\"] = compare(td_minutes(td, h0), ctm, market)", "cTrader vs Twelve Data reversed"),
      ("        if h0.minute or h0 + timedelta(hours=1) > now:", "        if False:", "an unfinished hour logged"),
      ("        if not a.force and any(", "        if False and any(", "an hour checked again on every site run"),
      ("        if not a.force and any(", "        if any(", "a named re-check refused"),

@@ -10,6 +10,9 @@ published it and the relay still holds it: the relay keeps 4 hours of minute bar
          removed before the prices are compared
   duka   Dukascopy XAUUSD ticks for the hour: spot from a Swiss bank's feed; one request, its refusals are recorded and
          never got round (docs/qpee/DUKASCOPY_TERMS.md)
+  ct     the operator's cTrader DEMO account's gold mid, per minute, streamed by the same relay (relay/ctrader.js, operator
+         2026-12-18), when it is set up: the relay's OANDA minutes against cTrader's, and cTrader's against Twelve Data's.
+         Shown, never judged: the pass rule stays as stated before the first check
 and per hour: coverage (the reference's trading minutes that the relay also has), price agreement (|close difference| per
 minute: median, 95th percentile, maximum, and a histogram), the relay's own state (stream open, budget paused, the day's
 messages, the age of its last tick) and a verdict. One JSON line per hour goes to the log: counts and differences only,
@@ -247,6 +250,12 @@ def build_record(h0: datetime, checked: datetime, tape: dict | None, relay_err: 
             rec["relay"]["first_try"] = relay_err           # answered on the retry
     rec["td"] = compare(rm, td_minutes(td, h0), market) if td is not None else {"ok": False, "why": td_err}
     rec["gc"] = compare(rm, yahoo_minutes(gc, h0), market, basis=True) if gc is not None else {"ok": False, "why": gc_err}
+    ct = (tape or {}).get("ct") or {}
+    if (ct.get("meta") or {}).get("configured"):
+        ctm = relay_minutes({"minutes": ct.get("minutes")}, h0)
+        cm = ct.get("meta") or {}
+        rec["ct"] = {**compare(rm, ctm, market), "status": str(cm.get("status") or "")[:40], "minutes_in_market": len([t for t in ctm if t in market])}
+        rec["ct_td"] = compare(ctm, td_minutes(td, h0), market) if td is not None else {"ok": False, "why": td_err}
     if duka_raw is not None:
         lvl = statistics.median(v[3] for v in rm.values()) if rm else None
         try:
@@ -297,11 +306,15 @@ def report(records: list[dict], days: int = 14, end: datetime | None = None) -> 
         cal += t >= start and sum(not gold_shut(datetime.fromtimestamp(x, UTC)) for x in range(a, a + 3600, 60)) >= MIN_MARKET_MINUTES
         t += timedelta(hours=1)
     bias = [r["td"]["bias"] for r in with_ref if r["td"].get("bias") is not None]
+    ctr = [r for r in mk if (r.get("ct") or {}).get("close_abs")]                # shown, never judged
+    ctd = [r for r in mk if (r.get("ct_td") or {}).get("close_abs")]
     counts = {}
     for r in rs:
         counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
     m = {"hours_logged": len(rs), "market_hours": len(mk), "calendar_hours": cal, "verdicts": counts,
          "bias": round(statistics.median(bias), 3) if bias else None,
+         "ct_hours": len(ctr), "ct_median": round(statistics.median(r["ct"]["close_abs"]["median"] for r in ctr), 3) if ctr else None,
+         "ct_td_median": round(statistics.median(r["ct_td"]["close_abs"]["median"] for r in ctd), 3) if ctd else None,
          "reach": round(len(reached) / len(mk), 4) if mk else None,
          "reference": round(len(with_ref) / len(mk), 4) if mk else None,
          "coverage": round(both / ref_min, 4) if ref_min else None, "median": med, "p95": p95,
@@ -332,7 +345,8 @@ def report_md(m: dict, last: dict | None) -> str:
              f"| Median \\|1-minute close difference\\| ($) | {m['median']} | <= {PASS['median']} |",
              f"| 95th percentile ($) | {m['p95']} | <= {PASS['p95']} |",
              f"| Market hours checked (of {m['calendar_hours']} on the weekday calendar; holidays: {m['verdicts'].get('NO_TRADE', 0)}) | {m['market_hours']} | >= {PASS['min_hours']} |",
-             f"| Median hourly offset, relay minus Twelve Data ($; shown, not a pass rule) | {m['bias']} | |"]
+             f"| Median hourly offset, relay minus Twelve Data ($; shown, not a pass rule) | {m['bias']} | |",
+             f"| cTrader demo: hours compared; median hourly median \\|OANDA − cTrader\\| and \\|cTrader − Twelve Data\\| ($; shown, not a pass rule) | {m['ct_hours']}; {m['ct_median']}; {m['ct_td_median']} | |"]
     if m["fails"]:
         lines += ["", "Failing: " + "; ".join(m["fails"])]
     if last:

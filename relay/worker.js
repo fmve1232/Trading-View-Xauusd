@@ -28,7 +28,7 @@
 // but I want the real-time data continuously 24/7"). With ALWAYS_ON = "true" the hub keeps the Finnhub gold stream open
 // whenever gold trades (the scheduler's goldShut rule), with or without a viewer, and folds every gold tick into the
 // same 5-minute footprint as the Expert Advisor (the tick rule on the feed's price, $0.50 levels), kept 12 hours, in
-// each hello as fpc and sent to the open pages as {type:"fpc", now, meta, bars} at most every 5 s. The macro symbols
+// each hello as fpc and sent to the open pages as {type:"fpc", now, meta, bars} once a second. The macro symbols
 // are subscribed only while someone watches. An alarm every minute and the Worker's 5-minute cron reopen the stream
 // after a restart.
 // Safety budget: a Durable Object held open all day uses about 11,060 of the free plan's 13,000 GB-s a day, and how
@@ -40,7 +40,14 @@
 // with every Durable Object call still answering, so the messages do not count one request each; a full day at that
 // rate is about 778,000 (operator 2026-12-15: "Yes please" to 1,000,000). A PROXY, not orders, as the EA's footprint.
 
+// cTrader demo feed (operator 2026-12-18; relay/ctrader.js): with the four CTRADER_* secrets set, the hub also keeps a
+// connection to cTrader's demo price server while gold trades (always-on), subscribed to the gold symbol of the operator's
+// own demo account. Every bid / ask change folds into a third 5-minute footprint (the tick rule on the mid, $0.50 levels,
+// the average spread kept), sent to the open pages as {type:"fpt", now, meta, bars} once a second and in each hello as
+// fpt, and into per-minute mid bars that GET /tape gives to the hourly check as ct. Display only; read-only scope.
+
 import { goldShut } from "../scheduler/worker.js";
+import { CtFeed, ctConfigured } from "./ctrader.js";
 
 const MAX_CLIENTS = 200;
 const SEND_EVERY_MS = 250;
@@ -61,6 +68,7 @@ export const TAPE_STEP = 0.5;                // the cloud footprint's level step
 // Finnhub messages, the budget and the saving (once a minute) are unchanged.
 export const TAPE_SEND_MS = 1000;
 export const ALARM_MS = 60000;               // the always-on check
+export const CT_SEND_MS = 1000;              // the cTrader footprint's changes reach open pages once a second
 export const alwaysOn = (env) => String((env && env.ALWAYS_ON) || "").toLowerCase() === "true";
 export const tapeBudget = (env) => { const n = Number(env && env.TAPE_MAX_MSGS); return Number.isFinite(n) && n > 0 ? Math.floor(n) : TAPE_BUDGET; };
 export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -83,7 +91,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/health") {
       return new Response(JSON.stringify({ ok: true, symbol: env.SYMBOL || "OANDA:XAU_USD", macro: macroSymbols(env), key: Boolean(env.FINNHUB_KEY),
-        footprint: fpConfigured(env), always_on: alwaysOn(env), tape_budget: tapeBudget(env) }),
+        footprint: fpConfigured(env), always_on: alwaysOn(env), tape_budget: tapeBudget(env), ctrader: ctConfigured(env) }),
         { headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/footprint") return footprintRoute(req, env);
@@ -222,6 +230,15 @@ export function tapeBar(b, step = TAPE_STEP) {
 export function tapeLoad(x, step = TAPE_STEP) {
   return { ...x, lvm: new Map((x.lv || []).map(([p, u, d]) => [Math.round(p / step), [u, d]])) };
 }
+// a cTrader candle: the cloud format with its average spread (the feed has bid and ask)
+export function ctBar(b, step = TAPE_STEP) {
+  return { ...tapeBar(b, step), sp: b.spk ? Math.round((b.sps / b.spk) * 1000) / 1000 : null };
+}
+export function ctLoad(x, step = TAPE_STEP) {
+  const b = tapeLoad(x, step);
+  if (Number.isFinite(x.sp) && x.n > 0) { b.spk = x.n; b.sps = x.sp * x.n; }
+  return b;
+}
 
 export function originAllowed(origin, list) {
   const allowed = String(list || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -267,6 +284,8 @@ export class Hub {
     this.tape = { bars: new Map(), prev: null, dir: 0 }; this.tapeDay = { day: "", msgs: 0, last_msg_ms: null, last_tick_ms: null };
     this.tapeDirty = new Set(); this.tapeDrop = new Set(); this.tapeSaved = 0; this.tapeSent = 0; this.tapeChanged = new Set(); this.tapeTimer = null;
     this.subs = new Set();
+    this.ct = null; this.ctConnect = null; this.ctTape = { bars: new Map(), prev: null, dir: 0 }; this.ctMin = [];
+    this.ctChanged = new Set(); this.ctDirty = new Set(); this.ctDrop = new Set(); this.ctSaved = 0; this.ctSent = 0; this.ctTimer = null;
     if (state && state.storage && state.blockConcurrencyWhile) {
       state.blockConcurrencyWhile(async () => {
         this.mhist = (await state.storage.get("mhist")) || {}; this.gbars = (await state.storage.get("gbars")) || [];
@@ -274,6 +293,8 @@ export class Hub {
         for (const [k, v] of await state.storage.list({ prefix: "fp:" })) this.fp.set(Number(k.slice(3)), v);
         this.tapeDay = (await state.storage.get("tapeday")) || this.tapeDay;
         for (const [k, v] of await state.storage.list({ prefix: "fpc:" })) this.tape.bars.set(Number(k.slice(4)), tapeLoad(v));
+        for (const [k, v] of await state.storage.list({ prefix: "fpt:" })) this.ctTape.bars.set(Number(k.slice(4)), ctLoad(v));
+        this.ctMin = (await state.storage.get("ctmin")) || [];
       });
     }
   }
@@ -348,12 +369,13 @@ export class Hub {
   // what GET /tape shows: no candle levels, no viewer added, nothing written
   tapeSnapshot(now = Date.now()) {
     return { ok: true, now, symbol: this.sym(), status: this.status, meta: this.tapeMeta(now), minutes: this.gbars,
-      candles: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, n: b.n, up: b.up, dn: b.dn })) };
+      candles: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, n: b.n, up: b.up, dn: b.dn })),
+      ct: { meta: this.ctMeta(now), minutes: this.ctMin } };
   }
   tapeState(now = Date.now()) {
     return { now, meta: this.tapeMeta(now), bars: [...this.tape.bars.values()].sort((u, v) => u.t - v.t).map((b) => tapeBar(b)) };
   }
-  // the gold ticks of one upstream message into the cloud footprint; 12 hours kept; pages told at most every 5 s
+  // the gold ticks of one upstream message into the cloud footprint; 12 hours kept; pages told once a second
   tapeIn(trades, now = Date.now()) {
     if (!trades.length) return;
     for (const x of [...trades].sort((u, v) => u.t - v.t)) { const b = tapeFold(this.tape, x.t, x.p); this.tapeChanged.add(b.t); this.tapeDirty.add(b.t); }
@@ -390,6 +412,66 @@ export class Hub {
     this.tapeDrop.clear();
     for (let i = 0; i < gone.length; i += 100) st.delete(gone.slice(i, i + 100)).catch(() => {});
   }
+  // ---- cTrader demo feed (relay/ctrader.js) ----
+  // wanted with the four secrets set, always-on, while gold trades
+  wantCt(now = Date.now()) { return ctConfigured(this.env) && alwaysOn(this.env) && this.marketOpen(now); }
+  async ctReconcile(now = Date.now()) {
+    if (this.wantCt(now)) {
+      if (!this.ct) {
+        const connect = this.ctConnect || (await import("cloudflare:sockets")).connect;
+        this.ct = new CtFeed({ env: this.env, storage: this.state && this.state.storage, connect, onQuote: (q) => this.ctIn(q), onChange: () => this.ctSoon() });
+      }
+      if (this.ct.closed) await this.ct.start();
+    } else if (this.ct && !this.ct.closed) this.ct.stop(this.marketOpen(now) ? "off" : "market shut");
+  }
+  ctMeta(now = Date.now()) {
+    const m = this.ct ? this.ct.meta(now) : { src: "ctrader", status: ctConfigured(this.env) ? "idle" : "not configured", seen: null, open: false };
+    return { ...m, configured: ctConfigured(this.env), step: TAPE_STEP, tf: FP_TF, market_open: this.marketOpen(now), always_on: alwaysOn(this.env) };
+  }
+  ctState(now = Date.now()) {
+    if (!ctConfigured(this.env) && !this.ctTape.bars.size) return null;
+    return { now, meta: this.ctMeta(now), bars: [...this.ctTape.bars.values()].sort((u, v) => u.t - v.t).map((b) => ctBar(b)) };
+  }
+  // one quote (the mid, and the spread kept per candle) into the per-minute bars and the 5-minute footprint; 12 hours kept
+  ctIn(q, now = Date.now()) {
+    const mid = (q.bid + q.ask) / 2, sp = q.ask - q.bid;
+    if (!(mid > 0) || !(sp >= 0)) return;
+    foldMinute(this.ctMin, q.t, mid);
+    const b = tapeFold(this.ctTape, q.t, mid);
+    b.sps = (b.sps || 0) + sp; b.spk = (b.spk || 0) + 1;
+    this.ctChanged.add(b.t); this.ctDirty.add(b.t);
+    let newest = -Infinity;
+    for (const t of this.ctTape.bars.keys()) newest = Math.max(newest, t);
+    for (const t of [...this.ctTape.bars.keys()]) if (t < newest - FP_KEEP_SEC) { this.ctTape.bars.delete(t); this.ctDirty.delete(t); this.ctChanged.delete(t); this.ctDrop.add(t); }
+    this.ctSave(now);
+    this.ctSoon(now);
+  }
+  ctSoon(now = Date.now()) {
+    if (this.ctTimer) return;
+    this.ctTimer = setTimeout(() => { this.ctTimer = null; this.ctFlush(); }, Math.max(0, this.ctSent + CT_SEND_MS - now));
+  }
+  ctFlush(now = Date.now()) {
+    this.ctSent = now;
+    const bars = [...this.ctChanged].filter((t) => this.ctTape.bars.has(t)).sort((u, v) => u - v).map((t) => ctBar(this.ctTape.bars.get(t)));
+    this.ctChanged.clear();
+    if (this.clients.size) this.broadcast({ type: "fpt", now, meta: this.ctMeta(now), bars });
+  }
+  // saved at most once a minute: the changed candles as fpt:<t> and the minute bars as ctmin
+  ctSave(now = Date.now(), force = false) {
+    const st = this.state && this.state.storage;
+    if (!st || (!force && now - this.ctSaved < 60000)) return;
+    this.ctSaved = now;
+    const keys = [...this.ctDirty];
+    this.ctDirty.clear();
+    for (let i = 0; i < keys.length || i === 0; i += 100) {
+      const put = i === 0 ? { ctmin: this.ctMin } : {};
+      for (const t of keys.slice(i, i + 100)) if (this.ctTape.bars.has(t)) put["fpt:" + t] = ctBar(this.ctTape.bars.get(t));
+      st.put(put).catch(() => {});
+    }
+    const gone = [...this.ctDrop].map((t) => "fpt:" + t);
+    this.ctDrop.clear();
+    for (let i = 0; i < gone.length; i += 100) st.delete(gone.slice(i, i + 100)).catch(() => {});
+  }
   // gold always; the macro symbols only while a page is open (fewer messages when nobody watches)
   syncSubs() {
     if (!this.up) return;
@@ -403,6 +485,7 @@ export class Hub {
     if (this.wantUp(now) && !this.up) await this.openUpstream();      // awaited: the alarm returns with the stream open
     else if (!this.wantUp(now) && this.up && this.clients.size === 0) this.closeUpstream("always-on paused");
     this.tapeSave(now);
+    try { await this.ctReconcile(now); } catch (e) { /* the cTrader feed never stops the main stream */ }
   }
   async armAlarm(now = Date.now()) {
     const st = this.state && this.state.storage;
@@ -424,7 +507,7 @@ export class Hub {
       const ts = [...this.fp.keys()], m = this.fpMeta;
       return jsonResp({ ok: true, stored: ts.length, oldest: ts.length ? Math.min(...ts) : null, newest: ts.length ? Math.max(...ts) : null,
         last_received_ms: m ? m.seen : null, symbol: m ? m.sym : null, step: m ? m.step : null, now: Date.now(),
-        cloud: { ...this.tapeMeta(), stored: this.tape.bars.size } });
+        cloud: { ...this.tapeMeta(), stored: this.tape.bars.size }, ctrader: { ...this.ctMeta(), stored: this.ctTape.bars.size } });
     }
     if (this.clients.size >= MAX_CLIENTS) return new Response("too many viewers", { status: 503 });
     const pair = new WebSocketPair();
@@ -435,7 +518,7 @@ export class Hub {
     server.addEventListener("close", bye);
     server.addEventListener("error", bye);
     server.send(JSON.stringify({ type: "hello", symbol: this.sym(), status: this.status, last: this.last, macro: this.mlast, mhist: this.mhist, bars: this.gbars,
-      fp: this.fpState(), fpc: this.tapeState() }));
+      fp: this.fpState(), fpc: this.tapeState(), fpt: this.ctState() }));
     if (!this.up) this.openUpstream(); else this.syncSubs();
     this.armAlarm().catch(() => {});
     return new Response(null, { status: 101, webSocket: client });

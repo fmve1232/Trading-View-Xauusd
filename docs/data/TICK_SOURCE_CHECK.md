@@ -24,6 +24,10 @@ It does not put ticks into the engine. The engine is frozen by its freeze key. A
 | Yahoo `GC=F` 1 min | COMEX gold futures, a different market. | Supplementary. The hour's median futures premium is removed first; the 1-minute return correlation is also shown. | One call an hour, no key |
 | Dukascopy hourly ticks | Spot ticks (bid and ask) from a Swiss bank's feed. | Supplementary, tick-level. | One request. One retry after 30 s, only after an HTTP 429. Every refusal is recorded; there is no other retry. |
 
+**cTrader demo (added 18 Dec, shown, never judged).** Once the operator's cTrader demo feed is set up in the relay
+(`relay/README.md`), each hour also records two comparisons: OANDA against cTrader, and cTrader against Twelve Data. The report shows their median hourly
+medians. The pass rule is unchanged: it was stated before the first check and uses Twelve Data only.
+
 **Dukascopy refusals.** Dukascopy throttles cloud addresses. From GitHub, 31 of 96 probe requests were answered (`docs/qpee/DUKASCOPY_TERMS.md`). Its comparison is therefore outside the pass rule. Its files are read in memory and never stored (its terms: no database, no redistribution).
 
 **What independence means here.** All spot gold prices come from the same interbank market. Agreement with a different vendor therefore shows that the relay's prices and timing are right. It does not show that the feeds have separate origins.
