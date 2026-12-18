@@ -25894,6 +25894,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1795659300|-1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1795659300,
+   "t_close": 1795660200,
+   "dir": -1,
+   "p0": 3583.74,
+   "what": "PDH 3589.50 swept and rejected",
+   "id": 712,
+   "seen": 1797574760,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3568.74,
+   "invalid_at": 3596.74,
+   "cap_at": 3563.74,
+   "confirm20_at": 3563.74,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1795661100,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
