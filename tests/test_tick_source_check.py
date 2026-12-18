@@ -194,6 +194,38 @@ def test_fetch_is_polite_and_never_leaks_the_key(monkeypatch):
     assert calls[0] == "https://relay.example/tape"
 
 
+def test_ctrader_is_compared_but_never_judged():
+    """The operator's cTrader demo feed (relay/ctrader.js, 2026-12-18): when the relay reports it set up, the hour records
+    OANDA vs cTrader and cTrader vs Twelve Data; the verdict and the 14-day pass rule ignore both."""
+    tape = relay_tape()
+    ct = [[(A0 + 60 * i) * 1000, 1, 1, 1, 4300.0 + i * 0.1 + 0.05 + 0.3] for i in range(60) if i != 9]
+    tape["ct"] = {"meta": {"configured": True, "status": "live", "broker": "DemoBroker", "seen": (A0 + 3600) * 1000}, "minutes": ct}
+    rec = T.build_record(H0, H0 + timedelta(hours=2), tape, None, td_json(off=0.8), None, None, "x", None, "x")
+    assert rec["ct"]["minutes"] == 59 and rec["ct"]["both"] == 59 and rec["ct"]["status"] == "live"
+    assert rec["ct"]["close_abs"]["median"] == pytest.approx(0.3) and rec["ct"]["bias"] == pytest.approx(-0.3), "OANDA minus cTrader"
+    assert rec["ct_td"]["close_abs"]["median"] == pytest.approx(0.5) and rec["ct_td"]["bias"] == pytest.approx(-0.5), "cTrader minus Twelve Data"
+    assert rec["verdict"] == "DIVERGENT", "the verdict is against Twelve Data only, as stated before the first check"
+    assert "DemoBroker" not in json.dumps(rec) and "4300" not in json.dumps(rec), "no broker name, no price"
+    # not set up: nothing recorded for it
+    tape2 = relay_tape(); tape2["ct"] = {"meta": {"configured": False}, "minutes": ct}
+    assert "ct" not in T.build_record(H0, H0, tape2, None, td_json(), None, None, "x", None, "x")
+    # the 14-day report shows it and judges without it
+    end = H0 + timedelta(days=14)
+    good = []
+    t = end - timedelta(days=14)
+    while t < end:
+        if T.gold_shut(t):
+            good.append(T.build_record(t, t, None, "x", None, "x", None, "x", None, "x"))
+        else:
+            good.append({"hour": t.strftime("%Y-%m-%dT%H:%MZ"), "market_minutes": 60, "verdict": "OK", "relay": {"ok": True, "paused": False},
+                         "td": {"ok": True, "minutes": 60, "both": 60, "hist": [0] * 4 + [60] + [0] * (T.NBINS - 5)},
+                         "ct": {"close_abs": {"median": 0.3}}, "ct_td": {"close_abs": {"median": 2.0}}})
+        t += timedelta(hours=1)
+    m = T.report(good, 14, end)
+    assert m["verdict"] == "PASS" and m["ct_hours"] == m["market_hours"] and m["ct_median"] == 0.3 and m["ct_td_median"] == 2.0
+    assert "cTrader demo" in T.report_md(m, None)
+
+
 def test_the_relay_gets_one_retry_and_it_is_recorded():
     import urllib.error
     n = {"tape": 0}

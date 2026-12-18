@@ -263,9 +263,10 @@ function connectStream() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.type === "hello" || m.type === "status") { STREAM.status = String(m.status || "").slice(0, 80); if (m.last) onTick(m.last, true); if (m.mhist) addHist(m.mhist); if (m.macro) onMacro(m.macro); if (Array.isArray(m.bars)) { STREAM.mbars = m.bars.map((x) => x.slice()); replayBars(); } renderLive(); }
-    if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); }   // the tick footprints (display only)
+    if (m.type === "hello") { FP.hello = true; onFp(m.fp || null, true, "pc"); onFp(m.fpc || null, true, "cloud"); onFp(m.fpt || null, true, "ct"); }   // the tick footprints (display only)
     else if (m.type === "fp") onFp(m, false, "pc");
     else if (m.type === "fpc") onFp(m, false, "cloud");
+    else if (m.type === "fpt") onFp(m, false, "ct");
     else if (m.type === "macro") onMacro(m.q);
     else if (m.type === "tick") onTick(m, false);
   };
@@ -455,9 +456,13 @@ function renderMt5() {
 // Two sources (operator 2026-12-14: "I want no dependency on the PC ... real-time data continuously 24/7"): "cloud", the
 // relay's own footprint of the OANDA gold stream it receives from Finnhub, kept 24/7 by the relay (the default), and "pc",
 // the Expert Advisor's. The same format; the cloud feed carries no spread.
+// A third (operator 2026-12-18: "I want tick data to be updated on every second. I have opened a demo account on
+// CTrader"): "ct", the relay's footprint of the operator's own cTrader DEMO account, its gold bid / ask streamed 24/7 by
+// the relay (relay/ctrader.js), the mid classed by the tick rule, with the average spread; sent once a second.
 const FP_KEEP = 12 * 3600;
-const FP = { sets: { cloud: { bars: new Map(), meta: null, has: false }, pc: { bars: new Map(), meta: null, has: false } },
-  src: store.get("fp_src", "cloud") === "pc" ? "pc" : "cloud", skew: 0, hello: false, timer: 0, hl: null, view: "", open: store.get("fp_open", true) };
+const FP_SRCS = ["cloud", "ct", "pc"];
+const FP = { sets: { cloud: { bars: new Map(), meta: null, has: false }, ct: { bars: new Map(), meta: null, has: false }, pc: { bars: new Map(), meta: null, has: false } },
+  src: FP_SRCS.includes(store.get("fp_src", "cloud")) ? store.get("fp_src", "cloud") : "cloud", skew: 0, hello: false, timer: 0, hl: null, view: "", open: store.get("fp_open", true) };
 const fpSet = () => FP.sets[FP.src];
 // fp-model-start (tests/test_site_footprint.py runs this block in Node)
 const FP_ROWS_CANDLE = 12, FP_ROWS_MAX = 120;
@@ -529,7 +534,7 @@ function onFp(x, reset, src = "pc") {
   if (reset) { P.bars.clear(); P.has = !!x; P.meta = null; }
   if (x && typeof x === "object") {
     if (isNum(x.now)) FP.skew = Date.now() - x.now;
-    if (x.meta && typeof x.meta === "object" && (src === "cloud" || isNum(x.meta.seen))) P.meta = x.meta;
+    if (x.meta && typeof x.meta === "object" && (src !== "pc" || isNum(x.meta.seen))) P.meta = x.meta;
     for (const b of Array.isArray(x.bars) ? x.bars : []) {
       if (b && isNum(b.t) && Array.isArray(b.lv) && [b.o, b.h, b.l, b.c, b.n, b.up, b.dn].every(isNum) && (b.sp === null || isNum(b.sp)) &&
           b.lv.every((e) => Array.isArray(e) && e.length === 3 && e.every(isNum))) P.bars.set(b.t, b);
@@ -545,6 +550,18 @@ function fpState() {
   const P = fpSet(), cloud = FP.src === "cloud";
   if (!STREAM.url) return ["UNAVAILABLE", "", "the page has no relay address (repository variable STREAM_URL)"];
   if (!FP.hello) return ["CONNECTING", "", "waiting for the relay"];
+  if (FP.src === "ct") {
+    const m = P.meta || {}, age = isNum(m.seen) ? Math.max(0, (Date.now() - FP.skew - m.seen) / 1000) : null;
+    if (!P.has || m.configured === false) return ["NOT SET UP", "", "add the four CTRADER_* secrets in GitHub and redeploy the relay (relay/README.md)"];
+    if (m.market_open === false) return ["MARKET SHUT", "", "gold is shut; the cTrader feed resumes when it reopens"];
+    if (m.status === "paused") return ["PAUSED", "warn", `${m.error || "a set-up error"}; tried again at ${isNum(m.paused_until) ? new Date(m.paused_until).toISOString().slice(11, 16) + " UTC" : "the next check"}`];
+    if (m.status === "error" && (age === null || age > 90)) return ["OFFLINE", "warn", `${m.error || "connection lost"}; reconnecting within a minute`];
+    if (age === null) return ["WAITING", "", `cTrader: ${m.status || "connecting"}`];
+    if (age > 180) return ["OFFLINE", "warn", `no cTrader quote for ${fpAgo(age)}: reconnecting`];
+    if (age > 90) return ["STALE", "warn", `last cTrader quote ${fpAgo(age)} ago`];
+    const q = isNum(m.bid) && isNum(m.ask) ? ` · bid ${f(m.bid, 2)} · ask ${f(m.ask, 2)} · spread ${f(m.ask - m.bid, 2)}` : "";
+    return ["LIVE", "bull", `cTrader demo${m.broker ? " · " + m.broker : ""}${m.symbol ? " " + m.symbol : ""}${q} · last quote ${fpAgo(age)} ago`];
+  }
   if (!P.has) return ["UNAVAILABLE", "", cloud ? "the relay has not been redeployed with the 24/7 cloud stream yet" : "the relay has not been redeployed with the footprint endpoint yet"];
   if (cloud) {
     const m = P.meta || {}, age = isNum(m.seen) ? Math.max(0, (Date.now() - FP.skew - m.seen) / 1000) : null;
@@ -575,13 +592,13 @@ function renderFp() {
   const hd = $("#fp-hd"), bd = $("#fp-bd"), nt = $("#fp-nt"), box = $("#fpstrip"); if (!hd || !bd || !nt || !box) return;
   const [st, cls, why] = fpState();
   box.classList.toggle("closed", !FP.open);
-  const P = fpSet(), cloud = FP.src === "cloud";
+  const P = fpSet(), cloud = FP.src === "cloud", ct = FP.src === "ct", pc = FP.src === "pc";
   hd.innerHTML = `<button class="fp-tog" type="button" aria-expanded="${FP.open}">${FP.open ? "▾" : "▸"} Tick footprint</button>
-    <span class="fp-src" role="group" aria-label="Footprint source"><button type="button" data-src="cloud" class="${cloud ? "on" : ""}" title="The relay's own stream of OANDA gold prices (via Finnhub), 24/7, no PC">Cloud 24/7</button><button type="button" data-src="pc" class="${cloud ? "" : "on"}" title="The Expert Advisor in your MT5">MT5 PC</button></span>
-    <span class="dim">${cloud ? "OANDA ticks via Finnhub" : "MT5 ticks from your PC"} · ${esc(S.tf)} candles</span><span class="pill ${cls}">${esc(st)}</span><span class="dim fp-why">${esc(why)}</span>
+    <span class="fp-src" role="group" aria-label="Footprint source"><button type="button" data-src="cloud" class="${cloud ? "on" : ""}" title="The relay's own stream of OANDA gold prices (via Finnhub), 24/7, no PC">Cloud 24/7</button><button type="button" data-src="ct" class="${ct ? "on" : ""}" title="Your cTrader demo account's gold bid / ask, streamed by the relay 24/7, no PC">cTrader</button><button type="button" data-src="pc" class="${pc ? "on" : ""}" title="The Expert Advisor in your MT5">MT5 PC</button></span>
+    <span class="dim">${cloud ? "OANDA ticks via Finnhub" : ct ? "cTrader demo bid / ask" : "MT5 ticks from your PC"} · ${esc(S.tf)} candles</span><span class="pill ${cls}">${esc(st)}</span><span class="dim fp-why">${esc(why)}</span>
     <span class="fp-note">PROXY, not orders: down-ticks × up-ticks per price level (tick rule) · display only</span>`;
   hd.querySelector(".fp-tog").onclick = () => { FP.open = !FP.open; store.set("fp_open", FP.open); renderFp(); };
-  hd.querySelectorAll(".fp-src button").forEach((b) => { b.onclick = () => { FP.src = b.dataset.src === "pc" ? "pc" : "cloud"; store.set("fp_src", FP.src); FP.view = ""; renderFp(); }; });
+  hd.querySelectorAll(".fp-src button").forEach((b) => { b.onclick = () => { FP.src = FP_SRCS.includes(b.dataset.src) ? b.dataset.src : "cloud"; store.set("fp_src", FP.src); FP.view = ""; renderFp(); }; });
   if (!FP.open) { bd.innerHTML = ""; nt.innerHTML = ""; return; }
   const tf = TF_SEC[S.tf] || 900, step = P.meta && FP_STEPS_UI.includes(P.meta.step) ? P.meta.step : 0.5;
   const ncol = Math.max(3, Math.min(16, Math.floor(((bd.clientWidth || box.clientWidth || 900) - 20 - 64) / 92)));
@@ -598,14 +615,14 @@ function renderFp() {
     const bg = dl ? ` style="background:color-mix(in srgb, var(${dl > 0 ? "--bull" : "--bear"}) ${a}%, transparent)"` : "";
     return `<td class="${k}"${bg}>${fpN(x[1])}<i>×</i>${fpN(x[0])}</td>`; }).join("")}</tr>`).join("");
   const foot = M.cols.map((c) => { const miss = c.parts < c.expect && c.t + tf <= now;
-    return `<td>${fpN(c.n)} t · ${f(c.sp, 2)}${miss ? `<br><span class="warn" title="5-minute parts received: ${c.parts} of ${c.expect}; ${cloud ? "the cloud stream was paused or offline" : "the PC was off"} for the rest">${c.parts}/${c.expect} parts</span>` : ""}</td>`; }).join("");
-  const chk = vs ? ` · ${cloud ? "OANDA" : "broker"} close − chart close, median ${fs(vs.med, 2)} over ${vs.n} candles${Math.abs(vs.med) > 3 && !cloud ? ' <span class="warn">(check the PC clock and time zone)</span>' : ""}` : "";
+    return `<td>${fpN(c.n)} t · ${f(c.sp, 2)}${miss ? `<br><span class="warn" title="5-minute parts received: ${c.parts} of ${c.expect}; ${cloud ? "the cloud stream was paused or offline" : ct ? "the cTrader feed was off" : "the PC was off"} for the rest">${c.parts}/${c.expect} parts</span>` : ""}</td>`; }).join("");
+  const chk = vs ? ` · ${cloud ? "OANDA" : ct ? "cTrader" : "broker"} close − chart close, median ${fs(vs.med, 2)} over ${vs.n} candles${Math.abs(vs.med) > 3 && pc ? ' <span class="warn">(check the PC clock and time zone)</span>' : ""}` : "";
   const view = `${S.tf}:${M.ds}:${M.cols.length}`, keep = FP.view === view ? [bd.scrollTop, bd.scrollLeft] : null;
   bd.innerHTML = `<table class="fp-t"><colgroup><col class="fp-pc">${M.cols.map((c) => `<col data-t="${c.t}">`).join("")}</colgroup>
     <thead><tr><th class="fp-p">$${f(M.ds, 2)}</th>${head}</tr></thead><tbody>${body}</tbody>
     <tfoot><tr><th class="fp-p" title="ticks · average spread">t · spr</th>${foot}</tr></tfoot></table>`;
   nt.innerHTML = `<p class="note">Each cell: down-ticks × up-ticks in that $${f(M.ds, 2)} band (green = more up-ticks, red = more down-ticks, boxed = most ticks).
-    ${cloud ? "OANDA gold prices received by the relay from Finnhub, 24/7 (this feed carries no spread: —)" : `Broker mid prices from your MT5${P.meta && P.meta.sym ? " (" + esc(P.meta.sym) + ")" : ""}`}${chk}. Tick counts are price changes, not traded volume; they decide nothing here.</p>`;
+    ${cloud ? "OANDA gold prices received by the relay from Finnhub, 24/7 (this feed carries no spread: —)" : ct ? `Mid prices, (bid + ask) / 2, of your cTrader demo account${P.meta && P.meta.broker ? " (" + esc(P.meta.broker) + (P.meta.symbol ? ", " + esc(P.meta.symbol) : "") + ")" : ""}, streamed by the relay 24/7, with the average spread` : `Broker mid prices from your MT5${P.meta && P.meta.sym ? " (" + esc(P.meta.sym) + ")" : ""}`}${chk}. Tick counts are price changes, not traded volume; they decide nothing here.</p>`;
   if (keep) { bd.scrollTop = keep[0]; bd.scrollLeft = keep[1]; }
   else {                                                                // a new view: the newest candle's close in sight
     FP.view = view;

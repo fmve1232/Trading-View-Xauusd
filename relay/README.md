@@ -104,6 +104,59 @@ it. The PC's footprint stays as it was. The page shows **Cloud 24/7** by default
   the measured rate with about 28 % to spare. If it is still reached, the strip shows PAUSED for the rest of that UTC
   day and `GET /footprint` shows the count. Check the request count in the Cloudflare dashboard the first days.
 
+## cTrader demo feed (optional; operator, 18 Dec)
+
+The operator asked: "I want tick data to be updated on every second. I have opened a demo account on CTrader". With
+four extra secrets, the relay also streams the **bid and ask of the operator's own cTrader demo account** for gold, 24/7,
+with no PC. The code is in `relay/ctrader.js` and the tests in `tests/ctrader.test.mjs`.
+
+- **What the page gets.** A third source in the footprint strip, **cTrader**, next to Cloud 24/7 and MT5 PC:
+  - the mid, (bid + ask) / 2, classed by the tick rule into the same 5-minute footprint;
+  - the average spread of each candle;
+  - the live bid, ask and spread in the strip's status line;
+  - updates sent once a second.
+- **What the hourly check gets.** `GET /tape` adds the cTrader minute bars as `ct`. The check records OANDA against
+  cTrader, and cTrader against Twelve Data. These are shown, never judged: the pass rule stays as stated before the first
+  check (`docs/data/TICK_SOURCE_CHECK.md`).
+- **How it connects.**
+  - cTrader's JSON interface is only on port 5036 (`demo.ctraderapi.com:5036`).
+  - A Worker's normal `fetch()` is not documented to reach a custom port, so the relay opens a TLS socket
+    (`cloudflare:sockets`) and frames the WebSocket itself.
+  - It runs the official message sequence (Spotware's `openapi-proto-messages`, commit a9676f2): application auth, the
+    token's accounts, the **demo** account's auth (a live account is never used), the symbol list (XAUUSD, else a name
+    starting with it, else GOLD), then the spot subscription.
+  - A heartbeat goes every 10 s; 45 s without a message ends the connection.
+  - It runs while gold trades, and the minute alarm reconnects it.
+- **Read only.** The token's scope can be "Account info". No order message exists in the code.
+- **Tokens.**
+  - When cTrader says the access token has expired or is invalid, the relay renews it with the refresh token.
+  - cTrader replaces the refresh token on every use, so the relay keeps the new pair in its own storage.
+  - If you later save a new pair as secrets, it takes over from the stored one. The relay tells them apart by a hash,
+    never by showing the value.
+- **Set-up errors.** Wrong keys, an application not yet active, no demo account, no gold symbol, or a refused renewal
+  pause the feed for 30 minutes and show the reason in the strip, instead of retrying every minute.
+- **Cost.** $0. The connection is an outgoing socket from the Durable Object that is already open all day. Outgoing
+  messages to the pages are not billed.
+
+**Set-up (the operator, about 10 minutes):**
+
+1. **Register an application.**
+   - At **openapi.ctrader.com**, log in with the same cTrader ID as the demo account.
+   - Go to *Applications → Add new app*.
+   - Name: `XAUUSD price relay`. Description: `Read-only gold price feed for my own dashboard. No trading.`
+   - Wait until its status is **Active**.
+2. **Get the tokens.**
+   - On the Applications page, open **Playground**, choose the scope **Account info**, and click **Get token**.
+   - Log in and allow access to the **demo** account.
+   - Copy the **Access token** and the **Refresh token**. The application's page shows its **Client ID** and
+     **Client Secret**.
+3. **Save the four secrets.** In GitHub, go to *Settings → Secrets and variables → Actions → New repository secret*.
+   Add `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN` and `CTRADER_REFRESH_TOKEN`. They go under
+   Secrets, never Variables. Never paste them anywhere else.
+4. **Deploy.** Go to *Actions → stream-relay → Run workflow*.
+   - The run checks the four names (never the values) and stores them as Worker secrets.
+   - Its summary then shows the cTrader feed's state: status, broker, symbol and the time of the last quote.
+
 ## Setup (about 10 minutes, one time)
 
 1. **Finnhub:** sign up at https://finnhub.io and copy your API key.

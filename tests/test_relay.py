@@ -15,6 +15,14 @@ def test_relay_worker_logic():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_relay_ctrader_feed():
+    """The cTrader demo feed (relay/ctrader.js, operator 2026-12-18): framing, the official message sequence against a fake
+    server, token renewal, set-up errors, the hub's third footprint."""
+    r = subprocess.run(["node", "--test", os.path.join(HERE, "ctrader.test.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_scheduler_worker_logic():
     r = subprocess.run(["node", "--test", os.path.join(HERE, "scheduler.test.mjs")], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
