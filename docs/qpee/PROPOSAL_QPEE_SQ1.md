@@ -23,7 +23,7 @@ The registration is `research/registrations/QPEE-SQ1.json`; this page explains i
 | **QPEE-SW1** (HistData 2010–2017) | Sweeps of the previous day / week high / low, the Asia and London highs / lows and equal highs / lows: no entry better than matched random entries. Best validation rate 45.6%, which is what the stop and target sizes give by themselves. |
 | **QPEE-NR1** (2016–2017) | Breakouts of the same levels and of the current day's high / low, entered at once, after no retest or on a pullback: all 26 candidates failed. |
 | **QPEE-LB1** (2018–2019, never read before) | Previous day / week / month sweeps at random (24.0% vs 27.5% at +15); breakouts **worse** than random (43.1% vs 50.6%). |
-| **Your live alerts** (23 Nov – 18 Dec 2026) | Sweep reversals reached +$10 before the wick 26.3% of 167 times; the stop size alone gives 34.5%. Breakout entries at the confirmation close: 58.7% of 213 against 65.3%. |
+| **Your live alerts** (sweeps 23 Nov – 18 Dec, breakouts 26 Nov – 18 Dec 2026; the newest 300 of each are kept) | Sweep reversals reached +$10 before the wick 26.3% of 167 times; the stop size alone gives 34.5%. Breakout entries at the confirmation close: 58.7% of 213 against 65.3%. |
 
 **What no study has done.** Every study above took each sweep or breakout **on its own**. None asked whether the
 **sequence of the day** picks out the ones that work:
