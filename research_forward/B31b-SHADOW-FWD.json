@@ -10415,6 +10415,31 @@
 "vol_ratio": 0.886,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1797809400|1|NYH|3663.24",
+"module": "C",
+"dir": 1,
+"kind": "NYH",
+"lv": 3663.24,
+"order_t": 1797809400,
+"order_close": 1797810300,
+"recorded_utc": 1797810563,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3663.24,
+"market": null,
+"p_ref": 3663.24,
+"stop": 3656.3016000000002,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": true,
+"vol_ratio": 0.201,
+"cost": 0.97,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
