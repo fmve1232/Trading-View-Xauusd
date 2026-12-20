@@ -56,12 +56,23 @@ OZ = 100.0
 KEEP_EVENTS, BUNDLE_AT = 300, 5
 BEYOND_KEEP = 10                               # unbroken same-side levels kept per event for the room check
 EPS = 1e-9
-STATIC = {1: ("PWH", "PDH", "ASH", "LOH", "NYH"), -1: ("PWL", "PDL", "ASL", "LOL", "NYL")}
-RANK = {"PW": 7, "PD": 6, "AS": 5, "LO": 5, "NY": 5, "EQ": 4, "RG": 3, "SW": 2}
+# Amendment A5 (operator 2026-12-20): the previous month, the current day so far and the session in progress so far.
+A5 = ("PMH", "PML", "CDH", "CDL", "AXH", "AXL", "LXH", "LXL", "NXH", "NXL")
+STATIC = {1: ("PWH", "PDH", "ASH", "LOH", "NYH", "PMH", "CDH", "AXH", "LXH", "NXH"),
+          -1: ("PWL", "PDL", "ASL", "LOL", "NYL", "PML", "CDL", "AXL", "LXL", "NXL")}
+# A5 levels rank 1, below every original level, so an event that involves an original level keeps its reference
+RANK = {"PW": 7, "PD": 6, "AS": 5, "LO": 5, "NY": 5, "EQ": 4, "RG": 3, "SW": 2, "PM": 1, "CD": 1, "AX": 1, "LX": 1,
+        "NX": 1}
 NAMES = {"PWH": "prev week high", "PWL": "prev week low", "PDH": "prev day high", "PDL": "prev day low",
          "ASH": "Asia high", "ASL": "Asia low", "LOH": "London high", "LOL": "London low", "NYH": "New York high",
          "NYL": "New York low", "EQH": "equal highs", "EQL": "equal lows", "RGH": "range high", "RGL": "range low",
-         "SWH": "swing high", "SWL": "swing low"}
+         "SWH": "swing high", "SWL": "swing low", "PMH": "prev month high", "PML": "prev month low",
+         "CDH": "day high so far", "CDL": "day low so far", "AXH": "Asia high so far", "AXL": "Asia low so far",
+         "LXH": "London high so far", "LXL": "London low so far", "NXH": "New York high so far",
+         "NXL": "New York low so far"}
+CD_DAY_SEC, SO_FAR_AGE_SEC = 4 * 3600, 3600    # A5: 4 h of the day passed; the extreme set at least 1 h earlier
+SESSION_TF_MAX = 3600                          # A5: session-so-far levels on 15m / 30m / 1h (a 4h bar is a session)
+SESS_SO_FAR = (("AX", "in_asian"), ("LX", "in_london"), ("NX", "in_ny"))
 SESSION = {"ASIAN": "Asia", "LONDON": "London", "LONDON+NY": "London+NY", "NEW YORK": "New York", "OFF": "other"}
 
 
@@ -83,14 +94,89 @@ def _rank(kind: str) -> int:
     return RANK[kind[:2]]
 
 
+# ---------------- amendment A5 levels ----------------
+def month_levels(b: dict | None) -> dict:
+    """{year * 100 + month: (high, low)} of every COMPLETE calendar month of trading dates (New York 17:00 rollover) in
+    these bars: the first month present may be partial and the last has not ended, so neither counts."""
+    if b is None or len(b["t"]) == 0:
+        return {}
+    cal = sessions.calendar(pd.DatetimeIndex(pd.to_datetime(np.asarray(b["t"], np.int64), unit="s", utc=True)))
+    td = pd.DatetimeIndex(cal["trading_date"])
+    mk = np.asarray(td.year * 100 + td.month, np.int64)
+    keys = list(dict.fromkeys(mk.tolist()))
+    out = {}
+    for k in keys[1:-1]:
+        m = mk == k
+        out[int(k)] = (float(np.max(np.asarray(b["h"], float)[m])), float(np.min(np.asarray(b["l"], float)[m])))
+    return out
+
+
+def month_source(payloads: dict) -> dict:
+    """The bars the previous-month levels are read from: 1h, else 4h (the 15m / 30m payloads hold under a month)."""
+    for tf in ("1h", "4h"):
+        b = _bars(payloads.get(tf))
+        if b is not None:
+            return b
+    return None
+
+
+def _so_far(t: np.ndarray, h: np.ndarray, l: np.ndarray, group: np.ndarray, member: np.ndarray, min_elapsed: int):
+    """For each bar i in a run of equal `group` (only bars with member[i]): the run's running high / low over its bars
+    BEFORE i, live when bar i opened at least min_elapsed s after the run's first bar and at least SO_FAR_AGE_SEC after
+    the first bar that reached the extreme; NaN otherwise. A run that starts at the first bar may have started before
+    these bars, so it gives no level."""
+    n = len(t)
+    hi, lo = np.full(n, np.nan), np.full(n, np.nan)
+    start = None                                 # open time of the run's first bar; None = no run, or a partial one
+    xh = xl = None                               # (value, open time of the first bar reaching it)
+    for i in range(n):
+        if not member[i]:
+            start, xh, xl = None, None, None
+            continue
+        if i == 0 or not member[i - 1] or group[i] != group[i - 1]:
+            start, xh, xl = (None if i == 0 else int(t[i])), None, None
+        elif start is not None and int(t[i]) - start >= min_elapsed:
+            if xh is not None and int(t[i]) - xh[1] >= SO_FAR_AGE_SEC:
+                hi[i] = xh[0]
+            if xl is not None and int(t[i]) - xl[1] >= SO_FAR_AGE_SEC:
+                lo[i] = xl[0]
+        if np.isfinite(h[i]) and (xh is None or h[i] > xh[0]):
+            xh = (float(h[i]), int(t[i]))
+        if np.isfinite(l[i]) and (xl is None or l[i] < xl[0]):
+            xl = (float(l[i]), int(t[i]))
+    return hi, lo
+
+
+def a5_pools(t, h, l, cal: pd.DataFrame, sec: int, months: dict | None) -> dict:
+    """Amendment A5's levels at the open of every bar: PMH / PML (previous complete month), CDH / CDL (the day so far)
+    and AXH ... NXL (the session in progress so far; 15m / 30m / 1h only)."""
+    n = len(t)
+    td = pd.DatetimeIndex(cal["trading_date"])
+    mk = np.asarray(td.year * 100 + td.month, np.int64)
+    prev = np.where(mk % 100 == 1, mk - 100 + 11, mk - 1)
+    months = months or {}
+    out = {"PMH": np.array([months[int(k)][0] if int(k) in months else np.nan for k in prev], float),
+           "PML": np.array([months[int(k)][1] if int(k) in months else np.nan for k in prev], float)}
+    day = np.asarray(cal["trading_date"].to_numpy())
+    out["CDH"], out["CDL"] = _so_far(t, h, l, day, np.ones(n, bool), CD_DAY_SEC)
+    for nm, col in SESS_SO_FAR:
+        if sec <= SESSION_TF_MAX:
+            out[nm + "H"], out[nm + "L"] = _so_far(t, h, l, day, cal[col].to_numpy(bool), 0)
+        else:
+            out[nm + "H"], out[nm + "L"] = np.full(n, np.nan), np.full(n, np.nan)
+    return out
+
+
 # ---------------- detection: a pure function of closed bars ----------------
-def detect(t, o, h, l, c, sec: int, live: dict | None = None) -> tuple[list[dict], dict]:
+def detect(t, o, h, l, c, sec: int, live: dict | None = None, months: dict | None = None) -> tuple[list[dict], dict]:
     """Every breakout on these closed bars, each from the bars closed by its own close. Returns (events, context) where
     context holds the arrays the stages and shadow entries need (atr, session label, cost model).
 
     live (amendment A3): when a dict is given, live[i][s] lists the levels (kind, price, key) still live at the OPEN of
     bar i on side s, i = 1 .. n-1, and live[n][s] the swing / equal / range levels live at the open of the next (still
-    forming) bar. The sweep monitor reads them; the breakouts are the same with or without it."""
+    forming) bar. The sweep monitor reads them; the breakouts are the same with or without it.
+
+    months (amendment A5): month_levels() of a longer payload for PMH / PML; None = no previous-month level."""
     t = np.asarray(t, np.int64)
     o, h, l, c = (np.asarray(x, float) for x in (o, h, l, c))
     n = len(c)
@@ -99,6 +185,7 @@ def detect(t, o, h, l, c, sec: int, live: dict | None = None) -> tuple[list[dict
         return [], ctx
     cal = sessions.calendar(pd.DatetimeIndex(pd.to_datetime(t, unit="s", utc=True)))
     pools, _ = shadow.build_pools(h, l, cal, np.full(n, np.nan), np.full(n, np.nan))
+    pools.update(a5_pools(t, h, l, cal, sec, months))
     atr = np.asarray(ta.atr(h, l, c, 14), float)
     dord = pd.factorize(cal["trading_date"])[0]
     sess = shadow.session_label(cal)
@@ -168,12 +255,13 @@ def detect(t, o, h, l, c, sec: int, live: dict | None = None) -> tuple[list[dict
                 used.add(x[2])
                 if x[0] in ("RGH", "RGL"):
                     last_rg = i
-            ref = min(crossed, key=lambda x: (s * (x[1] - c[i - 1]), -_rank(x[0])))
+            orig = [x for x in crossed if x[0] not in A5]          # A5: an original level keeps the reference
+            ref = min(orig or crossed, key=lambda x: (s * (x[1] - c[i - 1]), -_rank(x[0])))
             prim = max(crossed, key=lambda x: (_rank(x[0]), -s * x[1]))
             a_prev = float(atr[i - 1]) if np.isfinite(atr[i - 1]) else float("nan")
             body = s * (c[i] - o[i])
-            beyond = sorted({round(x[1], 2) for x in cand if x[2] not in used and s * (x[1] - c[i]) > EPS},
-                            key=lambda v: s * v)
+            beyond = sorted({round(x[1], 2) for x in cand if x[2] not in used and x[0] not in A5
+                             and s * (x[1] - c[i]) > EPS}, key=lambda v: s * v)   # A5: the room check reads originals
             events.append({"i": i, "t": int(t[i]), "t_close": int(t[i]) + sec, "dir": s, "ref": round(ref[1], 2),
                            "ref_kind": ref[0], "primary": prim[0],
                            "levels": sorted(({"kind": x[0], "price": round(x[1], 2)} for x in crossed),
@@ -182,7 +270,7 @@ def detect(t, o, h, l, c, sec: int, live: dict | None = None) -> tuple[list[dict
                            "atr": a_prev, "body_atr": body / a_prev if a_prev > 0 else float("nan"),
                            "disp": bool(a_prev > 0 and body >= DISP_ATR * a_prev - EPS),
                            "gap": bool(s * (o[i] - ref[1]) > EPS), "sess": str(sess[i]),
-                           "beyond": beyond[:BEYOND_KEEP]})
+                           "beyond": beyond[:BEYOND_KEEP], "a5": not orig})
     if live is not None:                           # the forming bar: what is live at its open (no static pools)
         nxt = pd.Timestamp(int(t[-1]) + sec, unit="s", tz="UTC")
         d_next = int(dord[-1]) + int(sessions.calendar(pd.DatetimeIndex([nxt]))["trading_date"].iloc[0]
@@ -386,13 +474,14 @@ def scan(state: dict, payloads: dict, t_now: int, budget: float) -> list[dict]:
     bk = book(state, t_now)
     due = []
     b15 = _bars(payloads.get("15m"))
+    months = month_levels(month_source(payloads))  # amendment A5: the previous month's high / low
     for tf in tfs():
         sec = TFS[tf]
         b = _bars(payloads.get(tf))
         if b is None:
             continue
         since = since_tf(bk, tf, t_now)
-        evs, ctx = detect(b["t"], b["o"], b["h"], b["l"], b["c"], sec)
+        evs, ctx = detect(b["t"], b["o"], b["h"], b["l"], b["c"], sec, months=months)
         n = len(b["c"])
         newest = n - 1
         for ev in evs:
@@ -408,6 +497,8 @@ def scan(state: dict, payloads: dict, t_now: int, budget: float) -> list[dict]:
                        "close": round(ev["close"], 2), "sess": ev["sess"], "disp": ev["disp"],
                        "body_atr": None if not math.isfinite(ev["body_atr"]) else round(ev["body_atr"], 2),
                        "stages": {}, "phone": {}}
+                if ev.get("a5"):                     # amendment A5: only added levels (records of the others unchanged)
+                    rec["a5"] = True
                 bk["events"][eid] = rec
             for stage, j in stage_list(ev, st):
                 if stage in rec["stages"]:
@@ -487,8 +578,8 @@ def snapshot(state: dict, t_now: int) -> dict:
     return {"id": ID, "on": True, "mode": mode(), "t": int(t_now), "since": bk["since"], "since_tf": bk.get("since_tf", {}),
             "tfs": [TF_LABEL[tf] for tf in tfs()], "events": recent,
             "counts": counts(bk, t_now), "watch_bars": WATCH, "fresh_sec": FRESH_SEC,
-            "rules": ("A breakout is an M15 / M30 / H1 / H4 bar that CLOSES beyond a level (swing, previous day / week, Asia / London / "
-                      "New York session, equal highs / lows, range) after the bar before closed inside it; a wick is not "
+            "rules": ("A breakout is an M15 / M30 / H1 / H4 bar that CLOSES beyond a level (swing, previous day / week / month, Asia / London / "
+                      "New York session, the day so far, the session in progress so far, equal highs / lows, range) after the bar before closed inside it; a wick is not "
                       "enough. CONFIRMED: a displacement close (body at least 1 ATR) or two more closes beyond. FAILED: a "
                       "close back inside within 16 bars of that timeframe. Every session, both directions, each timeframe on its own."),
             "shadow": ("ENTRY READY is computed in SHADOW only (market at the confirmation close, or a limit at the level) "
