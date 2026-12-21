@@ -142,6 +142,17 @@
    "messages": "the existing formats; level names: prev month high / low, day high / low so far, Asia / London / New York high / low so far. Entry: Not validated stays on every message.",
    "evidence_known": "QPEE-LB1 (2018-2019, never read before): sweeps and breakouts of PDH/PDL, PWH/PWL, PMH/PML reached +15 s no more often than matched random entries (breakouts worse). QPEE-NR1 (2016-2017): current-day high / low sweeps and breakouts at random. The running session high / low has not been tested. None is a validated entry.",
    "not_changed": "every threshold, stage rule, stop, target, check value, switch (ALERT_BREAKOUTS, ALERT_SWEEPS, BREAKOUT_TFS), the stored record sizes, the engine, configuration and freeze key, the forward ledgers, H2 and every arm, Pine. No probability, no size, no order is added."
+  },
+  {
+   "id": "A6",
+   "created_utc": "2026-12-21",
+   "status": "Written and committed before any A6 code, after an audit of the live records. It repairs record keeping only. Not merged without the operator's explicit word.",
+   "request": "Operator, 2026-12-21: \"Conduct a full audit after merging the PR as a third party. Analyze each and every value, each and every feature, and please make sure that everything is at right sequence, at right direction, and at right calibration.\"",
+   "finding": "The monitors read a rolling window of bars and record every event they detect that is newer than the monitor's start, however old it is. Two effects, measured on the durable outcome log to 2026-12-21 21:49 UTC: (1) as the window's first bar moves forward, its first day, week and session are cut and the memory of levels already taken before it is lost, so old bars produce new, phantom events: 47 of 194 sweeps and 12 breakouts were first created more than 5 days after their bar closed (all LATE, none sent to the phone). They entered the site's sweep record: +$10 first 47 of 188 (25.0%) as shown, 39 of 145 (26.9%) without them. (2) Breakouts evicted by the 300-event cap are still inside the window, so every run creates them again with every stage LATE: 574 of 777 logged ids have more than one line, 74 breakouts lost their SENT status in the later line and 15 have a different final result there. The first line of every id is intact (the log is append-only).",
+   "rule_1_age": "A new sweep or breakout record is created only when its bar closed at most 5 days (432000 s) before the run. Five days is longer than gold's longest closure plus a run outage, and far shorter than the 15m window (about 16 trading days). Records already in the state keep being followed as before. The phone is unaffected: it only ever sends a stage within 20 minutes of its close.",
+   "rule_2_live_record": "The sweep record on the site counts only sweeps the monitor saw live: a record whose SWEEP stage is LATE is left out of every row. This removes the phantoms already in the state.",
+   "reading_the_log": "For any statistic from the durable log, an id's record is its first final line; later lines of the same id written after 2026-12-09 may be re-created copies.",
+   "unchanged": "Levels, events, references, stages, targets, phone texts, freshness, caps, the fast lane's watch, the engine and the freeze key. No outcome was used to choose either rule; the 5-day limit follows from the calendar and the window length."
   }
  ]
 }
