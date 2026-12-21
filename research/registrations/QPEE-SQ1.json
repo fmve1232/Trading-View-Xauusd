@@ -2,7 +2,7 @@
  "id": "QPEE-SQ1",
  "title": "The day's sequence on XAUUSD: the day opens in the middle of the previous day's range, price reaches the previous day's high or low first and sweeps or breaks it, then London takes the Asia high / low and New York takes the London high / low. Does entering at those points reach the target before the stop more often than matched random entries?",
  "created_utc": "2026-12-20",
- "status": "WRITTEN before any code or outcome of this study. NOT APPROVED TO RUN. Nothing is downloaded, coded or run until the operator approves this registration. Counts disclosed in 'disclosure' were made before writing it; no outcome was read.",
+ "status": "APPROVED TO RUN by the operator on 2026-12-21 (\"Yes, merge it and run the study\", after reading this registration and docs/qpee/PROPOSAL_QPEE_SQ1.md). Written 2026-12-20 before any code or outcome; the clarifications below were committed after the approval and before any code. Counts disclosed in 'disclosure' were made before writing it; no outcome was read.",
  "operator_instruction": "2026-12-20: \"consider as market start in the middle of the previous day low and high, and it try to achieve the previous day low or high level. And there are two options: either it liquidates the low or high price, or break it out the previous price of low and high. After the liquidity and breakout, it sets a new high and low of the Asian session, and we have to monitor the high and low of different sessions as well, as Asian session high and low can be breached in the next London session and then goes on ... So if we enter in the trade at that point, we can achieve our target.\" Asked whether to write the registration to test this sequence, nothing run until approved: \"Yes, approve, but also consider the session low and high as well.\"",
  "proposal": "docs/qpee/PROPOSAL_QPEE_SQ1.md",
  "question": "On trading days that open in the middle half of the previous day's range, does entering at (S1) the day's first sweep or breakout of the previous day's high / low, (S2) London's first sweep or breakout of that day's Asia high / low after an S1 in Asia, or (S3) New York's first sweep or breakout of the London high / low after an S2, reach +10 s before the stop more often than matched random entries, with a positive net R per trade after today's cost?",
@@ -65,5 +65,19 @@
   "5. The results document and the decision log entry."
  ],
  "unchanged": "the alerts (including W7 amendment A5), the engine, the freeze key, the Pine files, the forward ledgers, the B36 / B37 records, every registered forward test; NO VALIDATED EDGE = NO TRADE; zero expenditure.",
- "no_rescue": "each partition is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept."
+ "no_rescue": "each partition is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept.",
+ "approval": {
+  "date_utc": "2026-12-21",
+  "operator": "\"Yes, merge it and run the study\" (reply to: 'do you approve running the sequence study as written in docs/qpee/PROPOSAL_QPEE_SQ1.md?')"
+ },
+ "clarifications_before_code": {
+  "chain_steps": "A step exists for the chain only when it is typed (sweep or breakout): a bar beyond both levels, or one closing exactly at the level, ends the chain for that day (no later step). QPEE-SW1's exclusions (daily break, weekly open, missing ticks) take that step's TRADE out (counted) but the step still counts for the chain, because the sequence happened.",
+  "s1_in_asia": "'an S1 whose bar closed before 07:00 UTC' = the S1 bar closes at or before 07:00 UTC on the calendar day of its trading date (the 06:45-07:00 bar is the last Asia bar).",
+  "session_bars": "Asia bars = the trading day's 15m bars with UTC hour >= 22 or < 7 (QPEE-SW1's accumulation); London = hours 7-11; New York = hours 12-19. The trading date is QPEE-SW1's (New York 17:00 rollover).",
+  "unconditioned": "each step's unconditioned events = the same first touch on EVERY day, without C1 or the chain: S1u = the day's first PDH / PDL touch; S2u = London's first touch of that day's Asia high / low; S3u = New York's first touch of the London high / low. The sequence's own effect = conditioned minus not-conditioned events of the same step and entry (qpee_stats.boot_diff, days resampled jointly). Reported, decides nothing.",
+  "entries": "R1 and E0 exactly as QPEE-LB1's event_rows computes them (fill, structural or 13 s stop, control3 matched control, _rows); H2C and the trend variants are not used. The code calls QPEE-LB1's and QPEE-SW1's functions unchanged and a test checks its rows equal QPEE-LB1's R1 / E0 rows.",
+  "minimum_decided": "development 100, test 30 (as the registration); fewer = INSUFFICIENT.",
+  "test_2009_gate": "before any 2009 event is formed: hour coverage per calendar month of 2009 (months under 99% are left out and listed; events in them are excluded as 'month_not_covered'), zero crossed minute quotes (ask close below bid close), and the daylight-saving check (least-active UTC hour of 20-23 = 21 in New York summer, 22 in winter). A failed check = TEST NOT RUN.",
+  "multiple_testing": "development: Holm over the six candidates at +10 s; test: Holm over the candidates opened."
+ }
 }
