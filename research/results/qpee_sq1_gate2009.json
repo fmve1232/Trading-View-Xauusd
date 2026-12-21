@@ -1,0 +1,52 @@
+{
+ "registration": "QPEE-SQ1",
+ "code_sha256": "7fa646d437f4e1fc",
+ "coverage_by_month": {
+  "2009-01": 0.0,
+  "2009-02": 0.0,
+  "2009-03": 1.0,
+  "2009-04": 1.0,
+  "2009-05": 1.0,
+  "2009-06": 1.0,
+  "2009-07": 1.0,
+  "2009-08": 1.0,
+  "2009-09": 1.0,
+  "2009-10": 1.0,
+  "2009-11": 1.0,
+  "2009-12": 1.0
+ },
+ "months_kept": [
+  "2009-03",
+  "2009-04",
+  "2009-05",
+  "2009-06",
+  "2009-07",
+  "2009-08",
+  "2009-09",
+  "2009-10",
+  "2009-11",
+  "2009-12"
+ ],
+ "months_left_out": [
+  "2009-01",
+  "2009-02"
+ ],
+ "checks": {
+  "crossed_quotes": {
+   "ok": false,
+   "crossed_minutes": 65445,
+   "minutes": 276110
+  },
+  "utc_dst": {
+   "ok": true,
+   "ny_summer": 21,
+   "ny_winter": 22,
+   "expected": "21 in New York summer time, 22 in winter (17:00 New York)"
+  },
+  "coverage": {
+   "ok": true,
+   "months_kept": 10
+  }
+ },
+ "pass": false
+}

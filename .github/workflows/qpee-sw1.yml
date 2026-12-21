@@ -56,7 +56,7 @@ jobs:
       - name: Minute bars per year
         run: for y in $(seq 2010 2019); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
       - name: Tests (the study code on synthetic data)
-        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_nr1.py tests/test_qpee_lb1.py tests/test_qpee_tf1.py tests/test_qpee_sweep_data.py tests/test_integrity.py
+        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_nr1.py tests/test_qpee_lb1.py tests/test_qpee_tf1.py tests/test_qpee_sq1.py tests/test_qpee_sweep_data.py tests/test_integrity.py
       - name: Configure git
         run: |
           git config user.name "qpee-sw1-research"
@@ -148,3 +148,24 @@ jobs:
           python -m quantum.research.qpee_tf1 run --cache "$CACHE_DIR" --out research/results/qpee_tf1.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_tf1.json research/trials.jsonl
           git commit -q -m "QPEE-TF1: the one run, 2010-2019 (read data)" && git pull -q --rebase && git push -q
+      - name: 'QPEE-SQ1 development 2010-2019, once (descriptive; refuses to run if its result exists)'
+        if: ${{ env.STAGE == 'sq1' }}
+        run: |
+          python -m quantum.research.qpee_sq1 develop --cache "$CACHE_DIR" --out research/results/qpee_sq1_development.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_sq1_development.json research/trials.jsonl
+          git commit -q -m "QPEE-SQ1: development run 2010-2019 (descriptive)" && git pull -q --rebase && git push -q
+          if python -c "import json,sys; v=json.load(open('research/results/qpee_sq1_development.json')); sys.exit(0 if any(x.get('verdict')=='PASS' for x in v['verdicts'].values()) else 1)"; then echo "SQ1_TEST=1" >> "$GITHUB_ENV"; else echo "No candidate passed on development: 2009 stays sealed."; fi
+      - name: 'QPEE-SQ1: 2009 ticks, minutes and data gate (counts only, no outcome), only after a development pass'
+        if: ${{ env.STAGE == 'sq1' && env.SQ1_TEST == '1' }}
+        run: |
+          python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2009-01 --end 2009-12 --pause 3 --clock new_york || true
+          python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year 2009
+          python -m quantum.research.qpee_sq1 gate2009 --cache "$CACHE_DIR" --out research/results/qpee_sq1_gate2009.json || echo "SQ1_GATE_FAILED=1" >> "$GITHUB_ENV"
+          git add research/results/qpee_sq1_gate2009.json
+          git commit -q -m "QPEE-SQ1: 2009 data gate (counts only, no outcome)" && git pull -q --rebase && git push -q
+      - name: 'QPEE-SQ1 test 2009, once, only for candidates that passed on development (refuses to run if its result exists)'
+        if: ${{ env.STAGE == 'sq1' && env.SQ1_TEST == '1' && env.SQ1_GATE_FAILED != '1' }}
+        run: |
+          python -m quantum.research.qpee_sq1 test --cache "$CACHE_DIR" --dev research/results/qpee_sq1_development.json --gate research/results/qpee_sq1_gate2009.json --out research/results/qpee_sq1_test.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_sq1_test.json research/trials.jsonl
+          git commit -q -m "QPEE-SQ1: test run 2009" && git pull -q --rebase && git push -q
