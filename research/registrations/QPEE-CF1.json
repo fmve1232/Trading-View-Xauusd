@@ -1,0 +1,48 @@
+{
+ "id": "QPEE-CF1",
+ "title": "Confirmation of the only two positive leads (QPEE-SQ1's S2 breakout and QPEE-LB1's previous-week-high breakout) on data their rules have never been applied to: HistData ticks 2020-2026 run once, and a forward record on live bars from the registration date",
+ "created_utc": "2026-12-21",
+ "status": "WRITTEN before any code or outcome of this study. NOT APPROVED TO RUN. Nothing is downloaded, coded or run until the operator approves.",
+ "operator_instruction": "2026-12-21: \"Considering all the criteria we have discussed so far, let's find out the best strategy for trading live market so that we can achieve 90% goal.\"",
+ "proposal": "docs/qpee/PROPOSAL_QPEE_CF1.md",
+ "why_these_two": {
+  "S2-BR (QPEE-SQ1)": "development 2010-2019 PASS: 66.2% of 136 reached +10 s before the 13 s stop vs 57.7% matched random, Holm p 0.0438, net R +0.140 [+0.003, +0.278]; 2009 not run (data gate); PROMISING ON READ DATA.",
+  "LEAD (QPEE-LB1)": "previous-week-high breakouts, E0, +15 s: 2010-2017 57.7% of 104 vs 44.1% (the years QPEE-NR1 found it in); never-read test 2018-2019 60.7% of 28 vs 50.3%, net R +0.203 [-0.146, +0.543], INSUFFICIENT.",
+  "everything_else": "every other registered entry (QPEE-SW1, -NR1, -LB1, -TF1, -SQ1, F4-WF, F4-FP, the engine's forward arms) is at or below matched random entries; nothing else is carried."
+ },
+ "rules_unchanged": {
+  "S2-BR": "QPEE-SQ1 exactly (registration and its clarifications; code quantum/research/qpee_sq1.py sha256-16 7fa646d437f4e1fc): C1 middle half; a typed S1 closing by 07:00 UTC; London's first 15m bar beyond the Asia high / low closing beyond it; E0 entry 60 s after its close; stop 13 s; +10 s decides, +15 / +20 reported.",
+  "LEAD": "QPEE-LB1 exactly (quantum/research/qpee_lb1.py 6c35929c2e603395): every breakout bar whose broken levels include PWH; E0 entry; stop 13 s; +15 s decides, +10 / +20 reported.",
+  "no_change": "no level, window, stop, target, cost, control or pass rule is changed, and no third rule is added."
+ },
+ "part_A_replication": {
+  "data": "HistData.com XAUUSD ticks (New York clock, QPEE-SW1-A1 / -A2), 2020-01 .. 2026-11, downloaded by the same GitHub Actions job one month at a time; 2019 loaded as the warm-up year for previous-day / week levels (its outcomes are not computed). Raw data never committed.",
+  "read_status": "these years' PRICES were read by earlier studies through Twelve Data 15-minute bars (e.g. B31b-W3 breakouts 2020-2023, F4-WF / F4-FP 2020-2026); neither rule has ever been applied to them and no tick file of these years has been read. Not unseen data in the strict sense: a pass reads REPLICATED ON A SECOND PERIOD, not VALIDATED.",
+  "gate": "before any event is formed, per year: hour coverage >= 99% per month (months below are left out and listed), zero crossed minute quotes, the daylight-saving check (QPEE-SQ1's gate2009 rule, applied to each year). A year that fails is left out and listed; if fewer than 4 years pass, PART A NOT RUN.",
+  "run": "once; refuses to run if its result file exists."
+ },
+ "part_B_forward": {
+  "data": "the website's own stored XAU/USD bars (market-data branch, Twelve Data mid, trading hours only), 5-minute bars for the race and 15-minute bars for the rules, from 2026-12-22 00:00 UTC (the day after this registration). No production change: nothing is recorded live; the read computes everything from the stored bars after the start date.",
+  "race": "on 5-minute bars after the entry bar's close + 60 s (the next 5-minute open as the fill): a bar touching both the stop and the target counts as the stop; a bar opening beyond the stop counts as the stop; 24-hour limit.",
+  "control": "matched random entries from the same forward bars: same direction, stop and targets, same ISO week, other trading days, clock time within +-60 min.",
+  "read": "once, when both rules have at least 30 decided trades or on 2028-12-31, whichever comes first; no interim look at outcomes (a count of events without outcomes may be reported).",
+  "phone": "nothing is sent to the phone: NO VALIDATED EDGE = NO TRADE until this test passes and a separate decision is made."
+ },
+ "pass_rule": {
+  "each_part": "per rule: lift over matched random > 0 with Holm-adjusted one-sided p < 0.05 over the two rules, AND the day-cluster lower 95% bound of net R per trade after today's FundedNext cost > 0, AND at least 30 decided trades (fewer = INSUFFICIENT).",
+  "verdicts": "A rule that passes BOTH parts = VALIDATED (the only verdict that allows a proposal to alert or trade it). A pass in one part only = PROMISING. Otherwise FAILED. Part A is read before Part B; Part B is read regardless of Part A.",
+  "ninety_percent": "reported as measured with its Wilson interval and the stop / target geometry's own rate; never a goal; nothing is tuned toward it."
+ },
+ "power": "Part A: about 14 S2 breakouts and 13-15 previous-week-high breakouts a year (QPEE-SQ1 development; QPEE-LB1), so about 95 of each over 6.9 years before exclusions. Minimum detectable lift at 80% power about 14-16 points; the development lifts were +11 (S2) and +15 (LEAD). Part B: 30 of each take about two years.",
+ "statistics": "QPEE-LB1's: day clusters, bootstrap 10,000, Holm over the two rules within each part.",
+ "outputs": "research/results/qpee_cf1_part_a.json and later qpee_cf1_part_b.json (aggregates only), trial lines, docs/qpee/CF1_RESULTS.md, a docs/DECISION_LOG.md entry.",
+ "order_of_work": [
+  "1. This registration and the proposal, committed before any code.",
+  "2. Operator approval.",
+  "3. Code reusing qpee_sq1 / qpee_lb1 / qpee_sw1 unchanged (tests on synthetic ticks: the rules' rows equal the original modules' rows; the gate; the 5-minute forward race; the locks; a mutation test), committed before any run.",
+  "4. Part A: one GitHub Actions run; results committed.",
+  "5. Part B: read once at its count or date."
+ ],
+ "unchanged": "the alerts, the engine, the freeze key, the Pine files, every forward ledger and registered test, the B36 / B37 records; NO VALIDATED EDGE = NO TRADE; zero expenditure.",
+ "no_rescue": "each part is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept."
+}
