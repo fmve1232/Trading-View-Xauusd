@@ -2,7 +2,7 @@
  "id": "QPEE-CF1",
  "title": "Confirmation of the only two positive leads (QPEE-SQ1's S2 breakout and QPEE-LB1's previous-week-high breakout) on data their rules have never been applied to: HistData ticks 2020-2026 run once, and a forward record on live bars from the registration date",
  "created_utc": "2026-12-21",
- "status": "WRITTEN before any code or outcome of this study. NOT APPROVED TO RUN. Nothing is downloaded, coded or run until the operator approves.",
+ "status": "APPROVED TO RUN by the operator on 2026-12-21 (\"Yes, merge it and run the study\", after reading this registration and docs/qpee/PROPOSAL_QPEE_CF1.md). Written 2026-12-21 before any code or outcome; the clarifications below were committed after the approval and before any code.",
  "operator_instruction": "2026-12-21: \"Considering all the criteria we have discussed so far, let's find out the best strategy for trading live market so that we can achieve 90% goal.\"",
  "proposal": "docs/qpee/PROPOSAL_QPEE_CF1.md",
  "why_these_two": {
@@ -44,5 +44,28 @@
   "5. Part B: read once at its count or date."
  ],
  "unchanged": "the alerts, the engine, the freeze key, the Pine files, every forward ledger and registered test, the B36 / B37 records; NO VALIDATED EDGE = NO TRADE; zero expenditure.",
- "no_rescue": "each part is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept."
+ "no_rescue": "each part is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept.",
+ "approval": {
+  "date_utc": "2026-12-21",
+  "operator": "\"Yes, merge it and run the study\" (reply to: 'Do you approve running QPEE-CF1 as written, starting with Part A on 2020-2026 ticks and with Part B's forward record from 22 Dec?')"
+ },
+ "clarifications_before_code": {
+  "part_a_years": "loaded: 2019 (warm-up for the previous day / week levels; its outcomes are not computed) and 2020-2026; HistData months 2020-01 .. 2026-11 (December 2026 is not complete). Events count only in 2020-01 .. 2026-11.",
+  "part_a_gate": "per year 2020-2026, before any event is formed: months under 99% hour coverage are left out (their events excluded as 'month_not_covered'); a year with any crossed minute quote (ask close below bid close) or a failed daylight-saving check (least-active UTC hour of 20-23 = 21 in New York summer, 22 in winter; a year with only one season checks that season) is left out; fewer than 4 years kept = PART A NOT RUN.",
+  "part_a_rows": "S2-BR: qpee_sq1.sequence and qpee_sq1.event_rows, conditioned S2 breakouts (+10 s decides). LEAD: qpee_lb1.detect and qpee_lb1.event_rows, breakout events whose broken levels include PWH (has_pwh), E0 rows (+15 s decides). Both through the original modules, unchanged.",
+  "part_b_bars": "the store's XAU_USD_15m (rules) and XAU_USD_5m (race) bars, trading hours only (quantum.data.sources.trading_week_only, as the pipeline). 15-minute calendar fields as qpee_sw1.bars15 (trading date, ISO week, hour, minutes into the day, first bar of the week); exclusions daily_break and weekly_open (missing_ticks needs tick counts the store does not have: not applied). Levels are built from the bars of 2026-12-01 onward; only events whose bar opens at or after 2026-12-22 00:00 UTC count.",
+  "part_b_fill_and_race": "fill = the open of the first 5-minute bar starting at or after the event close + 60 s, plus half of today's spread for a buy (minus for a sell), spread = qpee_sw1.spread_today(UTC hour) x s; exits on the closing side (a long's stop and target are read on mid - half spread, a short's on mid + half spread); the fill bar is in the race; a bar touching both = the stop; a bar opening beyond the stop = the stop at that open; 24 hours from the fill = TIMEOUT (left out of target-first, R marked at the last bar's close on the closing side).",
+  "part_b_r": "as qpee_sw1.r_of in 'today' mode: commission 0.0016% of the fill value once, swap per New York rollover held (Wednesday x3), lots from qpee_formulas.lots at the $650 rule.",
+  "part_b_control": "candidates: 5-minute bar opens on the other trading days of the same ISO week within +-60 min of the fill's clock time (+-120 if fewer than 5), with the same direction, stop, targets and cost rules; fewer than 5 = excluded and counted; control rate = the mean of the candidates' decided outcomes.",
+  "part_b_read_trigger": "the read refuses to run unless both rules have at least 30 events with a fill at least 24 h before the store's last bar (a count of events, no outcome), or the date is 2028-12-31 or later; it runs once (refuses if its result file exists)."
+ },
+ "finding_after_part_a_r1": {
+  "date_utc": "2026-12-21",
+  "status": "recorded after Part A r1 was read (run 50784140182, results committed in f0b21c94e); it changes nothing registered and Part A is not repeated.",
+  "finding": "the gate's hour coverage counts hour FILES in the tick cache (gate_year: os.path.exists). The HistData loader (qpee_sw1_histdata.write_month) writes a file for every trading hour of a downloaded month, empty when HistData has no tick in that hour, so for HistData the check can only fail for a month that did not download: it measures download completeness and cannot see hours missing inside a month. QPEE-SQ1's 2009 gate has the same property (its gate failed on crossed quotes).",
+  "evidence": "the run's own download log (hours with ticks / trading-calendar hours): normal months 0.88-0.95; 2023-02 0.853, 2023-03 0.687, 2023-04 0.656, 2023-05 0.678, 2023-06 0.679, 2023-07 0.691, 2026-11 0.446. The project's stored Twelve Data 1h bars (research-data branch) agree with HistData's hours in normal months through 2025-04 (ratio 0.99-1.02 in most months) and show the same months short (2023-02 0.918, 2023-03..07 0.71-0.74); from 2025-05 Twelve Data publishes a bar in every calendar hour, so it is no reference there. Part A's result includes these months.",
+  "why_part_a_is_not_repeated": "the registered gate's words ('hour coverage >= 99% per month') were applied as QPEE-SQ1's gate is coded, which is what the clarifications (committed before code) name; no fix applies the 99% threshold mechanically (a complete HistData month has ticks in only 88-95% of calendar hours, and Twelve Data is no reference from 2025-05), so any month filter would be chosen now, after the outcome was read. That is the choice the no_rescue rule forbids. Part A r1 stands as registered.",
+  "diagnosis": "counts only, no outcome: quantum/research/qpee_cf1_gaps.py forms the events exactly as part_a does (rule_events, mark_out_of_scope with the committed gate), never calls simulate_a, and counts per month the trading hours with ticks, the UTC hours without ticks, and each rule's events; its result bounds how far the short months could move each verdict, using Part A's committed per-year aggregates. The bound is reported; it is not a verdict.",
+  "part_b": "unaffected: Part B reads the website's stored bars, not HistData."
+ }
 }

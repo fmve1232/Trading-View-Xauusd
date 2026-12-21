@@ -56,7 +56,7 @@ jobs:
       - name: Minute bars per year
         run: for y in $(seq 2010 2019); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
       - name: Tests (the study code on synthetic data)
-        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_nr1.py tests/test_qpee_lb1.py tests/test_qpee_tf1.py tests/test_qpee_sq1.py tests/test_qpee_sweep_data.py tests/test_integrity.py
+        run: python -m pytest -q tests/test_qpee_sw1.py tests/test_qpee_sw1_histdata.py tests/test_qpee_sw1_tzcheck.py tests/test_qpee_nr1.py tests/test_qpee_lb1.py tests/test_qpee_tf1.py tests/test_qpee_sq1.py tests/test_qpee_cf1.py tests/test_qpee_cf1_gaps.py tests/test_qpee_sweep_data.py tests/test_integrity.py
       - name: Configure git
         run: |
           git config user.name "qpee-sw1-research"
@@ -169,3 +169,31 @@ jobs:
           python -m quantum.research.qpee_sq1 test --cache "$CACHE_DIR" --dev research/results/qpee_sq1_development.json --gate research/results/qpee_sq1_gate2009.json --out research/results/qpee_sq1_test.json --trials research/trials.jsonl --workers 4
           git add research/results/qpee_sq1_test.json research/trials.jsonl
           git commit -q -m "QPEE-SQ1: test run 2009" && git pull -q --rebase && git push -q
+      - name: 'QPEE-CF1 Part A: HistData ticks 2020-01 .. 2026-11, one month at a time (resumable; counts only)'
+        if: ${{ env.STAGE == 'cf1' }}
+        run: |
+          python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2020-01 --end 2026-11 --pause 3 --clock new_york || echo "a month could not be downloaded: the data gate lists it"
+          for y in $(seq 2020 2026); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
+      - name: 'QPEE-CF1 Part A data gate (counts only, no outcome)'
+        if: ${{ env.STAGE == 'cf1' }}
+        run: |
+          python -m quantum.research.qpee_cf1 gate-a --cache "$CACHE_DIR" --out research/results/qpee_cf1_gate_a.json || echo "CF1_GATE_FAILED=1" >> "$GITHUB_ENV"
+          git add research/results/qpee_cf1_gate_a.json
+          git commit -q -m "QPEE-CF1: Part A data gate (counts only, no outcome)" && git pull -q --rebase && git push -q
+      - name: 'QPEE-CF1 Part A, once (refuses to run if its result exists)'
+        if: ${{ env.STAGE == 'cf1' && env.CF1_GATE_FAILED != '1' }}
+        run: |
+          python -m quantum.research.qpee_cf1 part-a --cache "$CACHE_DIR" --gate research/results/qpee_cf1_gate_a.json --out research/results/qpee_cf1_part_a.json --trials research/trials.jsonl --workers 4
+          git add research/results/qpee_cf1_part_a.json research/trials.jsonl
+          git commit -q -m "QPEE-CF1: Part A run, 2020-01 .. 2026-11" && git pull -q --rebase && git push -q
+      - name: 'QPEE-CF1 data diagnosis after Part A r1: HistData ticks 2020-01 .. 2026-11 again (counts only; no outcome)'
+        if: ${{ env.STAGE == 'cf1-gaps' }}
+        run: |
+          python -u -m quantum.research.qpee_sw1_histdata download --cache "$CACHE_DIR" --start 2020-01 --end 2026-11 --pause 3 --clock new_york || echo "a month could not be downloaded: the diagnosis's hash check shows it"
+          for y in $(seq 2020 2026); do python -m quantum.research.qpee_sweep_data minutes --cache "$CACHE_DIR" --year $y; done
+      - name: 'QPEE-CF1 data diagnosis (counts only; forms Part A events, never simulates an outcome)'
+        if: ${{ env.STAGE == 'cf1-gaps' }}
+        run: |
+          python -m quantum.research.qpee_cf1_gaps --cache "$CACHE_DIR" --gate research/results/qpee_cf1_gate_a.json --part-a research/results/qpee_cf1_part_a.json --out research/results/qpee_cf1_gap_diag.json || echo "the diagnosis does not reproduce Part A's inputs or events: see matches_part_a"
+          git add research/results/qpee_cf1_gap_diag.json
+          git commit -q -m "QPEE-CF1: Part A data diagnosis after r1 (counts only; no outcome)" && git pull -q --rebase && git push -q
