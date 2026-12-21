@@ -1,1 +1,1 @@
-{"stage": "cf1", "registration": "QPEE-CF1", "note": "operator 2026-12-21: 'Yes, merge it and run the study' (QPEE-CF1 Part A: the two leads unchanged, HistData ticks 2020-01 .. 2026-11, run once behind a per-year data gate; code c6f12917a committed before this run; Part B is read later)"}
+{"stage": "cf1-gaps", "registration": "QPEE-CF1", "note": "data diagnosis after Part A r1 (registration 'finding_after_part_a_r1', 5757dd2a7): HistData 2020-01 .. 2026-11 again, counts only, no outcome; code committed before this run. Part A r1 stands as registered."}
