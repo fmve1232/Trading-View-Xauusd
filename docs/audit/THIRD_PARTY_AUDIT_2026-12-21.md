@@ -15,7 +15,7 @@ that imports nothing from the engine (`audit/tools/third_party_audit.py`; it is 
 | Are the published values right? | **PASS** | 97,500 values on four timeframes recomputed from raw candles: 0 beyond rounding |
 | Right sequence (no look-ahead, nothing repainted)? | **PASS** | 213,176 past values and 1,341 markers compared with a build cut at 17 Dec: none backdated, none gone. 38 five-minute scores moved by 0.1–0.2 because the 16,000-bar window start moved |
 | Right direction? | **PASS** | 2,033 phone message blocks, 6,302 checks of side, colour, ladder, clocks: 0 wrong. 777 logged events: no stage out of order |
-| Does the software work? | **PASS** | 2,066 tests pass, 1 skipped (with this audit's fixes). 7 tabs on 5 timeframes on desktop, iPhone and Android: no empty tab, no missing level |
+| Does the software work? | **PASS** | 2,078 tests pass, 1 skipped (with this audit's fixes and their tests). 7 tabs on 5 timeframes on desktop, iPhone and Android: no empty tab, no missing level |
 | Are the probabilities calibrated? | **FAIL** | the engine's P(TP1 first) averaged 54%; 26% happened (43 unique trades). On every 15m bar its ranking is a coin toss (AUC 0.486) |
 | Is there an edge? | **NO** | 1,006 forward trades: −0.184 R each [−0.242, −0.113], and −0.089 R [−0.145, −0.020] against matched random entries |
 | 90% in every trade? | **NOT POSSIBLE to deliver** | see "The 90% question" |
