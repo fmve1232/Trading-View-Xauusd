@@ -1514,6 +1514,33 @@
     "t_px": 1797877985,
     "live": true
    }
+  },
+  {
+   "tf": "4h",
+   "t": 1797876000,
+   "t_close": 1797890400,
+   "dir": 1,
+   "pools": [
+    "PWL"
+   ],
+   "levels": [
+    3613.89
+   ],
+   "wick": 3612.19,
+   "entry": 3618.62,
+   "tp": 3631.62,
+   "sl": 3605.62,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 53,
+   "alert": {
+    "t": 1797891265,
+    "px": 3618.62,
+    "t_px": 1797890400,
+    "live": false
+   }
   }
  ],
  "checks": [
