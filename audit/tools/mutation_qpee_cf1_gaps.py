@@ -1,8 +1,10 @@
-"""Mutation test of quantum/research/qpee_cf1_gaps.py (QPEE-CF1 Part A data diagnosis after r1, counts only): each
-mutation is applied to a scratch copy of the repository and tests/test_qpee_cf1_gaps.py must fail on it. The repository
+"""Mutation test of quantum/research/qpee_cf1_gaps.py (QPEE-CF1 Part A data diagnosis after r1, counts only) and of its
+document generator quantum/research/qpee_cf1_gaps_report.py (the bound): each mutation is applied to a scratch copy of
+the repository and the module's test file (tests/test_qpee_cf1_gaps.py, tests/test_qpee_cf1_gaps_report.py) must fail
+on it. The repository
 itself is never edited. RESEARCH ONLY.
 
-  python3 audit/tools/mutation_qpee_cf1_gaps.py [scratch dir]          # 15 of 15 killed at commit time (21 Dec 2026; a first pass killed 14, and the gap it found was closed by a test before this count)
+  python3 audit/tools/mutation_qpee_cf1_gaps.py [scratch dir]          # 27 of 27 killed (21 Dec 2026): the diagnosis 15 of 15 when committed before its run (a first pass killed 14; the gap was closed by a test), the bound 12 of 12 (a first pass reported 10: one same-size mutant read a stale .pyc, now prevented; the net R line had no test, now added)
 """
 import os
 import shutil
@@ -31,26 +33,42 @@ MUTS = [
  ("mismatch not reported", "        return 4\n", "        return 0\n"),
  ("cache inside the repository allowed", 'raise SystemExit("the tick cache must stay OUTSIDE the repository")', "pass"),
 ]
-src = open(os.path.join(W, "quantum/research/qpee_cf1_gaps.py")).read()
+MUTS_R = [                                    # quantum/research/qpee_cf1_gaps_report.py: the bound and the document
+ ("short line at 95%", "SHORT = 0.88", "SHORT = 0.95"),
+ ("2 hours counted as near", 'NEAR = ("3-5", "6+")', 'NEAR = ("2", "3-5", "6+")'),
+ ("near events never added", "            k += sum(", "            k += 0 * sum("),
+ ("wins removed first", "r, w = min(k, lo_y), k - min(k, lo_y)", "w, r = min(k, d_y - lo_y), k - min(k, d_y - lo_y)"),
+ ("a removed loss not added back", "r_sum += r * 1.0 - w * (T / SL_S)", "r_sum += -w * (T / SL_S)"),
+ ("lift not moved by the removed events", "l_sum += r * c - w * (1 - c)", "l_sum += 0.0"),
+ ("intervals not widened", "se_l2, se_r2 = se_l * math.sqrt(l_n / n_l), se_r * math.sqrt(r_n / n_r)", "se_l2, se_r2 = se_l, se_r"),
+ ("no Holm", "run = max(run, min(1.0, p * (len(ps) - i)))", "run = p"),
+ ("net R bound ignored", ' and b["net_r_lo"] > 0', ""),
+ ("removed not capped at the year's trades", "        k = min(k, d_y)\n", ""),
+ ("decided count not reduced", "n_l, n_r, n_d = l_n - k_tot, r_n - k_tot, D - k_tot", "n_l, n_r, n_d = l_n - k_tot, r_n - k_tot, D"),
+ ("a mismatch with Part A hidden", "{'' if x['equal'] else ', DIFFERENT'}", "{''}"),
+]
 shutil.rmtree(M, ignore_errors=True)
 shutil.copytree(W, M, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.xlsx"))
-tgt = os.path.join(M, "quantum/research/qpee_cf1_gaps.py")
+killed = total = 0
+for rel, test, muts in (("quantum/research/qpee_cf1_gaps.py", "tests/test_qpee_cf1_gaps.py", MUTS),
+                        ("quantum/research/qpee_cf1_gaps_report.py", "tests/test_qpee_cf1_gaps_report.py", MUTS_R)):
+    src = open(os.path.join(W, rel)).read()
+    tgt = os.path.join(M, rel)
 
+    def run():
+        return subprocess.run([PY, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", test], cwd=M,
+                              capture_output=True, text=True, timeout=900,
+                              env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1")).returncode   # no stale .pyc of a same-size mutant
 
-def run():
-    return subprocess.run([PY, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/test_qpee_cf1_gaps.py"], cwd=M,
-                          capture_output=True, text=True, timeout=900).returncode
-
-
-open(tgt, "w").write(src)
-print("baseline rc", run(), flush=True)
-killed = 0
-for name, a, b in MUTS:
-    assert src.count(a) == 1, name
-    open(tgt, "w").write(src.replace(a, b))
-    rc = run()
-    killed += rc != 0
-    print(("KILLED  " if rc else "SURVIVED"), name, flush=True)
-open(tgt, "w").write(src)
-print(f"{killed} of {len(MUTS)} killed")
-sys.exit(0 if killed == len(MUTS) else 1)
+    open(tgt, "w").write(src)
+    print(rel, "baseline rc", run(), flush=True)
+    for name, a, b in muts:
+        assert src.count(a) == 1, name
+        open(tgt, "w").write(src.replace(a, b))
+        rc = run()
+        killed += rc != 0
+        total += 1
+        print(("KILLED  " if rc else "SURVIVED"), name, flush=True)
+    open(tgt, "w").write(src)
+print(f"{killed} of {total} killed")
+sys.exit(0 if killed == total else 1)
