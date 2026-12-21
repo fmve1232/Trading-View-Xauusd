@@ -26588,6 +26588,33 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 48% of 958 trades (2020-22, 95% 45%-52%) against a break-even of 47.4%; FAIL (B21 H7 / H8)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1797842700|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1797842700,
+   "t_close": 1797843600,
+   "dir": 1,
+   "p0": 3645.31,
+   "what": "sweep at TDL 3641.26, 4HL 3643.70",
+   "id": 732,
+   "seen": 1797843858,
+   "backfill": false,
+   "late": false,
+   "repeats": 4,
+   "confirm_at": 3660.31,
+   "invalid_at": 3632.31,
+   "cap_at": 3665.31,
+   "confirm20_at": 3665.31,
+   "status": "INVALIDATED",
+   "bars": 20,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797861600
   }
  ]
 }
