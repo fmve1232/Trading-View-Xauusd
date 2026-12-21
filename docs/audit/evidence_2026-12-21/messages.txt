@@ -1,0 +1,11 @@
+ok    MT5 and Pakistan clocks 3 hours apart: 2033 of 2033
+ok    buy-side liquidity = SELL reversal, sell-side = BUY: 158 of 158
+ok    colour matches the side: 1551 of 1551
+ok    failure is a close back across the level: 363 of 363
+ok    invalidation is beyond the wick: 158 of 158
+ok    ladder = close +10 / +15 / +20 on the trade side: 488 of 488
+ok    move has the stated size and side: 643 of 643
+ok    price is beyond the level on the trade side: 750 of 750
+ok    wick beyond the level, close back inside: 158 of 158
+message blocks 2033; checks 6302, wrong 0; minutes from candle close to sending: median 4.2, 90% within 4.8, longest 19.3
+PASS

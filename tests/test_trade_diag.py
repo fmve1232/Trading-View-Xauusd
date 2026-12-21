@@ -187,7 +187,7 @@ def test_the_still_forming_bar_is_not_read(tmp_path):
     assert TD.diagnose("15m", "h4", _trade(), TD.bars5(d, t_now=E0 + 25 * 60), evs=[]) is None
     assert TD.diagnose("15m", "h4", _trade(), TD.bars5(d, t_now=E0 + 30 * 60), evs=[]) is not None
     # the stop bar (10:30) still forming at 10:33: nothing is written; once it has closed the record is
-    assert TD.append(d, t_now=E0 + 18 * 60) == {"state": "ok", "appended": 0, "pending": 1, "closed_trades": 1}
+    assert TD.append(d, t_now=E0 + 18 * 60 + TD.SETTLE_SEC) == {"state": "ok", "appended": 0, "pending": 1, "closed_trades": 1}
     assert TD.append(d, t_now=LATER)["appended"] == 1
 
 

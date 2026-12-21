@@ -1,0 +1,4 @@
+5m   closed candles 3298, changed later 319 (9.7%); high 166 median $1.19 largest $7.29; low 180 median $0.96 largest $9.98; close 318 median $1.45 largest $10.44; highs lowered 0, lows raised 0
+15m  closed candles 1100, changed later 10 (0.9%); high 2 median $3.88 largest $4.69; low 4 median $0.27 largest $0.75; close 10 median $1.07 largest $3.44; highs lowered 0, lows raised 0
+30m  closed candles 550, changed later 7 (1.3%); high 1 median $4.91 largest $4.91; low 3 median $0.14 largest $0.75; close 7 median $0.94 largest $4.38; highs lowered 0, lows raised 0
+60m  closed candles 275, changed later 3 (1.1%); high 0; low 0; close 3 median $0.52 largest $0.94; highs lowered 0, lows raised 0

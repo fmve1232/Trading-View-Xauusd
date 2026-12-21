@@ -2917,6 +2917,7 @@ def _rid(line: str) -> str:
 
 GATE_NAMES = {"Trend": "trend", "HTF": "higher-timeframe gate", "Sess": "session", "Trig": "no trigger", "Recent": "old bar",
               "News": "news", "DD": "drawdown", "all passed": "all gates passed (vetoed or already in a trade)",
+              "Range": "range market, no directional edge",      # the engine's own log for that bar: "RANGE n/130 [no dir. edge]"
               "?": "reason unclear"}   # '?': the engine's log for that bar could not be split into BUY / SELL reasons
 
 
@@ -2948,12 +2949,13 @@ def gate_tally(state: dict, payload: dict, tf: str) -> None:
         return
     seen[tf] = lb
     t = int(datetime.fromisoformat(lb).timestamp())
-    gs = (payload.get("dashboard") or {}).get("gate_sides")
+    dash = payload.get("dashboard") or {}
+    gs, ranging = dash.get("gate_sides"), str(dash.get("decision_log") or "").startswith("RANGE ")
     g = state.setdefault("gates", {}).setdefault(trading_day(t), {}).setdefault(tf, {"bars": 0, "signals": 0, "long": {}, "short": {}})
     g["bars"] += 1
     for side in ("long", "short"):
         f = (gs or {}).get(side)
-        key = "?" if not gs else (f[0] if f else "all passed")
+        key = ("Range" if ranging else "?") if not gs else (f[0] if f else "all passed")
         g[side][key] = g[side].get(key, 0) + 1
     keep = trading_day(t - 6 * 86400)
     state["gates"] = {d: v for d, v in state["gates"].items() if d >= keep}

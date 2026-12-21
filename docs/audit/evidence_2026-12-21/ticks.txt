@@ -1,0 +1,4 @@
+market hours checked 45, verdicts {'DIVERGENT': 41, 'GAPS': 3, 'OK': 1}
+cloud stream (OANDA) against Twelve Data (the engine's source): 45 hours; median hour: median $0.656, 95th percentile $2.167; worst minute $10.53
+cloud stream (OANDA) against COMEX futures, premium removed: 44 hours; median hour: median $0.135, 95th percentile $0.447; worst minute $1.59
+cloud stream (OANDA) against Dukascopy spot: 27 hours; median hour: median $0.045, 95th percentile $0.157; worst minute $0.92

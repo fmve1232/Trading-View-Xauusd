@@ -1,0 +1,5 @@
+5m   bars 1500 of 1500; values compared 24000, beyond rounding 0 []; dashboard ATR / ADX / DI worst difference 0.0000; plan side, order and ratios ok; scores sum to 100 ok
+15m  bars 1500 of 1500; values compared 25500, beyond rounding 0 []; dashboard ATR / ADX / DI worst difference 0.0000; plan side, order and ratios ok; scores sum to 100 ok
+30m  bars 1500 of 1500; values compared 24000, beyond rounding 0 []; dashboard ATR / ADX / DI worst difference 0.0000; plan side, order and ratios ok; scores sum to 100 ok
+1h   bars 1500 of 1500; values compared 24000, beyond rounding 0 []; dashboard ATR / ADX / DI worst difference 0.0000; plan side, order and ratios ok; scores sum to 100 ok
+PASS

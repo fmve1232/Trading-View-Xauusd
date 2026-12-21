@@ -60,6 +60,8 @@ from .data import sources, store
 
 DIR = "trade_diag"
 HORIZON_SEC = 7 * 86400
+SETTLE_SEC = 900                               # a 5-minute bar is read 15 minutes after its close: the feed still adds late
+                                               # ticks to a bar just closed (audit 21 Dec 2026: 9.7% of them, up to $10)
 USD = (10.0, 15.0, 20.0)
 TF_SEC = {"5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "4h": 14400}
 LEVEL_EXITS = ("SL", "SL_GAP", "BE", "BE_GAP", "TP2")          # exits at a price; FLIP exits at the bar close
@@ -276,7 +278,7 @@ def read_dir(d: str) -> list[dict]:
 def append(store_dir: str, t_now: float | None = None) -> dict:
     """Write the record of every closed trade that is now final and not yet logged. Never rewrites a line."""
     now = time.time() if t_now is None else t_now
-    B = bars5(store_dir, now)                                  # closed bars only
+    B = bars5(store_dir, now - SETTLE_SEC)                     # closed bars only, and settled
     if B is None:
         return {"state": "no 5m bars", "appended": 0}
     d = os.path.join(store_dir, DIR)
