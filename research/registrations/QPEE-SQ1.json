@@ -1,0 +1,69 @@
+{
+ "id": "QPEE-SQ1",
+ "title": "The day's sequence on XAUUSD: the day opens in the middle of the previous day's range, price reaches the previous day's high or low first and sweeps or breaks it, then London takes the Asia high / low and New York takes the London high / low. Does entering at those points reach the target before the stop more often than matched random entries?",
+ "created_utc": "2026-12-20",
+ "status": "WRITTEN before any code or outcome of this study. NOT APPROVED TO RUN. Nothing is downloaded, coded or run until the operator approves this registration. Counts disclosed in 'disclosure' were made before writing it; no outcome was read.",
+ "operator_instruction": "2026-12-20: \"consider as market start in the middle of the previous day low and high, and it try to achieve the previous day low or high level. And there are two options: either it liquidates the low or high price, or break it out the previous price of low and high. After the liquidity and breakout, it sets a new high and low of the Asian session, and we have to monitor the high and low of different sessions as well, as Asian session high and low can be breached in the next London session and then goes on ... So if we enter in the trade at that point, we can achieve our target.\" Asked whether to write the registration to test this sequence, nothing run until approved: \"Yes, approve, but also consider the session low and high as well.\"",
+ "proposal": "docs/qpee/PROPOSAL_QPEE_SQ1.md",
+ "question": "On trading days that open in the middle half of the previous day's range, does entering at (S1) the day's first sweep or breakout of the previous day's high / low, (S2) London's first sweep or breakout of that day's Asia high / low after an S1 in Asia, or (S3) New York's first sweep or breakout of the London high / low after an S2, reach +10 s before the stop more often than matched random entries, with a positive net R per trade after today's cost?",
+ "prior_evidence": {
+  "QPEE-SW1": "2010-2017 HistData (validation 2016-2017): sweeps of PDH/PDL, PWH/PWL, Asia and London highs / lows and equal highs / lows, four real-time entries: no candidate passed; best validation target-first rate 45.6% (13 s stop, +15 s), the stop / target geometry's own rate.",
+  "QPEE-NR1": "2016-2017: breakouts of the same levels and of the current day's high / low, entered at once or after no retest, and pullback limits: all 26 candidates failed; current-day sweeps and breakouts at random.",
+  "QPEE-LB1": "2018-2019 (never read before): PDH/PDL, PWH/PWL, PMH/PML sweeps at random (24.0% vs 27.5% at +15 s), breakouts worse than random (43.1% vs 50.6%).",
+  "live_alerts": "W7 / A3 live records (sweeps 23 Nov - 18 Dec, breakouts 26 Nov - 18 Dec 2026; the store keeps the newest 300 of each): sweep reversals reached +$10 before the wick 26.3% of 167 against 34.5% from the stop size alone; breakout entries at the confirmation close 58.7% of 213 against 65.3%.",
+  "what_is_new": "No study has conditioned these events on the day's sequence: where the day opened in the previous day's range, which previous-day extreme was reached first and how, and the Asia -> London -> New York chain that follows. The events are not new; the selection is."
+ },
+ "disclosure": "Before writing this registration the store's 15m Twelve Data bars (5 Aug - 18 Dec 2026, 96 complete trading days) were used to COUNT how often each step occurs, for the sample-size statement below; no price after any event was read and no outcome was computed. Scaled to 258 trading days: day opens in the middle half (C1) 108; S1 89 (sweeps 32, breakouts 56); S1 inside Asia 48; S2 32 (16 / 16); S3 32 (19 / 13). The script is kept outside the repository; the counts are in docs/qpee/PROPOSAL_QPEE_SQ1.md.",
+ "data": {
+  "source": "HistData.com XAUUSD ticks (bid / ask, no sizes), New York clock as corrected by QPEE-SW1-A1 / -A2, through the GitHub Actions job and cache used by QPEE-SW1, -NR1, -LB1 and -TF1 (monthly files fetched one at a time if the cache has expired). Raw data is never committed; only aggregates.",
+  "development": "2010-01-04 .. 2019-12-31. Every year's prices and the UNconditioned events' outcomes were read by QPEE-SW1 / -NR1 / -LB1; the sequence selection has never been computed on them. Descriptive: nothing is chosen on it (every definition below is fixed here); it decides only whether the test year is opened.",
+  "test": "2009 (the HistData months listed for 2009): never read by this project for any purpose. Opened once, only for candidates that pass on development, after the development result is committed. Integrity gate first (QPEE-SW1's: hour coverage, no crossed quotes, the daylight-saving clock check); a failed gate = TEST NOT RUN, reported.",
+  "not_used": "2020-2026: read by many earlier studies through Twelve Data; Dukascopy before 2009: its rate limit makes the download take weeks from one runner, and spreading it over runners to beat the limit is not done (QPEE-SW1-A1)."
+ },
+ "bars_sessions_exclusions": "15-minute mid bars from ticks; trading day on the New York 17:00 rollover; weekend trading dates dropped; QPEE-SW1's exclusions (the daily-break hour, the first bar of the week, fewer than 50 of the 60 minutes before the event close with ticks). Sessions in UTC as QPEE-SW1 / -NR1: Asia 22:00-07:00, London 07:00-12:00, New York 12:00-20:00. Units: s = price / 3600 at the event bar's close (+10 s = $10 at $3,600).",
+ "sequence": {
+  "C1_open_in_middle": "the trading day's first 15m bar open O (mid) is inside the middle half of the previous trading day's range: PDL + 0.25 x (PDH - PDL) <= O <= PDL + 0.75 x (PDH - PDL). PDH / PDL = the previous trading day's mid high / low (QPEE-LB1).",
+  "S1": "on a C1 day, the FIRST 15m bar of the day whose mid high is above PDH or mid low is below PDL. A bar beyond both = excluded (counted). Its close decides the type: beyond the level = BREAKOUT (direction d = the side broken); strictly back inside = SWEEP (d = away from the level); exactly at the level = excluded (counted). Decision time t0 = that bar's close.",
+  "S2": "on a day with an S1 whose bar closed before 07:00 UTC: the Asia high / low (ASH / ASL) = the mid high / low of that trading day's Asia bars, known at 07:00 UTC. The FIRST London bar (07:00-12:00 UTC) whose mid high is above ASH or mid low below ASL, typed as S1.",
+  "S3": "on a day with an S2: the London high / low (LOH / LOL) = the mid high / low of the London bars, known at 12:00 UTC. The FIRST New York bar (12:00-20:00 UTC) whose mid high is above LOH or mid low below LOL, typed as S1.",
+  "one_per_step": "at most one S1, one S2 and one S3 per day; each is the first touch, as the operator described ('it tries to achieve the previous day low or high level')."
+ },
+ "entries_exits_costs_sizing": "QPEE-LB1 unchanged. SWEEP -> R1: market in d at the first tick at or after t0 + 60 s; QPEE-SW1's structural stop (beyond the wick by 0.5 s; at least 5 s; above 30 s, or a fill already beyond the stop = NOT TAKEN). BREAKOUT -> E0: market in d at the first tick at or after t0 + 60 s; stop 13 s from the fill. Targets +10 s (decides), +15 s and +20 s (reported); tick-resolved races over 24 trading hours (stop fills at the tick, target at its level; TIMEOUT excluded from target-first, marked to the closing-side quote in R). Today's FundedNext cost (QPEE-LB1). Sizing $650 including cost; R = $650.",
+ "candidates": {
+  "S1-SW": "S1 sweeps, R1",
+  "S1-BR": "S1 breakouts, E0",
+  "S2-SW": "S2 sweeps, R1",
+  "S2-BR": "S2 breakouts, E0",
+  "S3-SW": "S3 sweeps, R1",
+  "S3-BR": "S3 breakouts, E0"
+ },
+ "controls": "QPEE-SW1's matched random entries at each fill (same direction, stop distance, targets, delay and cost; same ISO week, other trading days, clock time within +-60 min, else +-120; same volatility tercile; fewer than 5 candidates = excluded and counted).",
+ "family_and_pass_rule": {
+  "family": "the six candidates at +10 s: one family, Holm over 6.",
+  "development_pass": "lift over matched random > 0 with Holm-adjusted one-sided p < 0.05 AND the day-cluster lower 95% bound of net R per trade at today's cost > 0 AND at least 100 decided trades.",
+  "test_pass": "the same on 2009 for each candidate opened, with at least 30 decided (fewer = INSUFFICIENT); Holm over the candidates opened.",
+  "verdicts": "NO EDGE (no development pass: 2009 stays sealed); PROMISING ON READ DATA (a development pass; test INSUFFICIENT or not passed); PASSED ON 2009 (a test pass). No verdict changes an alert or permits a trade: any use needs a forward test proposed and approved separately (Phase 2 below)."
+ },
+ "also_reported_not_deciding": "+15 s and +20 s; each step's unconditioned events (the same event type without C1 / the chain: QPEE-LB1's PD events, QPEE-SW1 / -NR1's Asia and London events) and the lift of the sequence over them (day clusters); minimum detectable lift (80% power, one-sided 5%); the stop / target no-information rate S / (S + T) for each candidate; every exclusion and NOT TAKEN count; the share of C1 days and of each step.",
+ "ninety_percent": "a 90% target-first rate is reported only if measured, with its Wilson interval and the no-information rate at the same stop; it is not a goal of the study and nothing is tuned toward it.",
+ "statistics": "day clusters (New York trading day of the fill), bootstrap 10,000 resamples, seed 20261220 (qpee_stats); Holm as above.",
+ "power": "from the disclosed counts: development about 320 S1 sweeps, 560 S1 breakouts, 160 S2 and 130-190 S3 of each type over 10 years, before exclusions; 2009 about 32 / 56 / 16 / 13-19, so S2 and S3 are expected INSUFFICIENT on 2009. QPEE-LB1: a 10-point lift needs about 230 trades for 80% power.",
+ "phase_2_outline": "only after a development pass, in its own proposal and approval: the sequence applied to the live sweep and breakout records (W7 / A3 / A5 outcomes log, append-only), as a forward test read once at a fixed count or date. Nothing changes in the alerts before it passes.",
+ "code_reused_sha256_16_at_registration": {
+  "quantum/research/qpee_lb1.py": "6c35929c2e603395",
+  "quantum/research/qpee_sw1.py": "ed29fce354ced78a",
+  "quantum/research/qpee_nr1.py": "2ea301f35cb4909a",
+  "quantum/research/qpee_stats.py": "92330621a21ea861",
+  "quantum/research/qpee_formulas.py": "df6ae74c20355cf1"
+ },
+ "outputs": "research/results/qpee_sq1_{development,test}.json (aggregates only), trial lines in research/trials.jsonl, docs/qpee/SQ1_RESULTS.md, a docs/DECISION_LOG.md entry.",
+ "order_of_work": [
+  "1. This registration and the proposal, committed and pushed before any code.",
+  "2. Operator approval of this registration (nothing before it).",
+  "3. quantum/research/qpee_sq1.py reusing the code above unchanged, plus the sequence; tests on synthetic ticks (no look-ahead: each step uses only bars closed by its t0; C1, S1, S2, S3 and every exclusion by hand-built days); a mutation test; committed before the run.",
+  "4. One GitHub Actions run: development; the development result committed; then 2009 only for passing candidates.",
+  "5. The results document and the decision log entry."
+ ],
+ "unchanged": "the alerts (including W7 amendment A5), the engine, the freeze key, the Pine files, the forward ledgers, the B36 / B37 records, every registered forward test; NO VALIDATED EDGE = NO TRADE; zero expenditure.",
+ "no_rescue": "each partition is read once; nothing changes after an outcome is seen; a bug found after a run is fixed in a dated amendment and the run repeated in full, both kept."
+}

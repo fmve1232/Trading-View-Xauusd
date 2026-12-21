@@ -94,7 +94,8 @@ def _scan(b15: dict, higher: dict) -> tuple[list[dict], dict, set]:
     t, o, h, l, c = (b15[k] for k in ("t", "o", "h", "l", "c"))
     n = len(c)
     live15: dict = {}
-    _, ctx = B.detect(t, o, h, l, c, BAR, live15)
+    src_m = next((higher.get(tf) for tf in ("1h", "4h") if higher.get(tf) is not None), None)
+    _, ctx = B.detect(t, o, h, l, c, BAR, live15, months=B.month_levels(src_m))     # A5: previous month from 1h / 4h
     if n < 2 or "sess" not in ctx:
         return [], {}, set()
     src = {"15m": [live15.get(k) for k in range(n)]}
@@ -126,7 +127,8 @@ def _scan(b15: dict, higher: dict) -> tuple[list[dict], dict, set]:
                            "ref_tf": ref[0], "wick": round(ext, 2), "close": round(float(c[k]), 2),
                            "levels": sorted(({"tf": x[0], "kind": x[1], "price": round(x[2], 2)} for x in hits),
                                             key=lambda z: (-B._rank(z["kind"]), -TF_RANK[z["tf"]], z["price"])),
-                           "atr": None if not np.isfinite(a) else round(float(a), 2), "sess": str(ctx["sess"][k])})
+                           "atr": None if not np.isfinite(a) else round(float(a), 2), "sess": str(ctx["sess"][k]),
+                           "a5": all(x[1] in B.A5 for x in hits)})
     return events, src, swept
 
 
@@ -278,6 +280,8 @@ def scan(state: dict, payloads: dict, t_now: int, macro: dict | None = None) -> 
             rec = {k: ev[k] for k in ("id", "t", "t_close", "side", "dir", "ref", "ref_kind", "ref_tf", "wick", "close",
                                       "levels", "atr", "sess")}
             rec.update(stages={}, phone={}, res={})
+            if ev.get("a5"):                         # amendment A5: only added levels (records of the others unchanged)
+                rec["a5"] = True
             try:   # A4: display only; a failure here never stops the sweep or its stages
                 rec["ctx"] = context(ev, b15, B._bars(payloads.get("1h")), macro or {})
             except Exception as e:  # noqa: BLE001
@@ -369,10 +373,11 @@ def wilson(k: int, n: int) -> list[float] | None:
 
 
 def record(recs: dict) -> dict:
-    """Live outcomes per level timeframe and target: decided = target or extreme reached; rate = target first."""
+    """Live outcomes per level timeframe and target: decided = target or extreme reached; rate = target first. The rows
+    per timeframe and ALL keep the original levels; A5 counts the sweeps of amendment A5's levels only."""
     out = {}
-    for tf in [*LEVEL_TFS, "ALL"]:
-        rows = [r for r in recs.values() if tf == "ALL" or r["ref_tf"] == tf]
+    for tf in [*LEVEL_TFS, "ALL", "A5"]:
+        rows = [r for r in recs.values() if bool(r.get("a5")) == (tf == "A5") and tf in ("ALL", "A5", r["ref_tf"])]
         row = {"sweeps": len(rows)}
         for T in ("10", "15", "20"):
             dec = [r["res"].get(T) for r in rows if (r.get("res") or {}).get(T)]
@@ -391,7 +396,8 @@ def snapshot(state: dict, t_now: int) -> dict:
     return {"id": ID, "on": True, "mode": mode(), "t": int(t_now), "since": bk.get("since_sw"), "events": recent,
             "record": record(recs), "hold_bars": HOLD, "fresh_sec": B.FRESH_SEC, "wilson_min": WILSON_MIN,
             "rules": ("A sweep is a 15m bar that trades beyond a live level and CLOSES back inside it after the bar "
-                      "before closed inside. Levels: M15's previous day / week, Asia / London / New York session, swing, "
+                      "before closed inside. Levels: M15's previous day / week / month, Asia / London / New York session, "
+                      "the day so far, the session in progress so far, swing, "
                       "equal highs / lows and range levels, and the swing, equal and range levels of M30, H1 and H4 as "
                       "known at the open of their bar. Each level is alerted once. +$10 / +$15 / +$20 are counted from the "
                       "sweep close in the reversal direction, each before price trades back beyond the wick, within 24 h."),

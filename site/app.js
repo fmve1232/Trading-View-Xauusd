@@ -1333,7 +1333,10 @@ function entryIntelCard(EI) {
 // W7 level names (quantum/breakouts.py NAMES, short), shared by the breakout / sweep cards and the chart's sweep marks
 const SWEEP_NAMES = { PWH: "prev week high", PWL: "prev week low", PDH: "prev day high", PDL: "prev day low", ASH: "Asia high", ASL: "Asia low",
   LOH: "London high", LOL: "London low", NYH: "New York high", NYL: "New York low", EQH: "equal highs", EQL: "equal lows",
-  RGH: "range high", RGL: "range low", SWH: "swing high", SWL: "swing low" };
+  RGH: "range high", RGL: "range low", SWH: "swing high", SWL: "swing low",
+  // amendment A5 (operator 2026-12-20): previous month, the day so far, the session in progress so far
+  PMH: "prev month high", PML: "prev month low", CDH: "day high so far", CDL: "day low so far", AXH: "Asia high so far",
+  AXL: "Asia low so far", LXH: "London high so far", LXL: "London low so far", NXH: "New York high so far", NXL: "New York low so far" };
 const SWEEP_TF = { "15m": "M15", "30m": "M30", "1h": "H1", "4h": "H4" };
 /* ---------- Workstream 7: M15 / M30 / H1 / H4 breakout monitor (quantum/breakouts.py; index.json -> alerts.breakouts) ----------
    Monitoring, not an entry: every M15 / M30 / H1 / H4 close beyond a level (amendment A2 added H1 / H4), its stages and what reached the phone. ENTRY READY is
@@ -1398,7 +1401,7 @@ function sweepsCard(SW) {
     <td>${stg(e)}</td></tr>`).join("");
   const R = SW.record || {};
   const cell = (r, T) => { const x = (r || {})[T] || {}; return x.decided ? `${x.target_first}/${x.decided}${x.wilson95 ? ` <span class="dim">(${f(100 * x.wilson95[0], 0)}–${f(100 * x.wilson95[1], 0)}%)</span>` : ""}` : "—"; };
-  const rec = ["15m", "30m", "1h", "4h", "ALL"].map((k) => `<tr><td>${esc(TFL[k] || "All")}</td><td>${(R[k] || {}).sweeps || 0}</td><td>${cell(R[k], "10")}</td><td>${cell(R[k], "15")}</td><td>${cell(R[k], "20")}</td></tr>`).join("");
+  const rec = ["15m", "30m", "1h", "4h", "ALL", "A5"].filter((k) => k !== "A5" || R.A5).map((k) => `<tr><td>${esc(TFL[k] || (k === "A5" ? "New levels (A5): month, day / session so far" : R.A5 ? "All original levels" : "All"))}</td><td>${(R[k] || {}).sweeps || 0}</td><td>${cell(R[k], "10")}</td><td>${cell(R[k], "15")}</td><td>${cell(R[k], "20")}</td></tr>`).join("");
   return `<h4>Sweeps on every 15m close · monitoring, not an entry</h4>
     ${kv([["Phone", SW.mode === "phone" ? "ON: every sweep, then +$10 / +$15 / +$20 reached or failed" : SW.mode === "site" ? "website only" : "OFF"],
       ["Evidence", `<span class="warn">${esc(SW.evidence || "")}</span>`]])}
