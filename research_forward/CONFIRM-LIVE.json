@@ -26362,6 +26362,33 @@
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
    "why": "an opposite 15m structure break came first",
    "t_done": 1797629400
+  },
+  {
+   "key": "BREAKOUT|15m|1797810300|1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1797810300,
+   "t_close": 1797811200,
+   "dir": 1,
+   "p0": 3672.89,
+   "what": "breakout at TDH 3669.72",
+   "id": 727,
+   "seen": 1797812174,
+   "backfill": false,
+   "late": false,
+   "repeats": 2,
+   "confirm_at": 3687.89,
+   "invalid_at": 3659.89,
+   "cap_at": 3692.89,
+   "confirm20_at": 3692.89,
+   "status": "INVALIDATED",
+   "bars": 10,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797820200
   }
  ]
 }
