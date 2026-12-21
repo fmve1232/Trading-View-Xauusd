@@ -1,0 +1,6 @@
+5m   past values compared 27423, changed 38 {'bull': 19, 'bear': 19}; markers known then 86, gone 0, added with an earlier time 0; window start moved (rolling 16,000 bars)
+15m  past values compared 51080, changed 0 {}; markers known then 154, gone 0, added with an earlier time 0; window start the same
+30m  past values compared 45837, changed 0 {}; markers known then 259, gone 0, added with an earlier time 0; window start the same
+1h   past values compared 47685, changed 0 {}; markers known then 351, gone 0, added with an earlier time 0; window start the same
+4h   past values compared 41151, changed 0 {}; markers known then 491, gone 0, added with an earlier time 0; window start the same
+PASS

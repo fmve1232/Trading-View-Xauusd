@@ -1,0 +1,34 @@
+# audit/tools/calib_audit.py: the recorded P(TP1 first) against what happened
+== current freeze keys {'744b1af2106fd6b4:fd1bc3030895d77e': 47, '5e4630924d663fc5:a6f2be58c74887ed:7c4ac023578836c6': 13, '744b1af2106fd6b4:fd1bc3030895d77e:40d438ea0c144199': 7} unreadable 0
+  ALL rows current             n   67 mean p 0.536 obs 0.224 [0.14,0.34] Brier 0.2737 base 0.1738 skill -0.575 logloss 0.744 AUC 0.577 slope +0.56 [-0.64, 1.77] CITL exp 35.9 obs 15 p 0.0000 -> NOT CALIBRATED (overconfident in the large)
+  UNIQUE trades current        n   43 mean p 0.538 obs 0.256 [0.15,0.40] Brier 0.2667 base 0.1904 skill -0.401 logloss 0.729 AUC 0.616 slope +0.79 [-0.6, 2.17] CITL exp 23.2 obs 11 p 0.0001 -> NOT CALIBRATED (overconfident in the large)
+  family challenger            n   22 mean p 0.498 obs 0.227 [0.10,0.43] Brier 0.2499 base 0.1756 skill -0.423 logloss 0.695 AUC 0.624 slope +0.58 [-2.09, 3.24] CITL exp 11.0 obs 5 p 0.0098 -> NOT CALIBRATED (overconfident in the large)
+  family control               n    6 mean p 0.579 obs 0.167 [0.03,0.56] Brier 0.3652 base 0.1389 skill -1.629 logloss 0.948 AUC 0.400 slope +nan [] CITL exp 3.5 obs 1 p 0.0321 -> INSUFFICIENT DATA
+  family h5                    n    7 mean p 0.566 obs 0.000 [0.00,0.35] Brier 0.3292 base 0.0000 skill +nan logloss 0.859 AUC nan slope +nan [] CITL exp 4.0 obs 0 p 0.0021 -> INSUFFICIENT DATA
+  family h6                    n   13 mean p 0.600 obs 0.385 [0.18,0.64] Brier 0.2609 base 0.2367 skill -0.102 logloss 0.711 AUC 0.650 slope +nan [] CITL exp 7.8 obs 5 p 0.1048 -> INSUFFICIENT DATA
+  family treatment             n   19 mean p 0.513 obs 0.211 [0.09,0.43] Brier 0.2606 base 0.1662 skill -0.568 logloss 0.717 AUC 0.583 slope +nan [] CITL exp 9.7 obs 4 p 0.0074 -> NOT CALIBRATED (overconfident in the large)
+== archive freeze keys {'5e4630924d663fc5:32babc71ed938b30': 27, '5e4630924d663fc5:6f3964ad97813cc9': 24, '5e4630924d663fc5:60bb01794d03c9ac': 5, '5e4630924d663fc5:a6f2be58c74887ed': 26, '1f88aad357497da4:4440d52587f5cc6b': 66, '0302b60eab39b86c:944ec2fd008cdde7': 17, '5e4630924d663fc5:60bb01794d03c9ac:40d438ea0c144199': 2, '5e4630924d663fc5:a6f2be58c74887ed:40d438ea0c144199': 5, '0302b60eab39b86c  ALL rows archive             n  202 mean p 0.601 obs 0.371 [0.31,0.44] Brier 0.3134 base 0.2334 skill -0.343 logloss 0.835 AUC 0.400 slope -0.74 [-1.41, -0.08] CITL exp 121.5 obs 75 p 0.0000 -> NOT CALIBRATED (overconfident in the large)
+  UNIQUE trades archive        n   99 mean p 0.602 obs 0.374 [0.28,0.47] Brier 0.3164 base 0.2341 skill -0.352 logloss 0.846 AUC 0.403 slope -0.74 [-1.63, 0.15] CITL exp 59.6 obs 37 p 0.0000 -> NOT CALIBRATED (overconfident in the large)
+  family challenger            n   77 mean p 0.601 obs 0.403 [0.30,0.51] Brier 0.3091 base 0.2405 skill -0.285 logloss 0.826 AUC 0.398 slope -0.67 [-1.66, 0.32] CITL exp 46.2 obs 31 p 0.0003 -> NOT CALIBRATED (overconfident in the large)
+  family control               n   22 mean p 0.631 obs 0.273 [0.13,0.48] Brier 0.3712 base 0.1983 skill -0.872 logloss 0.969 AUC 0.271 slope -2.66 [-5.98, 0.65] CITL exp 13.9 obs 6 p 0.0004 -> NOT CALIBRATED (overconfident in the large)
+  family h5                    n   20 mean p 0.582 obs 0.350 [0.18,0.57] Brier 0.2890 base 0.2275 skill -0.270 logloss 0.774 AUC 0.495 slope -1.05 [-5.5, 3.39] CITL exp 11.6 obs 7 p 0.0343 -> NOT CALIBRATED (overconfident in the large)
+  family h6                    n    2 mean p 0.575 obs 0.500 [0.09,0.91] Brier 0.2163 base 0.2500 skill +0.135 logloss 0.624 AUC 1.000 slope +nan [] CITL exp 1.2 obs 1 p 0.8287 -> INSUFFICIENT DATA
+  family treatment             n   81 mean p 0.599 obs 0.370 [0.27,0.48] Brier 0.3103 base 0.2332 skill -0.331 logloss 0.829 AUC 0.407 slope -0.53 [-1.51, 0.45] CITL exp 48.5 obs 30 p 0.0000 -> NOT CALIBRATED (overconfident in the large)
+
+# audit/tools/engine_calibration.py on every closed bar (15m, 1h)
+15m.pkl: 9015 bars 2026-08-05 22:00 .. 2026-12-21 21:30 UTC, N = 4 bars; p defined on 9015 bars; races resolved 4692 / timeouts 4319
+  before the forward start: n 1829, base rate 0.489, mean p 0.466; Brier 0.2662 vs oracle base 0.2499 (skill -0.065) / running base 0.2514 (skill -0.059); log loss 0.7305; calibration error 0.126; AUC 0.478 (block bootstrap 0.443-0.518)
+     reliability (quintiles of p): n365 p0.28 obs0.49 | n366 p0.42 obs0.53 | n366 p0.48 obs0.52 | n366 p0.52 obs0.41 | n366 p0.63 obs0.48
+  from 2026-09-28 (forward period): n 2863, base rate 0.470, mean p 0.492; Brier 0.2588 vs oracle base 0.2491 (skill -0.039) / running base 0.2495 (skill -0.037); log loss 0.7127; calibration error 0.076; AUC 0.495 (block bootstrap 0.462-0.523)
+     reliability (quintiles of p): n572 p0.36 obs0.49 | n573 p0.45 obs0.45 | n572 p0.50 obs0.48 | n573 p0.54 obs0.48 | n573 p0.61 obs0.45
+  all: n 4692, base rate 0.478, mean p 0.482; Brier 0.2617 vs oracle base 0.2495 (skill -0.049) / running base 0.2502 (skill -0.046); log loss 0.7196; calibration error 0.097; AUC 0.486 (block bootstrap 0.465-0.509)
+     reliability (quintiles of p): n938 p0.32 obs0.50 | n938 p0.44 obs0.49 | n939 p0.49 obs0.46 | n938 p0.53 obs0.46 | n939 p0.62 obs0.47
+RESULT: website engine run read-only on the market-data store; events labelled independently; diagnosis only (A7)
+1h.pkl: 4836 bars 2026-03-02 15:00 .. 2026-12-21 20:00 UTC, N = 3 bars; p defined on 4836 bars; races resolved 2035 / timeouts 2798
+  before the forward start: n 1410, base rate 0.461, mean p 0.428; Brier 0.2578 vs oracle base 0.2485 (skill -0.038) / running base 0.2505 (skill -0.029); log loss 0.7148; calibration error 0.084; AUC 0.541 (block bootstrap 0.504-0.578)
+     reliability (quintiles of p): n282 p0.24 obs0.44 | n282 p0.36 obs0.46 | n282 p0.44 obs0.41 | n282 p0.49 obs0.43 | n282 p0.60 obs0.56
+  from 2026-09-28 (forward period): n 625, base rate 0.443, mean p 0.430; Brier 0.2531 vs oracle base 0.2468 (skill -0.026) / running base 0.2473 (skill -0.024); log loss 0.7010; calibration error 0.088; AUC 0.483 (block bootstrap 0.430-0.544)
+     reliability (quintiles of p): n125 p0.32 obs0.50 | n125 p0.41 obs0.49 | n125 p0.44 obs0.36 | n125 p0.46 obs0.41 | n125 p0.52 obs0.46
+  all: n 2035, base rate 0.456, mean p 0.429; Brier 0.2564 vs oracle base 0.2480 (skill -0.034) / running base 0.2495 (skill -0.028); log loss 0.7106; calibration error 0.086; AUC 0.527 (block bootstrap 0.498-0.558)
+     reliability (quintiles of p): n407 p0.26 obs0.43 | n407 p0.38 obs0.50 | n407 p0.44 obs0.39 | n407 p0.48 obs0.43 | n407 p0.58 obs0.53
+RESULT: website engine run read-only on the market-data store; events labelled independently; diagnosis only (A7)

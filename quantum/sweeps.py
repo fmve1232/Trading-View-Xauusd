@@ -276,6 +276,8 @@ def scan(state: dict, payloads: dict, t_now: int, macro: dict | None = None) -> 
         if ev["t_close"] < since:
             continue
         rec = recs.get(ev["id"])
+        if rec is None and t_now - ev["t_close"] > B.RECORD_MAX_AGE_SEC:
+            continue                                 # amendment A6: the window's edge and evicted events are not new sweeps
         if rec is None:
             rec = {k: ev[k] for k in ("id", "t", "t_close", "side", "dir", "ref", "ref_kind", "ref_tf", "wick", "close",
                                       "levels", "atr", "sess")}
@@ -374,8 +376,10 @@ def wilson(k: int, n: int) -> list[float] | None:
 
 def record(recs: dict) -> dict:
     """Live outcomes per level timeframe and target: decided = target or extreme reached; rate = target first. The rows
-    per timeframe and ALL keep the original levels; A5 counts the sweeps of amendment A5's levels only."""
+    per timeframe and ALL keep the original levels; A5 counts the sweeps of amendment A5's levels only. Amendment A6:
+    only sweeps the monitor saw live count (a sweep first seen late, SWEEP = LATE, is in no row)."""
     out = {}
+    recs = {k: r for k, r in recs.items() if (r.get("phone") or {}).get("SWEEP") != "LATE"}
     for tf in [*LEVEL_TFS, "ALL", "A5"]:
         rows = [r for r in recs.values() if bool(r.get("a5")) == (tf == "A5") and tf in ("ALL", "A5", r["ref_tf"])]
         row = {"sweeps": len(rows)}
@@ -400,7 +404,8 @@ def snapshot(state: dict, t_now: int) -> dict:
                       "the day so far, the session in progress so far, swing, "
                       "equal highs / lows and range levels, and the swing, equal and range levels of M30, H1 and H4 as "
                       "known at the open of their bar. Each level is alerted once. +$10 / +$15 / +$20 are counted from the "
-                      "sweep close in the reversal direction, each before price trades back beyond the wick, within 24 h."),
+                      "sweep close in the reversal direction, each before price trades back beyond the wick, within 24 h. "
+                      "The record counts only sweeps seen live."),
             "evidence": ("Not a validated entry: B31b-W3 (2020-23 development data) found sweep reversals no better than "
                          "matched random entries. The live record below is descriptive until each level timeframe has "
                          "100 decided sweeps.")}

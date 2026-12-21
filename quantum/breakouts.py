@@ -54,6 +54,7 @@ RETEST_VALID = 8
 TARGETS = (10.0, 15.0, 20.0)
 OZ = 100.0
 KEEP_EVENTS, BUNDLE_AT = 300, 5
+RECORD_MAX_AGE_SEC = 5 * 86400                 # amendment A6: an older event is never recorded as new (the window's edge, evicted events)
 BEYOND_KEEP = 10                               # unbroken same-side levels kept per event for the room check
 EPS = 1e-9
 # Amendment A5 (operator 2026-12-20): the previous month, the current day so far and the session in progress so far.
@@ -488,6 +489,8 @@ def scan(state: dict, payloads: dict, t_now: int, budget: float) -> list[dict]:
             if ev["t_close"] < since:
                 continue
             eid = f"BRK:{TF_LABEL[tf]}:{ev['t']}:{'UP' if ev['dir'] == 1 else 'DN'}"
+            if eid not in bk["events"] and t_now - ev["t_close"] > RECORD_MAX_AGE_SEC:
+                continue
             st = follow(ev, b["o"], b["h"], b["l"], b["c"], n)
             conf_fresh = False
             rec = bk["events"].get(eid)

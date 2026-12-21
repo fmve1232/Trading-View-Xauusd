@@ -1,0 +1,14 @@
+logged events 777, logged more than once 574
+events whose stages are out of time order: 0
+confirmed breakouts sent 342
+breakout, entry at the confirmation close +$10: 213 of 342 = 62.3%; no edge 66.3%; needed after cost 69.3%; difference -4.0 points [-13.1, +3.2]; -0.096 R a trade
+breakout, entry at the confirmation close +$15: 195 of 342 = 57.0%; no edge 57.6%; needed after cost 60.1%; difference -0.5 points [-10.1, +7.0]; -0.039 R a trade
+breakout, entry at the confirmation close +$20: 170 of 342 = 49.7%; no edge 51.1%; needed after cost 53.3%; difference -1.4 points [-11.1, +7.1]; -0.056 R a trade
+breakout, limit at the level +$10: 104 of 232 = 44.8%; no edge 51.1%; needed after cost 55.5%; difference -6.3 points [-11.2, -0.9]; -0.193 R a trade
+breakout, limit at the level +$15: 85 of 232 = 36.6%; no edge 42.0%; needed after cost 45.5%; difference -5.4 points [-10.8, +0.3]; -0.178 R a trade
+breakout, limit at the level +$20: 74 of 232 = 31.9%; no edge 35.8%; needed after cost 38.7%; difference -3.9 points [-9.9, +2.7]; -0.156 R a trade
+sweeps sent 144
+sweep, stop at the wick +$10: 39 of 143 = 27.3%; no edge 34.1%; needed after cost 40.1%; difference -6.9 points [-13.4, -0.4]; -0.373 R a trade
+sweep, stop at the wick +$15: 28 of 142 = 19.7%; no edge 26.6%; needed after cost 31.0%; difference -6.9 points [-12.8, -1.4]; -0.456 R a trade
+sweep, stop at the wick +$20: 25 of 142 = 17.6%; no edge 21.8%; needed after cost 25.4%; difference -4.2 points [-10.1, +1.3]; -0.384 R a trade
+sweep margin (smaller of wick beyond the level and close back inside): median $0.77; below $0.66 44%; below $2.17 85%

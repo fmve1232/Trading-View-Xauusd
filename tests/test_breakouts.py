@@ -465,9 +465,10 @@ def test_an_h1_breakout_is_sent_fresh_within_twenty_minutes_of_its_close_and_sta
 def test_an_h4_breakout_before_its_first_run_is_never_recorded_while_m15_keeps_the_w7_start(only_swings):
     rows = _h1_case()
     st = {"brk": {"since": T0, "events": {}}}
-    B.scan(st, {"15m": payload(rows[:60], "15m", 900), "4h": payload(rows[:60], "4h", 14400)}, T0 + 60 * 14400 + 300, 650.0)
+    t15 = T0 + 60 * 14400 - 60 * 900                       # the M15 bars end at the run too (amendment A6: no event over 5 days old)
+    B.scan(st, {"15m": payload(rows[:60], "15m", 900, t15), "4h": payload(rows[:60], "4h", 14400)}, T0 + 60 * 14400 + 300, 650.0)
     assert st["brk"]["since_tf"] == {"15m": T0, "4h": T0 + 60 * 14400 + 300}
-    assert sorted(st["brk"]["events"]) == [f"BRK:M15:{T0 + 55 * 900}:UP"]       # the same bars on H4: before its start
+    assert sorted(st["brk"]["events"]) == [f"BRK:M15:{t15 + 55 * 900}:UP"]      # the same bars on H4: before its start
 
 
 def test_adding_h1_and_h4_leaves_every_m15_and_m30_record_and_message_identical(monkeypatch):

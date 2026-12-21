@@ -1,0 +1,21 @@
+2026-12-04 to 2026-12-18: an entry every 15 minutes, both directions, 1840 entries, +$10 against the stop, cost $0.90
+  stop $10  reached first 49.7% [49.2, 50.0]; formula S / (S + 10) = 50.0%; needed 54.5%; -0.088 R; one loss = 1.2 wins; undecided 0
+  stop $13  reached first 56.4% [55.1, 57.9]; formula S / (S + 10) = 56.5%; needed 60.4%; -0.067 R; one loss = 1.5 wins; undecided 0
+  stop $20  reached first 65.5% [63.3, 68.0]; formula S / (S + 10) = 66.7%; needed 69.7%; -0.059 R; one loss = 2.3 wins; undecided 0
+  stop $30  reached first 73.6% [69.7, 77.7]; formula S / (S + 10) = 75.0%; needed 77.2%; -0.047 R; one loss = 3.4 wins; undecided 0
+  stop $50  reached first 83.9% [79.1, 88.5]; formula S / (S + 10) = 83.3%; needed 84.8%; -0.011 R; one loss = 5.6 wins; undecided 0
+  stop $75  reached first 92.3% [89.3, 95.3]; formula S / (S + 10) = 88.2%; needed 89.3%; +0.034 R; one loss = 8.3 wins; undecided 0
+  stop $100 reached first 96.2% [94.0, 98.0]; formula S / (S + 10) = 90.9%; needed 91.7%; +0.049 R; one loss = 11.1 wins; undecided 10
+2026-09-28 to 2026-12-18: an entry every 15 minutes, both directions, 10848 entries, +$10 against the stop, cost $0.90
+  stop $10  reached first 49.8% [49.6, 49.9]; formula S / (S + 10) = 50.0%; needed 54.5%; -0.087 R; one loss = 1.2 wins; undecided 0
+  stop $13  reached first 56.5% [55.9, 57.2]; formula S / (S + 10) = 56.5%; needed 60.4%; -0.065 R; one loss = 1.5 wins; undecided 0
+  stop $20  reached first 66.6% [65.3, 67.9]; formula S / (S + 10) = 66.7%; needed 69.7%; -0.044 R; one loss = 2.3 wins; undecided 0
+  stop $30  reached first 74.8% [72.8, 76.7]; formula S / (S + 10) = 75.0%; needed 77.2%; -0.032 R; one loss = 3.4 wins; undecided 0
+  stop $50  reached first 83.0% [80.7, 85.3]; formula S / (S + 10) = 83.3%; needed 84.8%; -0.021 R; one loss = 5.6 wins; undecided 0
+  stop $75  reached first 87.5% [85.2, 89.8]; formula S / (S + 10) = 88.2%; needed 89.3%; -0.020 R; one loss = 8.3 wins; undecided 0
+  stop $100 reached first 90.5% [88.2, 92.8]; formula S / (S + 10) = 90.9%; needed 91.7%; -0.013 R; one loss = 11.1 wins; undecided 10
+a true 90% at a $13 stop and $10 target: $6.80 a trade, standard deviation $6.90, Sharpe 0.99 a trade = 15.6 a year at one trade a day
+13 wins in a row prove a true rate of at least 79% (95% confidence); a true 90% gives such a run 25.4% of the time
+30 wins in a row prove a true rate of at least 90% (95% confidence); a true 90% gives such a run 4.2% of the time
+60 wins in a row prove a true rate of at least 95% (95% confidence); a true 90% gives such a run 0.2% of the time
+100 wins in a row prove a true rate of at least 97% (95% confidence); a true 90% gives such a run 0.0% of the time
