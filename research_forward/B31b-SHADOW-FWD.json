@@ -10636,6 +10636,30 @@
 "cost": 0.97,
 "status": "REJECTED",
 "why": "room"
+},
+{
+"key": "C|1796085000|-1|PWL|3617.16",
+"module": "C",
+"dir": -1,
+"kind": "PWL",
+"lv": 3617.16,
+"order_t": 1796085000,
+"order_close": 1796085900,
+"recorded_utc": 1797846558,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3617.16,
+"market": null,
+"p_ref": 3617.16,
+"stop": 3623.9738,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": 1.957,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
