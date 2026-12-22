@@ -1504,16 +1504,18 @@
    "tp": 3631.97,
    "sl": 3605.97,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
+   "status": "SL",
    "mfe": 11.06,
-   "mae": 6.78,
+   "mae": 14.46,
    "id": 52,
    "alert": {
     "t": 1797878110,
     "px": 3619.48,
     "t_px": 1797877985,
     "live": true
-   }
+   },
+   "t_res": 1797901500,
+   "bars": 68
   },
   {
    "tf": "4h",
@@ -1531,16 +1533,18 @@
    "tp": 3631.62,
    "sl": 3605.62,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
+   "status": "SL",
    "mfe": 11.41,
-   "mae": 4.99,
+   "mae": 14.11,
    "id": 53,
    "alert": {
     "t": 1797891265,
     "px": 3618.62,
     "t_px": 1797890400,
     "live": false
-   }
+   },
+   "t_res": 1797901500,
+   "bars": 26
   }
  ],
  "checks": [
