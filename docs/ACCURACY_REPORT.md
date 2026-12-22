@@ -8,7 +8,7 @@ amendments since then, so the work uses the production of 22 December. The engin
 
 ## Headline conclusion, corrected
 
-> No entry rule shows positive expectancy after costs. 4,501 rules were scored on outcomes (MEASURED); the best reaches z = 2.51 (MEASURED), below the
+> No entry rule shows positive expectancy after costs. 4,501 rules were scored on outcomes (MEASURED); the best of the 3,528 that can be scored reaches z = 2.51 (MEASURED), below the
 > 3.66 that luck alone would be expected to give over that many tries (MEASURED). The nearest rule, session continuation at the London and New York open, earns +0.003 R a trade at
 > the measured cost, 95% interval −0.070 to +0.075 (MEASURED; entry slippage of $0.20 ASSUMED). Past out-of-sample results are exploratory. Live, the
 > engine's trades lose 0.184 R each (MEASURED, simulated fills), and the deciding forward test has 3 of the 50 trades it needs (MEASURED).
@@ -25,7 +25,7 @@ The rows and the commands are in the [audit pack](AUDIT_PACK.md#accuracy-status)
 | Forward record durability | 300-record limit; setups 500 | **Amber.** 5,290 saves without a lost record; setups recovered and logged, active after the merge; Amendment K awaits a decision |
 | Freeze-key consistency | Closed arm H6 looked like a key error | **Green.** 4,139 trades checked, 0 unexplained |
 | Delivery proof | "2 lost" of 367 | **Amber.** States counted by day; delivery to the phone cannot be measured |
-| Quality gates | Run by hand | **Amber.** Run by GitHub on every push of these branches; blocking a merge needs a setting only the operator has |
+| Quality gates | Run by hand | **Amber.** All 24 mutation tests and the record checks succeeded on GitHub (run [51198732249](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51198732249)); blocking a merge needs a setting only the operator has |
 | Metadata consistency | Two dates in one shared document | **Green.** One date, one commit, one read time, checked by a tool |
 
 ## Verdicts that changed
@@ -37,7 +37,8 @@ The rows and the commands are in the [audit pack](AUDIT_PACK.md#accuracy-status)
 | The loss of 22 November | Two lost alerts | One alert, two refused attempts; the phone was told 87 minutes later |
 | Primary forward test | "Collecting" | At today's rate it ends as "insufficient data" on 31 March 2027 |
 
-No verdict became positive.
+No verdict became positive. The average of session continuation moved up by 0.004 R because the measured cost is slightly below the old one; its interval still
+includes zero, so its verdict is unchanged.
 
 ## What the work found in the checks themselves
 
