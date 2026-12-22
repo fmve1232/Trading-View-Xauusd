@@ -3,22 +3,24 @@
 #   deploy   create or update the Worker, store its secrets, check /health
 #   disable  keep the Worker but stop every tick (FAST_ENABLED=false): the kill switch
 #   delete   remove the Worker and its records completely
+#   test     two test messages to the fast topic: the Worker's own send, and the GitHub path a refused alert takes
 # Secrets (Settings -> Secrets and variables -> Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   as for relay/ and scheduler/
 #   TWELVEDATA_API_KEY                            the pipeline's key (the fast lane adds at most 192 calls a day)
 #   FAST_NTFY_TOPIC                               the fast lane's OWN ntfy topic; deploy refuses the production topic
-#   FAST_EXPORT_TOKEN                             any long random string; protects GET /export
+#   FAST_EXPORT_TOKEN                             any long random string; protects GET /export and the POST routes
+#   GH_DISPATCH_TOKEN                             the scheduler's token: starts fast-send.yml when ntfy refuses the Worker
 name: fast-lane
 
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: "deploy, disable or delete"
+        description: "deploy, disable, delete or test"
         required: true
         default: deploy
         type: choice
-        options: [deploy, disable, delete]
+        options: [deploy, disable, delete, test]
 
 permissions:
   contents: read
@@ -43,11 +45,13 @@ jobs:
           S_TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           S_FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
           S_FAST_EXPORT_TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+          S_GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
           PRODUCTION_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           ready=true
           need="CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID"
-          if [ "$ACTION" = deploy ]; then need="$need TWELVEDATA_API_KEY FAST_NTFY_TOPIC FAST_EXPORT_TOKEN"; fi
+          if [ "$ACTION" = deploy ]; then need="$need TWELVEDATA_API_KEY FAST_NTFY_TOPIC FAST_EXPORT_TOKEN GH_DISPATCH_TOKEN"; fi
+          if [ "$ACTION" = test ]; then need="FAST_EXPORT_TOKEN"; fi
           for n in $need; do
             s="S_$n"
             if [ -n "${!s}" ]; then msg="$n: found"; else ready=false; msg="$n: missing (add it under Secrets -> Actions -> New repository secret)"; fi
@@ -69,6 +73,7 @@ jobs:
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
           FAST_EXPORT_TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: |
           fail() { echo "::error title=$1::$(echo "$2" | tail -8 | tr '\n' ' ' | cut -c1-900)"; exit 1; }
           out=$(npx --yes wrangler@4 deploy 2>&1) || fail "wrangler deploy" "$out"
@@ -79,6 +84,7 @@ jobs:
           put FAST_NTFY_TOPIC "$FAST_NTFY_TOPIC"
           put EXPORT_TOKEN "$FAST_EXPORT_TOKEN"
           put SELF_URL "$url/"
+          put GH_DISPATCH_TOKEN "$GH_DISPATCH_TOKEN"
           sleep 5
           h=$(curl -fsS "$url/health") || fail "health" "no answer from $url/health"
           echo "$h" | python3 -c "import json,sys; h=json.load(sys.stdin); assert h['enabled'] and all(h['secrets'].values()), h" \
@@ -106,3 +112,30 @@ jobs:
         run: |
           npx --yes wrangler@4 delete --name xau-fast-lane --force
           echo "### Fast lane deleted" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test both ways an alert reaches the fast topic
+        if: inputs.action == 'test' && steps.cfg.outputs.ready == 'true'
+        env:
+          URL: ${{ vars.FAST_LANE_URL }}
+          TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+        run: |
+          [ -n "$URL" ] || { echo "::error::the repository variable FAST_LANE_URL is not set"; exit 1; }
+          ask() { curl -fsS -m 20 -H "Authorization: Bearer $TOKEN" "$@"; }
+          set -o pipefail
+          bad=0
+          for path in github direct; do
+            key=$(ask -X POST "${URL%/}/test?path=$path" | python3 -c "import json,sys; print(json.load(sys.stdin)['key'])") || { echo "::error::$path: the fast lane did not take the test"; exit 1; }
+            for _ in $(seq 1 45); do
+              r=$(ask "${URL%/}/test?key=$key") || r='{}'
+              case "$r" in *SERVER_ACCEPTED*) break;; esac
+              sleep 2
+            done
+            echo "$r" | python3 -c "
+          import json, sys
+          j = json.load(sys.stdin); o = j.get('ready') or {}
+          ok = o.get('state') == 'SERVER_ACCEPTED'
+          print(f\"$path: {o.get('state')}, \" + (f\"accepted by ntfy after {o['t_server_ack'] - j['t']} s\" if ok else 'not accepted by ntfy yet') +
+                f\"; via {o.get('via', 'the fast lane')}, own tries {o.get('tries', [])}, GitHub starts {o.get('gh_starts', [])}, GitHub sends {o.get('gh_sends', [])}\")
+          sys.exit(not ok)" | tee -a "$GITHUB_STEP_SUMMARY" || bad=1
+          done
+          exit $bad

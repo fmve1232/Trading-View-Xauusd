@@ -66,7 +66,37 @@ website's next run ─► the same id in its sweep list: AGREED; it read the bar
   holds across minutes (the counter is stored; `tests/fastlane.test.mjs`): at most 192 a day, with the pipeline's 384
   still under the free 800.
 
-## When ntfy refuses the fast lane: the website sends it (operator 2026-12-13)
+## When ntfy refuses the fast lane: GitHub sends it at once (operator 2026-12-22)
+
+*"fix the delay in the fast alerts"*. On 22 Dec ntfy refused the lane's own send of all 6 fast alerts (HTTP 429), on 21 Dec
+of 7 of 10 (one of them had no answer). Each waited for the website's run and went out 4–5 minutes after the close.
+
+**Why it happens:** ntfy limits a sender by its address unless the account has a paid tier (its `docs/config.md`: "against its
+IP address otherwise"). The lane sends from Cloudflare's addresses, which it shares with other users. A free ntfy account
+would not change that.
+
+```
+fast lane: send refused ─► starts .github/workflows/fast-send.yml at once (the scheduler's token)
+GitHub job ─► POST /claim   takes every message still waiting: CLAIMED, the lane does not send it meanwhile
+           ─► ntfy          the same text, headers and Received button; up to two tries 10 s apart
+           ─► POST /sent    accepted: SERVER_ACCEPTED, via "github". Refused there too: back to the lane's own retries
+```
+
+- **Expected delay:** the lane decides 45–46 s after the close (it waits for the final bar; unchanged). GitHub started
+  the last 120 dispatched site runs in 9 s at the median and 25 s at most. So about 1 minute after the close.
+- **Nothing is lost if GitHub is slow or down:** the lane keeps its retry every minute until the job claims the message. A job
+  that claims and never reports gives it back after 60 s. The website's fallback below stays as the last step; while a job
+  holds an alert it gets 409 and asks again.
+- **No message in public:** the repository is public, so the job is started without the text. It fetches it with the export
+  token and prints only the key and ntfy's answer.
+- **Test:** Actions → **fast-lane** → `test` sends two marked test messages, one each way, and prints the seconds to
+  ntfy's acceptance. Tests are not in the archived records.
+- **Recorded:** `gh_starts` (GitHub's answer to each start) and `gh_sends` (the job's tries) on each message.
+- **Unchanged:** which alerts are sent, their text and their conditions.
+- **Tests:** `tests/fastlane.test.mjs` (the lane) and `tests/test_fast_send.py` (the workflow's own script against the real Worker
+  code); `audit/tools/fast_send_mutation.py`: 30 of 30 mutants killed.
+
+## When GitHub's send fails too: the website sends it (operator 2026-12-13)
 
 *"The alert of 9:15 at 11 December was also received, but no other alert came there ... I want all the quality alerts to
 be received there."* The fast lane found the 16:15 PKT sweep of 11 Dec too, but ntfy refused all five attempts (HTTP 429).
@@ -144,7 +174,8 @@ These are the fields ENTRY-ACC-1 A2 scores. The grade is PROXY, because Twelve D
 1. **Secrets** (Settings → Secrets and variables → Actions):
    - `FAST_NTFY_TOPIC`: a new topic name, different from the production one. The workflow refuses the production topic.
    - `FAST_EXPORT_TOKEN`: any long random string.
-   - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `TWELVEDATA_API_KEY` already exist.
+   - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `TWELVEDATA_API_KEY` and `GH_DISPATCH_TOKEN` (the scheduler's) already
+     exist. When `GH_DISPATCH_TOKEN` is renewed, deploy the fast lane again as well as the scheduler.
 2. **Deploy:** Actions → **fast-lane** → Run workflow → `deploy`. The summary prints the address and the `/health` check.
 3. **Phone:** subscribe to `FAST_NTFY_TOPIC` in the ntfy app.
 4. **Records:** set the repository variable `FAST_LANE_URL` to the printed address.
@@ -153,6 +184,7 @@ These are the fields ENTRY-ACC-1 A2 scores. The grade is PROXY, because Twelve D
 |---|---|
 | Stop at once (kill switch) | `disable`: it stays deployed and does nothing |
 | Remove completely | `delete` |
+| Check both ways to the phone | `test`: two marked test messages |
 
 Production is never touched, so neither affects the engine, the phone alerts, the records or the forward test.
 

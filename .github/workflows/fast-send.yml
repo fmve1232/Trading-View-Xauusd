@@ -1,0 +1,82 @@
+# Sends the fast alerts ntfy refused from Cloudflare (operator 2026-12-22: "fix the delay in the fast alerts"). ntfy limits
+# senders by address; the fast lane shares Cloudflare's addresses with other users, so it is often refused (HTTP 429), and
+# its alerts then waited 4-5 minutes for the website's run. The fast lane (fastlane/worker.js) now starts this job at once:
+#   1. POST <lane>/claim   takes every message still waiting; the lane does not send them meanwhile
+#   2. ntfy, FAST_NTFY_TOPIC, up to two tries 10 s apart
+#   3. POST <lane>/sent    reports each answer: accepted, or back to the lane's own retries and the website's run
+# No checkout and no install, to start fast. A run with nothing waiting sends nothing. The message is never printed.
+# Secrets: FAST_NTFY_TOPIC, FAST_EXPORT_TOKEN. Variable: FAST_LANE_URL. Tests: tests/test_fast_send.py runs this script.
+name: fast-send
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Send the waiting fast alerts
+        env:
+          LANE: ${{ vars.FAST_LANE_URL }}
+          TOKEN: ${{ secrets.FAST_EXPORT_TOKEN }}
+          TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.error, urllib.request
+
+          LANE, TOKEN, TOPIC = (os.environ.get(k, "").strip() for k in ("LANE", "TOKEN", "TOPIC"))
+          NTFY = os.environ.get("NTFY_BASE", "https://ntfy.sh")          # the two overrides are for the test only
+          PAUSE = float(os.environ.get("PAUSE", "10"))
+
+          def post(url, data, headers):
+              rq = urllib.request.Request(url, data=data, headers={"User-Agent": "xau-fast-send", **headers}, method="POST")
+              try:
+                  with urllib.request.urlopen(rq, timeout=8) as r:
+                      return r.status, r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, b""
+              except Exception:                                         # no answer
+                  return 0, b""
+
+          def lane(path, body):
+              """The lane's answer; asked again for up to 40 s while a tick runs (409) or it does not answer."""
+              end, st = time.time() + 40, None
+              while time.time() < end:
+                  st, out = post(f"{LANE.rstrip('/')}/{path}", json.dumps(body).encode(),
+                                 {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
+                  if st == 200:
+                      return json.loads(out)
+                  if st not in (0, 409) and st < 500:
+                      break
+                  time.sleep(min(1.0, PAUSE))
+              print(f"::warning title=fast-send::the fast lane answered HTTP {st} to /{path}")
+              return None
+
+          def main():
+              if not (LANE and TOKEN and TOPIC):
+                  print("FAST_LANE_URL, FAST_EXPORT_TOKEN or FAST_NTFY_TOPIC is not set: nothing sent")
+                  return
+              items = (lane("claim", {}) or {}).get("items") or []
+              print(f"{len(items)} message(s) waiting")
+              rep = [{"key": it["key"], "which": it["which"], "claim": it["claim"], "tries": [], "done": False} for it in items]
+              for turn in (1, 2):
+                  left = [i for i, r in enumerate(rep) if not any(200 <= st < 300 for _, st in r["tries"])]
+                  if not left:
+                      break
+                  if turn == 2:
+                      time.sleep(PAUSE)
+                  for i in left:
+                      st, _ = post(f"{NTFY}/{TOPIC}", items[i]["body"].encode(), items[i]["headers"])
+                      rep[i]["tries"].append([int(time.time()), st])
+                      rep[i]["done"] = turn == 2 or 200 <= st < 300
+                      print(f"{rep[i]['key']} {rep[i]['which']}: ntfy answered HTTP {st}")
+                  lane("sent", {"items": [rep[i] for i in left]})
+              lost = sum(not any(200 <= st < 300 for _, st in r["tries"]) for r in rep)
+              if lost:
+                  print(f"::warning title=fast-send::ntfy refused {lost} message(s) from GitHub too; the lane and the website's run have them")
+
+          main()
+          PY
