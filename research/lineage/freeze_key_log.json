@@ -1,0 +1,88 @@
+{
+ "about": "Every freeze key of the website engine and why it changed. audit/tools/freeze_key_audit.py fails when the ledger holds a key without a row or a row without an approval. Add the row in the same pull request as the amendment.",
+ "keys": [
+  {
+   "freeze_key": null,
+   "amendment": "before the start",
+   "change": "Pre-start test of the pipeline; no code hash was stored yet",
+   "approval": "not needed: it ended before the registered start of 28 Sep 2026 and holds no trade",
+   "evidence": "audit/PREREGISTRATION.md Amendment 2"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:32babc71ed938b30",
+   "amendment": "section 7",
+   "change": "The registered start of the website test",
+   "approval": "Operator, 27 Sep 2026: \"website primary, TradingView withdrawn\"",
+   "evidence": "audit/PREREGISTRATION.md section 7 and Amendment 2"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:3252a9f0d312db75",
+   "amendment": "4",
+   "change": "Gold's trading hours, the stale first print and off-minute Yahoo rows repaired",
+   "approval": "Operator, 28 Sep 2026, in chat (no quote kept)",
+   "evidence": "audit/PREREGISTRATION.md Amendment 4"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:92b67584f33cc1f0",
+   "amendment": "7",
+   "change": "Engine defects of the Pine line v33 to v43 ported",
+   "approval": "Operator, 11 Oct 2026, in chat: port the defects and restart (no quote kept)",
+   "evidence": "audit/PREREGISTRATION.md Amendment 7"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:6f3964ad97813cc9",
+   "amendment": "9",
+   "change": "Macro correlations read over the same period (F-A64) and the v65 macro fix",
+   "approval": "Operator, 17 Oct 2026, in chat: port both and restart (no quote kept)",
+   "evidence": "audit/PREREGISTRATION.md Amendment 9"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:60bb01794d03c9ac",
+   "amendment": "14",
+   "change": "Realistic fills when a bar opens beyond the stop or target",
+   "approval": "Operator: \"Apprive it and Merge it\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment 14"
+  },
+  {
+   "freeze_key": "5e4630924d663fc5:a6f2be58c74887ed",
+   "amendment": "15",
+   "change": "The 30-minute timeframe added",
+   "approval": "Operator: \"All is approved my side\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment 15"
+  },
+  {
+   "freeze_key": "1f88aad357497da4:4440d52587f5cc6b",
+   "amendment": "F",
+   "change": "Engine defects F1 to F4 fixed; arm H6 closed",
+   "approval": "Operator, 15 Nov 2026: \"All 13, including #114\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment F"
+  },
+  {
+   "freeze_key": "0302b60eab39b86c:944ec2fd008cdde7",
+   "amendment": "G",
+   "change": "10-year yield read from the futures",
+   "approval": "Operator, 30 Nov 2026: \"Fix all the issues … All approved from my side\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment G"
+  },
+  {
+   "freeze_key": "0302b60eab39b86c:478383aa922bb788",
+   "amendment": "H",
+   "change": "Daily bars on the New York session",
+   "approval": "Operator, 2 Dec 2026: \"Okay, approve from my side and fix every issue which you think we need to fix it\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment H"
+  },
+  {
+   "freeze_key": "744b1af2106fd6b4:fd1bc3030895d77e",
+   "amendment": "I",
+   "change": "Costs from the operator's broker, current macro values only, the 2-year yield without look-ahead",
+   "approval": "Operator, 3 Dec 2026: \"Ok please proceed\"",
+   "evidence": "audit/PREREGISTRATION.md Amendment I"
+  }
+ ],
+ "closed_arms": {
+  "h6": {
+   "since": "2026-11-15T11:46:48Z",
+   "why": "Amendment F made the engine itself trade without the score veto, so H6 equals the Treatment arm. Its record is final and is never pooled with later trades"
+  }
+ }
+}
