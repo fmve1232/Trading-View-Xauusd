@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/audit-accuracy-*"]          # a trial run: the output goes to the run's artifact only
-    paths: ["audit/tools/forward_archive.py", ".github/workflows/forward-archive.yml"]
+    paths: ["audit/tools/forward_archive.py", "audit/tools/h4_outcome_audit.py", "audit/tools/exec_sensitivity.py", ".github/workflows/forward-archive.yml"]
 
 permissions:
   contents: write                # to add a folder to the branch audit-archive only
