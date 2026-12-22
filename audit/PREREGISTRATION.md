@@ -1565,3 +1565,36 @@ below before the merge, under the same decision rule.
 - *B15e:* started at the same instant, 2026-12-03T21:53:03Z (`ended_utc` = `started_utc` on both `forward-ledger` and
   `market-data`).
 - *Fast lane and relay:* unchanged by this merge; no redeploy needed.
+
+## Amendment J (2026-12-22, operator instruction of 22 December 2026, task P0-1: "Mark validation and holdout as contaminated for confirmation"): no historical period can confirm a rule
+
+**Status.** Written on the branch `claude/audit-accuracy-p0`; in force when the operator merges it. It changes no rule,
+threshold, arm, record, engine file or freeze key.
+
+**Why.** Amendment 13 split the Twelve Data history into development, validation and a sealed holdout, to be opened once
+per hypothesis that passed validation. The seals were later opened by many studies, most of them descriptive or run on
+every partition at once with the operator's approval. `docs/DATA_ACCESS_LOG.md` lists every one of them.
+
+**J1. Contaminated periods.** These periods have been read. They may explore or reject an idea. They can never confirm one:
+
+| Period | Studies that read it |
+|---|---|
+| Validation, 24 Jan 2023 to 1 Jul 2024 | 19 |
+| Holdout, 1 Jul 2024 to 1 Jan 2026 | 14 |
+| 2026 up to each study (never sealed) | 25 |
+| HistData ticks 2010 to 2015, 2016 to 2017, 2018 to 2019, and Jan 2020 to Nov 2026 | 5, 5, 3 and 1 |
+
+HistData 2009 failed its data check. No outcome was read from it, and it is not usable.
+
+**J2. The only confirmation set is the forward period:** trades recorded live after a rule's registration, under one
+freeze key, in `forward-ledger`. A historical pass can only justify a forward test.
+
+**J3. Wording.** A past result on validation, holdout or 2026 data is called "exploratory out-of-sample". The words
+"validated", "confirmed" and "out-of-sample evidence" are not used for it. Results that failed stay failed.
+
+**J4. New reads.** From 22 December 2026 a study reads a contaminated period only with the operator's approval quoted in
+its entry of `research/lineage/data_access.json`. `audit/tools/data_access_check.py` fails when a read, a registration
+or a research module is missing from the log.
+
+**J5. What stays.** The forward arms, their rules and deadlines (sections 4, 5 and 7) are unchanged. No verdict becomes
+more positive.

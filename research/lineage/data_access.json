@@ -1,0 +1,1333 @@
+{
+ "about": "Which study read which period (docs/DATA_ACCESS_LOG.md is generated from this file by audit/tools/data_access_check.py --write).",
+ "periods": {
+  "DEV": {
+   "what": "Twelve Data, 24 Jan 2020 to 24 Jan 2023 (development)",
+   "status": "Open: rules may be explored here"
+  },
+  "VAL": {
+   "what": "Twelve Data, 24 Jan 2023 to 1 Jul 2024 (validation)",
+   "status": "**Contaminated**"
+  },
+  "HOLD": {
+   "what": "Twelve Data, 1 Jul 2024 to 1 Jan 2026 (holdout)",
+   "status": "**Contaminated**"
+  },
+  "Y2026": {
+   "what": "Twelve Data and the live store, 2026 up to each study",
+   "status": "**Contaminated** (never sealed)"
+  },
+  "H1015": {
+   "what": "HistData ticks, 2010 to 2015",
+   "status": "**Contaminated**"
+  },
+  "H1617": {
+   "what": "HistData ticks, 2016 to 2017",
+   "status": "**Contaminated**"
+  },
+  "H1819": {
+   "what": "HistData ticks, 2018 to 2019",
+   "status": "**Contaminated**"
+  },
+  "H2009": {
+   "what": "HistData ticks, 2009",
+   "status": "Data check only: it failed (23.7% of minutes crossed), so no outcome was read. Not usable"
+  },
+  "T2026": {
+   "what": "HistData ticks, Jan 2020 to Nov 2026",
+   "status": "**Contaminated**"
+  },
+  "FWD": {
+   "what": "Live records after each registration or freeze",
+   "status": "The only confirmation set"
+  }
+ },
+ "shared_modules": [
+  "__init__.py",
+  "harness.py",
+  "history.py",
+  "qpee_formulas.py",
+  "qpee_stats.py"
+ ],
+ "branch_only_registrations": [
+  "B5C.json",
+  "B26.json",
+  "B27.json",
+  "B28.json",
+  "B29.json",
+  "PHASE_D.json",
+  "B31b-W3.json",
+  "B31b-W4.json",
+  "B31b-W5.json",
+  "B31b-W8.json",
+  "B31b-W8-cost.json",
+  "B31b-W12.json",
+  "B31b-W13.json"
+ ],
+ "branch_only_modules": [
+  "w3liq.py",
+  "w4pull.py",
+  "w5entry.py",
+  "w7breakout.py",
+  "w8quality.py",
+  "w12session.py",
+  "w13precision.py"
+ ],
+ "registration_commits": {
+  "B10.json": "51acb002e, 2026-11-11",
+  "B13.json": "51acb002e, 2026-11-11",
+  "B14.json": "51acb002e, 2026-11-11",
+  "B15-ENGINE-FWD.json": "51acb002e, 2026-11-11",
+  "B15b-ENGINE-FWD.json": "a266d66e0, 2026-11-15",
+  "B15c-ENGINE-FWD.json": "770398486, 2026-11-30",
+  "B15d-ENGINE-FWD.json": "5a06c9cd7, 2026-12-02",
+  "B15e-ENGINE-FWD.json": "10af29f22, 2026-12-03",
+  "B16.json": "51acb002e, 2026-11-11",
+  "B17.json": "51acb002e, 2026-11-11",
+  "B18.json": "51acb002e, 2026-11-11",
+  "B19.json": "51acb002e, 2026-11-11",
+  "B20.json": "51acb002e, 2026-11-11",
+  "B21.json": "51acb002e, 2026-11-11",
+  "B22.json": "51acb002e, 2026-11-11",
+  "B23.json": "51acb002e, 2026-11-11",
+  "B24-CONFIRM-FWD-A1.json": "51acb002e, 2026-11-11",
+  "B24-CONFIRM-FWD-A2.json": "51acb002e, 2026-11-11",
+  "B24-CONFIRM-FWD.json": "51acb002e, 2026-11-11",
+  "B25.json": "51acb002e, 2026-11-11",
+  "B30.json": "015739041, 2026-11-15",
+  "B31.json": "179814194, 2026-11-15",
+  "B31b-SHADOW-FWD.json": "078e7dad7, 2026-11-15",
+  "B31b-W1.json": "394703a15, 2026-11-15",
+  "B31b-W2.json": "fcdfed47e, 2026-11-16",
+  "B31b-W7.json": "b3d5a6594, 2026-11-19",
+  "B32.json": "74b121282, 2026-11-30",
+  "B33.json": "7779f5262, 2026-12-02",
+  "B34.json": "171d3e9a3, 2026-12-02",
+  "B35.json": "36b987130, 2026-12-07",
+  "B36.json": "d880f8256, 2026-12-07",
+  "B37.json": "37b0cf821, 2026-12-08",
+  "B4-RN-V1.json": "51acb002e, 2026-11-11",
+  "B9-GRAB-FWD.json": "51acb002e, 2026-11-11",
+  "BASE-RATES.json": "1092484a2, 2026-12-03",
+  "ENTRY-ACC-1.json": "c26085877, 2026-11-29",
+  "F4-FP.json": "40d95674f, 2026-12-13",
+  "F4-WF.json": "f6e0f70df, 2026-12-13",
+  "G5-SENS.json": "4e2e85423, 2026-11-27",
+  "G6-EXPOSURE.json": "2b4d03cd9, 2026-11-28",
+  "QPEE-A-A1.json": "61bba4d95, 2026-12-10",
+  "QPEE-A.json": "5c5b04091, 2026-12-10",
+  "QPEE-B-A1.json": "61bba4d95, 2026-12-10",
+  "QPEE-B.json": "5c5b04091, 2026-12-10",
+  "QPEE-CF1.json": "b1901c7d4, 2026-12-21",
+  "QPEE-LB1.json": "52bbc72b3, 2026-12-12",
+  "QPEE-NR1.json": "5aaa74aa0, 2026-12-12",
+  "QPEE-SQ1.json": "1f403b559, 2026-12-20",
+  "QPEE-SW1-A1.json": "bf3211217, 2026-12-11",
+  "QPEE-SW1-A2.json": "4bec64591, 2026-12-11",
+  "QPEE-SW1.json": "607c2d52d, 2026-12-10",
+  "QPEE-TF1.json": "15cb5d783, 2026-12-14"
+ },
+ "studies": [
+  {
+   "study": "B1, B1b",
+   "ledger_names": [
+    "B1",
+    "B1b"
+   ],
+   "registrations": [],
+   "modules": [
+    "b1.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-10-31T21:54:04.594239+00:00",
+   "last_utc": "2026-10-31T21:56:38.569572+00:00",
+   "purpose": "momentum, channels, sessions, volatility"
+  },
+  {
+   "study": "B2, B2b, B2c",
+   "ledger_names": [
+    "B2",
+    "B2b",
+    "B2c"
+   ],
+   "registrations": [],
+   "modules": [
+    "b2.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-01T08:07:11.951364+00:00",
+   "last_utc": "2026-11-01T08:27:38.697114+00:00",
+   "purpose": "nine smart-money setups"
+  },
+  {
+   "study": "B3",
+   "ledger_names": [
+    "B3"
+   ],
+   "registrations": [],
+   "modules": [
+    "b3.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-01T08:44:27.549900+00:00",
+   "last_utc": "2026-11-01T08:44:29.308042+00:00",
+   "purpose": "trend, confirmation and setup sequences"
+  },
+  {
+   "study": "B4",
+   "ledger_names": [
+    "B4"
+   ],
+   "registrations": [],
+   "modules": [
+    "b4.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-01T15:44:27.369522+00:00",
+   "last_utc": "2026-11-01T15:44:34.364303+00:00",
+   "purpose": "round numbers, session opens, limit entries"
+  },
+  {
+   "study": "B4-V",
+   "ledger_names": [
+    "B4-V"
+   ],
+   "registrations": [
+    "B4-RN-V1.json"
+   ],
+   "modules": [
+    "validate_rn.py"
+   ],
+   "reads": [
+    "VAL"
+   ],
+   "first_utc": "2026-11-01T16:14:13.133535+00:00",
+   "last_utc": "2026-11-01T16:14:13.133535+00:00",
+   "purpose": "the one validation run of B4's round-number lead (failed)"
+  },
+  {
+   "study": "B5-explore",
+   "ledger_names": [
+    "B5-explore"
+   ],
+   "registrations": [],
+   "modules": [
+    "b5_flow_proxy.py"
+   ],
+   "reads": [
+    "Y2026"
+   ],
+   "first_utc": "2026-11-01T16:30:25.714808+00:00",
+   "last_utc": "2026-11-01T16:30:25.732667+00:00",
+   "purpose": "a flow proxy on the live window"
+  },
+  {
+   "study": "B5",
+   "ledger_names": [
+    "B5"
+   ],
+   "registrations": [],
+   "modules": [
+    "b5_orderflow.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-01T21:55:50.778718+00:00",
+   "last_utc": "2026-11-01T21:55:50.779648+00:00",
+   "purpose": "COMEX order flow"
+  },
+  {
+   "study": "B6-explore",
+   "ledger_names": [
+    "B6-explore"
+   ],
+   "registrations": [],
+   "modules": [
+    "b6_mtf_live.py"
+   ],
+   "reads": [
+    "Y2026"
+   ],
+   "first_utc": "2026-11-01T22:44:29.626494+00:00",
+   "last_utc": "2026-11-01T22:44:29.665173+00:00",
+   "purpose": "the site's signals when 1h and 4h agree"
+  },
+  {
+   "study": "B8",
+   "ledger_names": [
+    "B8"
+   ],
+   "registrations": [],
+   "modules": [
+    "b8_news.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-03T06:25:37.251783+00:00",
+   "last_utc": "2026-11-03T06:25:37.254405+00:00",
+   "purpose": "US news releases"
+  },
+  {
+   "study": "B7",
+   "ledger_names": [
+    "B7"
+   ],
+   "registrations": [],
+   "modules": [
+    "b7_macro.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-03T06:29:21.052947+00:00",
+   "last_utc": "2026-11-03T06:29:21.053814+00:00",
+   "purpose": "dollar, yields, volatility, oil, positioning"
+  },
+  {
+   "study": "B9-explore",
+   "ledger_names": [
+    "B9-explore"
+   ],
+   "registrations": [
+    "B9-GRAB-FWD.json"
+   ],
+   "modules": [],
+   "reads": [
+    "Y2026"
+   ],
+   "first_utc": "2026-11-04T23:32:48.774954+00:00",
+   "last_utc": "2026-11-04T23:32:48.774954+00:00",
+   "purpose": "every site signal source on the live window; led to the forward test B9"
+  },
+  {
+   "study": "B10",
+   "ledger_names": [
+    "B10"
+   ],
+   "registrations": [
+    "B10.json"
+   ],
+   "modules": [
+    "b10.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-05T07:18:23.871863+00:00",
+   "last_utc": "2026-11-05T07:18:23.872603+00:00",
+   "purpose": "the engine's higher-timeframe gate"
+  },
+  {
+   "study": "B12-explore",
+   "ledger_names": [
+    "B12-explore"
+   ],
+   "registrations": [],
+   "modules": [],
+   "reads": [
+    "Y2026"
+   ],
+   "first_utc": "2026-11-05T10:03:18.111135+00:00",
+   "last_utc": "2026-11-05T10:03:18.111135+00:00",
+   "purpose": "the operator's level criteria on the live window"
+  },
+  {
+   "study": "B13",
+   "ledger_names": [
+    "B13"
+   ],
+   "registrations": [
+    "B13.json"
+   ],
+   "modules": [
+    "b13.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL"
+   ],
+   "first_utc": "2026-11-05T10:20:06.508090+00:00",
+   "last_utc": "2026-11-05T10:23:45.131092+00:00",
+   "purpose": "overnight and intraday effects, a 31-feature model; validation of its two leads"
+  },
+  {
+   "study": "B14",
+   "ledger_names": [
+    "B14"
+   ],
+   "registrations": [
+    "B14.json"
+   ],
+   "modules": [
+    "b14.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-06T11:47:54.385706+00:00",
+   "last_utc": "2026-11-06T11:47:54.387596+00:00",
+   "purpose": "two-timeframe breaks against the gate"
+  },
+  {
+   "study": "B16",
+   "ledger_names": [
+    "B16"
+   ],
+   "registrations": [
+    "B16.json"
+   ],
+   "modules": [
+    "b16.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-06T17:40:11.454313+00:00",
+   "last_utc": "2026-11-06T17:40:11.454659+00:00",
+   "purpose": "sweeps and breakouts of day, week, month levels"
+  },
+  {
+   "study": "B17",
+   "ledger_names": [
+    "B17"
+   ],
+   "registrations": [
+    "B17.json"
+   ],
+   "modules": [
+    "b17.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-06T20:52:31.129532+00:00",
+   "last_utc": "2026-11-06T20:52:31.130113+00:00",
+   "purpose": "B16 with four confirmations"
+  },
+  {
+   "study": "B18",
+   "ledger_names": [
+    "B18"
+   ],
+   "registrations": [
+    "B18.json"
+   ],
+   "modules": [
+    "b18.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-06T21:26:58.147179+00:00",
+   "last_utc": "2026-11-06T21:26:58.147606+00:00",
+   "purpose": "4-hour candle breakouts"
+  },
+  {
+   "study": "B19 and its month check",
+   "ledger_names": [
+    "B19",
+    "B19-explore",
+    "B19-month"
+   ],
+   "registrations": [
+    "B19.json"
+   ],
+   "modules": [
+    "b19.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-06T22:37:18.890200+00:00",
+   "last_utc": "2026-11-07T06:57:30.442211+00:00",
+   "purpose": "two-stage confirmation; one validation run; a look at Oct-Nov 2026"
+  },
+  {
+   "study": "B20",
+   "ledger_names": [
+    "B20"
+   ],
+   "registrations": [
+    "B20.json"
+   ],
+   "modules": [
+    "b20.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-07T07:15:30.276180+00:00",
+   "last_utc": "2026-11-07T07:15:30.278106+00:00",
+   "purpose": "candle runs and calibration"
+  },
+  {
+   "study": "B21",
+   "ledger_names": [
+    "B21"
+   ],
+   "registrations": [
+    "B21.json"
+   ],
+   "modules": [
+    "b21.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-07T07:33:32.962964+00:00",
+   "last_utc": "2026-11-07T07:33:32.964420+00:00",
+   "purpose": "liquidity alerts with confirmation"
+  },
+  {
+   "study": "B22",
+   "ledger_names": [
+    "B22"
+   ],
+   "registrations": [
+    "B22.json"
+   ],
+   "modules": [
+    "b22.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-07T07:53:11.749153+00:00",
+   "last_utc": "2026-11-07T07:53:11.750160+00:00",
+   "purpose": "calibrated machine learning"
+  },
+  {
+   "study": "B23",
+   "ledger_names": [
+    "B23"
+   ],
+   "registrations": [
+    "B23.json"
+   ],
+   "modules": [
+    "b23.py"
+   ],
+   "reads": [
+    "VAL"
+   ],
+   "first_utc": "2026-11-07T07:59:34.628354+00:00",
+   "last_utc": "2026-11-07T07:59:34.628676+00:00",
+   "purpose": "the one validation run of B22's tail (failed)"
+  },
+  {
+   "study": "PR90-audit",
+   "ledger_names": [
+    "PR90-audit"
+   ],
+   "registrations": [],
+   "modules": [],
+   "reads": [
+    "Y2026"
+   ],
+   "first_utc": "2026-11-07T09:53:43.098163+00:00",
+   "last_utc": "2026-11-07T09:53:43.099214+00:00",
+   "purpose": "check of a pull request's claims on 2026 data"
+  },
+  {
+   "study": "B25",
+   "ledger_names": [
+    "B25"
+   ],
+   "registrations": [
+    "B25.json"
+   ],
+   "modules": [
+    "b25.py"
+   ],
+   "reads": [
+    "DEV",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-07T12:06:26.487048+00:00",
+   "last_utc": "2026-11-07T12:10:30.808198+00:00",
+   "purpose": "entry timing; 2026 as a replication"
+  },
+  {
+   "study": "B26",
+   "ledger_names": [
+    "B26"
+   ],
+   "registrations": [
+    "B26.json"
+   ],
+   "modules": [],
+   "reads": [
+    "DEV",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-08T17:45:00.008682+00:00",
+   "last_utc": "2026-11-08T17:45:00.010539+00:00",
+   "purpose": "symmetric +/-$15 baseline (branch)"
+  },
+  {
+   "study": "B27, B28, B29 and their re-runs",
+   "ledger_names": [
+    "B27",
+    "B28",
+    "B29",
+    "B27-fix",
+    "B29-fix"
+   ],
+   "registrations": [
+    "B27.json",
+    "B28.json",
+    "B29.json"
+   ],
+   "modules": [],
+   "reads": [
+    "DEV",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-08T18:33:56.272186+00:00",
+   "last_utc": "2026-11-09T13:01:38.457026+00:00",
+   "purpose": "target-first discovery, tracks A and B, with a frozen check on 2026 (branches)"
+  },
+  {
+   "study": "B5C",
+   "ledger_names": [
+    "B5C"
+   ],
+   "registrations": [
+    "B5C.json"
+   ],
+   "modules": [
+    "b5c_dukascopy.py"
+   ],
+   "reads": [],
+   "first_utc": "2026-11-09T00:00:00",
+   "last_utc": "2026-11-09T00:00:00",
+   "purpose": "Dukascopy tick study; code and registration only, never run"
+  },
+  {
+   "study": "PHASE_D",
+   "ledger_names": [
+    "PHASE_D"
+   ],
+   "registrations": [
+    "PHASE_D.json"
+   ],
+   "modules": [],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-09T00:00:00",
+   "last_utc": "2026-11-09T00:00:00",
+   "purpose": "price-only sets on the development partition (branch)"
+  },
+  {
+   "study": "CF-VALIDATION",
+   "ledger_names": [
+    "CF-VALIDATION"
+   ],
+   "registrations": [],
+   "modules": [],
+   "reads": [
+    "DEV",
+    "VAL",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-10T07:14:29.441826+00:00",
+   "last_utc": "2026-11-10T07:55:23.427339+00:00",
+   "purpose": "B19's rule re-scored with the cost in the move's units"
+  },
+  {
+   "study": "B24",
+   "ledger_names": [
+    "B24-A1",
+    "B24-A2"
+   ],
+   "registrations": [
+    "B24-CONFIRM-FWD.json",
+    "B24-CONFIRM-FWD-A1.json",
+    "B24-CONFIRM-FWD-A2.json"
+   ],
+   "modules": [],
+   "reads": [
+    "FWD"
+   ],
+   "first_utc": "2026-11-10T07:45:42.386011+00:00",
+   "last_utc": "2026-11-11T07:01:54.963065+00:00",
+   "purpose": "a registered forward recorder, switched off; no outcome read"
+  },
+  {
+   "study": "B15 to B15e",
+   "ledger_names": [
+    "B15 to B15e"
+   ],
+   "registrations": [
+    "B15-ENGINE-FWD.json",
+    "B15b-ENGINE-FWD.json",
+    "B15c-ENGINE-FWD.json",
+    "B15d-ENGINE-FWD.json",
+    "B15e-ENGINE-FWD.json"
+   ],
+   "modules": [],
+   "reads": [
+    "FWD"
+   ],
+   "first_utc": "2026-11-11T12:07:18+05:00",
+   "last_utc": "2026-11-11T12:07:18+05:00",
+   "purpose": "forward tests of the engine's signals"
+  },
+  {
+   "study": "B30",
+   "ledger_names": [
+    "B30"
+   ],
+   "registrations": [
+    "B30.json"
+   ],
+   "modules": [
+    "b30.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-15T07:03:34.554503+00:00",
+   "last_utc": "2026-11-15T07:06:57.780287+00:00",
+   "purpose": "$0 / $10 / $15 / $20 confirmation thresholds, every partition"
+  },
+  {
+   "study": "B31",
+   "ledger_names": [
+    "B31"
+   ],
+   "registrations": [
+    "B31.json"
+   ],
+   "modules": [
+    "b31.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-15T08:24:56.797753+00:00",
+   "last_utc": "2026-11-15T08:28:27.089252+00:00",
+   "purpose": "liquidity-aware selection, every partition"
+  },
+  {
+   "study": "B31b-SHADOW-FWD",
+   "ledger_names": [
+    "B31b-SHADOW-FWD"
+   ],
+   "registrations": [
+    "B31b-SHADOW-FWD.json"
+   ],
+   "modules": [],
+   "reads": [
+    "FWD"
+   ],
+   "first_utc": "2026-11-15T12:43:32+00:00",
+   "last_utc": "2026-11-15T12:43:32+00:00",
+   "purpose": "live shadow test of five modules"
+  },
+  {
+   "study": "B31b-W1",
+   "ledger_names": [
+    "B31b-W1"
+   ],
+   "registrations": [
+    "B31b-W1.json"
+   ],
+   "modules": [
+    "b31w1.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-16T02:40:21.103553+00:00",
+   "last_utc": "2026-11-16T02:40:21.103553+00:00",
+   "purpose": "structure detector: firing rates only"
+  },
+  {
+   "study": "B31b-W2",
+   "ledger_names": [
+    "B31b-W2"
+   ],
+   "registrations": [
+    "B31b-W2.json"
+   ],
+   "modules": [
+    "b31w2.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-18T13:56:01.182388+00:00",
+   "last_utc": "2026-11-18T14:13:04.990037+00:00",
+   "purpose": "why few trades: setup counts, no outcome scored"
+  },
+  {
+   "study": "B31b-W3",
+   "ledger_names": [
+    "B31b-W3"
+   ],
+   "registrations": [
+    "B31b-W3.json"
+   ],
+   "modules": [
+    "w3liq.py"
+   ],
+   "reads": [
+    "DEV",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-18T21:44:46.191698+00:00",
+   "last_utc": "2026-11-18T21:54:26.361886+00:00",
+   "purpose": "sweep reversals; the 2026 run only describes events (branch)"
+  },
+  {
+   "study": "B31b-W4",
+   "ledger_names": [
+    "B31b-W4"
+   ],
+   "registrations": [
+    "B31b-W4.json"
+   ],
+   "modules": [
+    "w4pull.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-19T04:28:30.019374+00:00",
+   "last_utc": "2026-11-19T04:28:30.019374+00:00",
+   "purpose": "15 continuation, reversal and retest methods (branch)"
+  },
+  {
+   "study": "B31b-W5",
+   "ledger_names": [
+    "B31b-W5"
+   ],
+   "registrations": [
+    "B31b-W5.json"
+   ],
+   "modules": [
+    "w5entry.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-19T08:36:22.601819+00:00",
+   "last_utc": "2026-11-19T08:58:21.392105+00:00",
+   "purpose": "20 entry mechanisms (branch)"
+  },
+  {
+   "study": "B31b-W7",
+   "ledger_names": [
+    "B31b-W7"
+   ],
+   "registrations": [
+    "B31b-W7.json"
+   ],
+   "modules": [
+    "w7breakout.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-19T16:59:06.472171+00:00",
+   "last_utc": "2026-11-19T16:59:06.472171+00:00",
+   "purpose": "breakout entries; the live monitors rest on it"
+  },
+  {
+   "study": "B31b-W8",
+   "ledger_names": [
+    "B31b-W8"
+   ],
+   "registrations": [
+    "B31b-W8.json",
+    "B31b-W8-cost.json"
+   ],
+   "modules": [
+    "w8quality.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-25T16:44:57.732436+00:00",
+   "last_utc": "2026-11-25T16:44:57.732436+00:00",
+   "purpose": "quality-selected breakouts (branch)"
+  },
+  {
+   "study": "B31b-W12",
+   "ledger_names": [
+    "B31b-W12"
+   ],
+   "registrations": [
+    "B31b-W12.json"
+   ],
+   "modules": [
+    "w12session.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-25T17:51:51.775107+00:00",
+   "last_utc": "2026-11-25T17:51:51.775107+00:00",
+   "purpose": "session-boundary sweeps (branch)"
+  },
+  {
+   "study": "B31b-W13",
+   "ledger_names": [
+    "B31b-W13"
+   ],
+   "registrations": [
+    "B31b-W13.json"
+   ],
+   "modules": [
+    "w13precision.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-25T21:12:09.244436+00:00",
+   "last_utc": "2026-11-25T21:12:09.244436+00:00",
+   "purpose": "50 mechanisms on one yardstick (branch)"
+  },
+  {
+   "study": "G5-SENS",
+   "ledger_names": [
+    "G5-SENS"
+   ],
+   "registrations": [
+    "G5-SENS.json"
+   ],
+   "modules": [
+    "g5_sens.py"
+   ],
+   "reads": [
+    "DEV"
+   ],
+   "first_utc": "2026-11-28T06:46:10.460873+00:00",
+   "last_utc": "2026-11-28T07:42:48.028354+00:00",
+   "purpose": "engine settings, one at a time; diagnostic"
+  },
+  {
+   "study": "G6-EXPOSURE",
+   "ledger_names": [
+    "G6-EXPOSURE"
+   ],
+   "registrations": [
+    "G6-EXPOSURE.json"
+   ],
+   "modules": [
+    "g6_exposure.py"
+   ],
+   "reads": [
+    "DEV",
+    "FWD"
+   ],
+   "first_utc": "2026-11-28T07:06:44.418633+00:00",
+   "last_utc": "2026-11-28T07:31:35.987994+00:00",
+   "purpose": "exposure of all arms; diagnostic"
+  },
+  {
+   "study": "ENTRY-ACC-1",
+   "ledger_names": [
+    "ENTRY-ACC-1"
+   ],
+   "registrations": [
+    "ENTRY-ACC-1.json"
+   ],
+   "modules": [],
+   "reads": [
+    "FWD"
+   ],
+   "first_utc": "2026-11-29T18:20:25+00:00",
+   "last_utc": "2026-11-29T18:20:25+00:00",
+   "purpose": "accuracy of the alert price against the entry"
+  },
+  {
+   "study": "B32",
+   "ledger_names": [
+    "B32"
+   ],
+   "registrations": [
+    "B32.json"
+   ],
+   "modules": [
+    "b32.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-11-30T21:46:11.649669+00:00",
+   "last_utc": "2026-11-30T21:46:11.652540+00:00",
+   "purpose": "36 setup families and a selection model"
+  },
+  {
+   "study": "B33",
+   "ledger_names": [
+    "B33"
+   ],
+   "registrations": [
+    "B33.json"
+   ],
+   "modules": [
+    "b33.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-02T21:50:35.279384+00:00",
+   "last_utc": "2026-12-02T21:50:35.280228+00:00",
+   "purpose": "+$10 before a structural or fixed stop"
+  },
+  {
+   "study": "B34",
+   "ledger_names": [
+    "B34"
+   ],
+   "registrations": [
+    "B34.json"
+   ],
+   "modules": [
+    "b34.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-02T23:08:58.531018+00:00",
+   "last_utc": "2026-12-02T23:08:58.533031+00:00",
+   "purpose": "74 units, 222 filtered units, 3 models"
+  },
+  {
+   "study": "BASE-RATES",
+   "ledger_names": [
+    "BASE-RATES"
+   ],
+   "registrations": [
+    "BASE-RATES.json"
+   ],
+   "modules": [
+    "base_rates.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-03T12:23:38+00:00",
+   "last_utc": "2026-12-03T12:23:38+00:00",
+   "purpose": "how often each target comes before a $13 stop, random entries; the alerts quote it"
+  },
+  {
+   "study": "B35",
+   "ledger_names": [
+    "B35"
+   ],
+   "registrations": [
+    "B35.json"
+   ],
+   "modules": [
+    "b35.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-07T21:41:08.139863+00:00",
+   "last_utc": "2026-12-07T21:41:08.139863+00:00",
+   "purpose": "11 statistical techniques"
+  },
+  {
+   "study": "B36",
+   "ledger_names": [
+    "B36"
+   ],
+   "registrations": [
+    "B36.json"
+   ],
+   "modules": [
+    "b36.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-07T22:43:03.185144+00:00",
+   "last_utc": "2026-12-07T22:43:03.186844+00:00",
+   "purpose": "multi-bot system"
+  },
+  {
+   "study": "B37",
+   "ledger_names": [
+    "B37"
+   ],
+   "registrations": [
+    "B37.json"
+   ],
+   "modules": [
+    "b37.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-08T09:39:58.423843+00:00",
+   "last_utc": "2026-12-08T09:39:58.424170+00:00",
+   "purpose": "Method E and an independent check of B36"
+  },
+  {
+   "study": "QPEE-A",
+   "ledger_names": [
+    "QPEE-A"
+   ],
+   "registrations": [
+    "QPEE-A.json",
+    "QPEE-A-A1.json"
+   ],
+   "modules": [
+    "qpee_a.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-10T21:23:01.002242+00:00",
+   "last_utc": "2026-12-10T21:23:01.002242+00:00",
+   "purpose": "cost and geometry map; descriptive"
+  },
+  {
+   "study": "QPEE-B",
+   "ledger_names": [
+    "QPEE-B"
+   ],
+   "registrations": [
+    "QPEE-B.json",
+    "QPEE-B-A1.json"
+   ],
+   "modules": [
+    "qpee_b.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026",
+    "FWD"
+   ],
+   "first_utc": "2026-12-10T21:23:01.002242+00:00",
+   "last_utc": "2026-12-10T21:23:01.002242+00:00",
+   "purpose": "why the engine's entries lose; descriptive"
+  },
+  {
+   "study": "QPEE-SW1",
+   "ledger_names": [
+    "QPEE-SW1"
+   ],
+   "registrations": [
+    "QPEE-SW1.json",
+    "QPEE-SW1-A1.json",
+    "QPEE-SW1-A2.json"
+   ],
+   "modules": [
+    "qpee_sw1.py",
+    "qpee_sw1_histdata.py",
+    "qpee_sw1_report.py",
+    "qpee_sw1_tzcheck.py",
+    "qpee_sweep_data.py"
+   ],
+   "reads": [
+    "H1015",
+    "H1617"
+   ],
+   "first_utc": "2026-12-12T00:28:49.651177+00:00",
+   "last_utc": "2026-12-12T00:30:06.612704+00:00",
+   "purpose": "liquidity sweeps; 2018-2019 were checked for completeness only"
+  },
+  {
+   "study": "QPEE-NR1",
+   "ledger_names": [
+    "QPEE-NR1"
+   ],
+   "registrations": [
+    "QPEE-NR1.json"
+   ],
+   "modules": [
+    "qpee_nr1.py",
+    "qpee_nr1_report.py"
+   ],
+   "reads": [
+    "H1015",
+    "H1617"
+   ],
+   "first_utc": "2026-12-12T11:15:39.834327+00:00",
+   "last_utc": "2026-12-12T11:36:47.720295+00:00",
+   "purpose": "no-retest entries, pullback depth, current-day levels"
+  },
+  {
+   "study": "QPEE-LB1",
+   "ledger_names": [
+    "QPEE-LB1"
+   ],
+   "registrations": [
+    "QPEE-LB1.json"
+   ],
+   "modules": [
+    "qpee_lb1.py",
+    "qpee_lb1_report.py"
+   ],
+   "reads": [
+    "H1015",
+    "H1617",
+    "H1819"
+   ],
+   "first_utc": "2026-12-12T14:08:40.289591+00:00",
+   "last_utc": "2026-12-12T14:23:11.361008+00:00",
+   "purpose": "sweeps and breakouts of major levels; opened 2018-2019 once"
+  },
+  {
+   "study": "F4-WF",
+   "ledger_names": [
+    "F4-WF"
+   ],
+   "registrations": [
+    "F4-WF.json"
+   ],
+   "modules": [
+    "f4wf.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-13T06:22:42.966349+00:00",
+   "last_utc": "2026-12-13T06:22:42.966659+00:00",
+   "purpose": "four winning trades of 11 Dec as rules, walk-forward"
+  },
+  {
+   "study": "F4-FP",
+   "ledger_names": [
+    "F4-FP"
+   ],
+   "registrations": [
+    "F4-FP.json"
+   ],
+   "modules": [
+    "f4fp.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-13T07:18:42.498313+00:00",
+   "last_utc": "2026-12-13T07:18:42.498539+00:00",
+   "purpose": "the four trades' own conditions as criteria"
+  },
+  {
+   "study": "QPEE-TF1",
+   "ledger_names": [
+    "QPEE-TF1"
+   ],
+   "registrations": [
+    "QPEE-TF1.json"
+   ],
+   "modules": [
+    "qpee_tf1.py",
+    "qpee_tf1_report.py"
+   ],
+   "reads": [
+    "H1015",
+    "H1617",
+    "H1819"
+   ],
+   "first_utc": "2026-12-14T22:11:10.389767+00:00",
+   "last_utc": "2026-12-14T22:11:10.390061+00:00",
+   "purpose": "tick flow in the alert candle"
+  },
+  {
+   "study": "QPEE-SQ1",
+   "ledger_names": [
+    "QPEE-SQ1"
+   ],
+   "registrations": [
+    "QPEE-SQ1.json"
+   ],
+   "modules": [
+    "qpee_sq1.py",
+    "qpee_sq1_report.py"
+   ],
+   "reads": [
+    "H1015",
+    "H1617",
+    "H1819",
+    "H2009"
+   ],
+   "first_utc": "2026-12-21T08:00:36.558900+00:00",
+   "last_utc": "2026-12-21T08:00:36.559103+00:00",
+   "purpose": "day sequence of levels; 2009 failed its data check"
+  },
+  {
+   "study": "QPEE-CF1",
+   "ledger_names": [
+    "QPEE-CF1"
+   ],
+   "registrations": [
+    "QPEE-CF1.json"
+   ],
+   "modules": [
+    "qpee_cf1.py",
+    "qpee_cf1_report.py",
+    "qpee_cf1_gaps.py",
+    "qpee_cf1_gaps_report.py"
+   ],
+   "reads": [
+    "T2026",
+    "FWD"
+   ],
+   "first_utc": "2026-12-21T11:56:48.162434+00:00",
+   "last_utc": "2026-12-21T11:56:48.162538+00:00",
+   "purpose": "the two leads on 2020-2026 ticks; part B reads forward data once"
+  }
+ ]
+}
