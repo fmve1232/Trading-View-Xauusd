@@ -27604,6 +27604,33 @@
    "revised": "the feed revised a bar an earlier run examined: recomputed from the start it would read invalidated; the row keeps what was shown",
    "why": "price traded $13 against first",
    "t_done": 1797950700
+  },
+  {
+   "key": "SWEEP|15m|1797955200|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1797955200,
+   "t_close": 1797956100,
+   "dir": 1,
+   "p0": 3601.43,
+   "what": "sweep at 1HL 3600.49",
+   "id": 761,
+   "seen": 1797956317,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3616.43,
+   "invalid_at": 3588.43,
+   "cap_at": 3621.43,
+   "confirm20_at": 3621.43,
+   "status": "INVALIDATED",
+   "bars": 5,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1797960600
   }
  ]
 }
