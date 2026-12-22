@@ -96,17 +96,24 @@ jobs:
       - name: "Install (requirements.lock: the exact versions, audit IA-21)"
         run: pip install -r requirements.lock
 
-      # The suite takes about 5 minutes and every phone alert waited for it. It still gates every run, but a run
-      # whose commit, lock file, Python, runner image and UTC day all match a run that already PASSED it (the key
+      # The suite takes about 11 minutes and every phone alert waited for it. It still gates every run, but a run
+      # whose commit, lock file, Python, runner image and trading day all match a run that already PASSED it (the key
       # below) reuses that pass instead of repeating the same tests on the same code: the first run of each day and
       # of each new commit or runner image runs the whole suite. A failure saves nothing, so every later run re-runs
       # the suite and fails again until it is fixed; a cache outage only means the suite runs.
-      - name: Unit-test key (commit, lock file, Python, runner image, UTC day)
+      # The day changes at gold's daily close, 17:00 New York (Friday's close already counts as Monday), so the day's full
+      # suite falls in the run right after the close, while gold is shut. With the UTC day it fell at 00:01 UTC, in the
+      # Asian open, and that run took 9 to 15 minutes instead of 3 to 4 (measured 14-22 Dec 2026).
+      - name: Unit-test key (commit, lock file, Python, runner image, trading day)
         id: tkey
         env:
           PYV: ${{ steps.py.outputs.python-version }}
           LOCK: ${{ hashFiles('requirements.lock') }}
-        run: echo "key=unit-tests-passed-${GITHUB_SHA}-${LOCK:0:16}-py${PYV}-${ImageOS}-${ImageVersion}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        run: |
+          T=$(( ${T:-$(date -u +%s)} + 7 * 3600 ))                             # 17:00 New York + 7 h = the next date
+          case "$(TZ=America/New_York date -d "@$T" +%u)" in 6) T=$(( T + 172800 ));; 7) T=$(( T + 86400 ));; esac
+          DAY=$(TZ=America/New_York date -d "@$T" +%F)
+          echo "key=unit-tests-passed-${GITHUB_SHA}-${LOCK:0:16}-py${PYV}-${ImageOS}-${ImageVersion}-$DAY" >> "$GITHUB_OUTPUT"
 
       - name: Has an earlier run passed the unit tests with this exact key?
         id: tested
