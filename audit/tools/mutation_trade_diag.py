@@ -16,7 +16,7 @@ M = {
     "M02 the stop bar's favourable side counted": ('ends, k_end, upto = "STOP", ks, ks ', 'ends, k_end, upto = "STOP", ks, ks + 1 '),
     "M03 race window not cut at the last target": ('"ALL_TARGETS", k_all, k_all + 1', '"ALL_TARGETS", k_all, len(o)'),
     "M04 the still-forming bar is read": ("(t + 300 <= t_now)", "(t <= t_now)"),
-    "M05 append ignores the run time": ("B = bars5(store_dir, now)", "B = bars5(store_dir)"),
+    "M05 append ignores the run time": ("B = bars5(store_dir, now - SETTLE_SEC)", "B = bars5(store_dir)"),
     "M06 exit-price cap removed (exit below the fill)": ("ll[-1], hh[-1] = max(ll[-1], xp), e", "ll[-1], hh[-1] = ll[-1], e"),
     "M07 exit-price cap removed (exit above the fill)": ("hh[-1], ll[-1] = min(hh[-1], xp), e", "hh[-1], ll[-1] = hh[-1], e"),
     "M08 next-open race not required to be decided": ('if "UNDECIDED" in (win["ends"], win_n["ends"]):', 'if win["ends"] == "UNDECIDED":'),
@@ -42,7 +42,7 @@ def main(argv=None) -> int:
     for name, (a, b) in M.items():
         d = os.path.join(w, "r")
         shutil.rmtree(d, ignore_errors=True)
-        for sub in ("quantum", "tests", "audit/tools"):
+        for sub in ("quantum", "tests", "audit/tools", "docs/final_audit", ".github/workflows"):   # two tests read the last two
             shutil.copytree(os.path.join(REPO, sub), os.path.join(d, sub), ignore=shutil.ignore_patterns("__pycache__"))
         p = os.path.join(d, "quantum", "trade_diag.py")
         with open(p) as f:

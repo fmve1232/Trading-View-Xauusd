@@ -73,7 +73,7 @@ def summ(T, rng=None):
 
 def main(store, tf, outp):
     rng = np.random.default_rng(7)
-    dl = mk.download_all(store, ("5m", "15m", "60m"))
+    dl = mk.download_all(store, ("5m", "15m", "30m", "60m"))
     m = mk.build_market(tf, dl)
     res = engine.run(m, DEFAULT, "treatment")
     F = res.F

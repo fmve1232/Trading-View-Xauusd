@@ -22,7 +22,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "audit", "tools")
-HEAVIEST: list[str] = []
+HEAVIEST = ["mutation_qpee_cf1", "mutation_qpee_sq1", "ctrader_mutation", "mutation_notify_delivery", "mutation_qpee_cf1_gaps", "mutation_qpee_tf1", "mutation_trade_diag", "mutation_gaps"]
 # tool -> (its list of mutants, where a mutant holds the old and the new text); "pairs" = a list of (old, new)
 BASELINE = {**{f"{k}_mutation": ("M", 1, 2) for k in ("a5_levels", "ctrader", "h4_levels", "terminal")}, "tick_check_mutation": ("M", 0, 1),
             **{f"{k}_mutation": ("MUTANTS", 1, 2) for k in ("fast_send", "pwa", "bbg", "ledger")}, "mutation_outage_notice": ("M", 1, 2),

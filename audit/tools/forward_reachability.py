@@ -271,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{source}; as of {iso(now)}")
         for r in rs:
             when, rng = dates(r)
-            print(f"{r['group']:<20}{r["name"]:<20}{r['k']:>5} of {r['target']:<5}{when:>19}  {rng:<28}{status(r)}")
+            print(f"{r['group']:<20}{r['name']:<20}{r['k']:>5} of {r['target']:<5}{when:>19}  {rng:<28}{status(r)}")
     return 0
 
 

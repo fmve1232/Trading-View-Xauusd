@@ -41,7 +41,17 @@ No verdict became positive.
 
 ## What the work found in the checks themselves
 
-Being measured on GitHub; see the quality-gates row of the pack.
+The 24 mutation tests had only ever been run one at a time, by hand. Run together, four of them no longer proved anything, or said so wrongly:
+
+| Mutation test | What was wrong | Now |
+|---|---|---|
+| `mutation_alert_disclaimer` | Its unchanged copy already failed (a file was missing from the copy), so every "kill" was void | 14 of 14 killed |
+| `mutation_trade_diag` | The same, and one mutant aimed at text that had changed on 21 December | 19 of 19 killed |
+| `mutation_pr_checks` | One mutant aimed at text that no longer exists, so the tool stopped | 11 of 11 killed |
+| `mutation_gaps` | Two mutants that no test can tell apart were counted as survivors | 13 of 15 killed, 2 equivalent |
+
+The code under test was not at fault in any of them. `run_mutations.py` now runs each tool on an unchanged copy first and fails if that copy's tests fail.
+`h4_outcome_audit.py` could not read the 30-minute timeframe; it can now, and its 1h result is identical to before.
 
 ## Residual gaps
 
