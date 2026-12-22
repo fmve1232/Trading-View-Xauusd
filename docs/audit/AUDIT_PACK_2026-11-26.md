@@ -1,5 +1,11 @@
 # XAUUSD Quantum — third-party audit pack (2026-11-26)
 
+> **Superseded on 22 December 2026 by [`docs/AUDIT_PACK.md`](../AUDIT_PACK.md). Do not audit from this file.** It is kept unchanged below as
+> the record of 26 November. Three statements in it are corrected in the new pack:
+> - every "OOS" or "out-of-sample" result here is **exploratory out-of-sample**: those periods had been read (`docs/DATA_ACCESS_LOG.md`);
+> - the "2 lost" phone messages of 22 November were one message with two refused attempts (`docs/DELIVERY_REPORT.md`);
+> - the number of trials (1,560 and 4,045 lines) is replaced by N = 4,501 (`docs/N_RECOMPUTATION.md`).
+
 **Purpose.** On 2026-11-26 the operator asked for a list of every feature built so far, so that a third party can
 audit it, verify it and run a gap analysis that improves its validity. This document is that list. It gives:
 - each feature's code, tests, basis (registration or amendment) and evidence;
