@@ -2,6 +2,8 @@
 // decides for each, so the Python test can compare it with quantum/confirm_entry.py on the same inputs.
 import { evaluate, round2, tradingDay } from "../fastlane/rule.js";
 
+if (process.env.NODE_TEST_CONTEXT) process.exit(0);        // "node --test tests/*.mjs" starts this file too: it holds no test, so it ends
+
 let buf = "";
 process.stdin.on("data", (d) => { buf += d; });
 process.stdin.on("end", () => {

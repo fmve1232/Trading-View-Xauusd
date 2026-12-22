@@ -54,7 +54,7 @@ def run(f: str, a: str, b: str) -> bool:
         with open(os.path.join(t, "relay", f), "w", encoding="utf-8") as fh:
             fh.write(SRC[f].replace(a, b, 1))
         r = subprocess.run(["node", "--test", os.path.join(t, "tests", "ctrader.test.mjs")], capture_output=True, text=True, timeout=180)
-        return "# fail 0" not in r.stdout
+        return r.returncode != 0                      # not the printed text: newer Node versions print "fail 0" without the "#"
     finally:
         if os.path.exists(os.path.join(t, MARK)):
             shutil.rmtree(t)
