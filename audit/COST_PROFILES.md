@@ -1,5 +1,8 @@
 # Per-account cost profiles — FundingPips and FundedNext (proposal and status, 2026-11-01)
 
+> **22 December 2026.** The FundedNext Stellar 2-Step profile is now MEASURED: contract size, commission once a trade, and a spread table by
+> UTC hour, from the operator's own terminal ([`docs/COSTS.md`](../docs/COSTS.md)). The text below is the state of 1 November 2026.
+
 **Scope:** position sizing on the site only (Risk & sizing card).
 
 The forward test, every arm, every ledger and every backtest keep the **frozen** engine cost model in `config.py`:

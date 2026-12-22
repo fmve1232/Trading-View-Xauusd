@@ -21,16 +21,19 @@ import sys
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, ROOT)
+from quantum import cost_profiles as CP  # noqa: E402
+
 M1 = os.path.join(ROOT, "docs", "multibot", "evidence", "broker_2026-12-12", "spreads_m1.json")
 WEEKLY = os.path.join(ROOT, "research", "lineage", "w_series_weekly.csv")
 DOC = os.path.join("docs", "COSTS.md")
 
 COMMISSION_PCT, PRICE = 0.0016, 4000.0        # % of the opening value, once a trade; the price the studies scale to
 ENTRY_SLIP, STOP_SLIP = 0.20, 0.07            # $ per oz: ASSUMED; the mean used for a stop exit (5 fills, 0.00 to 0.19)
-SCREEN = {**{h: 0.50 for h in (22, 23, 0, 1, 2, 3, 4, 5, 6)}, **{h: 0.37 for h in range(7, 20)}, 20: 0.80, 21: 0.80}   # MT5 screen readings
+SCREEN = dict(enumerate(CP.MEASURED_SPREAD))  # MT5 screen readings by UTC hour; the site's sizing card uses the same table
 SCENARIOS = ("zero", "engine_old", "engine_now", "m1_x1", "screen_x0.5", "screen_x1", "screen_x1.5", "screen_x2", "screen_slip0", "screen_slip0.4")
 FLAT = {"zero": 0.0, "engine_old": 0.77, "engine_now": 0.83}
-CLOSEST = ("W3s B-ACC M15", "W3s B-ACC M30", "W7s E1 M15", "W7s E1 M30")
+CLOSEST = ("W3s B-ACC M30", "W3s B-ACC M15", "W7s E1 M15", "W7s E1 M30")
 
 
 def m1_median() -> dict[int, float]:
@@ -119,26 +122,30 @@ def doc() -> str:
          "field is the bar's lowest spread. The screen values are used as the cost, and the field as the low case, until ticks of the same months settle it.", "",
          "## What the engine charges", "",
          "Spread $0.37, slippage $0.20 a side and $6 a lot: $0.83 a round trip (Amendment I, 3 Dec 2026). These constants are frozen with the engine.",
-         "Before that it charged $0.30, $0.20 and $7: $0.77. The model here is used to re-cost research and changes nothing in production.", "",
+         "Before that it charged $0.30, $0.20 and $7: $0.77. The model here re-costs research. The website's sizing card can also use it",
+         "(account profile FundedNext Stellar 2-Step, `quantum/cost_profiles.py`); the old flat spread of $0.30 stays available there as `constant_spread`.", "",
          "## The closest strategy at the measured cost", "",
-         "Session continuation at the London and New York open was the nearest to break-even of 50 rules (study B31b-W13, development data 2020 to 2023).",
-         "Its trades were rebuilt with its own code, all 50 recorded results were reproduced, and only the cost was changed.",
+         "Session continuation at the London and New York open was ranked first of 50 rules (study B31b-W13, development data 2020 to 2023), at −0.001 R",
+         "with the old constant cost. The second-close rules trade the same sessions.",
+         "The trades were rebuilt with the studies' own code, all 50 recorded results were reproduced, and only the cost was changed.",
          "Mean net R a trade at +$10, with a 95% interval that resamples weeks.", "",
-         "| Rule | Trades | No cost | Bar-field spread | Screen cost ×1 | ×1.5 | ×2 | Breaks even at |", "|---|---|---|---|---|---|---|---|"]
-    lab = {"W3s B-ACC M15": "Breakout accepted, M15", "W3s B-ACC M30": "Breakout accepted, M30", "W7s E1 M15": "Second close, M15", "W7s E1 M30": "Second close, M30"}
+         "| Rule | Trades | No cost | Old constant $0.77 | Bar-field spread | Screen cost ×1 | ×1.5 | ×2 | Breaks even at |", "|---|---|---|---|---|---|---|---|---|"]
+    lab = {"W3s B-ACC M30": "Session continuation, M30 (W13 rank 1)", "W3s B-ACC M15": "Session continuation, M15", "W7s E1 M15": "Second close, M15", "W7s E1 M30": "Second close, M30"}
     for k in CLOSEST:
         r = W[k]
-        c = [mean_ci(r, x) for x in ("zero", "m1_x1", "screen_x1", "screen_x1.5", "screen_x2")]
+        c = [mean_ci(r, x) for x in ("zero", "engine_old", "m1_x1", "screen_x1", "screen_x1.5", "screen_x2")]
         x = crossing(r)
         L.append(f"| {lab[k]} | {int(sum(y['trades'] for y in r))} | " + " | ".join(f"{f3(a)} [{f3(b)}, {f3(d)}]" for a, b, d in c)
                  + f" | {'never: it loses before cost' if x is None else f'{x:.2f} × the screen cost'} |")
-    best = max(CLOSEST, key=lambda k: mean_ci(W[k], "screen_x1")[0])
-    a, b, c = (mean_ci(W[best], x) for x in ("screen_x1", "screen_slip0", "screen_slip0.4"))
+    lead, t1 = CLOSEST[0], W["W4 T1"]
+    a, b, c = (mean_ci(W[lead], x) for x in ("screen_x1", "screen_slip0", "screen_slip0.4"))
     lo = [k for k in CLOSEST if mean_ci(W[k], "screen_x1")[1] > 0]
+    o = mean_ci(t1, "screen_x1")
     L += ["", f"**Reading.** At the measured cost {'no rule here has' if not lo else str(len(lo)) + ' of the rules have'} an interval above zero, so the conclusion does not change.",
-          f"The best of the four, {lab[best]}, earns {f3(a[0])} R a trade [{f3(a[1])}, {f3(a[2])}].", "",
+          f"Session continuation on M30 earns {f3(a[0])} R a trade [{f3(a[1])}, {f3(a[2])}] and stops breaking even at {crossing(W[lead]):.2f} × the measured cost.",
+          f"One other rule of the W studies has a higher mean, on {int(sum(r['trades'] for r in t1))} trades: W4 T1 at {f3(o[0])} R [{f3(o[1])}, {f3(o[2])}]. It is not distinguishable from zero either.", "",
           "## What the assumed fields could change", "",
-          f"- **Entry slippage.** With $0 instead of $0.20 that rule earns {f3(b[0])} R [{f3(b[1])}, {f3(b[2])}]; with $0.40, {f3(c[0])} R [{f3(c[1])}, {f3(c[2])}].",
+          f"- **Entry slippage.** With $0 instead of $0.20 session continuation on M30 earns {f3(b[0])} R [{f3(b[1])}, {f3(b[2])}]; with $0.40, {f3(c[0])} R [{f3(c[1])}, {f3(c[2])}].",
           "- **News spreads.** Not estimated. A wider spread at releases can only lower the results of rules that trade then.",
           "- **Swap.** Left out above. It only lowers results, and only for trades held past 17:00 New York.", "",
           "## What would replace the assumptions", "",

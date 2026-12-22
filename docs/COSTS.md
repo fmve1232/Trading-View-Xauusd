@@ -26,27 +26,30 @@ field is the bar's lowest spread. The screen values are used as the cost, and th
 ## What the engine charges
 
 Spread $0.37, slippage $0.20 a side and $6 a lot: $0.83 a round trip (Amendment I, 3 Dec 2026). These constants are frozen with the engine.
-Before that it charged $0.30, $0.20 and $7: $0.77. The model here is used to re-cost research and changes nothing in production.
+Before that it charged $0.30, $0.20 and $7: $0.77. The model here re-costs research. The website's sizing card can also use it
+(account profile FundedNext Stellar 2-Step, `quantum/cost_profiles.py`); the old flat spread of $0.30 stays available there as `constant_spread`.
 
 ## The closest strategy at the measured cost
 
-Session continuation at the London and New York open was the nearest to break-even of 50 rules (study B31b-W13, development data 2020 to 2023).
-Its trades were rebuilt with its own code, all 50 recorded results were reproduced, and only the cost was changed.
+Session continuation at the London and New York open was ranked first of 50 rules (study B31b-W13, development data 2020 to 2023), at −0.001 R
+with the old constant cost. The second-close rules trade the same sessions.
+The trades were rebuilt with the studies' own code, all 50 recorded results were reproduced, and only the cost was changed.
 Mean net R a trade at +$10, with a 95% interval that resamples weeks.
 
-| Rule | Trades | No cost | Bar-field spread | Screen cost ×1 | ×1.5 | ×2 | Breaks even at |
-|---|---|---|---|---|---|---|---|
-| Breakout accepted, M15 | 485 | +0.062 [−0.024, +0.146] | +0.020 [−0.061, +0.099] | +0.004 [−0.075, +0.082] | −0.022 [−0.099, +0.054] | −0.046 [−0.121, +0.027] | 1.08 × the screen cost |
-| Breakout accepted, M30 | 359 | +0.043 [−0.033, +0.119] | +0.014 [−0.060, +0.087] | +0.003 [−0.070, +0.075] | −0.016 [−0.087, +0.054] | −0.034 [−0.103, +0.035] | 1.07 × the screen cost |
-| Second close, M15 | 181 | +0.086 [−0.051, +0.225] | +0.033 [−0.098, +0.164] | +0.014 [−0.115, +0.142] | −0.018 [−0.143, +0.106] | −0.048 [−0.169, +0.072] | 1.22 × the screen cost |
-| Second close, M30 | 166 | +0.001 [−0.140, +0.150] | −0.037 [−0.173, +0.105] | −0.051 [−0.184, +0.089] | −0.075 [−0.204, +0.061] | −0.097 [−0.222, +0.035] | 0.01 × the screen cost |
+| Rule | Trades | No cost | Old constant $0.77 | Bar-field spread | Screen cost ×1 | ×1.5 | ×2 | Breaks even at |
+|---|---|---|---|---|---|---|---|---|
+| Session continuation, M30 (W13 rank 1) | 359 | +0.043 [−0.033, +0.119] | −0.001 [−0.073, +0.071] | +0.014 [−0.060, +0.087] | +0.003 [−0.070, +0.075] | −0.016 [−0.087, +0.054] | −0.034 [−0.103, +0.035] | 1.07 × the screen cost |
+| Session continuation, M15 | 485 | +0.062 [−0.024, +0.146] | −0.001 [−0.080, +0.077] | +0.020 [−0.061, +0.099] | +0.004 [−0.075, +0.082] | −0.022 [−0.099, +0.054] | −0.046 [−0.121, +0.027] | 1.08 × the screen cost |
+| Second close, M15 | 181 | +0.086 [−0.051, +0.225] | +0.008 [−0.120, +0.135] | +0.033 [−0.098, +0.164] | +0.014 [−0.115, +0.142] | −0.018 [−0.143, +0.106] | −0.048 [−0.169, +0.072] | 1.22 × the screen cost |
+| Second close, M30 | 166 | +0.001 [−0.140, +0.150] | −0.056 [−0.188, +0.083] | −0.037 [−0.173, +0.105] | −0.051 [−0.184, +0.089] | −0.075 [−0.204, +0.061] | −0.097 [−0.222, +0.035] | 0.01 × the screen cost |
 
 **Reading.** At the measured cost no rule here has an interval above zero, so the conclusion does not change.
-The best of the four, Second close, M15, earns +0.014 R a trade [−0.115, +0.142].
+Session continuation on M30 earns +0.003 R a trade [−0.070, +0.075] and stops breaking even at 1.07 × the measured cost.
+One other rule of the W studies has a higher mean, on 114 trades: W4 T1 at +0.071 R [−0.125, +0.259]. It is not distinguishable from zero either.
 
 ## What the assumed fields could change
 
-- **Entry slippage.** With $0 instead of $0.20 that rule earns +0.033 R [−0.098, +0.164]; with $0.40, −0.004 R [−0.131, +0.122].
+- **Entry slippage.** With $0 instead of $0.20 session continuation on M30 earns +0.014 R [−0.060, +0.087]; with $0.40, −0.008 R [−0.079, +0.063].
 - **News spreads.** Not estimated. A wider spread at releases can only lower the results of rules that trade then.
 - **Swap.** Left out above. It only lowers results, and only for trades held past 17:00 New York.
 

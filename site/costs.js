@@ -11,9 +11,16 @@
     if (c.type === "pct") { if (!(price > 0) || !isFinite(price)) return NaN; per = OZ * price * rate / 100; }
     return per * sides(c.basis, conservative);
   }
+  // the engine's spread, a fixed number, or the measured one of this UTC hour (no hour given: the widest)
+  function spreadOf(p, engineSpread, hour = null) {
+    const s = p.spread;
+    if (s.mode === "engine") return engineSpread;
+    if (s.mode === "hourly") return hour === null ? Math.max(...s.by_utc_hour) : s.by_utc_hour[((hour % 24) + 24) % 24];
+    return Number(s.value);
+  }
   // (spread + 2 x slippage) x newsMult + commission / 100 oz; newsMult (Pine v92) only inside a dated news window
-  function costPerOz(p, price, engineSpread, conservative = true, newsMult = 1) {
-    const spread = p.spread.mode === "engine" ? engineSpread : Number(p.spread.value);
+  function costPerOz(p, price, engineSpread, conservative = true, newsMult = 1, hour = null) {
+    const spread = spreadOf(p, engineSpread, hour);
     const m = newsMult >= 1 ? newsMult : 1;
     return (spread + 2 * Number(p.slippage)) * m + commissionPerLot(p, price, conservative) / OZ;
   }
@@ -105,8 +112,8 @@
       break_even: tpMove + slMove > 0 ? (slMove + costPerPrice) / (tpMove + slMove) : NaN };
   }
   // round-trip cost in PRICE units for the viewer's profile and contract: (spread + 2 x slippage) x news + commission / money per 1.00
-  function costPerPrice(p, price, engineSpread, conservative = true, newsMult = 1, spec = DEFAULT_SPEC) {
-    const spread = p.spread.mode === "engine" ? engineSpread : Number(p.spread.value);
+  function costPerPrice(p, price, engineSpread, conservative = true, newsMult = 1, spec = DEFAULT_SPEC, hour = null) {
+    const spread = spreadOf(p, engineSpread, hour);
     const m = newsMult >= 1 ? newsMult : 1;
     return (spread + 2 * Number(p.slippage)) * m + commissionPerLot(p, price, conservative) / moneyPerPrice(spec, 1);
   }
