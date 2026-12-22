@@ -126,6 +126,23 @@ def test_verify_finds_tampering_duplicates_conflicts_and_unlogged_versions(tmp_p
     assert outcomes.main(["--verify", d]) == 1
 
 
+def test_finished_setups_outlive_the_500_record_cap(tmp_path):
+    """GA-45: notify.py keeps the newest 500 finished setups; the log keeps them all."""
+    s = lambda i: {"id": i, "tf": "15m", "t": i * 900, "t_dec": i * 900 + 900, "result": "TP" if i % 3 else "EXPIRED"}  # noqa: E731
+    st = _store(tmp_path, {**_state(), "setup_log": [s(i) for i in range(1, 501)]})
+    led = str(tmp_path / "ledger")
+    outcomes.append(st, 1_800_000_000)
+    outcomes.merge_ledger(os.path.join(st, "outcomes"), led)
+    _store(tmp_path, {**_state(), "setup_log": [s(i) for i in range(1, 541)][-500:]})
+    assert outcomes.append(st, 1_800_000_900)["appended"] == 40
+    outcomes.merge_ledger(os.path.join(st, "outcomes"), led)
+    rows = [r for r in _lines(led) if r["kind"] == "setup"]
+    assert sorted(r["id"] for r in rows) == list(range(1, 541)) and all(r["final"] for r in rows)
+    assert rows[0]["reason"] == "TP" and rows[2]["reason"] == "EXPIRED" and rows[0]["t_close"] == 1800
+    v = outcomes.verify(led, os.path.join(st, "alerts_state.json"))
+    assert v["problems"] == [] and v["state_versions_not_logged"] == []
+
+
 def test_a_missing_state_writes_nothing(tmp_path):
     d = tmp_path / "store"
     d.mkdir()

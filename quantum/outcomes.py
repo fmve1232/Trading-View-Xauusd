@@ -1,13 +1,15 @@
-"""Durable, append-only log of every live sweep and breakout record (audit gap GA-03; RECORDS ONLY).
+"""Durable, append-only log of every live sweep, breakout and finished setup record (audit gaps GA-03 and GA-45; RECORDS ONLY).
 
 Why: the sweep and breakout monitors keep their records in <store>/alerts_state.json, capped at 300 each
 (sweeps.KEEP, breakouts.KEEP_EVENTS), and the store is saved as ONE orphan commit replaced every run. The registered
-checks (B31b-W7: "descriptive until ... 100 decided") need every record, for months. This module never changes a
+checks (B31b-W7: "descriptive until ... 100 decided") need every record, for months. The setup alerts (B16) keep only
+their newest 500 finished records (state["setup_log"], notify.py), so older ones left the ledger's SETUP-LIVE.json
+(GA-45): they are logged here too, once each, from the first run that carries this code. This module never changes a
 record, a detection, an alert or the engine: it reads the state after a run and appends what is new.
 
 What is written: one JSON line per VERSION of a record. A record's version is the SHA-256 of its canonical JSON, so a
 record that gains a stage (CONFIRMED, MOVE10, FAILED ...) gets a new line and every earlier line stays. Each line:
-  {"rid": "<kind>|<record id>", "kind": "sweep" | "breakout", "tf": level timeframe, "id", "t", "t_close",
+  {"rid": "<kind>|<record id>", "kind": "sweep" | "breakout" | "setup", "tf": level timeframe, "id", "t", "t_close",
    "final": the record can no longer change, "reason": why it is final (FAILED / MOVE20 / CLOSED / watch over),
    "first_seen_utc" / "logged_utc", "versions": {module ids, code SHA-256 of sweeps.py / breakouts.py, GITHUB_SHA},
    "record": the record exactly as the monitor holds it, "sha256": SHA-256 of the canonical record}
@@ -56,6 +58,8 @@ def versions() -> dict:
 
 def final_reason(kind: str, rec: dict) -> str | None:
     """None while the record can still change; else why it is final."""
+    if kind == "setup":
+        return rec.get("result") or "DONE"        # notify.setup_track moves a setup to the log only when it has a result
     st = rec.get("stages") or {}
     if kind == "sweep":
         if not rec.get("done"):
@@ -76,6 +80,7 @@ def records(state: dict) -> list[tuple[str, str, dict]]:
     bk = state.get("brk") or {}
     out = [("sweep", r.get("ref_tf", ""), r) for r in (bk.get("sw") or {}).values()]
     out += [("breakout", r.get("tf", ""), r) for r in (bk.get("events") or {}).values()]
+    out += [("setup", r.get("tf", ""), r) for r in state.get("setup_log") or []]
     return out
 
 
@@ -116,7 +121,7 @@ def append(store_dir: str, t_now: float | None = None) -> dict:
         if (rid, h) in seen:
             continue
         reason = final_reason(kind, rec)
-        new.append({"rid": rid, "kind": kind, "tf": tf, "id": rec["id"], "t": rec.get("t"), "t_close": rec.get("t_close"),
+        new.append({"rid": rid, "kind": kind, "tf": tf, "id": rec["id"], "t": rec.get("t"), "t_close": rec.get("t_close", rec.get("t_dec")),
                     "final": reason is not None, "reason": reason, "first_seen_utc": first.get(rid) or stamp,
                     "logged_utc": stamp, "versions": ver, "record": rec, "sha256": h})
         seen.add((rid, h))
