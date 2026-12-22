@@ -27,7 +27,7 @@ of this pack and complete. Amber: executed, with a stated part missing. Red: not
 | Cost model | **Amber** | Contract, commission, swap and spread by session MEASURED, each with source and date. The closest strategy earns +0.003 R [−0.070, +0.075] at the measured cost and stops breaking even at 1.07 × that cost | Entry slippage and news spreads are ASSUMED; their sensitivity is in [Costs](COSTS.md) | `python audit/tools/cost_model.py` |
 | Trial count (N) | **Green** | One append-only ledger, one rule a line, over 103 branches: 4,501 rules scored (MEASURED). No verdict turned positive | — | `python audit/tools/trial_count.py`; `python audit/tools/n_recompute.py` |
 | Data partition integrity | **Green** | Every read logged: 34 of 64 studies read a contaminated period (MEASURED). Amendment J makes the forward period the only confirmation set | The lost seal itself cannot be repaired | `python audit/tools/data_access_check.py` |
-| Forward record durability | **Amber** | 1,444 consecutive ledger saves without a lost record (MEASURED); all 590 setups recovered | The setup fix works once merged. 4h samples need until 2028: [Amendment K](PROPOSED_AMENDMENT_K.md) awaits the operator | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py` |
+| Forward record durability | **Amber** | 5,290 consecutive ledger saves since 27 September: no record lost, one display-log line rewritten and explained (MEASURED); all 590 setups recovered | The setup fix works once merged. 4h samples need until 2028: [Amendment K](PROPOSED_AMENDMENT_K.md) awaits the operator | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py` |
 | Freeze-key consistency | **Green** | 4,139 trades checked against the key of their time: 0 unexplained (MEASURED). 15 trades of the closed arm H6 isolated in `research/lineage/h6_pre_f_trades.json` | — | `python audit/tools/freeze_key_audit.py` |
 | Delivery proof | **Amber** | Sent, accepted, failed and retried are counted by day: 99.1% accepted by ntfy, 18 main messages lost (MEASURED) | Nothing reports what the phone showed. Only 5 test alerts were confirmed by a person | `python audit/tools/delivery_report.py` |
 | Quality gates | **Amber** | Wiring, frozen files, freeze keys, records and the 24 mutation tests run on GitHub on every pull request (workflow `quality-gates`); a weekly archive of the four forward tools is built (`forward-archive`) | Blocking a merge needs branch protection, which only the operator can set; the weekly archive starts after the merge | `python audit/tools/run_mutations.py` |
@@ -90,12 +90,12 @@ The platform is built, runs unattended and records what it does. The one goal no
 | Correct values | Every published indicator can be recomputed from raw candles | 97,500 values recomputed on 21 Dec by code that shares nothing with the engine: 0 wrong beyond rounding (MEASURED) |
 | No look-ahead | Past values and markers are not changed afterwards | 213,176 past values and 1,341 markers compared with a build cut on 17 Dec: none backdated, none gone (MEASURED) |
 | Forward testing | Seven engine arms on five timeframes, frozen by a code-and-settings key; any engine change restarts the test | Current key since 3 Dec: 1,103 closed trades, of which 1,000 are the H4 arm's (MEASURED) |
-| Lasting records | Each sweep and breakout is logged once per version, with a hash | 816 events since 26 Nov (616 breakouts, 200 sweeps); 1,444 consecutive ledger saves since 1 Dec without a lost record (MEASURED) |
+| Lasting records | Each sweep and breakout is logged once per version, with a hash | 816 events since 26 Nov (616 breakouts, 200 sweeps); 5,290 consecutive ledger saves since 27 Sep without a lost record (MEASURED) |
 | Broker costs | Contract, commission, swap and server clock read from the operator's own account; spread measured on 47,274 one-minute bars | [Costs, field by field](COSTS.md); entry slippage and news spreads are ASSUMED |
 | Research | Rules registered before the code and the result, each compared with matched random entries | 52 registration files; 4,501 rules scored on all branches (MEASURED, [N recomputed](N_RECOMPUTATION.md)) |
 | Live ticks | Cloud tick footprint day and night; a feed for the operator's own broker (cTrader demo) is built | The cTrader feed is NOT RUN: the broker account is awaiting approval |
 | Website | Trading-terminal design, TradingView-style chart, installable app, same layout on phones | 7 tabs on 5 timeframes checked on desktop, iPhone and Android on 21 Dec |
-| Quality control | Tests run before every change goes live and once a day in production | 2,096 Python tests passed, 1 skipped; 105 JavaScript tests passed (MEASURED); mutation tests on the critical rules |
+| Quality control | Tests run before every change goes live and once a day in production | 2,096 Python tests passed, 1 skipped; 105 JavaScript tests passed (MEASURED on the production commit; 2,151 passed, 1 skipped on the accuracy branch); mutation tests on the critical rules |
 | Governance | Every operator decision, engine amendment and rejected method is written down | [Decision log](DECISION_LOG.md), 19 amendments in the [pre-registration](../audit/PREREGISTRATION.md) |
 
 ### Live results
@@ -408,6 +408,7 @@ These are the gaps the project knows about on 22 December 2026. Evidence is RECO
 |---|---|---|---|---|
 | GA-07 | Medium | Alerts can be lost or late when ntfy refuses them, and nothing proves the phone showed a message | [Delivery report](DELIVERY_REPORT.md): 18 main messages lost since 15 Nov, and 1 of 9 retries saved a message (MEASURED); all 6 fast alerts of 22 Dec were refused at first | The new GitHub path covers the fast topic. The main topic still retries once only |
 | GA-45 | Low | Setup records are cut to the newest 500 of 590 | All 590 recovered from the branch's history into `research/lineage/setups_recovered_2026-12-22.jsonl`; `quantum/outcomes.py` now logs each one | The operator's merge of `claude/audit-accuracy-p0` |
+| GA-50 | Low | `CONFIRM-EVENTS.jsonl`, the log of the confirmation panel, is copied into the ledger, not merged. When a run saves the ledger but not the price store, the next run rewrites the last line | Once in 5,290 saves (MEASURED): 25 Nov, 16:34 UTC. The same setup event was logged again with another panel number; no event was lost | Merge the file by event, as the outcome log is |
 | GA-46 | Medium | The live tick stream can stop: 19 of 60 minutes were missing on 21 Dec, 12:00–13:00 UTC. Cause unknown | Hourly tick check | A second source; an alarm on silence |
 | GA-47 | Medium | No independent security review. The repository is public, the ntfy topic names act as passwords, and one GitHub token is held by two Cloudflare services | Workflows and Worker settings | A secrets and access review; key rotation |
 | GA-48 | Medium | The service depends on free plans (Twelve Data, ntfy, Cloudflare, GitHub) with no uptime guarantee and no outside uptime monitor | Ntfy refusals; one site-publish failure on 22 Dec | An external monitor; a decision on acceptable downtime |
@@ -430,7 +431,7 @@ These are the gaps the project knows about on 22 December 2026. Evidence is RECO
 
 | ID | Gap | How it was closed |
 |---|---|---|
-| GA-03 | Sweep and breakout outcomes could be lost | Append-only log with hashes, PR #141; 1,444 consecutive saves checked without a loss (MEASURED) |
+| GA-03 | Sweep and breakout outcomes could be lost | Append-only log with hashes, PR #141; 5,290 consecutive saves checked without a loss (MEASURED) |
 | GA-09, GA-10 (reporting) | Intervals too narrow; worst losses not shown | Day-clustered intervals and loss tail in the forward report, PR #141 |
 | GA-11, GA-12 | Volume and dollar lines could be misread | Named by type and marked untested, PR #142 |
 | GA-13 | Probabilities unlabelled | Labelled NOT CALIBRATED; tests enforce it |
@@ -455,16 +456,16 @@ git fetch origin '+refs/heads/*:refs/remotes/origin/*'     # the trial logs and 
 
 # 1. Tests
 python -m pytest -q tests
-node --test tests/*.test.mjs
+node --test tests/*.mjs
 
-# 2. The accuracy checks, one a row of the status table
+# 2. The accuracy checks. The ledger grows every 15 minutes: add --ref c30d3b5b8 to a tool that reads it to get this pack's numbers
 python audit/tools/trial_merge.py --check          # every branch's trials are in the merged ledger
 python audit/tools/trial_count.py                  # N
 python audit/tools/n_recompute.py                  # the search-bias page is current
 python audit/tools/data_access_check.py            # every read of a data period is logged
 python audit/tools/cost_model.py                   # the cost page matches the measurements
 python audit/tools/forward_reachability.py         # when each forward record reaches its sample
-python audit/tools/ledger_durability.py --all      # no record was lost, save by save
+python audit/tools/ledger_durability.py --all      # no record was lost, save by save (about 3 minutes; one explained line)
 python audit/tools/freeze_key_audit.py             # every trade is under the key of its time
 python audit/tools/delivery_report.py              # accepted, lost, retried
 python audit/tools/metadata_check.py               # this pack: one date, one commit, one read time, labels

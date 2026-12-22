@@ -67,6 +67,7 @@ def run(a: str, b: str) -> bool:
             f.write(src.replace(a, b))
         shutil.copy(os.path.join(ROOT, "tests", "test_tick_source_check.py"), os.path.join(t, "tests"))
         shutil.copytree(os.path.join(ROOT, "quantum"), os.path.join(t, "quantum"), ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(os.path.join(ROOT, ".github", "workflows"), os.path.join(t, ".github", "workflows"))     # one test reads the workflow
         r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(t, "tests", "test_tick_source_check.py")],
                            capture_output=True, text=True, cwd=t)
         return r.returncode != 0

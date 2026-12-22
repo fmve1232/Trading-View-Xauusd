@@ -22,7 +22,7 @@ The rows and the commands are in the [audit pack](AUDIT_PACK.md#accuracy-status)
 | Cost model | One flat cost; commission and contract size ASSUMED | **Amber.** Field by field with source and date; entry slippage and news spreads stay ASSUMED, with their sensitivity |
 | Trial count (N) | 1,560 lines on the main branch, 4,045 on all branches | **Green.** N = 4,501, one rule a line, reproducible |
 | Data partition integrity | Validation and holdout read, not logged in one place | **Green.** Log, checker, Amendment J |
-| Forward record durability | 300-record limit; setups 500 | **Amber.** 1,444 saves without a loss; setups recovered and logged, active after the merge; Amendment K awaits a decision |
+| Forward record durability | 300-record limit; setups 500 | **Amber.** 5,290 saves without a lost record; setups recovered and logged, active after the merge; Amendment K awaits a decision |
 | Freeze-key consistency | Closed arm H6 looked like a key error | **Green.** 4,139 trades checked, 0 unexplained |
 | Delivery proof | "2 lost" of 367 | **Amber.** States counted by day; delivery to the phone cannot be measured |
 | Quality gates | Run by hand | **Amber.** Run by GitHub on every push of these branches; blocking a merge needs a setting only the operator has |
@@ -41,16 +41,21 @@ No verdict became positive.
 
 ## What the work found in the checks themselves
 
-The 24 mutation tests had only ever been run one at a time, by hand. Run together, four of them no longer proved anything, or said so wrongly:
+The 24 mutation tests had only ever been run one at a time, by hand. Run together, on two machines, six of them no longer proved what they said:
 
 | Mutation test | What was wrong | Now |
 |---|---|---|
 | `mutation_alert_disclaimer` | Its unchanged copy already failed (a file was missing from the copy), so every "kill" was void | 14 of 14 killed |
 | `mutation_trade_diag` | The same, and one mutant aimed at text that had changed on 21 December | 19 of 19 killed |
+| `tick_check_mutation` | The same as the first, since 17 December | 32 of 32 killed |
+| `ctrader_mutation` | It read a printed line that newer Node versions print differently, so on GitHub every mutant looked killed | 20 of 20 killed, by exit code |
 | `mutation_pr_checks` | One mutant aimed at text that no longer exists, so the tool stopped | 11 of 11 killed |
 | `mutation_gaps` | Two mutants that no test can tell apart were counted as survivors | 13 of 15 killed, 2 equivalent |
 
-The code under test was not at fault in any of them. `run_mutations.py` now runs each tool on an unchanged copy first and fails if that copy's tests fail.
+The code under test was not at fault in any of them: once repaired, every tool caught every mutant that can be caught. `run_mutations.py` now runs each tool on an unchanged copy first and fails if that copy's tests fail.
+Checking the ledger's whole history found one rewritten line, on 25 November: a run saved the ledger but failed to save the price store, so the next run
+logged the same setup event again over it. No event was lost. It is a new low-severity gap, GA-50.
+
 `h4_outcome_audit.py` could not read the 30-minute timeframe; it can now, and its 1h result is identical to before.
 
 ## Residual gaps
@@ -62,6 +67,7 @@ The code under test was not at fault in any of them. `run_mutations.py` now runs
 | The bar field and the screen disagree on the spread | At the lower reading session continuation earns +0.014 R [−0.060, +0.087]: still not distinguishable from zero |
 | 667 rules without an interval; W-series series rebuilt, others not | They count in N but could not be scored. PBO and Reality Check stay NOT RUN for the studies whose trade series were not saved |
 | No history left to confirm a rule | Only the forward record can, and it is slow |
+| `CONFIRM-EVENTS.jsonl` is copied, not merged (GA-50) | A display log's last line can be rewritten when a run half fails |
 | The phone | Nothing reports what it showed; retries saved 1 of 9 refused messages |
 
 ## For the operator to decide
