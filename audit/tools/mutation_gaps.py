@@ -22,6 +22,7 @@ M = {
  "M14 stop checked before targets at the open": ('            if gap_ok and beyond(pos["tp2"]):', '            if gap_ok and through(pos["sl"]):\n                _close(pos, oi, i, idx, stop_lbl + "_GAP", trades); pos = None\n            elif gap_ok and beyond(pos["tp2"]):'),
  "M15 partial at the open sized 100%": ('            elif gap_ok and not pos["tp1_done"] and beyond(pos["tp1"]):\n                pos["legs"].append((0.5, oi))\n                pos["qty"] -= 0.5', '            elif gap_ok and not pos["tp1_done"] and beyond(pos["tp1"]):\n                pos["legs"].append((1.0, oi))\n                pos["qty"] -= 1.0'),
 }
+EQUIVALENT = ("M05", "M14")
 res = {}
 for name, (a, b) in M.items():
     d = os.path.join(W, "r")
@@ -34,5 +35,8 @@ for name, (a, b) in M.items():
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:warnings", "-p", "no:cacheprovider", "tests/test_backtest_gaps.py"], cwd=d, capture_output=True, text=True)
     failed = [l.split("::")[1].split(" ")[0] for l in r.stdout.splitlines() if l.startswith("FAILED")]
     res[name] = failed
-    print(("KILLED  " if failed else "SURVIVED"), name, "->", ", ".join(f[:7] for f in failed) or "-", flush=True)
+    print(("KILLED  " if failed else "EQUIVAL." if name[:3] in EQUIVALENT else "SURVIVED"), name, "->", ", ".join(f[:7] for f in failed) or "-", flush=True)
 json.dump(res, open(os.path.join(W, "mutation.json"), "w"), indent=1)
+survived = [k for k, v in res.items() if not v and k[:3] not in EQUIVALENT]
+print(f"{sum(1 for v in res.values() if v)} of {len(res)} killed; equivalent: {sum(1 for k, v in res.items() if not v and k[:3] in EQUIVALENT)}; survived: {len(survived)}")
+sys.exit(1 if survived else 0)
