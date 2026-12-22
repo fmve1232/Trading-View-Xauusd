@@ -3,6 +3,8 @@
 import http from "node:http";
 import { Lane } from "../fastlane/worker.js";
 
+if (process.env.NODE_TEST_CONTEXT) process.exit(0);        // "node --test tests/*.mjs" starts this file too: it holds no test, so it ends
+
 const cfg = JSON.parse(process.argv[2] || "{}");           // {cf: [statuses], gh: [statuses], busy: n = the job's first n requests get 409}
 const m = new Map(), cf = [], gh = [], starts = [];
 let busy = cfg.busy || 0;
