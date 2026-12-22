@@ -7,7 +7,10 @@
 //      rule (rule.js); on READY reads the Twelve Data price and sends one ntfy message with a "Received" button;
 //   2. after the pipeline's next run publishes its own C1 result: AGREED, or one CANCEL message when it disagrees;
 //   3. resends a message the server refused (429 / 5xx / network), up to 5 attempts, one a minute;
-//   4. hands an alert ntfy has not accepted from it to the website's run (POST /handoff, token; operator 2026-12-13): ntfy refused
+//   4. starts a GitHub job at once for a refused message (.github/workflows/fast-send.yml; operator 2026-12-22, "fix the delay in
+//      the fast alerts"): ntfy limits senders by address and Cloudflare's are shared; GitHub's are rarely refused. The job takes the
+//      message (POST /claim, token), sends it to this topic and reports (POST /sent); this lane does not send it meanwhile;
+//   5. hands an alert ntfy has not accepted from it to the website's run (POST /handoff, token; operator 2026-12-13): ntfy refused
 //      10 of its 38 sweeps of 4-11 Dec. The website then sends it to this topic from GitHub, and this lane never sends it.
 // Sweeps (operator 2026-12-01): at each 15m close the same bar also goes through quantum/sweeps.py detect()'s rule on
 // the levels the website published for it (alerts.sweeps.watch; sweep.js); a sweep goes out at once as FAST GOLD SWEEP,
@@ -16,14 +19,19 @@
 // production topic: it sends to FAST_NTFY_TOPIC, its own topic, until the operator approves otherwise (A2).
 //
 // Secrets (Worker): TWELVEDATA_API_KEY, FAST_NTFY_TOPIC, EXPORT_TOKEN, SELF_URL (this Worker's address, for the
-// Received button). Kill switch: FAST_ENABLED = "false" (wrangler.toml var).
+// Received button), GH_DISPATCH_TOKEN (the scheduler's token, to start the job; without it 4 is off).
+// Kill switch: FAST_ENABLED = "false" (wrangler.toml var).
 
 import { BAR, evaluate, parseTwelveData, readyText, cancelText, round2 } from "./rule.js";
 import { sweepCheck, sweepText, sweepCancelText } from "./sweep.js";
-import { runSlot } from "../scheduler/worker.js";
+import { runSlot, dispatch } from "../scheduler/worker.js";
 
 const ENGINE_DONE = new Set(["ACTIVE", "TP1", "TP2", "BE", "SL", "AMBIGUOUS", "TIMEOUT"]);
 const MAX_RECS = 1000, MAX_ATTEMPTS = 5, ENGINE_WAIT_SEC = 45 * 60, BAR_WAIT_SEC = 240;
+const CLAIM_SEC = 60;                                                    // the GitHub job reports within this; then the lane tries again itself
+// A message to try again on a later minute: refused, or taken by a GitHub job that never reported back.
+const due = (o, tNow) => Boolean(o) && ((o.state === "RETRY_PENDING" && o.last_tick < tNow) || (o.state === "CLAIMED" && tNow - o.t_claim > CLAIM_SEC));
+const stale = (r, which, tNow) => which === "ready" && tNow - r.t_bar_close > (r.fresh_sec || 1200);       // never a stale entry
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -65,9 +73,14 @@ export class Lane {
     return Number.isFinite(p) ? p : null;
   }
 
-  async send(msg, rid, nonce, tag) {
-    const headers = { Title: msg.title, Priority: "high", Tags: tag };
-    if (this.env.SELF_URL && rid) headers.Actions = `http, Received, ${new URL(`ack?r=${rid}&k=${nonce}`, this.env.SELF_URL)}, method=POST, clear=true`;
+  // which: "ready" (with the Received button) or "cancel"
+  headers(rec, which, msg) {
+    const h = { Title: msg.title, Priority: "high", Tags: which === "ready" ? "zap" : "x" };
+    if (this.env.SELF_URL && which === "ready" && rec.rid) h.Actions = `http, Received, ${new URL(`ack?r=${rec.rid}&k=${rec.nonce}`, this.env.SELF_URL)}, method=POST, clear=true`;
+    return h;
+  }
+
+  async send(msg, headers) {
     try {
       const r = await this.fetch_(`https://ntfy.sh/${this.env.FAST_NTFY_TOPIC}`, { method: "POST", headers, body: msg.body });
       return r.status;
@@ -88,12 +101,92 @@ export class Lane {
     const o = rec[which];
     o.attempts = (o.attempts || 0) + 1;
     o.last_tick = tick;
-    const st = await this.send(msg, which === "ready" ? rec.rid : null, rec.nonce, which === "ready" ? "zap" : "x");
+    const st = await this.send(msg, this.headers(rec, which, msg));
     const now = Math.floor(Date.now() / 1000);
     o.http = st;
     o.tries = [...(o.tries || []), [now, st]];
     if (st >= 200 && st < 300) { o.state = "SERVER_ACCEPTED"; o.t_server_ack = now; }
     else o.state = o.attempts >= MAX_ATTEMPTS ? "SEND_FAILED" : "RETRY_PENDING";
+  }
+
+  // Messages ntfy refused in this minute: start the GitHub job once for all of them. Its answer (204 = started) is recorded.
+  // It changes no state: until the job claims them they stay RETRY_PENDING, so a job that never comes costs nothing.
+  async viaGitHub(tNow) {
+    if (!this.env.GH_DISPATCH_TOKEN || !this.env.REPO) return { step: "github", note: "not configured" };
+    const recs = await this.get("recs", []);
+    const refused = recs.flatMap((r) => ["ready", "cancel"].filter((w) => r[w] && r[w].state === "RETRY_PENDING" && r[w].last_tick === tNow
+      && r[w].gh_tick !== tNow && !stale(r, w, tNow)).map((w) => r[w]));
+    if (!refused.length) return { step: "github", note: "nothing refused" };
+    let st = 0;
+    try { st = await dispatch(this.env, this.fetch_); } catch (e) { st = 0; }
+    const now = Math.floor(Date.now() / 1000);
+    for (const o of refused) { o.gh_tick = tNow; o.gh_starts = [...(o.gh_starts || []), [now, st]]; }
+    await this.storage.put("recs", recs);
+    return { step: "github", n: refused.length, http: st };
+  }
+
+  // The GitHub job takes every message still waiting. CLAIMED: the lane does not send it until the job reports or CLAIM_SEC passes.
+  async claim(tNow) {
+    if (this.busy) return { busy: true };
+    this.busy = true;
+    try {
+      const recs = await this.get("recs", []), items = [];
+      for (const r of recs) for (const which of ["ready", "cancel"]) {
+        const o = r[which], msg = which === "ready" ? r.msg : r.cancel_msg;
+        if (!o || !msg || stale(r, which, tNow)) continue;
+        if (o.state !== "RETRY_PENDING" && !(o.state === "CLAIMED" && due(o, tNow))) continue;
+        o.state = "CLAIMED";
+        o.t_claim = tNow;
+        o.claim = hex(8);
+        o.claims = [...(o.claims || []), o.claim];
+        items.push({ key: r.key, which, claim: o.claim, headers: this.headers(r, which, msg), body: msg.body });
+      }
+      if (items.length) await this.storage.put("recs", recs);
+      return { busy: false, items };
+    } finally { this.busy = false; }
+  }
+
+  // The job's report: [{key, which, claim, tries: [[t, http], ...], done}]. Accepted: SERVER_ACCEPTED, via GitHub. Refused there
+  // too and done: back to the lane's own retries. An alert already handed to the website keeps that state; the tries are recorded.
+  async sent(items) {
+    if (this.busy) return { busy: true };
+    this.busy = true;
+    try {
+      const recs = await this.get("recs", []), results = [];
+      for (const it of items) {
+        const r = recs.find((x) => x.key === it.key), o = r && ["ready", "cancel"].includes(it.which) ? r[it.which] : null;
+        if (!o || !(o.claims || []).includes(it.claim)) { results.push({ key: it.key, state: "UNKNOWN" }); continue; }
+        const tries = (Array.isArray(it.tries) ? it.tries : []).slice(0, 4).map((x) => [Math.floor(Number(x[0]) || 0), Math.floor(Number(x[1]) || 0)]);
+        o.gh_sends = [...(o.gh_sends || []).filter((x) => x.claim !== it.claim), { claim: it.claim, tries }];
+        const ok = tries.find((x) => x[1] >= 200 && x[1] < 300);
+        if (ok && ["CLAIMED", "RETRY_PENDING", "SEND_FAILED"].includes(o.state)) {
+          Object.assign(o, { state: "SERVER_ACCEPTED", http: ok[1], t_server_ack: ok[0], via: "github" });
+        } else if (!ok && it.done && o.state === "CLAIMED" && o.claim === it.claim) {
+          o.state = o.attempts >= MAX_ATTEMPTS ? "SEND_FAILED" : "RETRY_PENDING";
+        }
+        results.push({ key: it.key, state: o.state });
+      }
+      await this.storage.put("recs", recs);
+      return { busy: false, results };
+    } finally { this.busy = false; }
+  }
+
+  // A test message on the real path (fast-lane workflow, action "test"): "direct" = this lane's own send, "github" = as if ntfy had
+  // refused it. Never exported, so it is not in the archived records.
+  async testAlert(path, tNow) {
+    if (this.busy) return { busy: true };
+    this.busy = true;
+    try {
+      const gh = path === "github", key = `TEST:${path}:${tNow}`;
+      const rec = { key, kind: "TEST", id: key, event: "TEST", t_bar_close: tNow, fresh_sec: 600, rid: hex(8), nonce: hex(8), cancel: null, engine: null,
+                    ready: gh ? { state: "RETRY_PENDING", attempts: 0, last_tick: tNow } : {},
+                    msg: { title: `XAUUSD Quantum FAST (test, ${gh ? "GitHub path" : "direct"})`,
+                           body: `TEST from the fast-alert service${gh ? ", sent the way an alert goes when ntfy refuses it" : ""}. This is not a trade signal.` } };
+      if (!gh) await this.deliver(rec, "ready", rec.msg, tNow);
+      await this.record(rec);
+      await this.viaGitHub(tNow);
+      return { busy: false, key };
+    } finally { this.busy = false; }
   }
 
   // One minute. tNow in epoch seconds. One tick at a time: a slow tick makes the next one stand down.
@@ -109,8 +202,10 @@ export class Lane {
     const done = await this.get("boundary", 0);
     if (done < boundary && tNow - boundary <= BAR_WAIT_SEC) out.did.push(await this.atClose(tNow, boundary));
     else if (done < boundary) await this.storage.put("boundary", boundary);   // too late for this close: the engine has it
+    out.did.push(await this.viaGitHub(tNow));                             // before the slower follow-ups: the alert is waiting
     out.did.push(await this.followUp(tNow));
     out.did.push(await this.followSweeps(tNow));
+    out.did.push(await this.viaGitHub(tNow));                             // a retry or a CANCEL refused in the follow-ups
     return out;
   }
 
@@ -195,7 +290,7 @@ export class Lane {
   // when its run has read that bar (its watch has moved past it) and found none; ENGINE_SILENT after 45 minutes.
   async followSweeps(tNow) {
     const recs = await this.get("recs", []);
-    const later = (o) => o && o.state === "RETRY_PENDING" && o.last_tick < tNow;
+    const later = (o) => due(o, tNow);
     const open = recs.filter((r) => r.kind === "SWEEP" && ((!r.engine && r.ready && r.ready.state === "SERVER_ACCEPTED") || (r.engine && later(r.cancel))));
     if (!open.length) return { step: "follow-sweeps", note: "nothing open" };
     let sw = null;
@@ -223,19 +318,19 @@ export class Lane {
   // The engine's own result for every READY, resends, and the CANCEL when the engine disagrees.
   async followUp(tNow) {
     const recs = await this.get("recs", []);
-    const later = (o) => o && o.state === "RETRY_PENDING" && o.last_tick < tNow;
+    const later = (o) => due(o, tNow);
     const open = recs.filter((r) => r.event === "READY" && (!r.engine || later(r.cancel)) || later(r.ready));
     if (!open.length) return { step: "follow", note: "nothing open" };
     let c1 = null;
     for (const r of open) {
       if (later(r.ready)) {
-        if (tNow - r.t_bar_close > (r.fresh_sec || 1200)) r.ready.state = "SEND_FAILED_STALE";   // never a stale entry
+        if (stale(r, "ready", tNow)) r.ready.state = "SEND_FAILED_STALE";
         else await this.deliver(r, "ready", r.msg, tNow);
         await this.record(r);
         continue;
       }
       if (r.engine && later(r.cancel)) { await this.deliver(r, "cancel", r.cancel_msg, tNow); await this.record(r); continue; }
-      if (r.engine || (r.ready && r.ready.state === "RETRY_PENDING")) continue;          // waiting for a later minute
+      if (r.engine || (r.ready && ["RETRY_PENDING", "CLAIMED"].includes(r.ready.state))) continue;   // waiting for a later minute or the job
       c1 = c1 || await this.site();
       if (!c1) break;
       const all = [...(c1.open || []), ...(c1.recent || [])];
@@ -261,7 +356,8 @@ export class Lane {
   // The website's run takes over alerts ntfy has not accepted from this lane. Per key: LANE_ACCEPTED (ntfy accepted the
   // lane's own send: the website sends nothing) or HANDED_OFF (the lane will never send it; the website sends it to this topic). A
   // key the lane never had gets a record too, so a later tick cannot send it. BUSY while a tick runs: a tick holds the
-  // records in memory and writes them back, so a handover then could be overwritten; the website asks again.
+  // records in memory and writes them back, so a handover then could be overwritten; the website asks again. BUSY too
+  // while a GitHub job holds one of these alerts (CLAIMED, at most CLAIM_SEC): its report decides.
   async handoff(items, tNow) {
     if (this.busy) return { busy: true };
     this.busy = true;
@@ -270,12 +366,14 @@ export class Lane {
       const sw = await this.get("sw_seen", {});
       const seen = await this.get("seen", {});
       const results = {};
+      const held = (r) => r && r.ready && r.ready.state === "CLAIMED";
+      if (items.some((it) => { const r = recs.find((x) => x.key === it.key); return held(r) && !due(r.ready, tNow); })) return { busy: true };
       for (const it of items) {
         const key = typeof it.key === "string" ? it.key.slice(0, 80) : "";
         if (!key || results[key]) continue;
         const kind = it.kind === "READY" ? "READY" : "SWEEP";
         let r = recs.find((x) => x.key === key);
-        const before = r && r.ready ? r.ready.state || null : null;
+        const before = held(r) ? "RETRY_PENDING" : r && r.ready ? r.ready.state || null : null;       // a job that never reported
         if (before === "SERVER_ACCEPTED") { results[key] = { state: "LANE_ACCEPTED", lane: before, attempts: r.ready.attempts || 0 }; continue; }
         if (before === "HANDED_OFF") { results[key] = { state: "HANDED_OFF", lane: r.ready.lane_before || "NONE", attempts: r.ready.attempts || 0 }; continue; }
         if (!r) {
@@ -307,6 +405,25 @@ export class Lane {
       const r = await this.handoff(items, Math.floor(Date.now() / 1000));
       return r.busy ? json({ ok: false, busy: true }, 409) : json({ ok: true, results: r.results });
     }
+    if (["/claim", "/sent", "/test"].includes(url.pathname)) {
+      if (!this.env.EXPORT_TOKEN || req.headers.get("authorization") !== `Bearer ${this.env.EXPORT_TOKEN}`) return json({ ok: false }, 401);
+      const tNow = Math.floor(Date.now() / 1000);
+      if (url.pathname === "/test" && req.method === "GET") {               // how a test message went: states, times and answers only
+        const r = (await this.get("recs", [])).find((x) => x.kind === "TEST" && x.key === url.searchParams.get("key"));
+        return r ? json({ ok: true, key: r.key, t: r.t_bar_close, ready: { ...r.ready, claim: undefined, gh_sends: (r.ready.gh_sends || []).map((x) => x.tries) } }) : json({ ok: false }, 404);
+      }
+      if (req.method !== "POST") return json({ ok: false }, 405);
+      let out;
+      if (url.pathname === "/claim") out = await this.claim(tNow);
+      else if (url.pathname === "/test") out = await this.testAlert(url.searchParams.get("path") === "github" ? "github" : "direct", tNow);
+      else {
+        const body = await req.json().catch(() => null);
+        const items = body && Array.isArray(body.items) ? body.items.slice(0, 50) : null;
+        if (!items) return json({ ok: false, error: "items" }, 400);
+        out = await this.sent(items);
+      }
+      return out.busy ? json({ ok: false, busy: true }, 409) : json({ ok: true, ...out });
+    }
     if (url.pathname === "/tick") return json(await this.tick(Number(url.searchParams.get("t")) || Math.floor(Date.now() / 1000)));
     if (url.pathname === "/ack") {
       const recs = await this.get("recs", []);
@@ -320,6 +437,7 @@ export class Lane {
       if (!this.env.EXPORT_TOKEN || req.headers.get("authorization") !== `Bearer ${this.env.EXPORT_TOKEN}`) return json({ ok: false }, 401);
       const recs = [];
       for (const { nonce, msg, cancel_msg, ...r } of await this.get("recs", [])) {     // no ack secrets in the export
+        if (r.kind === "TEST") continue;
         recs.push(r.rid ? { ...r, t_phone_ack: (await this.storage.get(`ack:${r.rid}`)) || null } : r);
       }
       return new Response(recs.map((r) => JSON.stringify(r)).join("\n") + (recs.length ? "\n" : ""), { headers: { "content-type": "application/x-ndjson" } });
@@ -328,7 +446,8 @@ export class Lane {
     return json({ service: "xau-fast-lane", enabled: this.env.FAST_ENABLED === "true", boundary: await this.get("boundary", 0),
                   records: recs.length, sweeps: recs.filter((r) => r.kind === "SWEEP").length, last: recs.length ? recs[recs.length - 1].key : null,
                   secrets: { twelvedata: Boolean(this.env.TWELVEDATA_API_KEY), topic: Boolean(this.env.FAST_NTFY_TOPIC),
-                             export: Boolean(this.env.EXPORT_TOKEN), self_url: Boolean(this.env.SELF_URL) } });
+                             export: Boolean(this.env.EXPORT_TOKEN), self_url: Boolean(this.env.SELF_URL),
+                             github: Boolean(this.env.GH_DISPATCH_TOKEN) } });
   }
 }
 
@@ -342,7 +461,7 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!["/", "/health", "/ack", "/export", "/handoff"].includes(url.pathname)) return json({ ok: false }, 404);
+    if (!["/", "/health", "/ack", "/export", "/handoff", "/claim", "/sent", "/test"].includes(url.pathname)) return json({ ok: false }, 404);
     const stub = env.LANE.get(env.LANE.idFromName("lane"));
     return stub.fetch(req);
   },

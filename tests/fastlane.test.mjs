@@ -122,7 +122,7 @@ function memStorage() {
 
 function world() {
   const w = { c1: C1({ open: [SETUP()] }), bars: [bar(0, 4000, 4002, 3995, 3996), bar(1, 3996, 3997, 3992, 3994), bar(2, 3994, 3995, 3987, 3988.5), bar(3, 3988.5, 3989, 3988, 3988.6)],
-              price: 3987.9, ntfy: [], ntfyStatus: [], tdCalls: 0, siteCalls: 0 };
+              price: 3987.9, ntfy: [], ntfyStatus: [], tdCalls: 0, siteCalls: 0, github: [], githubStatus: 204 };
   w.fetch = async (url, init = {}) => {
     const u = String(url);
     if (u.startsWith("https://site.example/data/index.json")) { w.siteCalls++; return { ok: true, json: async () => ({ alerts: { c1: structuredClone(w.c1), ...(w.sweeps ? { sweeps: structuredClone(w.sweeps) } : {}) } }) }; }
@@ -131,6 +131,7 @@ function world() {
       return { json: async () => ({ status: "ok", values: w.bars.map((b) => ({ datetime: new Date(b.t * 1000).toISOString().slice(0, 19).replace("T", " "), open: String(b.o), high: String(b.h), low: String(b.l), close: String(b.c) })) }) };
     }
     if (u.startsWith("https://api.twelvedata.com/price")) return { json: async () => ({ price: String(w.price) }) };
+    if (u.startsWith("https://api.github.com/")) { w.github.push({ url: u, init }); return { status: w.githubStatus }; }
     if (u.startsWith("https://ntfy.sh/")) { w.ntfy.push({ url: u, init }); return { status: w.ntfyStatus.length ? w.ntfyStatus.shift() : 200 }; }
     throw new Error(`unexpected fetch ${u}`);
   };
@@ -470,4 +471,198 @@ test("handoff: BUSY (409) while a tick runs, so a tick cannot overwrite the hand
   await t;
   const j = await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json();
   assert.equal(j.results[SWK].state, "LANE_ACCEPTED");
+});
+
+// ---------------- a refused alert goes out from GitHub at once (operator 2026-12-22: "fix the delay in the fast alerts") ----------------
+const viaGitHub = (statuses) => {                                    // a sweep at the close, ntfy's answers to the lane as given
+  const w = world();
+  w.c1 = C1({ on: false });
+  w.sweeps = { on: true, t: T0 + 2200, events: [], watch: WATCH() };
+  w.ntfyStatus = statuses;
+  Object.assign(w.env, { GH_DISPATCH_TOKEN: "gh-token", REPO: "o/r", WORKFLOW: "fast-send.yml", REF: "main" });
+  return w;
+};
+const post = async (w, path, body = {}, tok = "tok") => {
+  const r = await w.lane.fetch(new Request(`https://lane.example/${path}`, { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: JSON.stringify(body) }));
+  return { status: r.status, j: await r.json() };
+};
+const rec0 = async (w) => (await w.storage.get("recs"))[0];
+const REAL = () => Math.floor(Date.now() / 1000);
+
+test("GitHub path: a refusal starts the job in the same minute, once; an accepted send starts nothing", async () => {
+  let w = viaGitHub([429]);
+  const { did } = await w.lane.tick(T0 + 2705);
+  assert.deepEqual(did.map((x) => x.step), ["close", "github", "follow", "follow-sweeps", "github"], "before the slower follow-ups");
+  assert.deepEqual(did[1], { step: "github", n: 1, http: 204 });
+  assert.equal(w.github.length, 1);
+  assert.equal(w.github[0].url, "https://api.github.com/repos/o/r/actions/workflows/fast-send.yml/dispatches");
+  assert.equal(w.github[0].init.headers.Authorization, "Bearer gh-token");
+  assert.deepEqual(JSON.parse(w.github[0].init.body), { ref: "main" }, "the message is not in the public repository's event");
+  const o = (await rec0(w)).ready;
+  assert.equal(o.state, "RETRY_PENDING");
+  assert.equal(o.gh_starts[0][1], 204);
+  await w.lane.tick(T0 + 2765);                                       // the job has not come yet; the lane's own retry goes through
+  assert.equal(w.github.length, 1, "an old refusal starts no second job");
+  assert.equal((await rec0(w)).ready.state, "SERVER_ACCEPTED");
+  w = viaGitHub([200]);
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.github.length, 0);
+  w = viaGitHub([429]);
+  delete w.env.GH_DISPATCH_TOKEN;                                   // not configured: as before this change
+  await w.lane.tick(T0 + 2705);
+  await w.lane.tick(T0 + 2765);
+  assert.equal(w.github.length, 0);
+  assert.equal((await rec0(w)).ready.state, "SERVER_ACCEPTED");
+});
+
+test("GitHub path: two refused messages of one close start one job, which claims both", async () => {
+  const w = viaGitHub([429, 429]);
+  w.c1 = C1({ open: [SETUP()] });
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.github.length, 1);
+  for (const r of await w.storage.get("recs")) assert.equal(r.ready.state, "RETRY_PENDING");
+  const recs = await w.storage.get("recs");                           // claims use the real clock: move the closes to now
+  await w.storage.put("recs", recs.map((r) => ({ ...r, t_bar_close: REAL() - 60 })));
+  const { j } = await post(w, "claim");
+  assert.deepEqual(j.items.map((x) => [x.key, x.which]).sort(), [[`8:${T0 + 1800}`, "ready"], [SWK, "ready"]].sort());
+});
+
+const claimed = async (statuses = [429]) => {
+  const w = viaGitHub(statuses);
+  await w.lane.tick(T0 + 2705);
+  await w.storage.put("recs", (await w.storage.get("recs")).map((r) => ({ ...r, t_bar_close: REAL() - 60 })));
+  const { j } = await post(w, "claim");
+  return { w, it: j.items[0], n: j.items.length };
+};
+
+test("GitHub path: the claim carries the same message, headers and Received button; a second job gets nothing", async () => {
+  const { w, it, n } = await claimed();
+  assert.equal(n, 1);
+  assert.equal(it.key, SWK);
+  assert.equal(it.body, w.ntfy[0].init.body);
+  assert.deepEqual(it.headers, w.ntfy[0].init.headers);
+  assert.match(it.headers.Actions, /Received/);
+  assert.equal((await rec0(w)).ready.state, "CLAIMED");
+  assert.deepEqual((await post(w, "claim")).j.items, []);
+});
+
+test("GitHub path: accepted there -> SERVER_ACCEPTED, the lane never sends it again and the website has nothing to send", async () => {
+  const { w, it } = await claimed();
+  const t = REAL();
+  const { j } = await post(w, "sent", { items: [{ key: it.key, which: "ready", claim: it.claim, tries: [[t, 200]], done: true }] });
+  assert.equal(j.results[0].state, "SERVER_ACCEPTED");
+  const o = (await rec0(w)).ready;
+  assert.deepEqual([o.state, o.via, o.t_server_ack, o.http, o.attempts], ["SERVER_ACCEPTED", "github", t, 200, 1]);
+  await w.lane.tick(REAL() + 60);
+  await w.lane.tick(REAL() + 120);
+  assert.equal(w.ntfy.length, 1);
+  assert.equal((await (await handoff(w, [{ key: SWK, kind: "SWEEP" }])).json()).results[SWK].state, "LANE_ACCEPTED");
+});
+
+test("GitHub path: the sweep it delivered is still checked against the website's run (one CANCEL when it finds none)", async () => {
+  const { w, it } = await claimed();
+  await post(w, "sent", { items: [{ key: it.key, which: "ready", claim: it.claim, tries: [[REAL(), 200]], done: true }] });
+  w.sweeps = { on: true, t: T0 + 2940, events: [], watch: WATCH({ bar_t: T0 + 2700 }) };
+  w.ntfyStatus = [429];                                              // the CANCEL is refused too: it takes the same path
+  await w.lane.followSweeps(REAL());
+  await w.lane.viaGitHub(REAL());
+  assert.equal((await rec0(w)).cancel.state, "RETRY_PENDING");
+  assert.equal(w.github.length, 2);
+  const c = (await post(w, "claim")).j.items;
+  assert.deepEqual(c.map((x) => [x.key, x.which, x.headers.Tags, x.headers.Actions]), [[SWK, "cancel", "x", undefined]]);
+  assert.match(c[0].body, /^CANCEL the fast GOLD SWEEP/);
+});
+
+test("GitHub path: refused there too -> the lane's own retries go on; a first refusal alone keeps the claim", async () => {
+  const { w, it } = await claimed();
+  const rep = (tries, done) => post(w, "sent", { items: [{ key: it.key, which: "ready", claim: it.claim, tries, done }] });
+  assert.equal((await rep([[1, 429]], false)).j.results[0].state, "CLAIMED");
+  assert.equal((await rep([[1, 429], [2, 429]], true)).j.results[0].state, "RETRY_PENDING");
+  assert.deepEqual((await rec0(w)).ready.gh_sends, [{ claim: it.claim, tries: [[1, 429], [2, 429]] }]);
+  await w.lane.tick(REAL() + 60);
+  assert.equal(w.ntfy.length, 2);
+  assert.equal((await rec0(w)).ready.state, "SERVER_ACCEPTED");
+});
+
+test("GitHub path: while claimed neither the lane nor the website sends; a job that never reports gives it back after 60 s", async () => {
+  const { w } = await claimed();
+  const t0 = (await rec0(w)).ready.t_claim;
+  await w.lane.tick(t0 + 60);
+  assert.equal(w.ntfy.length, 1, "still the job's");
+  assert.equal((await handoff(w, [{ key: SWK, kind: "SWEEP" }])).status, 409, "the website asks again");
+  assert.equal((await rec0(w)).ready.state, "CLAIMED");
+  await w.lane.tick(t0 + 61);
+  assert.equal(w.ntfy.length, 2);
+  const v = (await claimed()).w;                                    // the website takes over after an abandoned claim
+  const recs = await v.storage.get("recs");
+  recs[0].ready.t_claim -= 100;
+  await v.storage.put("recs", recs);
+  assert.deepEqual((await (await handoff(v, [{ key: SWK, kind: "SWEEP" }])).json()).results[SWK], { state: "HANDED_OFF", lane: "RETRY_PENDING", attempts: 1 });
+});
+
+test("GitHub path: a late report after the handover or a later claim is recorded and changes nothing it should not", async () => {
+  const { w, it } = await claimed();
+  let recs = await w.storage.get("recs");
+  recs[0].ready.t_claim -= 100;                                     // abandoned: a second job claims it
+  await w.storage.put("recs", recs);
+  const again = (await post(w, "claim")).j.items[0];
+  assert.notEqual(again.claim, it.claim);
+  let j = (await post(w, "sent", { items: [{ key: it.key, which: "ready", claim: it.claim, tries: [[5, 429], [6, 429]], done: true }] })).j;
+  assert.equal(j.results[0].state, "CLAIMED", "the old claim's failure does not end the new one");
+  j = (await post(w, "sent", { items: [{ key: it.key, which: "ready", claim: "made-up", tries: [[5, 200]], done: true }] })).j;
+  assert.equal(j.results[0].state, "UNKNOWN");
+  recs = await w.storage.get("recs");
+  recs[0].ready.state = "HANDED_OFF";
+  await w.storage.put("recs", recs);
+  j = (await post(w, "sent", { items: [{ key: it.key, which: "ready", claim: again.claim, tries: [[7, 200]], done: true }] })).j;
+  assert.equal(j.results[0].state, "HANDED_OFF");
+  assert.equal((await rec0(w)).ready.gh_sends.length, 2);
+});
+
+test("GitHub path: a stale entry is never claimed and never starts a job; a READY waits for the job before a verdict", async () => {
+  const w = viaGitHub([429]);
+  w.c1 = C1({ open: [SETUP()] });
+  w.sweeps = undefined;
+  await w.lane.tick(T0 + 2705);
+  assert.equal(w.github.length, 1);
+  assert.deepEqual((await post(w, "claim")).j.items, [], "that close is weeks away from the real clock: stale");
+  const recs = await w.storage.get("recs");
+  Object.assign(recs[0].ready, { state: "CLAIMED", t_claim: T0 + 2750, claim: "c", claims: ["c"] });
+  await w.storage.put("recs", recs);
+  w.c1 = C1({ t: T0 + 3100, open: [], recent: [{ ...SETUP(), status: "INVALIDATED", why: "x" }] });
+  await w.lane.tick(T0 + 2790);
+  assert.equal((await rec0(w)).engine, null, "no verdict and no lost CANCEL while the job has it");
+  assert.equal(w.ntfy.length, 1);
+});
+
+test("GitHub path: claim, sent and test need the token and POST, are routed, and wait while a tick runs", async () => {
+  const w = viaGitHub([429]);
+  for (const p of ["claim", "sent", "test"]) {
+    assert.equal((await post(w, p, {}, "wrong")).status, 401);
+    w.lane.busy = true;
+    assert.equal((await post(w, p, { items: [] })).status, 409);
+    w.lane.busy = false;
+    const env = { LANE: { idFromName: () => "id", get: () => ({ fetch: async () => new Response("ok") }) } };
+    assert.equal((await worker.fetch(new Request(`https://lane.example/${p}`, { method: "POST" }), env)).status, 200);
+  }
+  assert.equal((await w.lane.fetch(req("/claim", { authorization: "Bearer tok" }))).status, 405);
+  assert.equal((await post(w, "sent", {})).status, 400);
+});
+
+test("the test message: both ways, marked as a test, never exported", async () => {
+  for (const path of ["direct", "github"]) {
+    const w = viaGitHub([200]);
+    const r = await w.lane.fetch(new Request(`https://lane.example/test?path=${path}`, { method: "POST", headers: { authorization: "Bearer tok" } }));
+    const { key } = await r.json();
+    assert.deepEqual([w.ntfy.length, w.github.length], path === "direct" ? [1, 0] : [0, 1]);
+    if (path === "github") {
+      const it = (await post(w, "claim")).j.items[0];
+      assert.match(it.headers.Title, /\(test, GitHub path\)/);
+      assert.match(it.body, /not a trade signal/);
+      await post(w, "sent", { items: [{ key, which: "ready", claim: it.claim, tries: [[REAL(), 200]], done: true }] });
+    }
+    const seen = await (await w.lane.fetch(req(`/test?key=${key}`, { authorization: "Bearer tok" }))).json();
+    assert.equal(seen.ready.state, "SERVER_ACCEPTED");
+    assert.equal(await (await w.lane.fetch(req("/export", { authorization: "Bearer tok" }))).text(), "");
+  }
 });

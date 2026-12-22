@@ -1,6 +1,7 @@
-# Sends ONE test notification to the phone through the same channel the site's alerts use (repository secret
-# NTFY_TOPIC, via ntfy.sh), so the setup can be checked without waiting for a signal. Manual dispatch only.
-# The topic is a secret: GitHub masks it in the log, and it is never printed here.
+# Sends ONE test notification to each of the phone's two ntfy topics (repository secrets NTFY_TOPIC, the site's
+# alerts, and FAST_NTFY_TOPIC, the fast lane's), so the setup can be checked without waiting for a signal. Manual
+# dispatch only. It proves the saved names reach the phone; it does not go through the fast lane's Worker.
+# The topics are secrets: GitHub masks them in the log, and they are never printed here.
 name: alert-test
 
 on:
@@ -32,3 +33,19 @@ jobs:
           echo "ntfy.sh answered HTTP $code"
           if [ "$code" != "200" ]; then echo "::error::ntfy.sh refused the message (HTTP $code)"; exit 1; fi
           { echo "### Test alert sent"; echo "ntfy.sh accepted it (HTTP 200). It should be on the phone within seconds,"; echo "in the ntfy app, under the topic saved as NTFY_TOPIC."; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Send a test alert to the fast topic
+        if: ${{ !cancelled() }}
+        env:
+          FAST_NTFY_TOPIC: ${{ secrets.FAST_NTFY_TOPIC }}
+        run: |
+          if [ -z "$FAST_NTFY_TOPIC" ]; then echo "::error::the repository secret FAST_NTFY_TOPIC is not set"; exit 1; fi
+          if ! printf '%s' "$FAST_NTFY_TOPIC" | grep -Eq '^[A-Za-z0-9_-]{1,64}$'; then
+            echo "::error::FAST_NTFY_TOPIC may contain only letters, digits, - and _ (no spaces, no https://ntfy.sh/ prefix)"; exit 1
+          fi
+          msg="TEST alert for the fast topic: this phone receives it.
+          Sweep and FAST ENTRY READY alerts arrive here. This is not a trade signal."
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Title: XAUUSD Quantum FAST (test)" --data-binary "$msg" "https://ntfy.sh/$FAST_NTFY_TOPIC")
+          echo "ntfy.sh answered HTTP $code"
+          if [ "$code" != "200" ]; then echo "::error::ntfy.sh refused the message (HTTP $code)"; exit 1; fi
+          { echo "### Fast-topic test alert sent"; echo "ntfy.sh accepted it (HTTP 200). It should be on the phone, under the topic saved as FAST_NTFY_TOPIC."; } >> "$GITHUB_STEP_SUMMARY"
