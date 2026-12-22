@@ -35,6 +35,7 @@ that imports nothing from the engine (`audit/tools/third_party_audit.py`; it is 
 | 7 | The cloud stream has no minutes for 19 of 60 minutes on 21 Dec 12:00–13:00 UTC. Cause not found | Low | Open |
 | 8 | The tick-source check is heading for FAIL under its own pre-stated rule (median $0.68 against $0.50), because its reference is Twelve Data (finding 2). The rule is not changed | Note | Verdict due about 31 Dec |
 | 9 | `audit/tools/engine_dump.py` hung (its offline switch no longer worked) and had a fixed October date | Low | **Fixed here** |
+| 10 | **The day's first site run was slow** (found on 22 Dec, after the merge; missed by the audit). The full test suite repeats once a day, and the "day" began at 00:00 UTC, in the Asian open: that run took 9–15 minutes instead of 3–4 on each of the 7 weekdays checked (14–22 Dec). 14 of the 38 breakout and sweep messages sent more than 10 minutes after their candle's close went out in that hour | Medium | Fix prepared: the day changes at gold's daily close, so the slow run falls while gold is shut. Needs the operator's word |
 
 Not run: a fresh Dukascopy candle comparison (its server refused this machine). The 27 Dukascopy hours in finding 2 come from the
 hourly check's log.
