@@ -27576,6 +27576,34 @@
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
    "why": "price traded $13 against first",
    "t_done": 1797949800
+  },
+  {
+   "key": "4H|4h|1797919200|-1",
+   "kind": "4H",
+   "tf": "4h",
+   "t": 1797919200,
+   "t_close": 1797933600,
+   "dir": -1,
+   "p0": 3589.03,
+   "what": "4h close below the previous 4h low 3594.81",
+   "id": 758,
+   "seen": 1797933860,
+   "backfill": false,
+   "late": false,
+   "repeats": 1,
+   "confirm_at": 3574.03,
+   "invalid_at": 3602.03,
+   "cap_at": 3569.03,
+   "confirm20_at": 3569.03,
+   "status": "INVALIDATED",
+   "bars": 19,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "revised": "the feed revised a bar an earlier run examined: recomputed from the start it would read invalidated; the row keeps what was shown",
+   "why": "price traded $13 against first",
+   "t_done": 1797950700
   }
  ]
 }
