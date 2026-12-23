@@ -22,7 +22,7 @@ The rows and the commands are in the [audit pack](AUDIT_PACK.md#accuracy-status)
 | Cost model | One flat cost; commission and contract size ASSUMED | **Amber.** Field by field with source and date; entry slippage and news spreads stay ASSUMED, with their sensitivity |
 | Trial count (N) | 1,560 lines on the main branch, 4,045 on all branches | **Green.** N = 4,501, one rule a line, reproducible |
 | Data partition integrity | Validation and holdout read, not logged in one place | **Green.** Log, checker, Amendment J |
-| Forward record durability | 300-record limit; setups 500 | **Amber.** 5,290 saves without a lost record; setups recovered, and logged from the merge on; Amendment K awaits a decision |
+| Forward record durability | 300-record limit; setups 500 | **Amber.** 5,290 saves without a lost record; setups recovered, and logged from the merge on; Amendment K approved on 23 December |
 | Freeze-key consistency | Closed arm H6 looked like a key error | **Green.** 4,139 trades checked, 0 unexplained |
 | Delivery proof | "2 lost" of 367 | **Amber.** States counted by day; delivery to the phone cannot be measured |
 | Quality gates | Run by hand | **Amber.** All 24 mutation tests and the record checks succeeded on GitHub (run [51198732249](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51198732249)); blocking a merge needs a setting only the operator has |
@@ -73,11 +73,10 @@ logged the same setup event again over it. No event was lost. It is a new low-se
 
 ## For the operator to decide
 
-The operator approved the merge of both branches on 23 December 2026. Still open:
+The operator approved the merge of both branches on 23 December 2026. [Amendment K](PROPOSED_AMENDMENT_K.md) was approved the same day. Still open:
 
-1. **[Amendment K](PROPOSED_AMENDMENT_K.md)**: how the sweep and breakout records are read at 100. Proposed only.
-2. **Branch protection** in the repository's settings, so that a red gate blocks a merge.
-3. **Broker data**: an MT5 tick export for one week, and the order history with requested prices. They would replace the two ASSUMED costs.
+1. **Branch protection** in the repository's settings, so that a red gate blocks a merge.
+2. **Broker data**: an MT5 tick export for one week, and the order history with requested prices. They would replace the two ASSUMED costs.
 
 ## Changes
 

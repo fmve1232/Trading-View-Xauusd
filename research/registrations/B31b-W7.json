@@ -153,6 +153,15 @@
    "rule_2_live_record": "The sweep record on the site counts only sweeps the monitor saw live: a record whose SWEEP stage is LATE is left out of every row. This removes the phantoms already in the state.",
    "reading_the_log": "For any statistic from the durable log, an id's record is its first final line; later lines of the same id written after 2026-12-09 may be re-created copies.",
    "unchanged": "Levels, events, references, stages, targets, phone texts, freshness, caps, the fast lane's watch, the engine and the freeze key. No outcome was used to choose either rule; the 5-day limit follows from the calendar and the window length."
+  },
+  {
+   "id": "A7",
+   "created_utc": "2026-12-23",
+   "status": "Written and committed before any counted record exists.",
+   "approval": "Operator, 2026-12-23: \"Yes, approve Amendment K and merge it\".",
+   "change": "The reading of the live record at 100 is fixed by audit/PREREGISTRATION.md Amendment K: records from 2026-12-23 23:00 UTC on; nine tests (sweeps, E1, E2, each in 15m, 30m and 1h with 4h); one reading at the first 100 decided or on 2027-06-30; mean net R at +$10 with a day-resampled 95% interval above zero and Holm-adjusted p < 0.05 over the nine. It replaces 'descriptive until each variant has 100 decided shadow trades' and 'No evaluation before 100 decided sweeps per level timeframe'. A pass only allows a written research proposal.",
+   "code": "audit/tools/amendment_k_read.py",
+   "unchanged": "Levels, events, stages, targets, phone texts, freshness, caps, the engine and the freeze key. ENTRY READY stays SHADOW."
   }
  ]
 }

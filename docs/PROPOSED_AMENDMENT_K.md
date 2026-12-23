@@ -1,7 +1,8 @@
-# Proposed Amendment K: how the sweep and breakout records are read at 100
+# Amendment K: how the sweep and breakout records are read at 100
 
-**Status: PROPOSED on 22 December 2026. Not approved, not in force.** It needs the operator's approval. Until then the
-records stay descriptive, as registered in B31b-W7.
+**Status: APPROVED by the operator on 23 December 2026** ("Yes, approve Amendment K and merge it"). Proposed on 22 December.
+The text in force is in `audit/PREREGISTRATION.md`, with the details of the calculation. Counting starts on 23 December 2026, 23:00 UTC.
+Progress: `python audit/tools/amendment_k_read.py`.
 
 ## Why it is needed
 

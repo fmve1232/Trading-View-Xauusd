@@ -216,7 +216,7 @@ def test_the_reachability_page_reads_no_result():
     for want in ("| 4h |", "| 1h |", "The primary decision", "PROPOSED_AMENDMENT_K"):
         assert want in text
     k = open(os.path.join(ROOT, "docs", "PROPOSED_AMENDMENT_K.md"), encoding="utf-8").read()
-    assert "PROPOSED" in k and "Not approved, not in force" in k
+    assert "APPROVED by the operator on 23 December 2026" in k and "Not approved" not in k
 
 
 # ---- ledger_durability ----

@@ -247,7 +247,7 @@ def doc(rs: list[dict], source: str, now: float) -> str:
                   + ("At this rate it ends as \"insufficient data\" on 2027-03-31, the registered deadline." if status(main_) == "NOT in time" else f"Status: {status(main_)}.")]
     lines += [f"- **1h and 4h samples not expected by {DEADLINE}:** {names(late)}. **At risk:** {names(risk)}.",
               "- Read together, 1h and 4h reach 100 sooner (rows \"1h and 4h together\").",
-              "- `docs/PROPOSED_AMENDMENT_K.md` proposes how to read them. It has no effect until the operator approves it."]
+              "- Amendment K (`docs/PROPOSED_AMENDMENT_K.md`), approved on 23 December 2026, fixes how they are read. It counts from 23 December, 23:00 UTC, so the counts above are history; `audit/tools/amendment_k_read.py` shows the new ones."]
     return "\n".join(lines) + "\n"
 
 
