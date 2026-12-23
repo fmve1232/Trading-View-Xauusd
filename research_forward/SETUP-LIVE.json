@@ -3,41 +3,6 @@
  "started_utc": 1793987456,
  "setups": [
   {
-   "id": 101,
-   "tf": "15m",
-   "t": 1794600000,
-   "t_dec": 1794600900,
-   "dir": 1,
-   "entry": 3875.93,
-   "kind": "SWEEP",
-   "levels": [
-    [
-     "1HL",
-     3873.27
-    ]
-   ],
-   "zones": [
-    "value-area low 3873.46"
-   ],
-   "sl": 3862.93,
-   "tp": 3890.93,
-   "checks": {
-    "major": false,
-    "trend": false,
-    "bias": false,
-    "session": true
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794601279,
-   "result": "TP",
-   "t_res": 1794786300,
-   "mfe": 24.070000000000164,
-   "mae": 5.5099999999997635,
-   "bars": 31,
-   "path": "5m"
-  },
-  {
    "id": 103,
    "tf": "15m",
    "t": 1794606300,
@@ -18326,12 +18291,47 @@
    "mae": 13.659999999999854,
    "bars": 17,
    "path": "5m"
+  },
+  {
+   "id": 603,
+   "tf": "15m",
+   "t": 1798009200,
+   "t_dec": 1798010100,
+   "dir": -1,
+   "entry": 3593.67,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HH",
+     3599.11
+    ]
+   ],
+   "zones": [
+    "POC 3596.14 (15m engine profile, last 100 bars, GC futures volume)"
+   ],
+   "sl": 3606.67,
+   "tp": 3578.67,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": true,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798010366,
+   "result": "SL",
+   "t_res": 1798011900,
+   "mfe": 0.3200000000001637,
+   "mae": 15.009999999999764,
+   "bars": 7,
+   "path": "5m"
   }
  ],
  "live": {
   "SWEEP": [
    141,
-   45
+   44
   ],
   "BREAKOUT": [
    281,
