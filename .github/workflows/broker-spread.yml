@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - run: npm install --no-save --silent playwright@1.56.1 && npx playwright install --with-deps chromium-headless-shell > /dev/null
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --silent playwright@1.63.0        # GitHub's machines already have Chrome
 
       - name: Read the page's footprint
         run: node audit/tools/broker_spread_read.mjs "https://fmve1232.github.io/Trading-View-Xauusd/" "$RUNNER_TEMP/spread.json" | tee -a "$GITHUB_STEP_SUMMARY"

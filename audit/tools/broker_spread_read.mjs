@@ -29,7 +29,7 @@ export function summary(hello, now = Date.now()) {
 
 async function main(url, out) {
   const { chromium } = await import("playwright");
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.CI ? { channel: "chrome" } : {});
   try {
     const page = await b.newPage();
     const hello = new Promise((ok, no) => {
