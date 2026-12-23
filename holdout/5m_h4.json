@@ -17918,5 +17918,33 @@
 "recorded_utc": "2026-12-23T15:49:01.049157+00:00",
 "freeze_key": "744b1af2106fd6b4:fd1bc3030895d77e:090418672c210848",
 "price_source": "twelvedata:XAU/USD"
+},
+{
+"dir": "LONG",
+"entry_time": "2026-12-23T16:15:00+00:00",
+"exit_time": "2026-12-23T17:25:00+00:00",
+"entry_i": 15985,
+"exit_i": 15999,
+"entry": 3578.427,
+"sl": 3572.243,
+"tp1": 3584.101,
+"tp2": 3604.367,
+"exit": 3604.367,
+"exit_reason": "TP2",
+"tp1_hit": true,
+"pts": 14.977,
+"gross_pts": 15.807,
+"cost_pts": 0.83,
+"r": 2.4218,
+"bars": 14,
+"tq": 0,
+"p": null,
+"ev": null,
+"session": "LON-CL",
+"regime": "RANGE",
+"open": false,
+"recorded_utc": "2026-12-23T17:34:04.268049+00:00",
+"freeze_key": "744b1af2106fd6b4:fd1bc3030895d77e:090418672c210848",
+"price_source": "twelvedata:XAU/USD"
 }
 ]
