@@ -1,669 +1,507 @@
-# XAUUSD Quantum — third-party audit pack (2026-11-26)
+# XAUUSD Quantum: audit pack
 
-**Purpose.** On 2026-11-26 the operator asked for a list of every feature built so far, so that a third party can
-audit it, verify it and run a gap analysis that improves its validity. This document is that list. It gives:
-- each feature's code, tests, basis (registration or amendment) and evidence;
-- each feature's status, and how an auditor checks it;
-- the live records as of today;
-- the commands an auditor runs, with the results measured today;
-- a prioritised gap analysis.
+**Date: 22 December 2026. Code: `310b3197f`. Records read: 22 December 2026, 22:12 UTC (`forward-ledger` at `c30d3b5b8`).**
+Every number below refers to this date, this commit and this read time, unless its row says otherwise. The pack of 26 November is
+kept in [`audit/AUDIT_PACK_2026-11-26.md`](audit/AUDIT_PACK_2026-11-26.md) and is superseded.
 
-**Baseline audited**
+## Summary for the auditor
 
-| Item | Value |
-|---|---|
-| Repository | `fmve1232/trading-view-xauusd` (public) |
-| Production branch | `claude/audit-prompt-real-artefacts-nekqv6`: the repository's default branch, which the scheduler dispatches |
-| Production commit | `505f05ecc` (merge of PR #140, 2026-11-25) |
-| Engine freeze key | `1f88aad357497da4:4440d52587f5cc6b`, frozen since 2026-11-15 11:46:48 UTC (web.8 + Amendment F) |
-| Records read | `forward-ledger` at 2026-11-26 07:33 UTC; `market-data` at 07:33 UTC |
-| Pack written on | branch `claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-audit-pack` (not merged) |
+The platform works and records honestly, but no entry rule has a proven edge. The project's own conclusion is NO VALIDATED EDGE = NO TRADE.
 
-**Labels used below**
+1. **What it is.** A cloud system that reads gold prices every 15 minutes, runs a frozen market engine, publishes a website and sends
+   phone alerts. It never places trades.
+2. **What works.** Published values, alert directions and record order were checked on 21 December and no error was found beyond rounding (MEASURED).
+3. **What fails.** The engine's probability is wrong, and the live trades lose 0.184 R each on average, before any broker surprises (MEASURED, simulated fills).
+4. **What was searched.** 4,501 rules were scored on outcomes, on all branches (MEASURED). None is better than the luck of that search,
+   and none beat random entries after costs on data it had not seen.
+5. **What can still confirm a rule.** Only forward trades. Every historical period has been read, so past results on them are exploratory out-of-sample.
+6. **What is asked of you.** Check the conclusion, the evidence behind it and the gaps below, and add the gaps this pack misses.
+
+## Accuracy status
+
+Accuracy here means that every claim has evidence that can be re-run. It says nothing about trading performance. Green: executed on the date
+of this pack and complete. Amber: executed, with a stated part missing. Red: not done.
+
+| Dimension | Status | What was found | What is missing | Verify with |
+|---|---|---|---|---|
+| Cost model | **Amber** | Contract, commission, swap and spread by session MEASURED, each with source and date. The closest strategy earns +0.003 R [−0.070, +0.075] at the measured cost and stops breaking even at 1.07 × that cost | Entry slippage and news spreads are ASSUMED; their sensitivity is in [Costs](COSTS.md) | `python audit/tools/cost_model.py` |
+| Trial count (N) | **Green** | One append-only ledger, one rule a line, over 103 branches: 4,501 rules scored (MEASURED). No verdict turned positive | — | `python audit/tools/trial_count.py`; `python audit/tools/n_recompute.py` |
+| Data partition integrity | **Green** | Every read logged: 34 of 64 studies read a contaminated period (MEASURED). Amendment J makes the forward period the only confirmation set | The lost seal itself cannot be repaired | `python audit/tools/data_access_check.py` |
+| Forward record durability | **Amber** | 5,290 consecutive ledger saves since 27 September: no record lost, one display-log line rewritten and explained (MEASURED); all 590 setups recovered, and each finished one is logged from the merge of 23 December on | 4h samples need until 2028: [Amendment K](PROPOSED_AMENDMENT_K.md) awaits the operator | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py` |
+| Freeze-key consistency | **Green** | 4,139 trades checked against the key of their time: 0 unexplained (MEASURED). 15 trades of the closed arm H6 isolated in `research/lineage/h6_pre_f_trades.json` | — | `python audit/tools/freeze_key_audit.py` |
+| Delivery proof | **Amber** | Sent, accepted, failed and retried are counted by day: 99.1% accepted by ntfy, 18 main messages lost (MEASURED) | Nothing reports what the phone showed. Only 5 test alerts were confirmed by a person | `python audit/tools/delivery_report.py` |
+| Quality gates | **Amber** | All 24 mutation tests and the checks of wiring, frozen files, freeze keys and records succeeded on GitHub (MEASURED, `quality-gates` run [51198732249](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51198732249)). The weekly archive of the forward tools succeeded in a trial (`forward-archive` run [51196021223](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51196021223)) | Blocking a merge needs branch protection, which only the operator can set; the first weekly archive is due on Saturday 26 December | `python audit/tools/run_mutations.py` |
+| Metadata consistency | **Green** | One date, one commit, one read time; every table carries a label | — | `python audit/tools/metadata_check.py` |
+
+## Labels
 
 | Label | Meaning |
 |---|---|
-| MEASURED | executed today, and the result is shown |
-| RECORDED | read from a committed record, not recomputed |
-| ASSUMED | a value nobody has verified (for example the broker's commission) |
-| NOT RUN | not executed in this pack |
+| MEASURED | computed by running a command on 21 or 22 December 2026 |
+| RECORDED | read from a committed record, not recomputed for this pack |
+| ASSUMED | nobody has verified it |
+| NOT RUN | not executed |
 
-Nothing is called validated, calibrated or PASS unless it was executed and the evidence supports it.
+A table with one label for every number carries it in the line above the table.
 
-**What this pack does not claim.**
-- No entry rule in this system has shown a positive expectancy after costs out of sample.
-- Every directional phone message says so: "RECORD — NOT A VALIDATED SIGNAL — NO TRADE", or "Entry: Not validated".
-- The auditor should take this as the system's own finding, not as a disclaimer added for form.
+## Part 1. The system today
 
----
+### Baseline to audit
 
-## 1. Summary for the auditor
+Audit this commit and this freeze key; earlier packs describe older ones. All RECORDED, except the file hashes (MEASURED).
 
-1. **Production** is a Python port of a frozen Pine engine. It runs every 15 minutes on GitHub Actions:
-   - it downloads prices;
-   - it runs the engine and seven forward-test arms;
-   - it publishes a GitHub Pages site;
-   - it sends non-directional monitoring alerts (breakouts, sweeps, key zones) to the operator's phone through ntfy.
-   - Its records go to an append-only branch.
-2. **The forward test** has run under one freeze key since 2026-11-15.
-   - No arm has reached a registered decision point.
-   - Two H4 Playbook ledgers are negative with 95% intervals that exclude zero: 5m, 404 trades, −0.138 R; 1h, 37 trades, −0.308 R.
-3. **Research.** About 40 studies, each declared or registered before it ran (B1 – B31, B31b-W1 – W13), tested entries on 2020–2023 development data, some also on 2023–2025.
-   - None found an entry that beats matched random entries after costs.
-   - The closest is session continuation at the London / New York open (W13 rank 1): −0.001 R per trade (95% −0.073 to +0.070), negative at 1.5× cost.
-4. **The 2023–2025 history is not untouched.** B10, B13, B19, B20–B23, B30 and B31 read the validation and holdout periods (B31's own registration says so). The only unseen test data is the forward period.
-5. **Trial records are split.**
-   - The production `research/trials.jsonl` has 1,560 lines.
-   - Across all branches there are 4,045 distinct trial records.
-   - Several studies log one line for many mechanisms (W13: 50 in one line).
-6. **Costs are not broker-verified.**
-   - Spreads read from the operator's MT5 screenshots: $0.45–0.52 in Asia; about $0.80 at 20:55 UTC near the New York close (one reading).
-   - The model uses $0.30.
-   - Commission and contract size are ASSUMED.
-7. **Phone delivery** is proven only to the ntfy server.
-   - 365 of 367 sends since 15 Nov ended "DELIVERY_UNCONFIRMED", the success state by design.
-   - 2 were lost to HTTP 429 (rate limit) on 22 Nov 23:52 UTC.
-8. **The live sweep and breakout outcome records are not durable.**
-   - They hold at most 300 entries each.
-   - They live in a branch that is replaced every run.
-   - The registered "100 decided per timeframe" check therefore cannot be reached on H1 / H4 at the current rates.
-9. **Today's checks (local runs, not GitHub CI):**
-   - 1,077 Python tests passed;
-   - 20 JavaScript tests passed;
-   - the seven Pine checkers are clean;
-   - the frozen-file manifest is 7 of 7 OK;
-   - the freeze key is unchanged.
-   - The latest 40 production runs on GitHub succeeded.
-10. **The 26 gaps (GA-01 … GA-26) are in section 7.** The first six affect whether any result here can be trusted.
-
----
-
-## 2. How the system runs
-
-```
-Cloudflare Worker (scheduler/worker.js)  -- dispatch at :01:55 :16:55 :31:55 :46:55, Sun 22:00 -> Fri 21:00 UTC,
-                                            plus the slot after each daily / weekly close (PR #139)
-GitHub cron (quantum-site.yml)           -- backup; stands down within 900 s of a dispatched run
-        |
-        v
-quantum-site.yml
-  unit-test gate      full suite on the first run of each UTC day / commit / runner image
-  data                Twelve Data spot XAU/USD 5m 15m 30m 1h (4h built from 1h on the 17:00 New York grid);
-                      Yahoo GC=F SI=F DX-Y.NYB EURUSD=X ^TNX ^GSPC ^VIX; FRED; CFTC
-  store               market-data branch (ONE orphan commit, replaced every run; month files)
-  engine              quantum/engine.py + features.py + analog.py + ta.py + sessions.py (frozen by the freeze key)
-  arms                treatment, control, challenger, H2, H3, H4, H5 (H6 closed) on 5m 15m 30m 1h 4h
-  monitors            breakouts (M15 M30 H1 H4), sweeps (every 15m close), key zones, entry intel, C1 confirmation,
-                      confirmation panel, B31b shadow
-  alerts              notify.py -> ntfy (Telegram / Discord optional) + delivery log; MT5_PRICE_OFFSET on prices
-  records             forward-ledger branch (normal commits, never force-pushed; 312 commits); payload artifacts (90 days)
-  site                report.py -> index.json -> GitHub Pages; deployment smoke test
-```
-
----
-
-## 3. Feature register
-
-Column guide:
-- **Tests**: collected test count for the file (`pytest --collect-only`, today).
-- **Basis**: the registration, amendment or operator decision the feature rests on.
-- **Status**:
-  - LIVE: runs in production;
-  - LIVE-DISPLAY: runs, website only;
-  - LIVE-PHONE: runs, sends to the phone;
-  - OFF: present, switched off;
-  - CLOSED: kept read-only;
-  - RESEARCH: never imported by production;
-  - BRANCH: not on the production branch.
-
-### 3.1 Data and scheduling
-
-| ID | Feature | Code | Tests | Basis | Status | How to verify |
-|---|---|---|---|---|---|---|
-| A-01 | Scheduler: 15-minute dispatch, close slot | `scheduler/worker.js`, `scheduler/wrangler.toml` | `scheduler.test.mjs` 5 | PR #139 (`runSlot(d) = !goldShut(d) \|\| !goldShut(d − 2 min)`) | LIVE | `node --test tests/scheduler.test.mjs`; the Actions run list shows runs at :x1:55 / :x6:55 |
-| A-02 | Backup cron and its stand-down gate | `.github/workflows/quantum-site.yml` | `test_site_gate` 9 | R15 design; PR "gate-15min" | LIVE | test file; run list shows no duplicate run within 15 min |
-| A-03 | Gold bars (Twelve Data spot) | `quantum/data/sources.py`, `quantum/data/market.py` | `test_engine` 41, `test_live_path` 9, `test_tf30` 4 | `docs/PLATFORM.md` D-09, D-10 | LIVE | tests; `market.py` aligns without look-ahead (`test_engine::test_no_lookahead`) |
-| A-04 | Auxiliary and macro series | `sources.py`, `market.py` | `test_macro_factors` 3 | D-05 (COT on its Friday release), D-07 (COMEX GC volume as proxy), D-10 | LIVE | test file; `docs/PLATFORM.md` parity table |
-| A-05 | Market-data store | `quantum/data/store.py`; branch `market-data` | via engine tests | PREREGISTRATION A4 | LIVE | `git rev-list --count origin/market-data` = 1 (replaced every run, by design) |
-| A-06 | Price cross-check, Twelve Data vs Dukascopy | `audit/tools/xcheck_dukascopy.py`; `xcheck-dukascopy.yml` | `test_xcheck` 10 | data-integrity audit | LIVE (scheduled) | workflow runs; test file |
-| A-07 | Reference prices (OANDA, optional) | `quantum/reference.py` | — | web.4 + validation | LIVE-DISPLAY when keys are set | panel hidden without keys |
-| A-08 | MT5 broker feed through MetaApi | `quantum/mt5.py` | `test_mt5` 6 | web.4 + MT5 | **OFF: not connected** (no account set) | `METAAPI_*` unset; panel hidden |
-| A-09 | Live tick chip (relay) | `relay/worker.js` | `relay.test.mjs` 7, `test_relay` 3 | web.3 + stream | LIVE-DISPLAY | `node --test tests/relay.test.mjs` |
-| A-10 | Research history download | `quantum/research/history.py`; `research-history.yml`; branch `research-data` | `test_research_history` 7 | Amendments 11 and 13 | RESEARCH | branch holds TD XAU/USD 15min / 1h / 5min and EUR/USD 15min; one orphan commit (force-pushed) |
-
-### 3.2 Engine and forward-test arms
-
-| ID | Feature | Code | Tests | Basis | Status | How to verify |
-|---|---|---|---|---|---|---|
-| B-01 | Master engine port: structure, liquidity, FVG / OB, volume profile, sessions, HTF scores, macro, analog engine, scores, gates | `engine.py` (1,745 lines), `features.py`, `analog.py`, `ta.py`, `sessions.py`, `config.py` | `test_engine` 41, `test_ta` 17, `test_independent_math` 14, `test_engine_reference_levels` 9, `test_pine_v92_port` 8 | PREREGISTRATION §7; Amendments 7, 9 and F; deliberate differences D-01 … D-15 | LIVE (frozen) | tests; `docs/PLATFORM.md` lists every deliberate difference; any other is a bug |
-| B-02 | Freeze key and forward holdout | `quantum/holdout.py` (`ENGINE_SOURCES`, `freeze_key`) | `test_integrity` 16, `test_engine_forward` 8 | PREREGISTRATION §7 | LIVE | `python -c "from quantum import holdout, config; print(holdout.freeze_key(config.Config()))"` |
-| B-03 | Gap-aware fills (a bar opening through the stop fills at its open) | `quantum/backtest.py` | `test_backtest_gaps` 23 | Amendment 14 (web.7) | LIVE (frozen) | tests; `audit/tools/mutation_gaps.py` |
-| B-04 | Treatment, Control, Challenger arms | `engine.py` arms; `backtest.py` | `test_engine`, `test_gate_sides` 2 | §7; Amendment 3 | LIVE | ledgers `holdout/<tf>_{treatment,control,challenger}.json` |
-| B-05 | H2 "Sweep and Value" | `quantum/arm_h2.py` | `test_h2` 11 | Amendment 5 | LIVE-DISPLAY | ledgers `holdout/<tf>_h2.json` |
-| B-06 | H3 "Sweep-to-Value" | `quantum/arm_h3.py` | `test_h3` 13 | Amendment 7 §3 | LIVE-DISPLAY | `holdout/<tf>_h3.json` |
-| B-07 | H4 "Playbook" (nearest liquidity level as trigger, next levels as targets) | `quantum/arm_h4.py` | `test_h4` 5, `test_h4_display` 3 | Amendment 8 | LIVE-DISPLAY | `holdout/<tf>_h4.json`; `audit/tools/h4_outcome_audit.py` |
-| B-08 | H5 "High confidence" (all layers agree) | `quantum/arm_h5.py` | `test_h5` 5 | Amendment 10 | LIVE-DISPLAY | `holdout/<tf>_h5.json` |
-| B-09 | H6 "No score veto" | `quantum/arm_h6.py` | `test_h6` 7, `test_amendment_f` 8 | Amendments 12 and F | CLOSED (final record shown) | ledgers keep the pre-F key (see GA-21) |
-| B-10 | Strategy-twin backtest for the site's records | `quantum/backtest.py` | `test_backtest_gaps`, `test_signal_record` 6 | §7 | LIVE | tests |
-
-### 3.3 Monitors and display panels (non-directional or display only)
-
-| ID | Feature | Code | Tests | Basis | Status | How to verify |
-|---|---|---|---|---|---|---|
-| C-01 | Breakout monitor M15 / M30 / H1 / H4 (DETECTED, CONFIRMED, RETEST, FAILED, MOVE +$10 / +$15 / +$20) | `quantum/breakouts.py` | `test_breakouts` 36 (incl. no look-ahead) | `B31b-W7.json` + A1, A2 | LIVE-PHONE (`ALERT_BREAKOUTS`) | tests; W7 study: detection exact on 2020–23 |
-| C-02 | Sweep monitor on every 15m close (M15 levels; M30 / H1 / H4 swing, equal and range levels) | `quantum/sweeps.py` | `test_sweeps` 30 | W7 amendment A3 | LIVE-PHONE (`ALERT_SWEEPS`) | tests; replay of 17–20 Nov: 29 sweeps |
-| C-03 | Sweep context lines: session boundary, run into the sweep, H1 trend, previous-day TPO POC, DXY and US 10Y 1-hour change | `sweeps.context`, `sweeps.context_lines`, `sweeps.macro_from_store` | in `test_sweeps` | W7 amendment A4; PR #140 | LIVE-PHONE (display only) | replay: every breakout message identical, SWEEP messages identical apart from the added lines |
-| C-04 | Key zones and structure | `quantum/keyzones.py` | `test_keyzones` 18 | Workstream 4 | LIVE-PHONE (`ALERT_ZONES`, at most 4 a day) | tests |
-| C-05 | Entry Price Intelligence (entry check, path record) | `quantum/entry_intel.py` | `test_entry_intel` 34 | Workstream 5 | LIVE-DISPLAY | tests (incl. run-by-run = one pass) |
-| C-06 | C1 confirmation: a $10 confirming close before an entry is offered; plan, $650 risk, GAP RISK line | `quantum/confirm_entry.py` | `test_confirm_entry` 40 | operator directive 2026-11-15 | LIVE (record `CONFIRM-LIVE.json`) | tests; record counts in §4 |
-| C-07 | Two-stage confirmation panel (trigger → $15 / $20 → plan, verdict) | `quantum/confirm_panel.py` | `test_confirm_panel` 79 | PR #90 option A | LIVE-DISPLAY | tests (no look-ahead on every prefix) |
-| C-08 | Data-quality checks and nine-layer approval | `quantum/confirm.py` | `test_confirm` 33 | Step A (high-confidence brief) | LIVE-DISPLAY | tests |
-| C-09 | B31 five-module shadow test | `quantum/shadow.py` | `test_shadow` 16 | `B31b-SHADOW-FWD.json` | LIVE (records only, no alerts) | `research_forward/B31b-SHADOW-FWD.json` |
-| C-10 | B24 confirmation forward recorder | `quantum/fwd_b24.py` | `test_fwd_b24` 29 | `B24-CONFIRM-FWD*.json` | **OFF** (`FWD_B24` never set); voided start kept | `research_forward/B24-CONFIRM-FWD.void-*.json` |
-| C-11 | "Your trade" panel (TP-before-SL frequencies per source vs random) | `quantum/trade_race.py` | `test_trade_race` 10 | web.7 | LIVE-DISPLAY | tests |
-| C-12 | Macro panel (DXY, EUR/USD, JPY/USD, US10Y, WTI, BTC) | `quantum/macro_panel.py` | `test_macro_panel` 7 | web.5 / web.6 | LIVE-DISPLAY | tests |
-| C-13 | Economic events and NFP / CPI / FOMC calendar | `quantum/events.py`, `quantum/news_calendar.py` | `test_pine_v92_port` | web.3 + news; Pine v86 / v92 | LIVE-DISPLAY | tests |
-| C-14 | Contract specification and cost profiles | `quantum/contract.py`, `quantum/cost_profiles.py`, `site/costs.js` | `test_contract` 12, `test_cost_profiles` 4, `test_cost_record` 7, `costs.test.mjs` 8 | Step A; IA-06; D-13 | LIVE-DISPLAY (100 oz per lot ASSUMED) | tests |
-| C-15 | Operator's level rules as SETUP records | `notify.py` setup functions | `test_setup_live` 8, `test_setup_rules` 3 | B16 – B18 | LIVE (record `SETUP-LIVE.json`; phone only in `ALERT_MODE=all`) | record counts in §4 |
-
-### 3.4 Phone alerts and delivery
-
-| ID | Feature | Code | Tests | Basis | Status | How to verify |
-|---|---|---|---|---|---|---|
-| D-01 | Alert streams and modes (`ALERT_MODE` default "sixty"; breakouts, sweeps, zones, C1 entries, daily report) | `quantum/notify.py` (3,289 lines) | `test_alert_sixty` 3, `test_alert_quality` 5, `test_signal_status` 3 | operator choices of 6 Nov and later | LIVE-PHONE | `audit/tools/inventory.py`: 47 of 47 switches passed |
-| D-02 | $650 plan: sized from `ACCOUNT_USD` × `PLAN_RISK_PCT` (defaults $25,000 × 2.6%), round-trip cost included; TP1 +$13, TP2 +$20 | `notify.plan_cfg` and the plan functions | `test_notify_plan` 28, `test_risk_sizing` 10, `test_sizing` 3, `test_fixed_risk` 2 | N1; D-13 | LIVE | tests; cost is the model's, not the broker's (GA-04) |
-| D-03 | Stale-signal gate (no trade alert from an old bar) | `notify.py` | `test_stale_gate_paths` 35, `test_stale_signals` 20 | PR-B, 2026-11-12 | LIVE | tests; `audit/tools/mutation_stale_gate.py` |
-| D-04 | Delivery integrity log (attempt, retry, cache check, final state) | `notify._deliver` and related | `test_notify_delivery` 61 | P-0 specification | LIVE | `forward-ledger:notifications/*.jsonl`; `mutation_notify_delivery.py` |
-| D-05 | Outage notice (one message when a run may have lost or repeated alerts) | `quantum/outage_notice.py` | `test_outage_notice` 53 | PR-A | LIVE | tests; `audit/tools/outage_replay.py` |
-| D-06 | Disclaimer first on every trade alert | `notify.TRADE_DISCLAIMER` | `test_alert_disclaimer` 16 | PR #101 | LIVE | tests; `mutation_alert_disclaimer.py` |
-| D-07 | Daily validation report | `notify.py` | `test_daily_report_split` 9 | PR D | LIVE-PHONE | delivery log `stream=report` |
-| D-08 | MT5 prices and wording (`MT5_PRICE_OFFSET`, conditional order lines, LATE flag) | `notify.py` | `test_mt5_wording` 6 | IA-07; MT5 timing | LIVE | tests |
-| D-09 | Bundling (more than 5 messages in a run go as one) and a 20-minute freshness limit | `breakouts.BUNDLE_AT`, `FRESH_SEC` | `test_breakouts` | W7 | LIVE | tests |
-| D-10 | Manual test-alert and delivery-check workflows | `alert-test.yml`, `alert-delivery-check.yml` | — | operator setup | manual only | never run without the operator's approval |
-
-### 3.5 Records
-
-| ID | Feature | Where | Tests | Status | How to verify |
-|---|---|---|---|---|---|
-| E-01 | Forward ledgers per arm and timeframe | `forward-ledger:holdout/*.json`, `holdout_manifest.json` | `test_engine_forward` | LIVE (never force-pushed) | `audit/tools/ledger_check.py`; `audit/tools/forward_stats.py` |
-| E-02 | Run manifest (data hashes, versions, run id) | `quantum/manifest.py`; `forward-ledger:manifests/` | `test_manifest_env` 5 | LIVE | manifest per run |
-| E-03 | Revision records (data revisions per day) | `forward-ledger:revisions/` | — | LIVE | day files |
-| E-04 | Payload archive (each run's JSON payloads, SHA-256 in the manifest) | Actions artifact `payloads-<run>-<attempt>`, kept 90 days | `test_payload_archive` 4 | LIVE | `audit/tools/payload_archive_check.py` |
-| E-05 | Registered forward tests B15 / B15b / B9 / B31b-SHADOW / C1 / SETUP | `forward-ledger:research_forward/` | `test_grab_forward` 6, `test_engine_forward` 8 | LIVE | counts in §4 |
-| E-06 | Phone delivery log | `forward-ledger:notifications/YYYY-MM-DD.jsonl` | `test_notify_delivery` | LIVE | §4.4 |
-| E-07 | Sweep and breakout outcome records | `market-data:alerts_state.json` → `brk.sw`, `brk.events` (at most 300 each) | `test_sweeps`, `test_breakouts` | LIVE, **not durable** (GA-03) | `git show origin/market-data:alerts_state.json` |
-| E-08 | Operator's forward log (spreadsheet) | `audit/XAUUSD_Forward_Test_Log.xlsx` | formulas checked against Python | manual | — |
-
-### 3.6 Website
-
-| ID | Feature | Code | Tests | Status |
-|---|---|---|---|---|
-| F-01 | Site and method page | `site/index.html`, `site/method.html`, `site/app.js`, `site/style.css` | `test_index_json_strict` 2, `test_uncalibrated_labels` 3, `test_plan_labels` 2, `test_gold_arrows` 1 | LIVE |
-| F-02 | Site JSON builder (presentation only) | `quantum/report.py` (OHLC rounded to 2 decimals) | via the suite | LIVE |
-| F-03 | Deployment smoke test (the live site serves this run's files) | `quantum/smoke.py` | `test_smoke` 5 | LIVE |
-| F-04 | Partial-failure warning | `quantum/run_check.py` | `test_run_hygiene` 5 | LIVE (warnings only) |
-| F-05 | Probability labels: the engine's `p` and the figures derived from it are labelled NOT CALIBRATED | `site/app.js`, `report.py` | `test_uncalibrated_labels` | LIVE |
-
-### 3.7 Build, CI and code-quality tools
-
-| ID | Feature | Where | Status |
-|---|---|---|---|
-| G-01 | Unit-test gate inside the production workflow | `quantum-site.yml` | LIVE |
-| G-02 | Pull-request checks (tests and reference checkers, read-only) | `pr-checks.yml`; `test_pr_checks` 7 | LIVE |
-| G-03 | Pinned dependencies | `requirements.lock` (numpy 2.4.6, pandas 3.1.1); versions recorded per run | LIVE |
-| G-04 | Inventory and wiring check: every switch passed, nothing unreferenced | `audit/tools/inventory.py`; `test_inventory` 2; appendix `docs/inventory/PRODUCTION_CONSTANTS.md` | LIVE (appendix regenerated in this branch, GA-17) |
-| G-05 | Integrity rules: research code never imported by production; seeded random streams | `test_integrity` 16 | LIVE |
-| G-06 | Mutation tests of the critical rules | `audit/tools/mutation_*.py` (8 tools) | manual |
-| G-07 | Forward-record tools | `ledger_check.py`, `forward_stats.py`, `exec_sensitivity.py`, `h4_outcome_audit.py` | manual |
-
-### 3.8 Pine reference (frozen; display only since Amendment 6)
-
-| ID | Feature | Where | Status |
-|---|---|---|---|
-| H-01 | Seven Pine v6 artefacts (Master, Strategy, OLDGATES, CHALLENGER, Diagnostics, EdgeCases, Visuals) | `artefacts/` | frozen at the hashes in `audit/PREREGISTRATION.md` §2 |
-| H-02 | Frozen-file manifest | `audit/MANIFEST.sha256` | 7 of 7 OK today |
-| H-03 | Static checkers | `audit/tools/precheck.py`, `undeclared.py`, `order.py`, `deadcode.py`, `pinelimits.py`, `diag_parity.py` | clean today; they do not replace the compiler |
-
-### 3.9 Research programme
-
-| ID | Feature | Where | Status |
-|---|---|---|---|
-| R-01 | Harness: triple-barrier labeller, purged walk-forward, CPCV / PBO, Deflated Sharpe, Reality Check, registry | `quantum/research/harness.py`; `test_research_harness` 8 | RESEARCH |
-| R-02 | Partitions: development 2020-01-24 → 2023-01-24; validation → 2024-07-01; holdout → 2026-01-01 | `audit/PREREGISTRATION.md` Amendment 13 | defined; validation and holdout already read (GA-01) |
-| R-03 | Registrations before code | `research/registrations/` (25 files on production; W3, W4, W5, W8, W8-cost, W12, W13 on their branches) | evidence of order is commit order (GA-06) |
-| R-04 | Trial log | `research/trials.jsonl` (production 1,560 lines) | split across branches (GA-02) |
-| R-05 | Study modules B1 – B31 | `quantum/research/b*.py` and `validate_rn.py` (27 study modules on production, plus `harness.py` and `history.py`) with `tests/test_research_*` | RESEARCH |
-| R-06 | Study modules B31b-W3 … W13 | `w3liq.py`, `w4pull.py`, `w5entry.py`, `w7breakout.py`, `w8quality.py`, `w12session.py`, `w13precision.py` | BRANCH (GA-18) |
-| R-07 | Literature review (26 sources, each with a verification status) | `research/01_RESEARCH_LITERATURE_REVIEW.md`; `16_CONFIRMED_TRADE_LITERATURE.md`; `ENTRY_PRICE_RESEARCH.md`; `ORDER_FLOW_RESEARCH.md` | done (R24 not verified) |
-
-**Studies and verdicts.** Development data unless marked. "OOS" means the study also scored validation or holdout.
-
-| Study | Question | Verdict | Where |
-|---|---|---|---|
-| B1 / B1b | published families: time-series momentum, Donchian, sessions, volatility scaling | 0 of 100 net-positive | production |
-| B2 / B2b / B2c | 9 SMC setups at +$2 … +$20 against −$10 / −$20 | none above break-even or random | production |
-| B3 | trend + confirmation + SMC sequences (210 trials) | none passes | production |
-| B4 / B4-RN-V1 | round numbers, session-open momentum, limit entries | one lead failed its one validation (41.5% vs 40.3% random) | production |
-| B5 / B5-explore | real COMEX order flow (74.5M trades, Databento) | reject; AUC 0.50 | production |
-| B6, B9-explore, B12 | multi-timeframe agreement; all site sources at ±$13; level criteria | none better than random; the GRAB lead became forward test B9 | production |
-| B7 / B8 | macro (dollar, yields, VIX, oil, COT); US news | reject all 54 | production |
-| B10, B13 (OOS), B14 | gate release; overnight / intraday effects, 31-feature model; multi-timeframe BREAK | fail / insufficient | production |
-| B16 – B18 | sweep / breakout level rules; all-confirmation setups; 4h candle breakout | fail (46–52% vs 46% random) | production |
-| B19 – B23 (OOS) | two-stage confirmation; run continuation; liquidity alerts with confirmation; calibrated ML (AUC 0.47–0.51) | fail | production |
-| B25 | execution timing after a $15 confirmation | delay does not hurt; nothing beats the close | production |
-| B26 – B29 | symmetric ±$15 baseline; maximum-TP-first discovery; Phase C tracks A / B | no configuration beats random; NO QUALIFIED | branches `research-sym15`, `research-phase-c` |
-| Phase D (D3-P) | price-only sets on real data | NO QUALIFIED STRATEGY | branch `research-phase-d` |
-| B30 (OOS) | $0 / $10 / $15 / $20 confirmation thresholds | none supported out of sample | production |
-| B31 (OOS) | liquidity-aware selection, modules A–E | no out-of-sample edge | production |
-| B31b W1 – W2 | structure detector; why few trades | descriptive | production |
-| B31b W3 | sweep reversals before / during / after (14,090 events) | 48–50% +$10 first; no method beats random | branch |
-| B31b W4 | 15 continuation / reversal / retest methods | none beats random (Holm p 1.00) | branch |
-| B31b W5 | 20 executable entry mechanisms, 4,223 impulses | all negative after costs (−0.05 to −0.12 R) | branch |
-| B31b W7 | breakout entries E0–E4 on M15 / M30 | detection exact; no entry positive after costs | branch |
-| B31b W8 | quality-selected breakouts at the screenshot broker cost | NO CANDIDATE | branch |
-| W11 | 151 measured plans on one yardstick (reads committed results only) | no plan positive after costs | branch |
-| B31b W12 | session-boundary sweep after a run (2,100 events) | +$10 first 26% vs 33% needed; NO CANDIDATE | branch |
-| B31b W13 | 50 registered mechanisms in six families, one cost, walk-forward, regimes; W12 revalidation | NO SUPPORTED MECHANISM; best −0.001 R | branch |
-
----
-
-## 4. Current records (RECORDED, 2026-11-26)
-
-### 4.1 Forward ledgers (current freeze key; closed trades)
-
-Source: `audit/tools/forward_stats.py`. Its bootstrap treats trades as independent, so the true intervals are wider (GA-09).
-
-| Ledger | n | Win % [Wilson 95%] | Mean R [bootstrap 95%] | Sum R |
-|---|---|---|---|---|
-| 5m treatment | 17 | 35.3 [17.3, 58.7] | −0.214 [−0.796, +0.472] | −3.64 |
-| 5m challenger | 13 | 46.2 [23.2, 70.9] | +0.099 [−0.666, +0.950] | +1.29 |
-| 15m treatment (= challenger) | 6 | 50.0 [18.8, 81.2] | +0.012 [−0.733, +0.808] | +0.07 |
-| 30m treatment (= challenger) | 3 | 0.0 [0.0, 56.2] | −1.039 | −3.12 |
-| 1h treatment (= challenger) | 4 | 50.0 [15.0, 85.0] | +0.157 | +0.63 |
-| 4h treatment (= challenger) | 1 | 100.0 [20.7, 100.0] | +1.487 | +1.49 |
-| 5m H3 | 8 | 50.0 [21.5, 78.5] | +0.865 [−0.685, +2.605] | +6.92 |
-| 5m H5 | 7 | 14.3 [2.6, 51.3] | −0.686 [−1.130, +0.158] | −4.80 |
-| **5m H4** | **404** | 34.7 [30.2, 39.4] | **−0.138 [−0.212, −0.063]** | −55.73 |
-| 15m H4 | 146 | 40.4 [32.8, 48.5] | −0.054 [−0.176, +0.077] | −7.92 |
-| 30m H4 | 70 | 40.0 [29.3, 51.7] | +0.028 [−0.180, +0.249] | +1.97 |
-| **1h H4** | **37** | 32.4 [19.6, 48.5] | **−0.308 [−0.511, −0.093]** | −11.38 |
-| 4h H4 | 8 | 62.5 [30.6, 86.3] | +0.432 [−0.087, +0.996] | +3.45 |
-
-Control, H2 and the other small ledgers each have 1–4 trades (full output: `forward_stats.py`).
-
-### 4.2 Registered forward tests
-
-| Test | Since (UTC) | Record | Registered check |
-|---|---|---|---|
-| B15-ENGINE-FWD | 2026-11-06 → ended 2026-11-15 (Amendment F) | 5 TP, 8 SL of 13 | ended, no verdict |
-| B15b-ENGINE-FWD (+$13 before −$13 from each engine signal) | 2026-11-15 11:48 | 12 TP, 8 SL of 20 | first look at 30 |
-| B9-GRAB-FWD | 2026-11-04 23:47 | 12 TP, 11 SL of 23 | first look at 30 decided; "proven" needs the Wilson lower bound above 51% (21 of 30) |
-| B31b-SHADOW-FWD | 2026-11-15 13:23 | 84 setups | no verdict |
-| C1 CONFIRM-LIVE | 2026-11-10 21:35 | 347 rows: 94 CONFIRMED, 217 INVALIDATED, 36 EXPIRED | descriptive |
-| SETUP-LIVE | 2026-11-06 | 275 setups | descriptive |
-| B24-CONFIRM-FWD | — | OFF; its voided start is kept | — |
-
-### 4.3 Live monitor records (`market-data:alerts_state.json`)
-
-- **Sweeps, since 2026-11-23 07:24:**
-  - 21 sweeps, all decided at the +$10 race.
-  - 5 reached +$10 first (23.8%); 3 reached +$15 and 3 reached +$20 first.
-  - Wilson intervals are shown from 30 decided; the registered descriptive threshold is 100 per level timeframe.
-- **Breakouts, since 2026-11-19 12:22:**
-  - 93 events: M15 49, M30 24, H1 12, H4 8.
-  - Stage counts: CONFIRMED 75, MOVE +$10 41, +$15 38, +$20 34, RETEST 29, FAILED 60, CLOSED 28.
-  - Stages are not exclusive: an event can move +$10 and later fail.
-
-### 4.4 Phone delivery log (`forward-ledger:notifications/`, 15–26 Nov)
-
-| Stream | Messages |
+| Item | Value |
 |---|---|
-| breakouts | 249 |
-| sweeps | 49 |
-| 15m engine | 26 |
-| key zones | 21 |
-| C1 confirmation | 13 |
-| daily report | 9 |
-| **Total** | **367** |
+| Production commit | `310b3197f` (merge of pull request #192, 22 Dec 2026, 22:36 UTC) |
+| Engine freeze key | `744b1af2106fd6b4:fd1bc3030895d77e`, version Q7.2-web.11, since 3 Dec 2026, 21:52 UTC |
+| Records read | `forward-ledger` at commit `c30d3b5b8`, 22 Dec 2026, 22:12 UTC |
+| Frozen TradingView files | 7 of 7 hashes match on 22 Dec |
+| Engine costs | Spread $0.37, slippage $0.20 a side, commission $6 a lot |
 
-How the sends ended:
-- **365** were accepted by ntfy (HTTP 200) and ended `DELIVERY_UNCONFIRMED`. This is the success state by design: nothing confirms that the phone showed the message.
-- **2** ended `RETRY_FAILED` with HTTP 429 (ntfy rate limit), both breakouts at 2026-11-22 23:52 UTC, the weekly open.
+The accuracy work itself was merged into production on 23 December 2026, after this pack's date. It changes no engine file and no freeze key, so the
+baseline above stays valid.
 
-Report timing: the Friday 20 Nov report went out at 02:44 UTC Saturday, before the close-slot fix (PR #139). The 25 Nov report went out at 22:04 UTC.
+### How the system runs
 
----
+One run every 15 minutes feeds the records, the page and the phone.
 
-## 5. Verification guide (for the auditor)
+```text
+Twelve Data gold candles ─┐
+Yahoo, FRED, CFTC ────────┼─> site run on GitHub Actions, every 15 minutes
+Cloudflare scheduler ─────┘     1. test gate (full suite once a day and after every code change)
+                                2. engine, frozen: 7 forward-test arms on 5 timeframes
+                                3. monitors: breakouts, sweeps, zones, entry checks
+                                4. records and alerts
+                                     ├─> forward-ledger branch (never rewritten)
+                                     ├─> website (GitHub Pages) <── relay on Cloudflare: live OANDA ticks
+                                     └─> phone, main topic
+fast lane on Cloudflare: checks each 15m close itself ──> phone, fast topic (if ntfy refuses, a GitHub job sends it)
+```
 
-Run from a clone of the repository at the production commit. Python 3.11, Node 20+.
+Everything runs in the cloud on free plans; no PC is needed and nothing places trades. The operator reads the alerts and trades by hand in MT5.
+
+### What has been achieved
+
+The platform is built, runs unattended and records what it does. The one goal not reached is an entry rule with a proven edge. Counts are RECORDED unless marked.
+
+| Area | What exists now | Evidence |
+|---|---|---|
+| Automated platform | Runs every 15 minutes while gold trades, in the cloud, at no cost and with no PC | Last 1,000 finished runs (8–22 Dec): 989 succeeded, 10 failed, 1 cancelled (MEASURED) |
+| Phone alerts | Two ntfy topics: main (breakouts, sweeps, zones, news, reports) and fast (sweeps, ENTRY READY) | 1,978 main messages accepted by ntfy since 15 Nov, 18 lost (MEASURED). Accepted by ntfy is not delivered to the phone. Median 4.2 minutes after the candle closes |
+| Correct values | Every published indicator can be recomputed from raw candles | 97,500 values recomputed on 21 Dec by code that shares nothing with the engine: 0 wrong beyond rounding (MEASURED) |
+| No look-ahead | Past values and markers are not changed afterwards | 213,176 past values and 1,341 markers compared with a build cut on 17 Dec: none backdated, none gone (MEASURED) |
+| Forward testing | Seven engine arms on five timeframes, frozen by a code-and-settings key; any engine change restarts the test | Current key since 3 Dec: 1,103 closed trades, of which 1,000 are the H4 arm's (MEASURED) |
+| Lasting records | Each sweep and breakout is logged once per version, with a hash | 816 events since 26 Nov (616 breakouts, 200 sweeps); 5,290 consecutive ledger saves since 27 Sep without a lost record (MEASURED) |
+| Broker costs | Contract, commission, swap and server clock read from the operator's own account; spread measured on 47,274 one-minute bars | [Costs, field by field](COSTS.md); entry slippage and news spreads are ASSUMED |
+| Research | Rules registered before the code and the result, each compared with matched random entries | 52 registration files; 4,501 rules scored on all branches (MEASURED, [N recomputed](N_RECOMPUTATION.md)) |
+| Live ticks | Cloud tick footprint day and night; a feed for the operator's own broker (cTrader demo) is built | The cTrader feed is NOT RUN: the broker account is awaiting approval |
+| Website | Trading-terminal design, TradingView-style chart, installable app, same layout on phones | 7 tabs on 5 timeframes checked on desktop, iPhone and Android on 21 Dec |
+| Quality control | Tests run before every change goes live and once a day in production | 2,096 Python tests passed, 1 skipped; 105 JavaScript tests passed (MEASURED on the production commit; 2,151 passed, 1 skipped on the accuracy branch); mutation tests on the critical rules |
+| Governance | Every operator decision, engine amendment and rejected method is written down | [Decision log](DECISION_LOG.md), 19 amendments in the [pre-registration](../audit/PREREGISTRATION.md) |
+
+### Live results
+
+The live record shows no edge: the largest arm loses money, and the alerts reach +$10 less often than their stop and target sizes alone would give. All fills are simulated on vendor prices; none is a broker fill. All numbers are MEASURED from the records, at the frozen engine's cost of $0.83.
+
+#### Forward test of the engine
+
+The H4 "Playbook" arm under the current key, 3 Dec 21:52 UTC to 22 Dec 22:12 UTC. R is the planned loss of one trade.
+
+| Timeframe | Trades | Won, % [95%] | Mean net R [95%] | Sum R |
+|---|---|---|---|---|
+| 5m | 609 | 29.7 [26.2, 33.5] | −0.206 [−0.269, −0.139] | −125.4 |
+| 15m | 202 | 38.1 [31.7, 45.0] | −0.061 [−0.162, +0.044] | −12.2 |
+| 30m | 124 | 41.1 [32.9, 49.9] | −0.070 [−0.197, +0.062] | −8.7 |
+| 1h | 51 | 41.2 [28.8, 54.8] | −0.099 [−0.294, +0.105] | −5.1 |
+| 4h | 14 | 78.6 [52.4, 92.4] | +0.225 [+0.006, +0.441] | +3.1 |
+
+The 4h result comes from wide stops (about $75) and only 14 trades. Random entries with the same stops reached +$10 in 86% of cases. The other arms have 1 to 16 trades each, and all but one are negative.
+
+Pooled over all arms to 21 Dec, 1,006 trades averaged −0.184 R [−0.242, −0.113]. That is −0.089 R [−0.145, −0.020] against matched random entries.
+
+#### Alerts sent to the phone
+
+MEASURED on 21 Dec, 19 Nov to 21 Dec: how often price moved $10 the alert's way before its stop.
+
+| Alert | Decided | Reached +$10 | No-edge rate | Needed after cost | Mean net R |
+|---|---|---|---|---|---|
+| Breakout, entry at the confirmation close | 342 | 62.3% | 66.3% | 69.3% | −0.096 |
+| Breakout, limit order at the level | 232 | 44.8% | 51.1% | 55.5% | −0.193 |
+| Sweep, stop at the wick | 143 | 27.3% | 34.1% | 40.1% | −0.373 |
+
+Each alert says "Entry: Not validated".
+
+#### Registered forward tests
+
+RECORDED. When each record reaches its registered sample is projected in [Forward reachability](FORWARD_REACHABILITY.md). The primary decision, the Treatment arm on 1h, has 3 of 50 trades; at that rate it ends as "insufficient data" on 31 March 2027.
+
+| Test | Since | Result so far | Next look |
+|---|---|---|---|
+| B9, liquidity grab, ±$13 | 4 Nov | 25 of 54 reached the target (46.3%) | Not proven at the looks at 30, 40 and 50 |
+| B15e, engine signals, ±$13 | 3 Dec | 6 of 14 | At 30 |
+| B15, B15b, B15c, B15d | 6 Nov to 3 Dec | 13, 20, 2 and 0 results | Ended by engine changes, no verdict |
+| Level setups, +$15 before −$13 | 6 Nov | 215 of the newest 500 (43.0%); no-edge rate 46.4% | Descriptive |
+| Sweeps, 100 decided per timeframe | 23 Nov | 15m 103, 30m 24, 1h 16, 4h 7 | No test is registered for the moment of 100: see [proposed Amendment K](PROPOSED_AMENDMENT_K.md) |
+| C1, $10 confirmation | 10 Nov | 763 setups: 197 confirmed, 485 invalidated, 81 expired | Descriptive |
+| QPEE-CF1 part B, two breakout leads | 21 Dec | Not read yet, by design | At 30 events of each rule, or end of 2028 |
+| Tick-source check, 14 days | 17 Dec | 41 of 45 trading hours outside its limit by 21 Dec | About 31 Dec |
+
+### Latest internal audit
+
+The software does what it says; the probabilities and the entries fail. MEASURED. This was an internal audit on 21 December by the same assistant that built the system, using code that imports nothing from the engine.
+
+| Question | Result | Evidence |
+|---|---|---|
+| Are the published values right? | Yes | 97,500 values on four timeframes: 0 wrong beyond rounding |
+| Right order, nothing repainted? | Yes | 213,176 past values and 1,341 markers: none backdated |
+| Right direction? | Yes | 6,302 checks on 2,033 phone message blocks: 0 wrong |
+| Does the software work? | Yes | Full test suite; 7 tabs on 5 timeframes on three device types |
+| Are the probabilities calibrated? | **No** | 54% stated, 26% happened (43 trades) |
+| Is there an edge? | **No** | −0.184 R a trade; −0.089 R against random entries |
+| Is 90% success in every trade possible? | **No** | See below |
+
+**Why 90% is not a target the system can meet.** Without skill, a $13 stop and a $10 target win 56.5% of the time. Measured on 10,848 entries from 28 Sep to 18 Dec, it was 56.5%. A win rate above 90% needs a stop near $100, and that loses money after costs:
+
+| Stop, with a +$10 target | Won | Needed after a $0.90 cost | Mean net R |
+|---|---|---|---|
+| $13 | 56.5% | 60.4% | −0.065 |
+| $30 | 74.8% | 77.2% | −0.032 |
+| $50 | 83.0% | 84.8% | −0.021 |
+| $100 | 90.5% | 91.7% | −0.013 |
+
+The audit made 10 findings. Four are fixed (pull requests #190 and #191); the others are in the gap register. [Full audit report](audit/THIRD_PARTY_AUDIT_2026-12-21.md).
+
+### The gaps that matter most
+
+Numbers are MEASURED, except where a line says otherwise.
+
+1. **No proven edge.** No entry rule beats random entries after costs. More features on the same price data have not changed this.
+2. **No independent review until now.** One AI assistant wrote the code, the tests, the studies and the audits.
+3. **The engine reads the least accurate price source.** It is $0.66 from the other live prices at the median, while 44% of sweep alerts were decided by less than that.
+4. **Costs and fills are partly assumed.** Entry slippage and news spreads have never been measured, and no real trade has been compared with the system's record. At the measured cost the closest strategy, session continuation, earns +0.003 R a trade [−0.070, +0.075], which is not distinguishable from zero ([Costs](COSTS.md)).
+5. **The primary forward test is slow.** Only forward trades can confirm a rule, the test has restarted 10 times, and its deciding arm has 3 of 50 trades.
+6. **The $650 limit can be broken by a price gap.** A stop order does not guarantee the loss.
+
+The complete list, with evidence and what would close each one, is in Part 4.
+
+### Rules the project works under
+
+- **Target:** phone alerts from which gold moves at least $10, preferably $15 to $20, before the stop. The most that may be lost on one trade is $650 including costs.
+- **No validated edge = no trade** (operator decision, 8 Dec 2026).
+- No stop or target is moved to improve a win rate, and no artificial signals are added.
+- Nothing is called PASS, validated or calibrated unless it was run and the evidence supports it.
+- A new strategy, search or forward recorder needs a written proposal and the operator's approval. So does any production change.
+- Nothing may cost money, and no trading account may be connected to place trades.
+- Account logins, passwords and raw statements are never shared or stored. The auditor should not ask for them.
+
+### Where everything is
+
+| What | Where |
+|---|---|
+| Repository (public) | [fmve1232/Trading-View-Xauusd](https://github.com/fmve1232/Trading-View-Xauusd) |
+| Website | [XAUUSD Quantum](https://fmve1232.github.io/Trading-View-Xauusd/) |
+| Production code | Branch `claude/audit-prompt-real-artefacts-nekqv6` (the default branch) |
+| Forward ledgers, alert log, outcomes | Branch `forward-ledger` |
+| Price store and alert state | Branch `market-data`, replaced at every run |
+| Fast-lane records; tick-check log | Branches `fast-lane-records`, `tickcheck-log` |
+| Research bars, order flow, macro | Branches `research-data`, `research-orderflow`, `research-macro` |
+| Decisions; amendments; rejected methods | [Decision log](DECISION_LOG.md); [pre-registration](../audit/PREREGISTRATION.md); [rejections](../research/REJECTIONS.md) |
+| How the website differs from the TradingView scripts | [Platform notes](PLATFORM.md) |
+| Earlier audits | [14 Nov](audit/INSTITUTIONAL_AUDIT_2026-11-14.md), [28 Nov](final_audit/FINAL_AUDIT_2026-11-28.md), [7 Dec](forensic_audit/REPORT_H_VERDICT.md), [21 Dec](audit/THIRD_PARTY_AUDIT_2026-12-21.md) |
+
+## Part 2. Features and tests
+
+Production has 43 Python modules, three Cloudflare services and a static website. All 50 settings the code reads are passed to it, and no code is left unused (MEASURED). Test files are in `tests/`.
+
+**Live** means running in production. **Display** means shown on the website only. **Off** means built but switched off.
+
+### Data and scheduling
+
+| Feature | Code | Tests | Status |
+|---|---|---|---|
+| Run every 15 minutes, with a slot after the daily close | `scheduler/worker.js` | `scheduler.test.mjs` | Live |
+| Backup timer that stands down when the main one ran | `quantum-site.yml` | `test_site_gate` | Live |
+| Gold candles, spot, 5m to 4h | `quantum/data/sources.py`, `market.py` | `test_engine`, `test_live_path`, `test_tf30` | Live |
+| Dollar, yields, index, silver, volume and positioning series; an old value stops counting | `sources.py`, `market.py` | `test_macro_factors` | Live |
+| Weekly price cross-check against COMEX futures (Dukascopy on request) | `audit/tools/xcheck_dukascopy.py` | `test_xcheck` | Live (scheduled) |
+| Live gold ticks and tick footprint, day and night | `relay/worker.js` | `relay.test.mjs`, `test_relay` | Display |
+| Hourly check of the live tick source against three others | `audit/tools/tick_source_check.py` | `test_tick_source_check` | Live (records) |
+| Broker prices from the operator's cTrader demo | `relay/ctrader.js` | `ctrader.test.mjs` | Built, waiting for account approval |
+| Tick footprint from the operator's own MT5 | `mt5/XAU_Footprint_Sender.mq5` | `test_mt5_footprint_ea` | Optional; not compiled in the repository |
+| Broker feed through MetaApi | `quantum/mt5.py` | `test_mt5` | Off |
+
+### Engine and forward test
+
+| Feature | Code | Tests | Status |
+|---|---|---|---|
+| Market engine: structure, liquidity, value gaps, order blocks, volume profile, sessions, higher timeframes, macro | `engine.py`, `features.py`, `analog.py`, `ta.py`, `sessions.py` | `test_engine`, `test_ta`, `test_independent_math` | Live, frozen |
+| Freeze key over code and settings; any change restarts the test | `holdout.py` | `test_integrity`, `test_engine_forward` | Live |
+| Fills that respect price gaps and charge costs | `backtest.py` | `test_backtest_gaps` | Live, frozen |
+| Arms: treatment, control, challenger | `engine.py`, `backtest.py` | `test_engine`, `test_gate_sides` | Live |
+| Arms H2, H3, H4, H5 | `arm_h2.py` to `arm_h5.py` | `test_h2` to `test_h5` | Display and records |
+| Arm H6 | `arm_h6.py` | `test_h6` | Closed, final record kept |
+| Per-trade diagnostics | `trade_diag.py` | `test_trade_diag` | Live (records) |
+
+### Monitors
+
+These describe what price did. None is a validated entry.
+
+| Feature | Code | Tests | Status |
+|---|---|---|---|
+| Breakouts on M15, M30, H1 and H4: detected, confirmed, retest, failed, +$10 / +$15 / +$20 | `breakouts.py` | `test_breakouts`, `test_breakouts_a5` | Live, phone |
+| Sweeps at every 15-minute close, with context lines | `sweeps.py` | `test_sweeps` | Live, phone |
+| Levels watched: previous and current day, week, month, sessions, swings, equal highs and lows, ranges | `breakouts.py`, `sweeps.py` | `test_breakouts_a5` | Live |
+| Key zones and structure | `keyzones.py` | `test_keyzones` | Live, phone |
+| $10 confirmation before an entry is offered, with a $650 plan | `confirm_entry.py` | `test_confirm_entry` | Live, phone |
+| Entry price check and price path after an alert | `entry_intel.py` | `test_entry_intel` | Display |
+| Two-stage confirmation panel; data-quality layers | `confirm_panel.py`, `confirm.py` | `test_confirm_panel`, `test_confirm` | Display |
+| Five-module shadow test | `shadow.py` | `test_shadow` | Live (records) |
+| Economic calendar and news | `events.py`, `news_calendar.py` | `test_pine_v92_port` | Display, phone |
+
+### Phone alerts
+
+| Feature | Code | Tests | Status |
+|---|---|---|---|
+| Main topic: messages, grouping, freshness limit, one retry | `notify.py` | `test_notify_delivery`, `test_alert_quality`, `test_stale_gate_paths` | Live |
+| Fast topic: sweep and ENTRY READY at each 15-minute close | `fastlane/worker.js`, `rule.js`, `sweep.js` | `fastlane.test.mjs`, `test_fastlane`, `test_fastlane_sweeps` | Live |
+| Refused fast alerts sent from GitHub at once | `fast-send.yml` | `test_fast_send` | Live since 22 Dec |
+| Last fallback: the website's run sends them | `notify.py` | `test_fast_fallback` | Live |
+| Plan sized to $650 including costs | `notify.py` | `test_notify_plan`, `test_risk_sizing` | Live |
+| "Not validated" line first; measured base rates instead of a promise | `notify.py`, `confirm_entry.py` | `test_alert_disclaimer`, `test_uncalibrated_labels` | Live |
+| Delivery log with five separate delivery states; outage notice | `notify.py`, `outage_notice.py` | `test_delivery_status_tool`, `test_outage_notice` | Live |
+| Daily and weekly report | `notify.py` | `test_daily_report_split` | Live, phone |
+
+### Records
+
+| Feature | Where | Tests | Status |
+|---|---|---|---|
+| Forward ledgers per arm and timeframe, with archives of older keys | `forward-ledger` branch, `holdout/` | `test_engine_forward` | Live, never rewritten |
+| Sweep and breakout outcomes, one line per version with a hash | `forward-ledger`, `outcomes/` | `test_outcomes` | Live |
+| Finished setups, one line each, without the 500 limit | `quantum/outcomes.py` | `test_outcomes` | Live since 23 Dec |
+| Phone delivery log | `forward-ledger`, `notifications/` | `test_notify_delivery` | Live |
+| Data revisions and run manifests | `forward-ledger`, `revisions/`, `manifests/` | `test_manifest_env` | Live |
+| Registered forward tests | `forward-ledger`, `research_forward/` | `test_grab_forward`, `test_setup_live` | Live |
+| Fast-lane records | `fast-lane-records` branch | `fastlane.test.mjs` | Live, hourly |
+| Manual MT5 trade ledger, hash-chained | `manual_ledger.py` | `test_manual_ledger` | Built, not in use (needs a private place) |
+
+### Website
+
+| Feature | Code | Tests | Status |
+|---|---|---|---|
+| TradingView-style chart with structure labels, sweeps, 4-hour levels and live candles | `site/app.js` | `test_site_h4_levels`, `test_site_terminal` | Live |
+| Dashboard laid out like the TradingView table; every cell mapped to its source | `site/bbg.js` | `bbg.test.mjs`, `test_site_bbg` | Live |
+| Right panel: watchlist, gold details, news, performance, sentiment gauge | `site/app.js`, `macro_panel.py` | `test_macro_panel` | Live |
+| Decision card: bias, trigger, invalidation, reason | `site/app.js` | `test_site_terminal` | Live |
+| Phone layout, installable app | `site/pwa.js`, `site/sw.js` | `test_site_phone`, `test_site_webview`, `pwa.test.mjs` | Live |
+| Check after publishing that the live page is the new one | `smoke.py` | `test_smoke` | Live |
+
+### Quality control
+
+| Control | Where |
+|---|---|
+| Full tests on every pull request and once a day in production | `pr-checks.yml`, `quantum-site.yml`, `test_site_test_key` |
+| Research code can never be imported by production | `test_integrity` |
+| Frozen files and freeze key checked before and after each change | `audit/tools/protected_check.py` |
+| Independent recomputation of values, messages and sequence | `audit/tools/third_party_audit.py`, `test_third_party_audit` |
+| Mutation tests: the code is broken on purpose and the tests must notice | `audit/tools/*mutation*.py`; `quality-gates.yml` on every pull request since 23 Dec |
+| Wiring check: every setting is passed, nothing unused | `audit/tools/inventory.py`, `test_inventory` |
+| Reference scripts for TradingView, frozen | `artefacts/`, 7 files, hashes in `audit/MANIFEST.sha256` |
+
+## Part 3. Research record
+
+No study found an entry that beat matched random entries and made money after costs on data it had not seen. The operating rule since 8 Dec 2026 is NO VALIDATED EDGE = NO TRADE.
+
+**Wording.** Validation, holdout and 2026 data have been read by many studies ([data access log](DATA_ACCESS_LOG.md)). Results on them are **exploratory out-of-sample**: they can reject a rule and cannot confirm one. The only confirmation set is the forward period (Amendment J). All results are RECORDED unless marked.
+
+### How the studies were run
+
+1. The rule, sample and pass line are committed before the code, and the code before the result.
+2. Each entry is compared with random entries of the same direction, period, stop and target.
+3. Costs are charged on every trade. A candle that touches both stop and target counts as a loss.
+4. Several rules in one study are corrected together (Holm). Intervals are clustered by day.
+5. Over the whole programme, 4,501 rules were scored. Luck alone would give a best z of 3.66; the best found is 2.51 (MEASURED, [N recomputed](N_RECOMPUTATION.md)).
+
+With no skill, the chance of reaching a target T before a stop S is S / (S + T). For +$10 against $13 that is 56.5%, and 77,625 random entries from 2020 to 2026 gave 56.2%.
+
+### Studies since 26 November 2026
+
+| Study | Question | Sample | Result | Verdict |
+|---|---|---|---|---|
+| B32 | 36 setup families and a selection model | About 10,000 fills | +$10 first about 56%, within 3 points of random; model AUC 0.49–0.51 | Not supported |
+| B33 | +$10 before a structural or $13 stop | 473,641 five-minute bars, 2020–2026 | No method beats random or covers costs | Not supported |
+| B34 | 74 mechanism and timeframe units, 222 filtered, 3 models | 2020–2026 | Best unit +4.1 points, Holm p 0.073, net R around 0 | 0 supported |
+| B35 | 11 statistical techniques (Bayesian, regime, change-point, others) | 78,148 rows | AUC 0.49–0.52; no skill | Not supported |
+| B36 | Multi-bot system: 5 models, 4 combiners, 10 entry methods | 2020–2026 | Chosen model equalled the base rate; every method lost | Rejected |
+| B37 | Stop entry after a sweep ("Method E") | Exploratory out-of-sample data | Its gain was only trading less; −0.174 and −0.133 R a trade | Permanently rejected |
+| G5-SENS | Engine settings, one at a time | 144 cells, 2020–2023 | 0 cells reliably positive | Diagnostic only |
+| QPEE-A | Cost and stop / target map | 78,286 entries | Random entries lose 0.07–0.14 R after costs | Descriptive |
+| QPEE-B | Why the engine's entries lose | Forward record and history | Waiting costs 0.037–0.093 R; gains come only from skipping trades | Descriptive |
+| QPEE-SW1 | Liquidity sweeps of major levels | 4,878 sweeps, 2010–2017 ticks | All 8 candidates fail on the second period | No edge |
+| QPEE-NR1 | Breakouts without a retest, pullback depth, current-day levels | 5,699 breakouts, 2010–2017 | All 26 candidates fail | No edge |
+| QPEE-LB1 | Sweeps and breakouts of day, week, month and swing levels | 2018–2019, read once | 22 fail, 3 too few trades | No edge |
+| QPEE-TF1 | Tick flow in the alert candle | 2010–2019 ticks | All 4 filters fail, net R below 0 | No edge |
+| QPEE-SQ1 | Day sequence of previous-day and session levels | 136 trades, 2010–2019 | One rule passed on data already read: 66.2% against 57.7% random | Not distinguishable from the luck of the search (deflated Sharpe with N = 4,501) |
+| QPEE-CF1, part A | The two leads on newer data | 94 and 88 trades, 2020–2026 | 57.4% against 57.0% random; 56.8% against 51.1% | Neither confirmed |
+| F4 and F4-WF | Four winning trades of 11 Dec as rules | 2020–2026, walk-forward | Same rate as random; −0.04 to −0.11 R | Not supported |
+| F4-FP | The four trades' own conditions as criteria | 2020–2026 | Best 61.1% against 61.9% random | 3 fail, 1 too few |
+| Broker replay | The H2–H6 arms on the operator's own broker prices | 780 trades, 7 Sep–26 Oct | H4 5m reached +$10 in 33.3% against 38.3% random; 98% of outcomes match the website's | No edge |
+
+### Studies before 26 November 2026
+
+| Study | Question | Verdict |
+|---|---|---|
+| B1 | Momentum, channels, sessions, volatility (100 trials) | 0 net-positive |
+| B2, B3 | Smart-money setups and sequences (order blocks, fair-value gaps, structure breaks) | None above break-even or random |
+| B4 | Round numbers, session opens, limit entries | One lead failed on exploratory out-of-sample data (41.5% against 40.3% random) |
+| B5 | COMEX order flow, 74.5 million trades | No information (AUC 0.50) |
+| B6, B12, B14 | Multi-timeframe agreement and level criteria | No better than random |
+| B7, B8 | Dollar, yields, volatility, oil, positioning; US news | Rejected; one untested payrolls lead (35 events) |
+| B10, B13 | Engine gate, overnight and intraday effects, a 31-feature model | Fail |
+| B16–B21 | Sweeps and breakouts with confirmation; candle runs | Fail |
+| B22, B23 | Calibrated machine learning, 55 features | No skill; failed on exploratory out-of-sample data |
+| B25, B30 | Entry timing and $10 / $15 / $20 confirmation | Nothing beats entering at the close |
+| B26–B29, Phases C and D | ±$15 baseline, target-first discovery, price-only sets | No qualified strategy (on branches) |
+| B31, B31b W1–W13 | Liquidity-aware selection; 50 registered mechanisms in W13 | No supported mechanism; W-series code is on branches only. The nearest, session continuation, earns +0.003 R [−0.070, +0.075] at the measured cost and stops breaking even at 1.07 × that cost (MEASURED, [Costs](COSTS.md)) |
+
+### What is left
+
+- **Previous-week-high breakout, +$15:** positive but unproven, +0.186 R [−0.031, +0.396] over 88 trades from 2020 to 2026, about 13 a year. It is being read forward once, in QPEE-CF1 part B.
+- **Payrolls fade:** 65.7% of 35 events. A confirmation study on 118 releases is [written but not approved](qpee/PROPOSAL_B8C_PAYROLLS.md).
+- **Never tested, because the data is missing:** spot volume, consensus-based news surprises and intraday macro history before 2023.
+
+More detail: [strategy catalogue](../research/STRATEGY_CATALOGUE.md), [final research decision](final_research/FINAL_RESEARCH_DECISION.md), [merged trial ledger](../research/trials_merged.jsonl).
+
+## Part 4. Gap register
+
+These are the gaps the project knows about on 22 December 2026. Evidence is RECORDED unless marked. Numbers GA-01 to GA-38 are the ones used since November; GA-39 onward are new here.
+
+### Open: can the evidence be trusted
+
+| ID | Severity | Gap | Evidence | What would close it |
+|---|---|---|---|---|
+| GA-39 | Critical | No entry rule has a proven edge | Every study in Part 3; the live record is negative | A registered rule that beats random after costs on forward data. Engineering cannot close it |
+| GA-40 | High | No independent review. The same AI assistant wrote the code, the tests, the studies and every audit so far, including the one of 21 Dec | Commit history | This external audit |
+| GA-41 | High | The engine's price source is the least accurate one. Twelve Data differs from the live OANDA stream by $0.66 at the median and $2.17 at the 95th percentile; OANDA, COMEX and Dukascopy agree within $0.05–0.14 | 45 trading hours, 17–21 Dec | The operator's own broker feed. It is built and waiting for account approval |
+| GA-42 | High | The engine's probability is wrong: it says 54%, and 26% happened | 43 trades; ranking no better than a coin toss (AUC 0.486) | Nothing to calibrate until an edge exists. The site labels it NOT CALIBRATED |
+| GA-01 | High | No unread history is left. 2010 to 2026 has been read, and 2009 failed its data check | [Data access log](DATA_ACCESS_LOG.md): 34 of 64 studies read a contaminated period; the check fails on an unlogged read | The log and the wording are done. The lost seal cannot be repaired: only forward data can confirm a rule |
+| GA-02 | Low | 667 of the 4,501 rules have no net result with an interval, so they count in N but could not be scored | [N recomputed](N_RECOMPUTATION.md) | Rebuilding their trade series. The merged ledger and the programme-wide correction are done |
+| GA-43 | High | The forward test keeps restarting: 11 engine keys since 26 Sep, and six of the first 10 lasted about 6 days or less. The current one, at 19 days, is the longest | `holdout_manifest.json` | No engine changes until a decision point is reached |
+| GA-08 | High | Live samples are too small for a verdict. The primary arm has 3 of 50 trades and is not expected to reach 50 before its deadline; 4h sweeps would reach 100 in January 2028 | [Forward reachability](FORWARD_REACHABILITY.md) (projection) | Time, and a decision on [proposed Amendment K](PROPOSED_AMENDMENT_K.md) |
+| GA-06 | Medium | "Registered before code" rests on commit order, and approvals are quoted from chat | GitHub push times were added in PR #144 | Approvals given on GitHub, or outside time-stamping |
+| GA-31 | Medium | 21 of 836 forward trades could not be reproduced from raw candles | Check of 28 Nov; candles revised after their close are the likely cause, not traced | Trace the 21 |
+| GA-32 | Low | Two arms (control, H5) cannot be tested on history, because the macro series they need are missing | G6 study | Historical macro data |
+
+### Open: price, cost and execution
+
+| ID | Severity | Gap | Evidence | What would close it |
+|---|---|---|---|---|
+| GA-44 | High | Candles change after they close: 9.7% of 5-minute and 0.9% of 15-minute candles were revised after the site had read them | Close moved $1.45 at the median, $10.44 at most (5m) | A better feed, or a wait before reading; both change the frozen engine |
+| GA-04 | High | Costs are only partly measured. Entry slippage ($0.20) and news spreads are ASSUMED, and the exported spread reads about half of what the screen shows | [Costs](COSTS.md), with the sensitivity: at $0 entry slippage session continuation earns +0.014 R, at $0.40 −0.008 R | An MT5 tick export and the order history |
+| GA-28 | High | No real trade has been compared with the system's record. All results are simulated fills | — | Broker statements, shared privately |
+| GA-10 | High | A price gap can lose more than the $650 limit: $2,922 and $6,061 in historical tests | W5 and W7 studies; alerts carry a gap-risk line | A rule for holding over closes and news. No stop can guarantee it |
+| GA-05 | Medium | No live broker price reaches the site or the alerts | 780 trades compared once, from an export ending 26 Oct | The cTrader feed |
+| GA-29 | Medium | The first candle after the weekend can carry a stale price. It decided one ledger exit in November | [Reopening check](final_audit/REOPEN_VERIFICATION.md) | An engine amendment |
+| GA-37 | Medium | If the spot feed failed, the engine would fall back to futures prices and the phone alerts would still go out | Did not happen in any of 3,683 runs | Block alerts on a non-spot source |
+
+### Open: alerts, records and operations
+
+| ID | Severity | Gap | Evidence | What would close it |
+|---|---|---|---|---|
+| GA-07 | Medium | Alerts can be lost or late when ntfy refuses them, and nothing proves the phone showed a message | [Delivery report](DELIVERY_REPORT.md): 18 main messages lost since 15 Nov, and 1 of 9 retries saved a message (MEASURED); all 6 fast alerts of 22 Dec were refused at first | The new GitHub path covers the fast topic. The main topic still retries once only |
+| GA-45 | Low | Setup records are cut to the newest 500 of 590 | All 590 recovered from the branch's history into `research/lineage/setups_recovered_2026-12-22.jsonl`; `quantum/outcomes.py` now logs each one | Closed by the merge of 23 December; the new log needs its first weeks of use |
+| GA-50 | Low | `CONFIRM-EVENTS.jsonl`, the log of the confirmation panel, is copied into the ledger, not merged. When a run saves the ledger but not the price store, the next run rewrites the last line | Once in 5,290 saves (MEASURED): 25 Nov, 16:34 UTC. The same setup event was logged again with another panel number; no event was lost | Merge the file by event, as the outcome log is |
+| GA-46 | Medium | The live tick stream can stop: 19 of 60 minutes were missing on 21 Dec, 12:00–13:00 UTC. Cause unknown | Hourly tick check | A second source; an alarm on silence |
+| GA-47 | Medium | No independent security review. The repository is public, the ntfy topic names act as passwords, and one GitHub token is held by two Cloudflare services | Workflows and Worker settings | A secrets and access review; key rotation |
+| GA-48 | Medium | The service depends on free plans (Twelve Data, ntfy, Cloudflare, GitHub) with no uptime guarantee and no outside uptime monitor | Ntfy refusals; one site-publish failure on 22 Dec | An external monitor; a decision on acceptable downtime |
+| GA-33 | Medium | The trade ledger is built but not in use, because the repository is public | `quantum/manual_ledger.py` | A private place for the file |
+| GA-34, GA-35, GA-36 | Low | Lot size on alerts rests on a set account size; two requested message fields are not wired | Contract size (100 oz) is now confirmed on the account | Operator decisions |
+
+### Open: reproducibility and housekeeping
+
+| ID | Severity | Gap | What would close it |
+|---|---|---|---|
+| GA-15 | Medium | Research input data is overwritten, so old results cannot be rebuilt bit for bit | A private, unchanging copy per study |
+| GA-16 | Medium | Vendor price data sits on public branches; vendor terms have not been checked | A written check of each vendor's terms |
+| GA-14, GA-18 | Medium | The code of studies W3 to W13 is only on branches | Merge it as research-only code |
+| GA-30 | Low | Official US release calendars could not be reached, so news studies lack a second time source | Calendar files or network access |
+| GA-20 | Low | 113 branches, and the README does not name the production one | A line in the README; archive old branches |
+| GA-22 | Low | The history download may report failure at a normal end of data; not re-checked since November | Re-check |
+| GA-49 | Low | The TradingView scripts were never compiled in an audit; static checks only. They are reference files, not production | Compile once in TradingView |
+
+### Closed since 26 November
+
+| ID | Gap | How it was closed |
+|---|---|---|
+| GA-03 | Sweep and breakout outcomes could be lost | Append-only log with hashes, PR #141; 5,290 consecutive saves checked without a loss (MEASURED) |
+| GA-09, GA-10 (reporting) | Intervals too narrow; worst losses not shown | Day-clustered intervals and loss tail in the forward report, PR #141 |
+| GA-11, GA-12 | Volume and dollar lines could be misread | Named by type and marked untested, PR #142 |
+| GA-13 | Probabilities unlabelled | Labelled NOT CALIBRATED; tests enforce it |
+| GA-17, GA-19, GA-24 | Stale inventory, tracked bytecode, library warning | PR #141 |
+| GA-21 | Trades of the closed arm H6 looked like key errors | Isolated in a labelled file; 4,139 trades checked, 0 unexplained (MEASURED, [Freeze key log](FREEZE_KEY_LOG.md)) |
+| GA-23 | No committed way to rebuild a past page | `audit/tools/offline_payloads.py`, used in the 21 Dec audit |
+| GA-25, GA-27 | Two documentation errors | Recorded as errata |
+| GA-38 | Site saved as a shortcut, not an app | Installable app, PR #154 |
+| December audits | Old macro values used as current; a 2-year yield that looked ahead; daily candles on the wrong session; costs below the broker's | Engine amendments G, H and I (PRs #159, #163, #166) |
+| 21 Dec audit | Phantom and re-created monitor records; an unclear reason text; a broken audit tool | PR #190 |
+| 21 Dec audit | The day's first site run was slow and delayed alerts | PR #191 |
+| 22 Dec | Fast alerts 4–5 minutes late | PR #192 |
+
+## Part 5. How to verify
+
+These commands need Python 3.11, Node 20 or later and a clone of the repository. None of them changes anything.
 
 ```sh
-git checkout 505f05ecc
+git checkout claude/audit-accuracy-p1p2      # the pack and its tools; production is 310b3197f
 pip install -r requirements.lock
+git fetch origin '+refs/heads/*:refs/remotes/origin/*'     # the trial logs and the ledger are on other branches
 
 # 1. Tests
-python -m pytest -q tests                      # expect: 1077 passed
-node --test tests/*.mjs                        # expect: 20 pass, 0 fail
+python -m pytest -q tests
+node --test tests/*.mjs
 
-# 2. Engine freeze key (must not change; any change restarts the forward test)
-python -c "from quantum import holdout, config; print(holdout.freeze_key(config.Config()))"
-#                                              expect: 1f88aad357497da4:4440d52587f5cc6b
+# 2. The accuracy checks. The ledger grows every 15 minutes: add --ref c30d3b5b8 to a tool that reads it to get this pack's numbers
+python audit/tools/trial_merge.py --check          # every branch's trials are in the merged ledger
+python audit/tools/trial_count.py                  # N
+python audit/tools/n_recompute.py                  # the search-bias page is current
+python audit/tools/data_access_check.py            # every read of a data period is logged
+python audit/tools/cost_model.py                   # the cost page matches the measurements
+python audit/tools/forward_reachability.py         # when each forward record reaches its sample
+python audit/tools/ledger_durability.py --all      # no record was lost, save by save (about 3 minutes; one explained line)
+python audit/tools/freeze_key_audit.py             # every trade is under the key of its time
+python audit/tools/delivery_report.py              # accepted, lost, retried
+python audit/tools/metadata_check.py               # this pack: one date, one commit, one read time, labels
 
-# 3. Pine reference
-sha256sum -c audit/MANIFEST.sha256             # expect: 7 x OK
-for t in precheck undeclared order deadcode pinelimits; do python3 audit/tools/$t.py artefacts/*.pine; done
-python3 audit/tools/diag_parity.py             # expect: PASS
+# 3. Freeze key and frozen files
+python audit/tools/protected_check.py
+sha256sum -c audit/MANIFEST.sha256
 
-# 4. Production wiring
-python3 audit/tools/inventory.py --md /tmp/inv.md   # expect: 40 modules; 47 of 47 switches passed; none unreferenced
+# 4. Mutation tests: the code is broken on purpose and the tests must notice
+python audit/tools/run_mutations.py
 
-# 5. Forward records (read-only)
-git fetch origin forward-ledger market-data
-mkdir fl && git archive origin/forward-ledger | tar -x -C fl
-python3 audit/tools/ledger_check.py fl         # today: 13 flags, all H6 trades under its closed pre-Amendment-F key (GA-21)
-python3 audit/tools/forward_stats.py fl 1f88aad357497da4
-git show origin/market-data:alerts_state.json > state.json     # sweep (brk.sw) and breakout (brk.events) records
-
-# 6. Research reproduction (research branches; development partition only)
-W13=claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-w13-entry-precision
-git fetch origin research-data $W13
-git worktree add ../rd origin/research-data && git worktree add ../w13 origin/$W13
-cd ../w13
-python -m quantum.research.w12session --rd ../rd --cost research/registrations/B31b-W8-cost.json --out w12.json
-python -m quantum.research.w7breakout --part development --rd ../rd --out w7.json --csv w7.csv
-python -m quantum.research.w13precision --rd ../rd \
-       --w4 research/results/b31b_w4_trades_development_2026-11-19.csv \
-       --w5 research/results/b31b_w5_trades_development_2026-11-19.csv.gz \
-       --cost research/registrations/B31b-W8-cost.json --out w13.json
-# compare data_hash (f113f97ad2105ff9), code_sha256 and the counts with the committed results JSON
+# 5. The internal audit of 21 December, command by command
+python audit/tools/third_party_audit.py --help
 ```
 
-What to check by reading, not running:
-- **Order of work.** Each registration commit comes before its code commit, and the code commit before its result
-  commit (`git log --follow` on each file).
-- **No look-ahead.** Each feature's value at a bar uses only bars closed by then:
-  - `test_engine::test_no_lookahead`;
-  - `test_breakouts::test_no_look_ahead_every_event_is_the_same_from_the_bars_closed_by_it`;
-  - `test_confirm_panel::test_no_look_ahead_on_every_prefix`;
-  - `test_entry_intel::test_no_look_ahead_run_by_run_equals_one_pass`;
-  - `test_backtest_gaps::test_13_no_lookahead_trades_closed_before_a_cut_are_identical`.
-- **Labels.** Every number shown as a probability is labelled with what it is. The engine's `p` is labelled NOT
-  CALIBRATED; the rates are measured frequencies with Wilson intervals.
-- **Costs.** Each study's cost file: every value is either measured (with its source) or labelled ASSUMED.
+**NOT RUN by the project:** the TradingView compiler, a comparison with real broker trades, an outside security test, and a check of vendor terms.
 
----
+## Part 6. Auditor's worksheet
 
-## 6. Verified today (MEASURED, 2026-11-26)
+Answer each question from the evidence, set the severity and write the finding in the last column. Paths are in the repository.
 
-These are local runs on the production commit, not GitHub CI.
-
-| Check | Result |
-|---|---|
-| Python tests | 1,077 passed, 0 failed, 0 skipped (6 min 20 s). Local pandas 3.1.0 against the pinned 3.1.1; numpy 2.4.6 as pinned. 2,243 warnings, including a pandas deprecation at `audit/tools/xcheck_dukascopy.py:286` |
-| JavaScript tests | 20 passed, 0 failed |
-| Freeze key | `1f88aad357497da4:4440d52587f5cc6b`, unchanged |
-| Frozen-file manifest | 7 of 7 OK |
-| Pine checkers | precheck OK; 0 unresolved; 0 order violations; 0 dead; 0 limit issues; `diag_parity` PASS (3,291 engine lines) |
-| Wiring (`inventory.py`) | 40 modules, 15,095 lines; 47 of 47 switches passed; no unreferenced definitions. The committed appendix was stale (sweeps.py 246 → 361 lines; 7 constants added by PR #140 missing): regenerated in this branch |
-| Production runs (GitHub) | the latest 40 `quantum-site` runs (2026-11-25 21:31 → 2026-11-26 07:46 UTC) all succeeded on `505f05ecc` |
-| Ledger check | 13 flags, all H6 trades of 5–13 Nov under the pre-Amendment-F key (H6 closed by design) |
-
----
-
-## 7. Gap analysis (prioritised)
-
-Each gap gives:
-- the evidence;
-- why it matters for validity;
-- the improvement;
-- how its fix is verified.
-
-None of these changes is made in this branch except GA-17 (a regenerated documentation appendix). Production changes wait for the operator's approval.
-
-### Priority 1: whether any result can be trusted
-
-**GA-01. The 2023–2025 "out-of-sample" history has already been used.**
-- *Evidence:*
-  - `research/registrations/B31.json` line 12: "the validation … and holdout … partitions have been read by B10, B13, B19, B20-B23 and B30. No historical period is untouched."
-  - The W3 – W13 documents say "validation and holdout were not opened" (meaning: by that study).
-- *Why it matters:* any future "validation" on 2023–2025 is a second look. Selection across studies leaks into it.
-- *Improvement:*
-  1. A partition-use ledger: every study that read validation or holdout, with date, commit and what was scored.
-  2. An erratum note on the W-series documents saying "not opened by this study". Append a note; never rewrite the record.
-  3. Treat the forward period from the 2026-11-15 freeze as the only untouched test.
-- *Verify:* the ledger lists every registration whose `partitions` field includes validation or holdout, and every results file scored on them.
-
-**GA-02. The trial log is split across branches and undercounts the hypotheses tested.**
-- *Evidence:*
-  - `research/trials.jsonl` has 1,560 lines on production.
-  - Branches hold 1,495 to 3,808 lines; there are 4,045 distinct records across all branches.
-  - B27 (1,212), B29 (674) and B28 (330) exist only on the Phase C / D branches.
-  - W-studies log one line per run although each run tests many rules (W13: 50 mechanisms; W4: 15; W5: 20).
-- *Why it matters:* Holm is applied inside each study only. A program-level correction (Deflated Sharpe, PBO, Reality Check over everything tried) cannot be computed from any one branch.
-- *Improvement:*
-  - Append the union of all branches' records to the production log, without rewriting any line.
-  - From now on, write one line per mechanism tested, with its registration id, code hash and data hash.
-  - Report a program-level multiple-testing figure.
-- *Verify:* distinct-record count on production equals the union count; every results JSON's mechanism count matches its lines.
-
-**GA-03. The registered live sweep and breakout records are not durable.**
-- *Evidence:*
-  - `sweeps.KEEP = 300` and `breakouts.KEEP_EVENTS = 300`: older records are deleted.
-  - They live in `market-data:alerts_state.json`, a single orphan commit replaced every run.
-  - The W7 registration says every live breakout "is kept"; checks are "descriptive until … 100 decided".
-- *Rates today:*
-  - Breakouts run at about 14 a day, so the cap is reached around 11 Dec.
-  - H4 breakouts run at about 8 a week, so 100 decided would take about 12 weeks, while the cap keeps about 3 weeks.
-  - Sweeps run at about 7 a day.
-  - Nothing has been deleted yet.
-- *Why it matters:* the registered checks for H1 / H4 can never be reached from the retained record. A failed write can also lose the whole record.
-- *Improvement:* append each decided sweep and breakout record, once, to `forward-ledger` (day files, never force-pushed). Detection, messages and the freeze key are unchanged; `sweeps.py` and `breakouts.py` are outside `ENGINE_SOURCES`.
-- *Verify:* after N days, records in the ledger = all sweeps and breakouts since each `since`, and a replay of the archived payloads gives the same set.
-
-**GA-04. Costs are not the broker's.**
-- *Evidence:*
-  - Model: spread $0.30, slippage $0.20 per side, commission $7 per lot (`config.py`).
-  - Spreads measured from the operator's MT5 screenshots: Asia $0.45–0.52 (19 and 25 Nov); about $0.80 at 20:55 UTC on 26 Nov (one reading near the daily close).
-  - Commission and contract size (100 oz) are ASSUMED (`B31b-W8-cost.json`, `contract.py`).
-- *Why it matters:* every net-R figure and the $650 sizing depend on cost. A +$10 target against a structural stop of a few dollars (W12 median $3.35) is very sensitive to $0.50 of spread.
-- *Improvement:*
-  - Read the MT5 symbol specification: contract size, commission, swap, stops level.
-  - Take a spread sample in every session (an MT5 export with the spread column, or many timed screenshots).
-  - Register it as a cost amendment before it is used; re-cost the studies' trade files with the existing formula.
-- *Verify:* the cost file has no ASSUMED field; the re-costed results reproduce from the committed trade files.
-
-**GA-05. Feed price vs broker price.**
-- *Evidence:*
-  - The website uses Twelve Data spot. The operator's MT5 differs by about $0.4–0.5 (screenshot comparisons).
-  - The offset is one constant (`MT5_PRICE_OFFSET`).
-  - The MetaApi feed (`mt5.py`) is not connected.
-- *Why it matters:* level touches, sweeps (to 2 decimals) and the +$10 / +$15 / +$20 races can differ at the broker. A move of +$10 on the feed can be +$9.5 at the broker.
-- *Improvement:* compare an MT5 M1 export with the feed bar by bar per session (the importer exists on branch `research-phase-d`), and measure the offset's distribution, not one value.
-- *Verify:* the offset distribution by session, and the share of sweeps whose level is breached on one source only.
-
-**GA-06. "Registered before code" rests on commit timestamps the author sets.**
-- *Evidence:*
-  - The approvals are quoted from chat in each registration.
-  - Commits are made by the assistant's account.
-  - Git author and committer dates can be set freely.
-- *Why it matters:* a third party cannot confirm independently that a rule was fixed before its data was seen.
-- *Improvement:*
-  - Use GitHub's server-side times (push events, pull-request timelines) as the evidence of order.
-  - The operator approves each registration on GitHub (a pull-request review), or the registration hash is timestamped externally before the run.
-- *Verify:* for each study, the server-side push time of the registration is earlier than that of its code and result.
-
-### Priority 2: what the live evidence can and cannot show
-
-**GA-07. Phone delivery is proven only to the ntfy server.**
-- *Evidence:* 365 of 367 sends ended `DELIVERY_UNCONFIRMED` (HTTP 200); 2 were lost to HTTP 429 at the 22 Nov weekly open.
-- *Why it matters:* "the alert reached the phone at time T" is not measured. A burst can drop messages.
-- *Improvement:*
-  - Space or bundle the sends when a run has many messages (the weekly open).
-  - A periodic, operator-run reconciliation of the ntfy app's message list against the log, on a sample of days.
-- *Verify:* zero `RETRY_FAILED` over a month; the reconciliation sample matches the log.
-
-**GA-08. The live samples are small and no registered look has been reached.**
-- *Evidence:* B15b 20 of 30; B9 23 of 30; sweeps 21 (100 per level timeframe needed); the engine arms 1–17 trades each.
-- *Why it matters:* no verdict and no calibration is possible yet.
-- *Improvement:* none beyond time, plus GA-03 so the records survive to their checks.
-- *Verify:* the counts at each registered look.
-
-**GA-09. Two H4 ledgers are negative; the forward statistics assume independent trades.**
-- *Evidence:* 5m H4 −0.138 R [−0.212, −0.063] (n 404); 1h H4 −0.308 R [−0.511, −0.093] (n 37); trade-level bootstrap.
-- *Why it matters:* overlapping trades on the same day are not independent, so the intervals are too narrow.
-- *Improvement:*
-  - A day-clustered bootstrap in `forward_stats.py`, as the research studies use.
-  - Apply the decision rules of PREREGISTRATION §4 / §5 at their registered points only.
-- *Verify:* the clustered intervals are reported next to the trade-level ones.
-
-**GA-10. Losses beyond $650.**
-- *Evidence:* the planned loss is not a maximum. Worst gap losses measured: $6,061 (W5) and $2,922 (W7) on $650 plans.
-- *Already in place:* C1 plan alerts carry a GAP RISK line (`confirm_entry.gap_line`).
-- *Why it matters:* the mean R hides the tail that decides an account's survival.
-- *Improvement:* every study and forward summary reports the loss tail next to the mean: the share beyond 1 R, the 99th percentile and the worst.
-- *Verify:* the tail columns are present in the result files.
-
-**GA-11. Order flow and volume are proxies.**
-- *Evidence:*
-  - No live order flow.
-  - The engine's volume profile uses COMEX GC futures volume (D-07).
-  - The sweep context's POC is a time-based (TPO) POC on spot bars.
-  - B5 (real COMEX trades) found AUC 0.50.
-  - B5c (Dukascopy ticks) is pending on the operator's laptop.
-- *Why it matters:* "order flow / POC" in an alert means a proxy, and an auditor should not read it as broker or exchange volume.
-- *Improvement:* name the POC type in every place it is shown (TPO or GC-volume); run B5c when the laptop is available.
-- *Verify:* site and message text.
-
-**GA-12. The intraday dollar and yield history starts in 2024.**
-- *Evidence:* `market-data` holds DX-Y.NYB and ^TNX 60m from 2024-05. The 2020–23 development studies used EUR/USD 15min as the dollar factor.
-- *Why it matters:* the DXY and US10Y 1-hour changes now on every SWEEP message have no historical test at all.
-- *Improvement:* label them "context, untested"; any test of them needs a separate registration, with a source that covers the development period.
-- *Verify:* the message label.
-
-**GA-13. No calibrated probability exists.**
-- *Evidence:*
-  - Engine `p` is labelled NOT CALIBRATED.
-  - B22's models reached AUC 0.47–0.51.
-  - Live rates are frequencies with Wilson intervals.
-- *Why it matters:* the operator's target asks for calibrated alerts. Calibration needs a mechanism with an edge first.
-- *Improvement:* keep the current labels. A probability is shown only after a supported mechanism has been calibrated on data it was not selected on.
-- *Verify:* `test_uncalibrated_labels`.
-
-### Priority 3: reproducibility and auditor friction
-
-**GA-14. Research code for W3 – W13 is only on branches.**
-- *Evidence:*
-  - `w3liq.py`, `w4pull.py`, `w5entry.py`, `w7breakout.py`, `w8quality.py`, `w12session.py` and `w13precision.py` are not on production.
-  - The W12 and W13 branches were rebuilt from production (their history is unrelated to W3 – W8).
-- *Why it matters:* an auditor must assemble the programme from about 60 branches.
-- *Improvement:* merge the research modules, registrations and results onto production as research only. `test_integrity` already forbids production from importing them.
-- *Verify:* one checkout reproduces every committed result.
-
-**GA-15. Research input data is not kept immutably.**
-- *Evidence:* `research-data` is a single force-pushed orphan commit. Each result records the data hash (`f113f97ad2105ff9`), but the bars themselves are replaced.
-- *Improvement:* keep one immutable, private copy of each study's input, identified by its hash. Not in the public repository (vendor terms, GA-16).
-- *Verify:* the hash of the retained copy equals the result's `data_hash`.
-
-**GA-16. Vendor data on public branches.**
-- *Evidence:* `market-data` and `research-data` hold Twelve Data and Yahoo bars, written by the workflows in a public repository.
-- *Why it matters:* redistribution may breach the vendors' terms.
-- *Improvement:* the operator checks each vendor's terms; if needed, keep the stores private.
-- *Verify:* a written check per vendor.
-
-**GA-17. The inventory appendix was stale and nothing enforced it.**
-- *Evidence:* `docs/inventory/PRODUCTION_CONSTANTS.md` predated PR #140. `test_inventory` checks switches and unreferenced code, not the appendix.
-- *Fixed here:* the appendix is regenerated in this branch.
-- *Improvement:* a test that regenerates it and compares.
-- *Verify:* the test fails on a stale appendix.
-
-**GA-18. W-series results cite branch-only code.** Merged with GA-14. Each results document names its module and hash; the auditor needs the branch named in §3.9.
-
-**GA-19. A tracked bytecode file.**
-- *Evidence:* `audit/tools/__pycache__/trace.cpython-311.pyc` is in git and changes whenever the tools run.
-- *Improvement:* remove it from the index and ignore `__pycache__`.
-
-**GA-20. A stale `prod` branch and about 60 other branches.**
-- *Evidence:* `origin/prod` stops at PR #138; production is the default branch.
-- *Improvement:* state the production branch in the README; tag and archive finished branches.
-
-**GA-21. `ledger_check.py` does not know that H6 is closed.**
-- *Evidence:* 13 flags, all H6 trades of 5–13 Nov under the pre-Amendment-F key.
-- *Improvement:* read the closed-arm window from the holdout manifest and report these as "closed arm (Amendment F)".
-- *Verify:* 0 problems on today's ledger.
-
-**GA-22. The research-history workflow reports failure on a normal end of history.**
-- *Evidence:* HTTP 400 at the feed's first bar, after the data was saved.
-- *Improvement:* treat "no data before the first bar" as the end of history, so that red means a real failure.
-
-**GA-23. Replays depend on the payload's 2-decimal rounding.**
-- *Evidence:* `report.py` rounds OHLC to 2 decimals. A replay at 6 decimals disagreed in 7 stages; at 2 decimals it matched 180 of 180. The replay scripts are not committed.
-- *Improvement:* commit the replay as an audit tool with a test on an archived payload.
-
-**GA-24. Library deprecation.**
-- *Evidence:* `xcheck_dukascopy.py:286` uses `DataFrame.join(lsuffix=…, rsuffix=…)`, deprecated in pandas 3.1.
-- *Improvement:* switch to `suffixes=`.
-
-**GA-25. Forward arm bookkeeping.**
-- *Evidence:* Treatment and Challenger are identical on 15m / 30m / 1h / 4h in this window (they differ only by the fast trend term).
-- *Why it matters:* the A/B comparison has information on 5m only so far.
-- *Improvement:* none; report it with each comparison.
-
-**GA-26. The research partition dates mix "2024-07 → 2026-01" and "2024-07-01 → 2025-12-31".** Both mean the same period. Use one form in all documents.
-
----
-
-## 8. Honest status
-
-What the system does:
-- It runs on time and records everything it decides.
-- It detects breakouts and sweeps on M15 / M30 / H1 / H4 as they close, at MT5-offset prices, with the +$10 / +$15 / +$20 levels.
-- It says on every directional message that the entry is not validated.
-
-What the system does not do:
-- It does not know in advance which alert will reach +$10 before its stop.
-- Across about 40 studies and 4,045 logged trial records, no entry rule beat matched random entries after costs.
-- The live forward samples are too small to give a verdict.
-
-A planned $650 loss can be exceeded by a price gap. 100% accuracy is not reachable.
-
-The gaps that most limit validity:
-- **GA-01 – GA-03:** the record of what was tried, which data was already seen, and whether the live records survive.
-- **GA-04 – GA-05:** the broker's real costs and prices.
-
-Fixing them does not create an edge. It makes the evidence, for or against, trustworthy.
-
----
-
-## Appendix A. Tests per file (collected today; 1,077 in all)
-
-confirm_panel 79 · notify_delivery 61 · outage_notice 53 · engine 41 · confirm_entry 40 · breakouts 36 ·
-stale_gate_paths 35 · entry_intel 34 · confirm 33 · sweeps 30 · fwd_b24 29 · notify_plan 28 · backtest_gaps 23 ·
-stale_signals 20 · research_b19 19 · keyzones 18 · ta 17 · shadow 16 · research_b5_orderflow 16 · integrity 16 ·
-alert_disclaimer 16 · independent_math 14 · research_b31w2 13 · research_b31 13 · h3 13 · contract 12 · h2 11 ·
-xcheck 10 · trade_race 10 · risk_sizing 10 · research_b31w1 10 · research_b25 10 · site_gate 9 · live_path 9 ·
-engine_reference_levels 9 · daily_report_split 9 · setup_live 8 · research_harness 8 · research_b5c_dukascopy 8 ·
-research_b30 8 · pine_v92_port 8 · engine_forward 8 · amendment_f 8 · research_history 7 · research_b2 7 · pr_checks 7 ·
-macro_panel 7 · h6 7 · cost_record 7 · signal_record 6 · research_b7 6 · research_b4 6 · research_b22 6 ·
-research_b20 6 · mt5_wording 6 · mt5 6 · grab_forward 6 · smoke 5 · run_hygiene 5 · research_b3 5 · manifest_env 5 ·
-h5 5 · h4 5 · alert_quality 5 · validate_rn 4 · tf30 4 · research_b5 4 · research_b21 4 · research_b13 4 ·
-research_b10 4 · payload_archive 4 · cost_profiles 4 · uncalibrated_labels 3 · sizing 3 · signal_status 3 ·
-setup_rules 3 · research_b8 3 · relay 3 · macro_factors 3 · h4_display 3 · alert_sixty 3 · research_b6 2 ·
-research_b23 2 · plan_labels 2 · inventory 2 · index_json_strict 2 · gate_sides 2 · fixed_risk 2 · gold_arrows 1.
-JavaScript: costs 8 · relay 7 · scheduler 5.
-
-## Appendix B. Where things are
-
-| What | Branch |
-|---|---|
-| Production code, site, registrations B1 – B31b-W7 | `claude/audit-prompt-real-artefacts-nekqv6` (default) |
-| Forward ledgers, manifests, revisions, delivery log | `forward-ledger` (append-only) |
-| Market-data store and alert state | `market-data` (one orphan commit) |
-| Research bars | `research-data` (one orphan commit) |
-| B5 order-flow and B7 macro runs | `research-orderflow`, `research-macro` |
-| B26 – B29, Phase C / D | `claude/research-sym15`, `claude/research-phase-c`, `claude/research-phase-d` |
-| W3, W4, W5, W7, W8, W11, W12, W13 | `claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-{w3-liquidity, w4-research, w5-entry, w7-study, w8-quality, w11-scoreboard, w12-session-sweeps, w13-entry-precision}` |
-| The separate Pine line v33 – v104 (display only, never evidence) | `claude/xauusd-developed-files-tmnk9g` |
-
-Earlier detail: `docs/SYSTEM_INVENTORY.md` (23 Nov), `docs/PLATFORM.md`, `audit/PREREGISTRATION.md`,
-`audit/FINDINGS_TRACEABILITY.md`, `research/README.md`, `research/STRATEGY_CATALOGUE.md`.
+| Area | Question | Where to look | Severity | Finding |
+|---|---|---|---|---|
+| Conclusion | Does the evidence support "no validated edge"? Could a real edge have been missed by small samples or strict pass lines? | Part 3; `docs/final_research/` | Not reviewed |  |
+| Study order | Was each rule fixed before its code and its result? | `research/registrations/`; pull request times on GitHub | Not reviewed |  |
+| Statistics | Are the random comparison, the corrections and the intervals right? Is N complete, and is the correction over all trials right? | `docs/N_RECOMPUTATION.md`; `quantum/research/harness.py`; `audit/tools/forward_report.py` | Not reviewed |  |
+| Look-ahead | Does any past value use later data? | `test_engine.py`; `third_party_audit.py sequence` | Not reviewed |  |
+| Price data | Is Twelve Data good enough for these alerts? Which source should the engine read? | `docs/audit/evidence_2026-12-21/ticks.txt` | Not reviewed |  |
+| Fills | Are simulated entries, stops, targets and gaps realistic? | `quantum/backtest.py`; `test_backtest_gaps.py` | Not reviewed |  |
+| Costs | Which cost inputs are measured, and which are assumed? | `docs/COSTS.md`; `docs/multibot/EXECUTION_DATA_REQUIREMENTS.md` | Not reviewed |  |
+| Risk | Is the $650 limit protected against gaps, news and sizing errors? | `quantum/confirm_entry.py`; `test_risk_sizing.py` | Not reviewed |  |
+| Alerts | Are side, level, time and wording right, and how many arrive late or never? | `docs/DELIVERY_REPORT.md`; `forward-ledger` branch, `notifications/` | Not reviewed |  |
+| Probability | Is any number shown that a reader could take for a success chance? | Website; `test_uncalibrated_labels.py` | Not reviewed |  |
+| Records | Can a past record be changed without a trace? | `audit/tools/ledger_durability.py`; `quantum/outcomes.py --verify` | Not reviewed |  |
+| Security | Who can read or send alerts, and what can each stored key do? | `.github/workflows/`; Cloudflare and GitHub settings | Not reviewed |  |
+| Operations | What happens when Twelve Data, ntfy, Cloudflare or GitHub fails? | `docs/PLATFORM.md`; failed runs on GitHub | Not reviewed |  |
+| Tests | Do the tests catch real mistakes? | Any `audit/tools/*mutation*.py`; add your own | Not reviewed |  |
+| Terms | Do vendor data on public branches and the trading firm's rules allow this use? | `docs/qpee/FUNDEDNEXT_TERMS.md`; `DUKASCOPY_TERMS.md` | Not reviewed |  |

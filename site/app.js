@@ -1907,7 +1907,7 @@ function renderSide() {
   // Pine v92 (B-03): inside a dated NFP / CPI / FOMC window, spread + slippage x news.cost_mult (now, live clock)
   const NW = window.QCosts && D.news ? QCosts.newsState(D.news, Date.now() / 1000) : { in_window: null, next: null };
   const newsMult = NW.in_window ? D.news.cost_mult : 1;
-  const costOz = prof && window.QCosts && isNum(k.spread_pts) ? QCosts.costPerOz(prof, refPx, k.spread_pts, true, newsMult) : k.cost_pts;
+  const costOz = prof && window.QCosts && isNum(k.spread_pts) ? QCosts.costPerOz(prof, refPx, k.spread_pts, true, newsMult, new Date().getUTCHours()) : k.cost_pts;
   const commLot = prof && window.QCosts ? QCosts.commissionPerLot(prof, refPx) : NaN;
   const perLot = isNum(costOz) && p.dist > 0 ? (p.dist + costOz) * M.config.point_value
     : isNum(k.risk_per_lot) && k.risk_per_lot > 0 ? k.risk_per_lot : p.dist * M.config.point_value;
@@ -1926,7 +1926,7 @@ function renderSide() {
     ["Lots (100 oz)", !sig ? '<span class="dim">no signal: nothing to size</span>' : lots >= 0.01 ? `${f(lots, 2)} <span class="dim">at ${f(riskPctFixed(), 2)}% risk</span>` : "below 0.01 minimum"],
     ["Cost profile", profSel],
     ...(customRow ? [["Custom costs", customRow]] : []),
-    ["Commission (round trip, 1 lot)", prof && isNum(commLot) ? `$${f(commLot, 2)} <span class="dim">${esc(BASIS[prof.commission.basis] || prof.commission.basis)} · <b class="${prof.status === "FROZEN" ? "" : "warn"}">${esc(prof.status)}</b></span>` : "—"],
+    ["Commission (round trip, 1 lot)", prof && isNum(commLot) ? `$${f(commLot, 2)} <span class="dim">${esc(BASIS[prof.commission.basis] || prof.commission.basis)} · <b class="${prof.status === "FROZEN" || prof.status === "MEASURED" ? "" : "warn"}">${esc(prof.status)}</b></span>` : "—"],
     ["Loss at stop per lot", sig && perLot > 0 ? `$${f(perLot, 0)} <span class="dim">stop ${f(p.dist, 2)} + costs ${isNum(costOz) ? f(costOz, 2) : "—"} per oz × 100 oz${newsMult > 1 ? ` (spread + slippage ×${newsMult}: news window)` : ""}</span>` : "—"],
   ]) + checksHtml(D, NW, costOz) + `<p class="note">Sizing is a ceiling (floored to 0.01 lot) and includes spread, slippage and commission for the selected account, so the loss at the stop stays within the risk %. <b>UNVERIFIED</b> rates are the firm's published figures, not yet confirmed from your MT5 history; the forward test always uses the frozen engine costs.${prof && prof.note ? " " + esc(prof.note) : ""} The tracker follows the engine's own signals in virtual R; it cannot see your broker account.</p>`;
   $("#acct").onchange = (e) => { S.account = Number(e.target.value) || null; store.set("account", S.account); renderSide(); };
@@ -1967,7 +1967,7 @@ function renderHC() {
   const NW = D.news ? QCosts.newsState(D.news, nowS) : { in_window: null }, feed = nearEvent();
   const newsMult = NW.in_window ? D.news.cost_mult : 1;
   const cp = activeProfile(D);
-  const costPx = cp && isNum(k.spread_pts) && check.ok ? QCosts.costPerPrice(cp, d.close, k.spread_pts, true, newsMult, spec) : I.cost_px;
+  const costPx = cp && isNum(k.spread_pts) && check.ok ? QCosts.costPerPrice(cp, d.close, k.spread_pts, true, newsMult, spec, new Date().getUTCHours()) : I.cost_px;
   // live data layer: the build-time checks, plus the page's own age now
   const behind = fr ? fr.behind : 0;
   const dq = { status: I.data.status, reasons: [...(I.data.reasons || [])] };
@@ -2061,7 +2061,7 @@ function renderYourTrade() {
   const d = D.dashboard, k = d.kelly || {}, prof = activeProfile(D), Y = S.yt;
   const NW = D.news ? QCosts.newsState(D.news, Date.now() / 1000) : { in_window: null };
   const newsMult = NW.in_window ? D.news.cost_mult : 1;
-  const costOz = prof && isNum(k.spread_pts) ? QCosts.costPerOz(prof, d.close, k.spread_pts, true, newsMult) : k.cost_pts;
+  const costOz = prof && isNum(k.spread_pts) ? QCosts.costPerOz(prof, d.close, k.spread_pts, true, newsMult, new Date().getUTCHours()) : k.cost_pts;
   const T = QCosts.tradeMath(Y.sl, Y.tp, Y.lot, costOz);
   const usd = (x, sign = true) => (isNum(x) ? (x < 0 ? "−$" : sign ? "+$" : "$") + Math.abs(x).toFixed(Math.abs(x) < 100 ? 2 : 0) : "—");
   const inp = (id, v, step) => `<input id="${id}" type="number" min="0" step="${step}" value="${v}" style="width:84px;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 5px;font:12px var(--mono)">`;

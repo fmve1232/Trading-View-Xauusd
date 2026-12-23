@@ -37,7 +37,7 @@ MUTANTS = {   # integrated with P-0 (#104): sends go through _say / _say_tf; the
 }
 
 def main():
-    for d in ("quantum", "tests"):
+    for d in ("quantum", "tests", ".github/workflows"):          # the delivery test reads quantum-site.yml
         shutil.copytree(os.path.join(ROOT, d), os.path.join(W, d), dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("__pycache__"))
     orig = open(os.path.join(W, NOTIFY), encoding="utf-8").read()

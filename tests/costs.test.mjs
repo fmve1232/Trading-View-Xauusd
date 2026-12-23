@@ -15,12 +15,14 @@ for p in cp.export():
     for price in (4000.0, 4466.22):
         for sp in (0.30, 0.50):
             for nm in (1.0, 3.0):
-                out.append(dict(p=p, price=price, sp=sp, nm=nm, comm=cp.commission_per_lot(p, price), oz=cp.round_trip_cost_per_oz(p, price, sp, True, nm)))
+                for h in (None, 3, 12, 20):
+                    out.append(dict(p=p, price=price, sp=sp, nm=nm, h=h, comm=cp.commission_per_lot(p, price), oz=cp.round_trip_cost_per_oz(p, price, sp, True, nm, h)))
 print(json.dumps(out))`], { cwd: new URL("..", import.meta.url).pathname }).toString());
   assert.ok(py.length >= 40);
   for (const r of py) {
     assert.ok(Math.abs(C.commissionPerLot(r.p, r.price) - r.comm) < 1e-9, r.p.id);
-    assert.ok(Math.abs(C.costPerOz(r.p, r.price, r.sp, true, r.nm) - r.oz) < 1e-9, r.p.id);
+    assert.ok(Math.abs(C.costPerOz(r.p, r.price, r.sp, true, r.nm, r.h) - r.oz) < 1e-9, r.p.id);
+    assert.ok(Math.abs(C.costPerPrice(r.p, r.price, r.sp, true, r.nm, C.DEFAULT_SPEC, r.h) - r.oz) < 1e-9, r.p.id);
   }
 });
 

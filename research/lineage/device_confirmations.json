@@ -1,0 +1,8 @@
+{
+ "about": "Alerts a person has confirmed on the phone. Nothing else proves delivery: ntfy reports only that its server accepted a message. Add a row only from the operator's own words or photo. No topic name, account or device detail belongs here.",
+ "confirmations": [
+  {"sent_utc": "2026-12-22T21:51:41Z", "what": "test alert", "run": 51179185268, "confirmed_utc": "2026-12-22T21:54:24Z", "alerts": 1, "how": "operator: \"Yes, the test alert popped up\""},
+  {"sent_utc": "2026-12-22T22:00:13Z", "what": "test alerts, main and fast", "run": 51180870596, "confirmed_utc": "2026-12-22T22:01:34Z", "alerts": 2, "how": "operator's photo of the phone; both arrived in the fast topic, which showed that the main name was wrong"},
+  {"sent_utc": "2026-12-22T22:04:09Z", "what": "test alerts, main and fast, after the correction", "run": 51181681213, "confirmed_utc": "2026-12-22T22:05:09Z", "alerts": 2, "how": "operator: \"Done\""}
+ ]
+}

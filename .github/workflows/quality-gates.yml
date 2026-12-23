@@ -1,0 +1,90 @@
+# Mutation tests, wiring, frozen files and record checks on every pull request (operator instruction 2026-12-22, audit
+# decisions G-06 and G-07). Read only: no secret, no write permission, nothing deployed, sent or uploaded.
+#   mutation   every audit/tools/*mutation*.py through run_mutations.py, which also cuts the internet off for them
+#   records    inventory, frozen-file manifest, freeze key, and the accuracy checks on the live forward-ledger branch
+# A failing job shows red on the pull request. It BLOCKS a merge only when branch protection names these jobs as required,
+# which only the repository's owner can set (Settings > Branches).
+name: quality-gates
+
+on:
+  pull_request:
+  push:
+    branches: ["claude/audit-accuracy-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: mutation tests (${{ matrix.shard }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.lock
+
+      - name: Break the code on purpose; every test must notice
+        run: python audit/tools/run_mutations.py --shard ${{ matrix.shard }}/4 --jobs 4 | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+        shell: bash
+
+  records:
+    name: wiring, frozen files and records
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.lock
+
+      - name: Frozen-file manifest
+        run: sha256sum -c audit/MANIFEST.sha256 --quiet && echo "MANIFEST all OK"
+
+      - name: Every setting is wired, nothing is unused, the generated page is current
+        run: |
+          python audit/tools/inventory.py --md "$RUNNER_TEMP/inventory.md"
+          diff "$RUNNER_TEMP/inventory.md" docs/inventory/PRODUCTION_CONSTANTS.md
+
+      - name: Every branch's tip, and the ledger's last 200 saves
+        run: |
+          git fetch -q --depth=1 origin '+refs/heads/*:refs/remotes/origin/*'
+          git fetch -q --depth=201 origin '+refs/heads/forward-ledger:refs/remotes/origin/forward-ledger'
+
+      - name: Trials, data access, costs and the pack's wording
+        run: |
+          set -e
+          python audit/tools/trial_merge.py --check
+          python audit/tools/trial_count.py
+          python audit/tools/n_recompute.py
+          python audit/tools/data_access_check.py
+          python audit/tools/cost_model.py
+          python audit/tools/metadata_check.py
+
+      - name: Forward records, freeze keys and delivery
+        run: |
+          set -e
+          python audit/tools/ledger_durability.py
+          python audit/tools/freeze_key_audit.py
+          python audit/tools/forward_reachability.py
+          python audit/tools/delivery_report.py

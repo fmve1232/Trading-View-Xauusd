@@ -1,0 +1,68 @@
+# Weekly run of the forward-record tools, with the output kept (operator instruction 2026-12-22, audit decision G-07).
+# Saturday 06:23 UTC, while gold is closed. It reads forward-ledger and market-data and changes neither. Its only write is one
+# new folder a week on the branch audit-archive (normal commits, never force-pushed), and only from the default branch.
+name: forward-archive
+
+on:
+  schedule:
+    - cron: "23 6 * * 6"
+  workflow_dispatch:
+  push:
+    branches: ["claude/audit-accuracy-*"]          # a trial run: the output goes to the run's artifact only
+    paths: ["audit/tools/forward_archive.py", "audit/tools/h4_outcome_audit.py", "audit/tools/exec_sensitivity.py", ".github/workflows/forward-archive.yml"]
+
+permissions:
+  contents: write                # to add a folder to the branch audit-archive only
+
+concurrency:
+  group: forward-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.lock
+
+      - name: Read the ledger and the price store
+        run: |
+          git fetch -q --depth=701 origin '+refs/heads/forward-ledger:refs/remotes/origin/forward-ledger'
+          git fetch -q --depth=1 origin market-data
+          mkdir -p "$RUNNER_TEMP/store" "$RUNNER_TEMP/ledger"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/store"
+          git archive origin/forward-ledger | tar -x -C "$RUNNER_TEMP/ledger"
+
+      - name: Run the tools
+        run: python audit/tools/forward_archive.py "$RUNNER_TEMP/ledger" "$RUNNER_TEMP/store" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+        shell: bash
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forward-archive-${{ github.run_id }}
+          path: ${{ runner.temp }}/out
+          retention-days: 90
+
+      - name: Keep it on the branch audit-archive (default branch only)
+        if: always() && github.ref_name == github.event.repository.default_branch && hashFiles('audit/tools/forward_archive.py') != ''
+        run: |
+          set -e
+          test -f "$RUNNER_TEMP/out/summary.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth=1 origin audit-archive 2>/dev/null; then
+            git worktree add -q "$RUNNER_TEMP/aa" FETCH_HEAD && git -C "$RUNNER_TEMP/aa" checkout -q -B audit-archive
+          else
+            git worktree add -q --detach "$RUNNER_TEMP/aa" && git -C "$RUNNER_TEMP/aa" checkout -q --orphan audit-archive && git -C "$RUNNER_TEMP/aa" rm -rfq .
+          fi
+          d="$RUNNER_TEMP/aa/$(date -u +%F)-$GITHUB_RUN_ID"; mkdir "$d"; cp "$RUNNER_TEMP"/out/* "$d"/
+          cd "$RUNNER_TEMP/aa"; git add -A; git commit -q -m "forward tools $(date -u +%F)"
+          for i in 1 2 3; do git push -q origin audit-archive && exit 0; sleep $((10 * i)); done
+          echo "::error title=forward archive::the output could not be pushed"; exit 1
