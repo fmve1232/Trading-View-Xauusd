@@ -23,7 +23,7 @@ export function byHour(bars) {
 }
 
 export function summary(hello, now = Date.now()) {
-  const part = (f) => ({ candles: f && f.bars ? f.bars.length : 0, last_received: f && f.meta && f.meta.seen ? new Date(f.meta.seen).toISOString() : null, hours: byHour((f && f.bars) || []) });
+  const part = (f) => ({ symbol: (f && f.meta && f.meta.sym) || null, server_offset_h: f && f.meta && Number.isFinite(f.meta.off) ? f.meta.off / 3600 : null, distinct_spreads: new Set(((f && f.bars) || []).map((b) => b.sp)).size, candles: f && f.bars ? f.bars.length : 0, last_received: f && f.meta && f.meta.seen ? new Date(f.meta.seen).toISOString() : null, hours: byHour((f && f.bars) || []) });
   return { v: 1, read_utc: new Date(now).toISOString(), mt5: part(hello.fp), ctrader: part(hello.fpt) };
 }
 
@@ -42,7 +42,7 @@ async function main(url, out) {
     const s = summary(await hello);
     writeFileSync(out, JSON.stringify(s, null, 1) + "\n");
     for (const k of ["mt5", "ctrader"]) {
-      console.log(`${k}: ${s[k].candles} candles, last received ${s[k].last_received}`);
+      console.log(`${k}: symbol ${s[k].symbol}, server time UTC+${s[k].server_offset_h}, ${s[k].candles} candles, ${s[k].distinct_spreads} different average spreads, last received ${s[k].last_received}`);
       for (const x of s[k].hours) console.log(`  ${x.hour}  candles ${x.candles}  ticks ${x.ticks}  spread mean ${x.mean}  median ${x.p50}  p90 ${x.p90}  max ${x.max} at ${x.max_at}`);
     }
   } finally { await b.close(); }
