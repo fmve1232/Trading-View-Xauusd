@@ -1630,6 +1630,33 @@
     "t_px": 1798063200,
     "live": false
    }
+  },
+  {
+   "tf": "15m",
+   "t": 1798068600,
+   "t_close": 1798069500,
+   "dir": -1,
+   "pools": [
+    "PDH"
+   ],
+   "levels": [
+    3625.76
+   ],
+   "wick": 3628.7,
+   "entry": 3624.48,
+   "tp": 3611.48,
+   "sl": 3637.48,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 57,
+   "alert": {
+    "t": 1798069773,
+    "px": 3622.62,
+    "t_px": 1798069675,
+    "live": true
+   }
   }
  ],
  "checks": [
