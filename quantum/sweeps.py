@@ -407,5 +407,5 @@ def snapshot(state: dict, t_now: int) -> dict:
                       "sweep close in the reversal direction, each before price trades back beyond the wick, within 24 h. "
                       "The record counts only sweeps seen live."),
             "evidence": ("Not a validated entry: B31b-W3 (2020-23 development data) found sweep reversals no better than "
-                         "matched random entries. The live record below is descriptive until each level timeframe has "
-                         "100 decided sweeps.")}
+                         "matched random entries. The live record below is descriptive. It is tested once, at 100 "
+                         "decided sweeps counted from 23 Dec 2026 (Amendment K).")}

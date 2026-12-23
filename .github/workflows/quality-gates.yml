@@ -87,4 +87,5 @@ jobs:
           python audit/tools/ledger_durability.py
           python audit/tools/freeze_key_audit.py
           python audit/tools/forward_reachability.py
+          python audit/tools/amendment_k_read.py
           python audit/tools/delivery_report.py

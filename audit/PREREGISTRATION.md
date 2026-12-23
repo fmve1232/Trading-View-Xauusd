@@ -1599,3 +1599,45 @@ or a research module is missing from the log.
 
 **J5. What stays.** The forward arms, their rules and deadlines (sections 4, 5 and 7) are unchanged. No verdict becomes
 more positive.
+
+## Amendment K (2026-12-23, operator approval "Yes, approve Amendment K and merge it"; written and committed before any counted record exists): how the live sweep and breakout records are read at 100
+
+**Why.** B31b-W7 says that the live sweeps and breakout entries are "descriptive until" 100 are decided, but no test was written for
+that moment. The 15m sweeps had passed 100 by 22 December 2026, and the record has been visible on the website from the start. Some 4h
+samples would need until 2028. The proposal and its timing are in `docs/PROPOSED_AMENDMENT_K.md`; the approved text follows verbatim.
+
+**K1. A clean start.** Only sweeps and breakouts detected after the merge of this amendment count. Earlier ones stay in the
+log as description.
+
+**K2. Groups.** Each stream is read in three groups: 15m, 30m, and 1h with 4h together. The streams are sweeps, breakout
+entry E1 and breakout entry E2. That makes nine tests. Every timeframe is still shown on its own as description.
+
+**K3. One reading.** Each group is read once, at its first 100 decided records, or on 30 June 2027. A group with fewer than
+100 on that date is INSUFFICIENT.
+
+**K4. The test.** The +$10 target before the record's own stop, in R, net of the cost in `docs/COSTS.md`.
+- A group passes only when the lower end of its 95% interval, resampled by trading day, is above zero and its Holm-adjusted p over the nine tests is below 0.05.
+- Anything else is NOT SUPPORTED.
+
+**K5. What a pass would mean.** Only that a written research proposal may be put to the operator. It would not start an
+entry alert. "No validated edge = no trade" stays in force.
+
+**How it is computed** (details of the text above, fixed here before the first counted record; code: `audit/tools/amendment_k_read.py`,
+committed with this amendment):
+- *Start:* the first bar that closes at or after **2026-12-23 23:00 UTC**, the reopening after the daily break in which this was merged.
+- *Records:* an id's first final line in the durable log, or its latest line while its watch still runs; first seen within 5 days of its bar's close (W7 A6); a sweep alert that was not
+  LATE; a breakout entry that was ready and filled. Records of amendment A5's levels stay descriptive and are not counted, as on the site.
+  A watch that ends with neither the target nor the stop reached is undecided: it is not counted, and the tool shows how many there were.
+- *Result in R:* D is the distance from the entry (the sweep's close, or the entry's fill) to the stop (the wick, or the entry's own
+  stop). Target first: (10 − cost) / D. Stop first, or both in one bar: −(D + cost) / D.
+  Beside it, never deciding: the mean in dollars an ounce, because a very close stop makes one result very large in R, and the mean at other costs.
+- *Cost:* the screen-spread table by hour of `docs/COSTS.md` at the time of this amendment. If the operator's broker data replaces it before
+  a reading, the change is written here first, with its date, without looking at any result.
+- *Interval and p:* 10,000 resamples of whole trading days (New York 17:00) with a fixed seed; the one-sided p is the share of resampled
+  means at or below zero.
+- *Holm while groups are still collecting:* a group that meets its interval and p < 0.05, but not 0.05 / 9, reads HOLM PENDING until every
+  group is read or the deadline passes. An INSUFFICIENT group counts as p = 1.
+- *Once:* each reading is written into this file with the ledger commit it was read from, and is not repeated.
+- *No peeking:* until a group has 100 decided records the tool prints its count only. The website keeps showing its descriptive counts, as before.
+
+**What stays.** Levels, detection, alerts, targets, the engine, the freeze key and every existing record are unchanged.

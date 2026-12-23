@@ -95,4 +95,4 @@ Counted under the current freeze key only.
 - **The primary decision** is the Treatment arm on 1h (Amendment 3): 3 of 50 trades after 13.0 trading days. Expected date of 50: 2027-09-16. At this rate it ends as "insufficient data" on 2027-03-31, the registered deadline.
 - **1h and 4h samples not expected by 2027-06-30:** sweep 4h (2028-01-18); breakout E1 4h (2027-12-02). **At risk:** sweep 1h (2027-05-27); breakout E2 4h (2027-05-19).
 - Read together, 1h and 4h reach 100 sooner (rows "1h and 4h together").
-- `docs/PROPOSED_AMENDMENT_K.md` proposes how to read them. It has no effect until the operator approves it.
+- Amendment K (`docs/PROPOSED_AMENDMENT_K.md`), approved on 23 December 2026, fixes how they are read. It counts from 23 December, 23:00 UTC, so the counts above are history; `audit/tools/amendment_k_read.py` shows the new ones.
