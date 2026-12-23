@@ -1,0 +1,33 @@
+# Reads the spread of the operator's own MT5 account from the public website's tick footprint (operator 2026-12-23; GA-04).
+# Read only: no secret, no write permission; the result is an aggregate per hour in the run's summary and artifact.
+name: broker-spread
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/session-01fdjaothuvhxscxtl7ysa-y3n4w4-qpee"]
+    paths: [".github/workflows/broker-spread.yml", "audit/tools/broker_spread_read.mjs"]
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - run: npm install --no-save --silent playwright@1.56.1 && npx playwright install --with-deps chromium-headless-shell > /dev/null
+
+      - name: Read the page's footprint
+        run: node audit/tools/broker_spread_read.mjs "https://fmve1232.github.io/Trading-View-Xauusd/" "$RUNNER_TEMP/spread.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: broker-spread-${{ github.run_id }}
+          path: ${{ runner.temp }}/spread.json
+          retention-days: 90
