@@ -1568,7 +1568,8 @@ below before the merge, under the same decision rule.
 
 ## Amendment J (2026-12-22, operator instruction of 22 December 2026, task P0-1: "Mark validation and holdout as contaminated for confirmation"): no historical period can confirm a rule
 
-**Status.** Written on the branch `claude/audit-accuracy-p0`; in force when the operator merges it. It changes no rule,
+**Status.** Written on the branch `claude/audit-accuracy-p0`; in force from its merge, which the
+operator approved on 23 December 2026. It changes no rule,
 threshold, arm, record, engine file or freeze key.
 
 **Why.** Amendment 13 split the Twelve Data history into development, validation and a sealed holdout, to be opened once

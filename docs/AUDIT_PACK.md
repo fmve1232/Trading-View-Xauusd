@@ -27,10 +27,10 @@ of this pack and complete. Amber: executed, with a stated part missing. Red: not
 | Cost model | **Amber** | Contract, commission, swap and spread by session MEASURED, each with source and date. The closest strategy earns +0.003 R [−0.070, +0.075] at the measured cost and stops breaking even at 1.07 × that cost | Entry slippage and news spreads are ASSUMED; their sensitivity is in [Costs](COSTS.md) | `python audit/tools/cost_model.py` |
 | Trial count (N) | **Green** | One append-only ledger, one rule a line, over 103 branches: 4,501 rules scored (MEASURED). No verdict turned positive | — | `python audit/tools/trial_count.py`; `python audit/tools/n_recompute.py` |
 | Data partition integrity | **Green** | Every read logged: 34 of 64 studies read a contaminated period (MEASURED). Amendment J makes the forward period the only confirmation set | The lost seal itself cannot be repaired | `python audit/tools/data_access_check.py` |
-| Forward record durability | **Amber** | 5,290 consecutive ledger saves since 27 September: no record lost, one display-log line rewritten and explained (MEASURED); all 590 setups recovered | The setup fix works once merged. 4h samples need until 2028: [Amendment K](PROPOSED_AMENDMENT_K.md) awaits the operator | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py` |
+| Forward record durability | **Amber** | 5,290 consecutive ledger saves since 27 September: no record lost, one display-log line rewritten and explained (MEASURED); all 590 setups recovered, and each finished one is logged from the merge of 23 December on | 4h samples need until 2028: [Amendment K](PROPOSED_AMENDMENT_K.md) awaits the operator | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py` |
 | Freeze-key consistency | **Green** | 4,139 trades checked against the key of their time: 0 unexplained (MEASURED). 15 trades of the closed arm H6 isolated in `research/lineage/h6_pre_f_trades.json` | — | `python audit/tools/freeze_key_audit.py` |
 | Delivery proof | **Amber** | Sent, accepted, failed and retried are counted by day: 99.1% accepted by ntfy, 18 main messages lost (MEASURED) | Nothing reports what the phone showed. Only 5 test alerts were confirmed by a person | `python audit/tools/delivery_report.py` |
-| Quality gates | **Amber** | All 24 mutation tests and the checks of wiring, frozen files, freeze keys and records succeeded on GitHub (MEASURED, `quality-gates` run [51198732249](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51198732249)). The weekly archive of the forward tools succeeded in a trial (`forward-archive` run [51196021223](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51196021223)) | Blocking a merge needs branch protection, which only the operator can set; the weekly archive starts after the merge | `python audit/tools/run_mutations.py` |
+| Quality gates | **Amber** | All 24 mutation tests and the checks of wiring, frozen files, freeze keys and records succeeded on GitHub (MEASURED, `quality-gates` run [51198732249](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51198732249)). The weekly archive of the forward tools succeeded in a trial (`forward-archive` run [51196021223](https://github.com/fmve1232/Trading-View-Xauusd/actions/runs/51196021223)) | Blocking a merge needs branch protection, which only the operator can set; the first weekly archive is due on Saturday 26 December | `python audit/tools/run_mutations.py` |
 | Metadata consistency | **Green** | One date, one commit, one read time; every table carries a label | — | `python audit/tools/metadata_check.py` |
 
 ## Labels
@@ -58,7 +58,8 @@ Audit this commit and this freeze key; earlier packs describe older ones. All RE
 | Frozen TradingView files | 7 of 7 hashes match on 22 Dec |
 | Engine costs | Spread $0.37, slippage $0.20 a side, commission $6 a lot |
 
-The accuracy work itself is on the branches `claude/audit-accuracy-p0` and `claude/audit-accuracy-p1p2`, not in production.
+The accuracy work itself was merged into production on 23 December 2026, after this pack's date. It changes no engine file and no freeze key, so the
+baseline above stays valid.
 
 ### How the system runs
 
@@ -276,7 +277,7 @@ These describe what price did. None is a validated entry.
 |---|---|---|---|
 | Forward ledgers per arm and timeframe, with archives of older keys | `forward-ledger` branch, `holdout/` | `test_engine_forward` | Live, never rewritten |
 | Sweep and breakout outcomes, one line per version with a hash | `forward-ledger`, `outcomes/` | `test_outcomes` | Live |
-| Finished setups, one line each, without the 500 limit | `quantum/outcomes.py` | `test_outcomes` | On `claude/audit-accuracy-p0`, not merged |
+| Finished setups, one line each, without the 500 limit | `quantum/outcomes.py` | `test_outcomes` | Live since 23 Dec |
 | Phone delivery log | `forward-ledger`, `notifications/` | `test_notify_delivery` | Live |
 | Data revisions and run manifests | `forward-ledger`, `revisions/`, `manifests/` | `test_manifest_env` | Live |
 | Registered forward tests | `forward-ledger`, `research_forward/` | `test_grab_forward`, `test_setup_live` | Live |
@@ -302,7 +303,7 @@ These describe what price did. None is a validated entry.
 | Research code can never be imported by production | `test_integrity` |
 | Frozen files and freeze key checked before and after each change | `audit/tools/protected_check.py` |
 | Independent recomputation of values, messages and sequence | `audit/tools/third_party_audit.py`, `test_third_party_audit` |
-| Mutation tests: the code is broken on purpose and the tests must notice | `audit/tools/*mutation*.py`; `quality-gates.yml` on the accuracy branch, not merged |
+| Mutation tests: the code is broken on purpose and the tests must notice | `audit/tools/*mutation*.py`; `quality-gates.yml` on every pull request since 23 Dec |
 | Wiring check: every setting is passed, nothing unused | `audit/tools/inventory.py`, `test_inventory` |
 | Reference scripts for TradingView, frozen | `artefacts/`, 7 files, hashes in `audit/MANIFEST.sha256` |
 
@@ -407,7 +408,7 @@ These are the gaps the project knows about on 22 December 2026. Evidence is RECO
 | ID | Severity | Gap | Evidence | What would close it |
 |---|---|---|---|---|
 | GA-07 | Medium | Alerts can be lost or late when ntfy refuses them, and nothing proves the phone showed a message | [Delivery report](DELIVERY_REPORT.md): 18 main messages lost since 15 Nov, and 1 of 9 retries saved a message (MEASURED); all 6 fast alerts of 22 Dec were refused at first | The new GitHub path covers the fast topic. The main topic still retries once only |
-| GA-45 | Low | Setup records are cut to the newest 500 of 590 | All 590 recovered from the branch's history into `research/lineage/setups_recovered_2026-12-22.jsonl`; `quantum/outcomes.py` now logs each one | The operator's merge of `claude/audit-accuracy-p0` |
+| GA-45 | Low | Setup records are cut to the newest 500 of 590 | All 590 recovered from the branch's history into `research/lineage/setups_recovered_2026-12-22.jsonl`; `quantum/outcomes.py` now logs each one | Closed by the merge of 23 December; the new log needs its first weeks of use |
 | GA-50 | Low | `CONFIRM-EVENTS.jsonl`, the log of the confirmation panel, is copied into the ledger, not merged. When a run saves the ledger but not the price store, the next run rewrites the last line | Once in 5,290 saves (MEASURED): 25 Nov, 16:34 UTC. The same setup event was logged again with another panel number; no event was lost | Merge the file by event, as the outcome log is |
 | GA-46 | Medium | The live tick stream can stop: 19 of 60 minutes were missing on 21 Dec, 12:00–13:00 UTC. Cause unknown | Hourly tick check | A second source; an alarm on silence |
 | GA-47 | Medium | No independent security review. The repository is public, the ntfy topic names act as passwords, and one GitHub token is held by two Cloudflare services | Workflows and Worker settings | A secrets and access review; key rotation |
