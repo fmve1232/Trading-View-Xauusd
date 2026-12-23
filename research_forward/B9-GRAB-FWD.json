@@ -1592,7 +1592,7 @@
    "sl": 3602.31,
    "src": "twelvedata:XAU/USD",
    "status": "OPEN",
-   "mfe": 9.59,
+   "mfe": 10.45,
    "mae": 0.19,
    "id": 55,
    "alert": {
@@ -1600,6 +1600,33 @@
     "px": 3617.88,
     "t_px": 1798057973,
     "live": true
+   }
+  },
+  {
+   "tf": "4h",
+   "t": 1798048800,
+   "t_close": 1798063200,
+   "dir": 1,
+   "pools": [
+    "PWL"
+   ],
+   "levels": [
+    3613.89
+   ],
+   "wick": 3601.92,
+   "entry": 3625.51,
+   "tp": 3638.51,
+   "sl": 3612.51,
+   "src": "twelvedata:XAU/USD",
+   "status": "OPEN",
+   "mfe": 0.0,
+   "mae": 0.0,
+   "id": 56,
+   "alert": {
+    "t": 1798064091,
+    "px": 3625.51,
+    "t_px": 1798063200,
+    "live": false
    }
   }
  ],
