@@ -27884,6 +27884,33 @@
    "vanished": true,
    "why": "price traded $13 against first",
    "t_done": 1798011000
+  },
+  {
+   "key": "SWEEP|15m|1798005600|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1798005600,
+   "t_close": 1798006500,
+   "dir": -1,
+   "p0": 3591.5,
+   "what": "sweep at 1HH 3599.06",
+   "id": 770,
+   "seen": 1798006778,
+   "backfill": false,
+   "late": false,
+   "repeats": 1,
+   "confirm_at": 3576.5,
+   "invalid_at": 3604.5,
+   "cap_at": 3571.5,
+   "confirm20_at": 3571.5,
+   "status": "INVALIDATED",
+   "bars": 6,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1798011900
   }
  ]
 }
