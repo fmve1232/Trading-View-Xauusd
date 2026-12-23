@@ -12925,6 +12925,30 @@
 "vol_ratio": 3.592,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1796100300|1|EQH|3626.08",
+"module": "C",
+"dir": 1,
+"kind": "EQH",
+"lv": 3626.08,
+"order_t": 1796100300,
+"order_close": 1796101200,
+"recorded_utc": 1798023871,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3626.08,
+"market": null,
+"p_ref": 3626.08,
+"stop": 3623.9682,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": true,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
