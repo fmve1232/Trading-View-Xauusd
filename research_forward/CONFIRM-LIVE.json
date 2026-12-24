@@ -29400,6 +29400,33 @@
    "verdict": "NO TRADE",
    "reason": "an opposite 15m structure break came first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1796195700|-1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1796195700,
+   "t_close": 1796196600,
+   "dir": -1,
+   "p0": 3609.77,
+   "what": "sweep at TDH 3609.85",
+   "id": 811,
+   "seen": 1798121073,
+   "backfill": false,
+   "late": true,
+   "repeats": 2,
+   "confirm_at": 3594.77,
+   "invalid_at": 3622.77,
+   "cap_at": 3589.77,
+   "confirm20_at": 3589.77,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796200200,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
