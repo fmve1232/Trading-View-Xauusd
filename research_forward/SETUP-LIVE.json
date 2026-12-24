@@ -3,115 +3,6 @@
  "started_utc": 1793987456,
  "setups": [
   {
-   "id": 114,
-   "tf": "15m",
-   "t": 1794816900,
-   "t_dec": 1794817800,
-   "dir": -1,
-   "entry": 3856.02,
-   "kind": "SWEEP",
-   "levels": [
-    [
-     "1HH",
-     3860.85
-    ]
-   ],
-   "zones": [
-    "bear order block 3862.50-3876.50"
-   ],
-   "sl": 3869.02,
-   "tp": 3841.02,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": true
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794818620,
-   "result": "SL",
-   "t_res": 1794825600,
-   "mfe": 4.239999999999782,
-   "mae": 13.349999999999909,
-   "bars": 27,
-   "path": "5m"
-  },
-  {
-   "id": 115,
-   "tf": "15m",
-   "t": 1794819600,
-   "t_dec": 1794820500,
-   "dir": -1,
-   "entry": 3863.27,
-   "kind": "SWEEP",
-   "levels": [
-    [
-     "1HH",
-     3863.58
-    ]
-   ],
-   "zones": [
-    "bear order block 3862.50-3876.50"
-   ],
-   "sl": 3876.27,
-   "tp": 3848.27,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": true
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794820894,
-   "result": "SL",
-   "t_res": 1794827700,
-   "mfe": 11.489999999999782,
-   "mae": 13.13000000000011,
-   "bars": 25,
-   "path": "5m"
-  },
-  {
-   "id": 116,
-   "tf": "15m",
-   "t": 1794824100,
-   "t_dec": 1794825000,
-   "dir": -1,
-   "entry": 3861.88,
-   "kind": "SWEEP",
-   "levels": [
-    [
-     "4HH",
-     3865.58
-    ],
-    [
-     "1HH",
-     3865.58
-    ]
-   ],
-   "zones": [
-    "bear order block 3862.50-3876.50"
-   ],
-   "sl": 3874.88,
-   "tp": 3846.88,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": true
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794825346,
-   "result": "SL",
-   "t_res": 1794827700,
-   "mfe": 3.0399999999999636,
-   "mae": 14.519999999999982,
-   "bars": 10,
-   "path": "5m"
-  },
-  {
    "id": 119,
    "tf": "15m",
    "t": 1794830400,
@@ -18312,19 +18203,125 @@
    "mae": 1.5199999999999818,
    "bars": 25,
    "path": "5m"
+  },
+  {
+   "id": 617,
+   "tf": "15m",
+   "t": 1798062300,
+   "t_dec": 1798063200,
+   "dir": 1,
+   "entry": 3625.51,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "TDH",
+     3624.9
+    ]
+   ],
+   "zones": [
+    "above value-area high 3609.37"
+   ],
+   "sl": 3612.51,
+   "tp": 3640.51,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798064091,
+   "result": "SL",
+   "t_res": 1798073700,
+   "mfe": 3.9899999999997817,
+   "mae": 13.180000000000291,
+   "bars": 24,
+   "path": "5m"
+  },
+  {
+   "id": 618,
+   "tf": "15m",
+   "t": 1798062300,
+   "t_dec": 1798063200,
+   "dir": 1,
+   "entry": 3625.51,
+   "kind": "4H BREAKOUT",
+   "levels": [],
+   "zones": [],
+   "sl": 3612.51,
+   "tp": 3640.51,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798064091,
+   "result": "SL",
+   "t_res": 1798073700,
+   "mfe": 3.9899999999997817,
+   "mae": 13.180000000000291,
+   "bars": 24,
+   "path": "5m"
+  },
+  {
+   "id": 619,
+   "tf": "15m",
+   "t": 1798066800,
+   "t_dec": 1798067700,
+   "dir": 1,
+   "entry": 3626.78,
+   "kind": "BREAKOUT",
+   "levels": [
+    [
+     "PDH",
+     3625.76
+    ],
+    [
+     "4HH",
+     3625.76
+    ],
+    [
+     "1HH",
+     3625.76
+    ]
+   ],
+   "zones": [
+    "above value-area high 3611.71"
+   ],
+   "sl": 3613.78,
+   "tp": 3641.78,
+   "checks": {
+    "major": true,
+    "trend": false,
+    "bias": true,
+    "session": false
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798067928,
+   "result": "SL",
+   "t_res": 1798073100,
+   "mfe": 2.7199999999998,
+   "mae": 13.2800000000002,
+   "bars": 19,
+   "path": "5m"
   }
  ],
  "live": {
-  "SWEEP": [
-   142,
-   47
-  ],
   "BREAKOUT": [
-   281,
+   283,
    128
   ],
+  "SWEEP": [
+   139,
+   47
+  ],
   "4H BREAKOUT": [
-   77,
+   78,
    42
   ],
   "4H CONFIRMED": [
