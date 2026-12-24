@@ -28807,6 +28807,33 @@
     }
    },
    "t_done": 1798076700
+  },
+  {
+   "key": "BREAK|15m|1798073100|-1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1798073100,
+   "t_close": 1798074000,
+   "dir": -1,
+   "p0": 3612.53,
+   "what": "PWL 3613.89 broken",
+   "id": 795,
+   "seen": 1798074269,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3597.53,
+   "invalid_at": 3625.53,
+   "cap_at": 3592.53,
+   "confirm20_at": 3592.53,
+   "status": "INVALIDATED",
+   "bars": 5,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1798078500
   }
  ]
 }
