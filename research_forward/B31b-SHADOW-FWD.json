@@ -13192,6 +13192,30 @@
 "vol_ratio": 0.971,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "A|1796256900|-1|LOH|3653.45",
+"module": "A",
+"dir": -1,
+"kind": "LOH",
+"lv": 3653.45,
+"order_t": 1796256900,
+"order_close": 1796257800,
+"recorded_utc": 1798154370,
+"timely": false,
+"entry_type": "FVG",
+"limit": 3654.59,
+"market": null,
+"p_ref": 3654.59,
+"stop": 3664.1434,
+"inval": 3662.9,
+"false_break": false,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": 0.972,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
@@ -13223,7 +13247,8 @@
 "2026-12-21",
 "2026-12-22",
 "2026-12-23",
-"2026-12-24"
+"2026-12-24",
+"2026-12-25"
 ],
 "verdicts": {}
 }
