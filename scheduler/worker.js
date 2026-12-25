@@ -14,7 +14,12 @@ const DOW = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
 // Gold is shut Friday 17:00 -> Sunday 18:00 New York and 17:00-18:00 Monday-Thursday: the same
 // rule as quantum/data/sources.gold_shut.
+// Exchange holidays, last close to next open: a copy of quantum/holidays.py CLOSED (tests/test_holidays.py keeps them equal).
+export const HOLIDAYS = [["2026-12-24T18:45Z", "2026-12-27T23:00Z"], ["2026-12-31T22:00Z", "2027-01-03T23:00Z"], ["2027-03-25T21:00Z", "2027-03-28T22:00Z"]];
+const holiday = (d) => HOLIDAYS.some(([a, b]) => d >= new Date(a) && d < new Date(b));
+
 export function goldShut(d) {
+  if (holiday(d)) return true;
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" })
     .formatToParts(d).map((x) => [x.type, x.value]));
   const wd = DOW[p.weekday], h = Number(p.hour);

@@ -1641,3 +1641,16 @@ committed with this amendment):
 - *No peeking:* until a group has 100 decided records the tool prints its count only. The website keeps showing its descriptive counts, as before.
 
 **What stays.** Levels, detection, alerts, targets, the engine, the freeze key and every existing record are unchanged.
+
+### Amendment K, correction K6 (written 2026-12-25; in force from the operator's merge of the pull request that carries it): a shut market is not counted
+
+**What happened.** Gold closed early on 24 December 2026 at 18:45 UTC. OANDA and the operator's MT5 stopped there, and COMEX futures have no
+later bar. Twelve Data went on printing a carried quote with a few cents of jitter. The weekday calendar removes such quotes at weekends, not
+on holidays, so the sweep and breakout monitors took them for real bars (`docs/data/HOLIDAY_GUARD.md`).
+
+**K6.** A record does not count when its last 15m bar opened, or its race was decided, inside a closure listed in `quantum/holidays.py`.
+The list holds CME's full-day closures and measured or published early closes. It is by date only and never looks at a result.
+
+**Effect when written.** 21 records had been counted; 4 of them opened after the close and drop out, so 17 remain. No group had been read,
+and the tool showed counts only. While finding the fault, the stage names of closed-market alerts (such as FAILED) were seen in the phone
+log; no win rate, mean or interval was computed. The nine tests, the 100, the deadline, the cost and the pass rule are unchanged.

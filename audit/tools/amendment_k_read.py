@@ -10,6 +10,7 @@ A record counts when
   - its bar closed at or after START (a sweep's 15m bar, a breakout's own bar) and it was first seen within 5 days (W7 A6);
   - its levels are the original ones: records of amendment A5's levels stay descriptive, as on the site;
   - a sweep was seen live (its alert is not LATE); a breakout entry was ready (it passed its own checks) and was filled;
+  - gold was trading: a record whose 15m bar opened, or whose race was decided, in an exchange holiday is not counted (correction K6);
   - the +$10 race is decided (an id's first final line in the log, or its latest line while its watch still runs). AMBIGUOUS (target and
     stop in one bar) counts as the stop. A watch that ends with neither reached is undecided: not counted, and its number is shown.
 Result of a record: entry = the sweep's close, or the entry's fill; stop = the wick, or the entry's own stop; D = their distance.
@@ -34,6 +35,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cost_model as CM  # noqa: E402
 import forward_reachability as FR  # noqa: E402
+from quantum import holidays  # noqa: E402
 from quantum.notify import trading_day  # noqa: E402
 
 START = 1798066800                              # 2026-12-23 23:00 UTC: the first bar after the daily break in which this was merged
@@ -53,7 +55,8 @@ def entries(ledger: str, undecided: dict | None = None) -> list[dict]:
     out, open_ended = [], {} if undecided is None else undecided
     for r in FR.firsts(ledger):
         rec, kind = r["record"], r["kind"]
-        if kind not in ("sweep", "breakout") or r["t_close"] < START or FR.epoch(r["first_seen_utc"]) - r["t_close"] > FR.MAX_AGE or rec.get("a5"):
+        if kind not in ("sweep", "breakout") or r["t_close"] < START or FR.epoch(r["first_seen_utc"]) - r["t_close"] > FR.MAX_AGE or rec.get("a5") \
+                or holidays.shut(r["t_close"] - 900):
             continue
         if kind == "sweep":
             res = (rec.get("res") or {}).get("10")
@@ -73,7 +76,7 @@ def entries(ledger: str, undecided: dict | None = None) -> list[dict]:
                 out.append({"test": (v, GROUP[r["tf"]]), "id": r["rid"], "t_entry": x["fill"]["t"], "t_decided": res[1], "won": res[0] == "TP", "d": abs(x["fill"]["px"] - x["stop"])})
             elif r["final"]:
                 open_ended[v, GROUP[r["tf"]]] = open_ended.get((v, GROUP[r["tf"]]), 0) + 1
-    return [e for e in out if e["d"] > 0]
+    return [e for e in out if e["d"] > 0 and not holidays.shut(e["t_decided"] - 900)]
 
 
 def evaluate(rows: list[dict], scenario: str = PRIMARY) -> dict:

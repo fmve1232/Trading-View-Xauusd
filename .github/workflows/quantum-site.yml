@@ -52,9 +52,16 @@ jobs:
     timeout-minutes: 3
     permissions:
       actions: read
+      contents: read
     outputs:
       run: ${{ steps.g.outputs.run }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: quantum/holidays.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - id: g
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,10 +69,18 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           run=true
-          if [ "$EVENT" = "schedule" ]; then
+          # An exchange holiday is a weekend for this workflow: no bar trades, so nothing runs (quantum/holidays.py; the 24 to 25 Dec
+          # 2026 alerts came from Twelve Data's carried quotes). If the calendar cannot be read, the run goes ahead.
+          h=$(python3 quantum/holidays.py || true)
+          if [ "${h%% *}" = "shut" ]; then
+            run=false
+            echo "Gold is shut (${h#shut }): no run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$run" = "true" ] && [ "$EVENT" = "schedule" ]; then
+            # a dispatched run that was CANCELLED in the queue kept no slot: it does not count (23 Dec 2026, run 51450273271)
             last=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$REPO/actions/workflows/quantum-site.yml/runs?event=workflow_dispatch&per_page=1" \
-              | python3 -c "import json,sys; r=json.load(sys.stdin).get('workflow_runs') or []; print(r[0]['created_at'] if r else '')" || true)
+              "https://api.github.com/repos/$REPO/actions/workflows/quantum-site.yml/runs?event=workflow_dispatch&per_page=10" \
+              | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin).get('workflow_runs') or [] if x.get('conclusion') != 'cancelled']; print(r[0]['created_at'] if r else '')" || true)
             if [ -n "$last" ]; then
               age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
               if [ "$age" -lt 900 ]; then
