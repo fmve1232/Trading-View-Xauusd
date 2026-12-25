@@ -13552,6 +13552,30 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "A|1796256900|-1|PDH|3661.8",
+"module": "A",
+"dir": -1,
+"kind": "PDH",
+"lv": 3661.8,
+"order_t": 1796256900,
+"order_close": 1796257800,
+"recorded_utc": 1798175969,
+"timely": false,
+"entry_type": "FVG",
+"limit": 3654.59,
+"market": null,
+"p_ref": 3654.59,
+"stop": 3664.1434,
+"inval": 3662.9,
+"false_break": false,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
