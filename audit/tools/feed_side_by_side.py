@@ -80,12 +80,13 @@ def oanda_part(td: dict, path: str) -> dict:
     m5 = pd.DataFrame(bars, columns=["t", "o", "h", "l", "c"]).set_axis(["t", *COLS], axis=1)
     m5 = clean(m5.set_index(pd.to_datetime(m5.pop("t"), unit="s", utc=True)).astype(float))
     oa = {k: splice(td[k], m5, r) for k, r in (("15m", "15min"), ("30m", "30min"), ("1h", "60min"))}
-    changed = oa["15m"].index[(oa["15m"] != td["15m"].reindex(oa["15m"].index)).any(axis=1)]
-    t0, t1 = int(changed[0].timestamp()), int(changed[-1].timestamp()) + BAR
-    d = (oa["15m"] - td["15m"]).loc[changed[0]:changed[-1]]
+    n = m5["close"].resample("15min").count()
+    full = n.index[(n == 3) & n.index.isin(td["15m"].index)]                  # the 15m bars the stream covers completely
+    t0, t1 = int(full[0].timestamp()), int(full[-1].timestamp()) + BAR
+    d = (oa["15m"] - td["15m"]).loc[full]
     ea, eb = events(td["15m"], td["30m"], td["1h"], t0, t1), events(oa["15m"], oa["30m"], oa["1h"], t0, t1)
     q = lambda c, p: round(float(d[c].abs().quantile(p)), 2)  # noqa: E731
-    return {"from": str(changed[0]), "to": str(changed[-1] + pd.Timedelta(BAR, "s")), "bars": len(d),
+    return {"from": str(full[0]), "to": str(full[-1] + pd.Timedelta(BAR, "s")), "bars": len(d),
             "abs_diff": {c: {"median": q(c, .5), "p95": q(c, .95), "max": q(c, 1)} for c in ("high", "low", "close")},
             "twelve_in_oanda": compare(ea, eb), "oanda_in_twelve": compare(eb, ea)}
 
