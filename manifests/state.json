@@ -1249,8 +1249,8 @@
 2880
 ],
 "XAU_USD_15m/2026-12.csv": [
-"a3435ff21b8d0039a18b05febc448bf65028bb335a7f0f4999525078fe9f1eeb",
-2329
+"b17b3ffe3de79b710a4fe3416dff3bfbabf45ec35ae38decc5eaa691fb17dae4",
+2330
 ],
 "XAU_USD_1d/2007-08.csv": [
 "35bd40893380f88d5f32a5e2a347f9aecef781ef205059d540011eb7759df765",
@@ -2181,7 +2181,7 @@
 30
 ],
 "XAU_USD_1d/2026-12.csv": [
-"ea47aeb79f600e4103766822ac2dddad56fbdccbdae39d2ebdfb7e0b22a571c4",
+"fb3bc47e775ebb771daca3f1d70741a4b23a6288c1aa7f87d097812b93e2f70d",
 25
 ],
 "XAU_USD_30m/2026-07.csv": [
@@ -2205,7 +2205,7 @@
 1440
 ],
 "XAU_USD_30m/2026-12.csv": [
-"9d62a50890da6274ce095ae407f825c89c38e6369e7ac7dc5048accd1c67bd81",
+"f89f623407f13c06acc3cc716b95e67a1796bbf2bce6eb5383e3a84eaa289f3c",
 1165
 ],
 "XAU_USD_5m/2026-09.csv": [
@@ -2221,8 +2221,8 @@
 8640
 ],
 "XAU_USD_5m/2026-12.csv": [
-"ead7656ffb156f3ff54c305f8d01e1e189a8c55d4f70f1ebbcf8c1bd01e842c6",
-6985
+"6b35c47ff6569b05c4887fc64a61ec98cf0fb2d3abdb45d1fca9abd8b3b84670",
+6988
 ],
 "XAU_USD_60m/2026-03.csv": [
 "7f64443bf61634a6d8c91194a91ab35d22d6e6d4ce0cf2cce2abdbf067a81eea",
@@ -2261,7 +2261,7 @@
 720
 ],
 "XAU_USD_60m/2026-12.csv": [
-"7f87e8edcc5250cb4ea75f7e1247b4f3307fee5d5a3dc2f32402d670ed1be2d8",
+"e73e77cc2adf88ba7ac1e6559ce97a2f21a4bd73ebde468670978b826dbcbcdf",
 583
 ],
 "ZN_F_60m/2024-07.csv": [
@@ -3241,7 +3241,7 @@
 3
 ],
 "alerts_state.json": [
-"f9d98ebbf64c19aa241081904c4029ed95ea86ca6ebee052dbdd0ae9a386689a",
+"80c16e12f545e6fbcc9e2a9c4ecdbc04dc0acf482ee9fe60762c4482e6a6dcb7",
 0
 ],
 "holdout/15m_challenger.json": [
@@ -3961,6 +3961,6 @@
 3
 ]
 },
-"run_utc": "2026-12-25T06:04:48Z",
-"tree_sha256": "b1d6e0ed2ae7b3a557e7a68ed35a148e7e414fd7e3920804b26b6071d397cf45"
+"run_utc": "2026-12-25T06:19:55Z",
+"tree_sha256": "8ce9bfd19c6294d5ac0ab7ff2a1e49b7d71d2e4fdd6bdf0a3a081d13fa53846f"
 }
