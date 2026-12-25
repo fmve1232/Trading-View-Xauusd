@@ -1249,8 +1249,8 @@
 2880
 ],
 "XAU_USD_15m/2026-12.csv": [
-"7d88fdda9cb7d33e2fc39c3e868f72cb42ebd110f107a0fa584fcdcb46643c58",
-2341
+"36d8f3f66fc0c6b0ec4c6f054710dd7bed8b2bf06184bbbe7c8d47370167a03b",
+2342
 ],
 "XAU_USD_1d/2007-08.csv": [
 "35bd40893380f88d5f32a5e2a347f9aecef781ef205059d540011eb7759df765",
@@ -2181,7 +2181,7 @@
 30
 ],
 "XAU_USD_1d/2026-12.csv": [
-"796fce2c7c180f8676215881737c9a56316186cb0ec45fa9f56cbc36ff9f4e39",
+"53fb48f783159a3d7298691fc745385e3f441a08eeceab2e7a04380758256dbc",
 25
 ],
 "XAU_USD_30m/2026-07.csv": [
@@ -2205,7 +2205,7 @@
 1440
 ],
 "XAU_USD_30m/2026-12.csv": [
-"15173787f3c7ba052a6d145d31623548dda1973b71257abd83627159198a0a59",
+"700187bcdd6dda34df74cb1305df672c78da0f329968c39f2fd21ed527371b83",
 1171
 ],
 "XAU_USD_5m/2026-09.csv": [
@@ -2221,8 +2221,8 @@
 8640
 ],
 "XAU_USD_5m/2026-12.csv": [
-"fadd9d4396bd0997dcbf930fb27c06ff06559c7893ca9ad76b7430fa7169f8ac",
-7021
+"a208ea5c2d4edc5ddc9d3a90736eac46f53744cb013ae64a4351cb2cf540605b",
+7024
 ],
 "XAU_USD_60m/2026-03.csv": [
 "7f64443bf61634a6d8c91194a91ab35d22d6e6d4ce0cf2cce2abdbf067a81eea",
@@ -2261,7 +2261,7 @@
 720
 ],
 "XAU_USD_60m/2026-12.csv": [
-"b88c78d786cb9a192bac8c2a19e5d58ffef63694d8aa45c8ca9c5dbac4171ba7",
+"eecfd388e17fa51a6e6b9bb49d8a590ca2e67f1196214760abb29288ee83ac5c",
 586
 ],
 "ZN_F_60m/2024-07.csv": [
@@ -3241,7 +3241,7 @@
 3
 ],
 "alerts_state.json": [
-"d9717699d994832e1554983c166fb751351ad2a26cb3b5c2aa26cb6a23046d08",
+"8efbdada3f8d357a36713cc9f8e298bddd11493fe75c91b59ceb539aa8bc123e",
 0
 ],
 "holdout/15m_challenger.json": [
@@ -3805,8 +3805,8 @@
 192
 ],
 "outcomes/2026-12-25.jsonl": [
-"0775f5e946e946f7ef2cef0111c51dde7ab7ab7e8ab34a55ba809f478398230b",
-14
+"308dc8bfdbe71ed4c730eb2e3cb764d06cb615dbbcc03e013beb1cd0b73cadd9",
+18
 ],
 "plan_validation.json": [
 "b82a07ef861876750fb9cbcf67944c3510f8bd988a6e6b3b73b092a96c8912aa",
@@ -3849,12 +3849,12 @@
 1699
 ],
 "research_forward/CONFIRM-EVENTS.jsonl": [
-"3a8b5dde7bf2996f27665ad4a29252a2aed2e416c8fa076523bbbeb32592d8ca",
-2433
+"294766c723ba76b046a3cec3acfb75c2e73eda8cbcb056daba69f42917fd680e",
+2438
 ],
 "research_forward/CONFIRM-LIVE.json": [
-"344998a9ab0f8510a430a93582f98a72369459c286c344cf49d6e8f74fc1219c",
-29711
+"11f0cecd417beac19f80daa010b5bbd4004dbb184054ede6e7372ad8c6c343e3",
+29772
 ],
 "research_forward/SETUP-LIVE.json": [
 "41d918a95493b92de17a17c304b946b2a42beceff8d49f41ba7de918f2dce4ae",
@@ -3961,6 +3961,6 @@
 5
 ]
 },
-"run_utc": "2026-12-25T09:04:37Z",
-"tree_sha256": "7ed3400e114db7af3a3eb6a747c62bf32667612641808d1eb9f02693c69dd928"
+"run_utc": "2026-12-25T09:19:07Z",
+"tree_sha256": "1118a6a05d622bbb72cb56ad75d35de945a31ffee3fcc9263e6bf61ba65f4dd3"
 }
