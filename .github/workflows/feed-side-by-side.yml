@@ -1,0 +1,36 @@
+# Twelve Data against the live OANDA stream and COMEX futures, through the sweep alerts' own rule (docs/PROPOSAL_ALERT_FEED.md).
+# Read only: no secret, no write permission. Only aggregates leave the machine; the candles are deleted with it.
+name: feed-side-by-side
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/alert-feed-proposal"]
+    paths: [".github/workflows/feed-side-by-side.yml", "audit/tools/feed_side_by_side.py", "audit/tools/oanda_bars_read.mjs"]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: market-data
+          path: store
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.lock && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --silent playwright@1.63.0
+      - name: Compare
+        shell: bash
+        run: |
+          node audit/tools/oanda_bars_read.mjs "https://fmve1232.github.io/Trading-View-Xauusd/" "$RUNNER_TEMP/oanda.json"
+          python audit/tools/feed_side_by_side.py --store store --oanda "$RUNNER_TEMP/oanda.json" | tee -a "$GITHUB_STEP_SUMMARY"
