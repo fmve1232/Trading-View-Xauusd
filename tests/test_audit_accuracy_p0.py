@@ -144,7 +144,7 @@ def test_the_cost_page_is_current_and_keeps_its_assumed_labels(monkeypatch, caps
     assert CM.main() == 0, capsys.readouterr().out
     text = open(os.path.join(ROOT, CM.DOC), encoding="utf-8").read()
     fields = [x for x in text.split("## Fields")[1].split("**The two spread")[0].splitlines() if x.startswith("| ") and "Field | Value" not in x]
-    assert len(fields) == 12 and all(("MEASURED" in x) != ("ASSUMED" in x) for x in fields)
+    assert len(fields) == 13 and all(("MEASURED" in x) != ("ASSUMED" in x) for x in fields)
     assert sum("ASSUMED" in x for x in fields) == 2 and "What the assumed fields could change" in text
 
 

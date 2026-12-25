@@ -38,7 +38,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import sessions, shadow, ta
+from . import holidays, sessions, shadow, ta
 
 ID = "B31b-W7"
 TFS = {"15m": 900, "30m": 1800, "1h": 3600, "4h": 14400}
@@ -467,6 +467,7 @@ def _bars(p: dict | None) -> dict | None:
         return None
     arr = {k: np.array([np.nan if x is None else float(x) for x in ch[k]], float) for k in ("o", "h", "l", "c")}
     ok = np.isfinite(arr["o"]) & np.isfinite(arr["h"]) & np.isfinite(arr["l"]) & np.isfinite(arr["c"])
+    ok &= np.array([holidays.shut(x) is None for x in t])       # amendment A8: carried quotes of an exchange holiday are not bars
     return {"t": np.asarray(t, np.int64)[ok], **{k: v[ok] for k, v in arr.items()}}
 
 

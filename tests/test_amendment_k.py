@@ -30,7 +30,7 @@ def ledger(tmp_path, rows):
     return str(tmp_path)
 
 
-def many(n, won, tf="15m", per_day=5, t0=S + H, prefix="s"):
+def many(n, won, tf="15m", per_day=5, t0=K.holidays.epoch("2027-01-04T01:00Z"), prefix="s"):       # after the holidays, which do not count
     """n sweeps, won(i) says which reach +$10 first, per_day a day from t0."""
     return [row(f"{prefix}{i}", tf=tf, t=t0 + (i // per_day) * DAY + (i % per_day) * H,
                 res={"10": ["TP" if won(i) else "SL", t0 + (i // per_day) * DAY + (i % per_day) * H + 900]}) for i in range(n)]
@@ -112,6 +112,17 @@ def test_the_deadline(tmp_path):
     assert before["verdict"] == "COLLECTING" and after["verdict"] == "INSUFFICIENT" and after["decided"] == 99 and after["result"] is None
 
 
+def test_records_of_an_exchange_holiday_do_not_count(tmp_path):
+    """Correction K6: Twelve Data's carried quotes after the early close of 24 December 2026 are not a market."""
+    x = K.holidays.epoch("2026-12-24T18:45Z")
+    rows = [row("last real bar", t=x, res={"10": ["TP", x]}), row("shut", t=x + 900), row("decided while shut", t=x - H),
+            row("reopened", t=K.holidays.epoch("2026-12-27T23:15Z"))]
+    rows[2]["record"]["res"]["10"][1] = x + H
+    neither: dict = {}
+    got = [e["id"].split("|")[1] for e in K.entries(ledger(tmp_path, rows + [row("shut, undecided", t=x + 1800, res={"10": None})]), neither)]
+    assert got == ["last real bar", "reopened"] and neither == {}
+
+
 def test_the_registration_and_the_code_agree():
     text = open(os.path.join(ROOT, "audit", "PREREGISTRATION.md"), encoding="utf-8").read().split("## Amendment K", 1)[1]
     assert dt.datetime.fromtimestamp(K.START, dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") in text and "30 June 2027" in text and K.DEADLINE == dt.date(2027, 6, 30)
@@ -119,4 +130,4 @@ def test_the_registration_and_the_code_agree():
     rules = prop.split("## The proposal\n", 1)[1].split("**K5.", 1)[0].strip()
     assert rules in text                                                        # what the operator approved, word for word
     w7 = json.load(open(os.path.join(ROOT, "research", "registrations", "B31b-W7.json"), encoding="utf-8"))
-    assert w7["amendments"][-1]["id"] == "A7" and "Amendment K" in w7["amendments"][-1]["change"]
+    assert [a["id"] for a in w7["amendments"]][-2:] == ["A7", "A8"] and all("Amendment K" in a["change"] for a in w7["amendments"][-2:])

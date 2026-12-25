@@ -121,6 +121,9 @@ sha256sum -c audit/MANIFEST.sha256
 
 ## Web platform (`quantum/`, `site/`)
 
+- `quantum/holidays.py` (operator 2026-12-25; `docs/data/HOLIDAY_GUARD.md`) is the one list of exchange holidays. Add a closure or an early close there
+  and in its two copies (`scheduler/worker.js`, `site/app.js`; `tests/test_holidays.py`), then redeploy the scheduler, the relay and the fast lane. The frozen
+  engine does not read it.
 - `quantum/` ports the Master engine to Python for the GitHub Pages site. An engine change in the
   Pine artefacts is ported to `quantum/` in the same build (and the reverse); `python -m pytest -q
   tests` must pass, including `test_no_lookahead`.

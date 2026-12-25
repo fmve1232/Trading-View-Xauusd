@@ -192,7 +192,10 @@ const LIVE_TITLE = "Live spot from gold-api.com, read by your browser. DISPLAY O
 const LIVE = { px: null, t: null, err: "" };
 // Spot gold is shut from Friday 17:00 to Sunday 18:00 New York, and 17:00-18:00 Monday to
 // Thursday: the same rule as the pipeline's sources.gold_shut (web.4).
+// Exchange holidays: a copy of quantum/holidays.py CLOSED (tests/test_holidays.py keeps them equal).
+const HOLIDAYS = [["2026-12-24T18:45Z", "2026-12-27T23:00Z"], ["2026-12-31T22:00Z", "2027-01-03T23:00Z"], ["2027-03-25T21:00Z", "2027-03-28T22:00Z"]];
 function marketClosed(d) {
+  if (HOLIDAYS.some(([a, b]) => d >= new Date(a) && d < new Date(b))) return true;
   const ny = new Date(d.toLocaleString("en-US", { timeZone: "America/New_York" }));
   const dow = ny.getDay(), h = ny.getHours();
   return dow === 6 || (dow === 5 && h >= 17) || (dow === 0 && h < 18) || (dow >= 1 && dow <= 4 && h === 17);
