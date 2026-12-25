@@ -551,7 +551,7 @@ def test_the_module_is_not_an_engine_source_and_sends_nothing_itself():
     assert "breakouts.py" not in holdout.ENGINE_SOURCES
     src = open(B.__file__).read()
     imports = sorted(x.strip() for x in src.splitlines() if x.startswith(("import ", "from ")))
-    assert imports == ["from . import sessions, shadow, ta", "from __future__ import annotations", "import math",
+    assert imports == ["from . import holidays, sessions, shadow, ta", "from __future__ import annotations", "import math",
                        "import numpy as np", "import os", "import pandas as pd"]
     assert "send(" not in src and "requests" not in src
 

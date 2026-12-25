@@ -81,3 +81,12 @@ def test_the_fast_lane_gets_no_level_for_a_shut_bar():
     t, c, h, lo = _tape(60)
     w = S.watch({"15m": _payload(t, c, h, lo)}, int(t[-1]) + 960)
     assert w is None or w["bar_t"] == XMAS                                   # the bar after the last real one, never a later one
+
+
+def test_the_calendar_reads_nothing_but_the_clock():
+    """breakouts.py may import it (tests/test_breakouts.py lists its imports), and the gate job runs it with no packages installed."""
+    with open(H.__file__, encoding="utf-8") as f:
+        src = f.read()
+    assert sorted(x for x in src.splitlines() if x.startswith(("import ", "from "))) == \
+        ["from __future__ import annotations", "from datetime import datetime, timezone", "import sys", "import time"]
+    assert "open(" not in src
