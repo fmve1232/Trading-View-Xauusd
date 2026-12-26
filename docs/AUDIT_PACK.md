@@ -12,7 +12,7 @@ The platform works and records honestly, but no entry rule has a proven edge. Th
    phone alerts. It never places trades.
 2. **What works.** Published values, alert directions and record order were checked on 21 December and no error was found beyond rounding (MEASURED).
 3. **What fails.** The engine's probability is wrong, and the live trades lose 0.184 R each on average, before any broker surprises (MEASURED, simulated fills).
-4. **What was searched.** 4,501 rules were scored on outcomes, on all branches (MEASURED). None is better than the luck of that search,
+4. **What was searched.** 4,505 rules were scored on outcomes, on all branches, up to 26 December 2026 (MEASURED). None is better than the luck of that search,
    and none beat random entries after costs on data it had not seen.
 5. **What can still confirm a rule.** Only forward trades. Every historical period has been read, so past results on them are exploratory out-of-sample.
 6. **What is asked of you.** Check the conclusion, the evidence behind it and the gaps below, and add the gaps this pack misses.
@@ -25,7 +25,7 @@ of this pack and complete. Amber: executed, with a stated part missing. Red: not
 | Dimension | Status | What was found | What is missing | Verify with |
 |---|---|---|---|---|
 | Cost model | **Amber** | Contract, commission, swap and spread by session MEASURED, each with source and date. The closest strategy earns +0.003 R [−0.070, +0.075] at the measured cost and stops breaking even at 1.07 × that cost | Entry slippage and news spreads are ASSUMED; their sensitivity is in [Costs](COSTS.md) | `python audit/tools/cost_model.py` |
-| Trial count (N) | **Green** | One append-only ledger, one rule a line, over 103 branches: 4,501 rules scored (MEASURED). No verdict turned positive | — | `python audit/tools/trial_count.py`; `python audit/tools/n_recompute.py` |
+| Trial count (N) | **Green** | One append-only ledger, one rule a line, over 110 branches: 4,505 rules scored up to 26 December (MEASURED). No verdict turned positive | — | `python audit/tools/trial_count.py`; `python audit/tools/n_recompute.py` |
 | Data partition integrity | **Green** | Every read logged: 35 of 65 studies read a contaminated period (MEASURED). Amendment J makes the forward period the only confirmation set | The lost seal itself cannot be repaired | `python audit/tools/data_access_check.py` |
 | Forward record durability | **Amber** | 5,290 consecutive ledger saves since 27 September: no record lost, one display-log line rewritten and explained (MEASURED); all 590 setups recovered, and each finished one is logged from the merge of 23 December on | 4h samples need until 2028. [Amendment K](PROPOSED_AMENDMENT_K.md), approved on 23 December, reads 1h and 4h together by 30 June 2027 | `python audit/tools/ledger_durability.py --all`; `python audit/tools/forward_reachability.py`; `python audit/tools/amendment_k_read.py` |
 | Freeze-key consistency | **Green** | 4,139 trades checked against the key of their time: 0 unexplained (MEASURED). 15 trades of the closed arm H6 isolated in `research/lineage/h6_pre_f_trades.json` | — | `python audit/tools/freeze_key_audit.py` |
@@ -93,7 +93,7 @@ The platform is built, runs unattended and records what it does. The one goal no
 | Forward testing | Seven engine arms on five timeframes, frozen by a code-and-settings key; any engine change restarts the test | Current key since 3 Dec: 1,103 closed trades, of which 1,000 are the H4 arm's (MEASURED) |
 | Lasting records | Each sweep and breakout is logged once per version, with a hash | 816 events since 26 Nov (616 breakouts, 200 sweeps); 5,290 consecutive ledger saves since 27 Sep without a lost record (MEASURED) |
 | Broker costs | Contract, commission, swap and server clock read from the operator's own account; spread measured on 47,274 one-minute bars | [Costs, field by field](COSTS.md); entry slippage and news spreads are ASSUMED |
-| Research | Rules registered before the code and the result, each compared with matched random entries | 52 registration files; 4,501 rules scored on all branches (MEASURED, [N recomputed](N_RECOMPUTATION.md)) |
+| Research | Rules registered before the code and the result, each compared with matched random entries | 55 registration files; 4,505 rules scored on all branches up to 26 December (MEASURED, [N recomputed](N_RECOMPUTATION.md)) |
 | Live ticks | Cloud tick footprint day and night; a feed for the operator's own broker (cTrader demo) is built | The cTrader feed is NOT RUN: the broker account is awaiting approval |
 | Website | Trading-terminal design, TradingView-style chart, installable app, same layout on phones | 7 tabs on 5 timeframes checked on desktop, iPhone and Android on 21 Dec |
 | Quality control | Tests run before every change goes live and once a day in production | 2,096 Python tests passed, 1 skipped; 105 JavaScript tests passed (MEASURED on the production commit; 2,151 passed, 1 skipped on the accuracy branch); mutation tests on the critical rules |
@@ -319,7 +319,7 @@ No study found an entry that beat matched random entries and made money after co
 2. Each entry is compared with random entries of the same direction, period, stop and target.
 3. Costs are charged on every trade. A candle that touches both stop and target counts as a loss.
 4. Several rules in one study are corrected together (Holm). Intervals are clustered by day.
-5. Over the whole programme, 4,501 rules were scored. Luck alone would give a best z of 3.66; the best found is 2.51 (MEASURED, [N recomputed](N_RECOMPUTATION.md)).
+5. Over the whole programme, 4,505 rules were scored up to 26 December. Luck alone would give a best z of 3.66; the best found is 2.51 (MEASURED, [N recomputed](N_RECOMPUTATION.md)).
 
 With no skill, the chance of reaching a target T before a stop S is S / (S + T). For +$10 against $13 that is 56.5%, and 77,625 random entries from 2020 to 2026 gave 56.2%.
 
@@ -340,8 +340,9 @@ With no skill, the chance of reaching a target T before a stop S is S / (S + T).
 | QPEE-NR1 | Breakouts without a retest, pullback depth, current-day levels | 5,699 breakouts, 2010–2017 | All 26 candidates fail | No edge |
 | QPEE-LB1 | Sweeps and breakouts of day, week, month and swing levels | 2018–2019, read once | 22 fail, 3 too few trades | No edge |
 | QPEE-TF1 | Tick flow in the alert candle | 2010–2019 ticks | All 4 filters fail, net R below 0 | No edge |
-| QPEE-SQ1 | Day sequence of previous-day and session levels | 136 trades, 2010–2019 | One rule passed on data already read: 66.2% against 57.7% random | Not distinguishable from the luck of the search (deflated Sharpe with N = 4,501) |
+| QPEE-SQ1 | Day sequence of previous-day and session levels | 136 trades, 2010–2019 | One rule passed on data already read: 66.2% against 57.7% random | Not distinguishable from the luck of the search (deflated Sharpe with N = 4,505) |
 | QPEE-CF1, part A | The two leads on newer data | 94 and 88 trades, 2020–2026 | 57.4% against 57.0% random; 56.8% against 51.1% | Neither confirmed |
+| QPEE-OV1 (26 Dec) | Entering $10–$20 beyond the alert price after a level is taken against the macro and micro direction | 976 events, 2020–2026 | +$10 first 54.5–56.3% at the three limits against 57.3–58.6% random; every entry loses 0.14–0.23 R after costs | [No edge](qpee/OV1_RESULTS.md) |
 | F4 and F4-WF | Four winning trades of 11 Dec as rules | 2020–2026, walk-forward | Same rate as random; −0.04 to −0.11 R | Not supported |
 | F4-FP | The four trades' own conditions as criteria | 2020–2026 | Best 61.1% against 61.9% random | 3 fail, 1 too few |
 | Broker replay | The H2–H6 arms on the operator's own broker prices | 780 trades, 7 Sep–26 Oct | H4 5m reached +$10 in 33.3% against 38.3% random; 98% of outcomes match the website's | No edge |
@@ -384,7 +385,7 @@ These are the gaps the project knows about on 22 December 2026. Evidence is RECO
 | GA-41 | High | The engine's price source is the least accurate one. Twelve Data differs from the live OANDA stream by $0.66 at the median and $2.17 at the 95th percentile; OANDA, COMEX and Dukascopy agree within $0.05–0.14 | 45 trading hours, 17–21 Dec | The operator's own broker feed. It is built and waiting for account approval |
 | GA-42 | High | The engine's probability is wrong: it says 54%, and 26% happened | 43 trades; ranking no better than a coin toss (AUC 0.486) | Nothing to calibrate until an edge exists. The site labels it NOT CALIBRATED |
 | GA-01 | High | No unread history is left. 2010 to 2026 has been read, and 2009 failed its data check | [Data access log](DATA_ACCESS_LOG.md): 35 of 65 studies read a contaminated period; the check fails on an unlogged read | The log and the wording are done. The lost seal cannot be repaired: only forward data can confirm a rule |
-| GA-02 | Low | 667 of the 4,501 rules have no net result with an interval, so they count in N but could not be scored | [N recomputed](N_RECOMPUTATION.md) | Rebuilding their trade series. The merged ledger and the programme-wide correction are done |
+| GA-02 | Low | 667 of the 4,505 rules have no net result with an interval, so they count in N but could not be scored | [N recomputed](N_RECOMPUTATION.md) | Rebuilding their trade series. The merged ledger and the programme-wide correction are done |
 | GA-43 | High | The forward test keeps restarting: 11 engine keys since 26 Sep, and six of the first 10 lasted about 6 days or less. The current one, at 19 days, is the longest | `holdout_manifest.json` | No engine changes until a decision point is reached |
 | GA-08 | High | Live samples are too small for a verdict. The primary arm has 3 of 50 trades and is not expected to reach 50 before its deadline; 4h sweeps would reach 100 in January 2028 | [Forward reachability](FORWARD_REACHABILITY.md) (projection) | Time. [Amendment K](PROPOSED_AMENDMENT_K.md), approved on 23 December, fixes one reading of each sweep and breakout group by 30 June 2027 |
 | GA-06 | Medium | "Registered before code" rests on commit order, and approvals are quoted from chat | GitHub push times were added in PR #144 | Approvals given on GitHub, or outside time-stamping |
