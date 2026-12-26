@@ -254,7 +254,8 @@ class Pool:
         key = self.week[kk] * 10 + self.terc[kk]
         o = np.argsort(key, kind="stable")
         u, a = np.unique(key[o], return_index=True)
-        self.g = {int(w): kk[o][x:y] for w, x, y in zip(u, a, np.r_[a[1:], len(kk)])}
+        ko = kk[o]
+        self.g = {int(w): ko[x:y] for w, x, y in zip(u, a, np.r_[a[1:], len(kk)])}
         self.memo: dict = {}
 
     def draw(self, k: int, unit: int, size: int) -> np.ndarray:
