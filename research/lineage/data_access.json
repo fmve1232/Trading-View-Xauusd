@@ -1338,7 +1338,8 @@
     "QPEE-OV1.json"
    ],
    "modules": [
-    "qpee_ov1.py"
+    "qpee_ov1.py",
+    "qpee_ov1_report.py"
    ],
    "reads": [
     "DEV",

@@ -8,7 +8,7 @@ import pytest
 
 from quantum import holdout
 from quantum.data import sources
-from quantum.research import b32 as B, qpee_ov1 as O
+from quantum.research import b32 as B, qpee_ov1 as O, qpee_ov1_report as Q
 
 T0 = pd.Timestamp("2026-06-02 08:00", tz="UTC")                                 # a Tuesday
 S = 1.0                                                                         # A0 = 3600
@@ -423,6 +423,63 @@ def test_the_gate_stops_on_missing_macro_data(tmp_path, monkeypatch):
     assert O.read_series(str(tmp_path / "dxy.csv")).to_numpy() == pytest.approx(dx.to_numpy())
     monkeypatch.setattr(sources, "fred", lambda *a: rl[rl.index < "2026-11-01"])
     assert not O.gate("rd", str(tmp_path))["passed"]
+
+
+@pytest.fixture(scope="module")
+def ran(sim, tmp_path_factory):
+    """Gate and study end to end on a simulated history, through the same files the GitHub run uses."""
+    df, eur, dx, rl = sim[:4]
+    tmp, mp = tmp_path_factory.mktemp("ov1"), pytest.MonkeyPatch()
+    mp.setattr(O.B3, "load", lambda rd, st: (df.assign(volume=0.0)[["open", "high", "low", "close"]], {"research": {}}))
+    mp.setattr(O.B5, "load_eur", lambda rd: eur)
+    mp.setattr(sources, "yahoo", lambda *a: pd.DataFrame({"close": dx}))
+    mp.setattr(sources, "fred", lambda *a: rl)
+    try:
+        assert O.main(["gate", "--rd", "x", "--macro", str(tmp), "--out", str(tmp / "qpee_ov1_gate.json")]) == 1       # the short history ends early
+        assert O.main(["study", "--rd", "x", "--macro", str(tmp), "--out", str(tmp / "qpee_ov1.json")]) == 0
+    finally:
+        mp.undo()
+    ms, res = {"mean": 0.001, "se": 0.002}, json.loads((tmp / "qpee_ov1.json").read_text())
+    cal = {"sims": 160, "units": {c: {"lift": ms, "lift_after": ms, "decided_per_sim": 300} for c in O.CANDS}, "map_event": res["map"]["event_share"]}
+    (tmp / "qpee_ov1_calibration.json").write_text(json.dumps(cal))
+    return tmp, res
+
+
+def _doc(ran, monkeypatch, edit=lambda r: None):
+    res = json.loads(json.dumps(ran[1]))
+    edit(res)
+    monkeypatch.setattr(Q, "load", lambda n: res if n == "qpee_ov1.json" else json.loads((ran[0] / n).read_text()))
+    return Q.doc(), res
+
+
+def test_the_study_end_to_end_equals_the_analysis(ran, sim):
+    r = O.analyse(sim[4], sim[5])
+    assert {k: ran[1][k] for k in r} == json.loads(json.dumps(r)) and ran[1]["code_sha256"] == O.code_hash()
+
+
+def test_the_results_page_says_what_the_file_says(ran, monkeypatch):
+    t, res = _doc(ran, monkeypatch)
+    assert "None of the four entries met" in t and "The 90% target is not met" in t and "validated" not in t
+    for c in O.CANDS:
+        a = res["units"][c]["+10"]
+        row = next(x for x in t.splitlines() if x.startswith(f"| {c}:"))
+        assert f"| {a['decided']} |" in row and f"**{res['units'][c]['verdict']}**" in row and (a["rate"] is None or f"{100 * a['rate']:.1f}%" in row)
+
+    def win(r):
+        u = r["units"]["OV-L10"]
+        u["verdict"], u["checks"], r["verdict"], r["target_90"] = "PROMISING ON READ DATA", {k: True for k in u["checks"]}, "PROMISING ON READ DATA", "MET"
+    t, _ = _doc(ran, monkeypatch, win)
+    assert "1 of the four entries met every condition: OV-L10" in t and "promising, not validated" in t and "every condition met" in t and "The 90% target is met" in t
+
+
+def test_the_trial_log_gets_four_lines_once(ran, monkeypatch, tmp_path):
+    _doc(ran, monkeypatch)
+    p = tmp_path / "t.jsonl"
+    p.write_text('{"registration": "OLD", "unit": "x"}\n')
+    assert Q.log_trials(str(p)) == 4 and Q.log_trials(str(p)) == 0
+    rows = [json.loads(x) for x in p.read_text().splitlines()]
+    assert [r["unit"] for r in rows[1:]] == list(O.CANDS) and {r["registration"] for r in rows[1:]} == {"QPEE-OV1"}
+    assert all(r["verdict"] == ran[1]["units"][r["unit"]]["verdict"] and r["decided"] == ran[1]["units"][r["unit"]]["+10"]["decided"] for r in rows[1:])
 
 
 def test_it_is_research_only_and_follows_the_registration():
