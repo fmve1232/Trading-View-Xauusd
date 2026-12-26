@@ -1337,7 +1337,9 @@
    "registrations": [
     "QPEE-OV1.json"
    ],
-   "modules": [],
+   "modules": [
+    "qpee_ov1.py"
+   ],
    "reads": [
     "DEV",
     "VAL",
