@@ -1,0 +1,5 @@
+/home/runner/work/_temp/ledger
+11 keys, 4,295 trades checked; current key 744b1af2106fd6b4:fd1bc3030895d77e
+explained: 13 trades, h6: closed arm, its final record stays in the live file
+isolated trades of closed arms: 15
+unexplained exceptions: 0

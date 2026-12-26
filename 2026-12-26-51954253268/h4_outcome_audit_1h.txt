@@ -1,0 +1,312 @@
+{
+ "source": "twelvedata:XAU/USD",
+ "tf": "1h",
+ "bars": 4920,
+ "from": "2026-03-02 15:00:00+00:00",
+ "to": "2026-12-25 12:00:00+00:00",
+ "engine_version": "Q7.2-web.11",
+ "triggers": {
+  "trigger_bars": 1498,
+  "trades_opened": 887,
+  "closed": 886,
+  "triggers_not_opened": 611,
+  "per_100_bars": 30.4,
+  "note": "a trigger opens a trade only when flat or opposite (flip); a same-direction trigger while in a trade is ignored; a trigger without valid levels is skipped"
+ },
+ "independence": {
+  "overlapping_positions": 0,
+  "note": "one position at a time by construction",
+  "next_entry_same_bar_as_exit": 758,
+  "next_entry_within_4_bars": 852,
+  "lag1_autocorr_r": 0.029
+ },
+ "record": {
+  "n": 886,
+  "win_pct": 39.1,
+  "wilson": [
+   35.9,
+   42.3
+  ],
+  "avg_win_r": 0.729,
+  "avg_loss_r": -0.552,
+  "median_win_r": 0.495,
+  "median_loss_r": -0.481,
+  "gross_exp_r": -0.022,
+  "net_exp_r": -0.0517,
+  "cost_r": 0.0297,
+  "pf": 0.858,
+  "t": -1.82,
+  "sum_r": -45.85,
+  "max_dd_r": 59.29,
+  "avg_bars": 5.0,
+  "median_bars": 3.0,
+  "net_exp_ci": [
+   -0.1059,
+   0.0038
+  ]
+ },
+ "by_exit": {
+  "FLIP": {
+   "n": 563,
+   "share_pct": 63.5,
+   "win_pct": 25.2,
+   "mean_r": -0.153,
+   "tp1_hit_pct": 9.1
+  },
+  "TP2": {
+   "n": 133,
+   "share_pct": 15.0,
+   "win_pct": 100.0,
+   "mean_r": 1.08,
+   "tp1_hit_pct": 100.0
+  },
+  "SL": {
+   "n": 112,
+   "share_pct": 12.6,
+   "win_pct": 0.0,
+   "mean_r": -1.037,
+   "tp1_hit_pct": 0.0
+  },
+  "BE": {
+   "n": 63,
+   "share_pct": 7.1,
+   "win_pct": 98.4,
+   "mean_r": 0.284,
+   "tp1_hit_pct": 100.0
+  },
+  "BE_GAP": {
+   "n": 12,
+   "share_pct": 1.4,
+   "win_pct": 75.0,
+   "mean_r": 0.07,
+   "tp1_hit_pct": 100.0
+  },
+  "SL_GAP": {
+   "n": 3,
+   "share_pct": 0.3,
+   "win_pct": 0.0,
+   "mean_r": -2.1,
+   "tp1_hit_pct": 0.0
+  }
+ },
+ "advertised_vs_realised": {
+  "median_advertised_tp1_rr": 1.07,
+  "mean_advertised_tp1_rr": 1.53,
+  "realised_avg_win_over_avg_loss": 1.32,
+  "breakeven_win_pct_at_realised_payoff": 43.1,
+  "tp1_reached_pct": 29.2,
+  "stop_hit_before_tp1_pct": 13.0
+ },
+ "excursions": {
+  "mfe_r_median": 0.468,
+  "mfe_r_p75": 0.992,
+  "mae_r_median": 0.431,
+  "reached_1r_mfe_pct": 24.7,
+  "reached_2r_mfe_pct": 7.1,
+  "trades_with_a_bar_touching_both_stop_and_tp1": 6,
+  "trades_crossing_17h_new_york": 188,
+  "note": "MFE / MAE from bar highs and lows after entry up to the exit bar; no tick data, so the order inside a bar is unknown"
+ },
+ "by_dir": {
+  "SHORT": {
+   "n": 457,
+   "win_pct": 41.8,
+   "wilson": [
+    37.4,
+    46.4
+   ],
+   "avg_win_r": 0.778,
+   "avg_loss_r": -0.554,
+   "median_win_r": 0.476,
+   "median_loss_r": -0.482,
+   "gross_exp_r": 0.0328,
+   "net_exp_r": 0.003,
+   "cost_r": 0.0297,
+   "pf": 0.994,
+   "t": 0.07,
+   "sum_r": 1.38,
+   "max_dd_r": 20.6,
+   "avg_bars": 5.0,
+   "median_bars": 3.0
+  },
+  "LONG": {
+   "n": 429,
+   "win_pct": 36.1,
+   "wilson": [
+    31.7,
+    40.8
+   ],
+   "avg_win_r": 0.669,
+   "avg_loss_r": -0.551,
+   "median_win_r": 0.509,
+   "median_loss_r": -0.48,
+   "gross_exp_r": -0.0804,
+   "net_exp_r": -0.1101,
+   "cost_r": 0.0297,
+   "pf": 0.726,
+   "t": -3.11,
+   "sum_r": -47.22,
+   "max_dd_r": 48.1,
+   "avg_bars": 5.0,
+   "median_bars": 3.0
+  }
+ },
+ "by_session": {
+  "ASIAN": {
+   "n": 302,
+   "win_pct": 40.7,
+   "wilson": [
+    35.3,
+    46.4
+   ],
+   "avg_win_r": 0.756,
+   "avg_loss_r": -0.552,
+   "median_win_r": 0.484,
+   "median_loss_r": -0.513,
+   "gross_exp_r": 0.0125,
+   "net_exp_r": -0.0197,
+   "cost_r": 0.0322,
+   "pf": 0.895,
+   "t": -0.38,
+   "sum_r": -5.94,
+   "max_dd_r": 11.9,
+   "avg_bars": 5.8,
+   "median_bars": 4.0
+  },
+  "LONDON": {
+   "n": 173,
+   "win_pct": 38.2,
+   "wilson": [
+    31.2,
+    45.6
+   ],
+   "avg_win_r": 0.705,
+   "avg_loss_r": -0.633,
+   "median_win_r": 0.412,
+   "median_loss_r": -0.606,
+   "gross_exp_r": -0.0943,
+   "net_exp_r": -0.1226,
+   "cost_r": 0.0283,
+   "pf": 0.707,
+   "t": -1.86,
+   "sum_r": -21.21,
+   "max_dd_r": 23.27,
+   "avg_bars": 4.0,
+   "median_bars": 2.0
+  },
+  "NY": {
+   "n": 97,
+   "win_pct": 34.0,
+   "wilson": [
+    25.4,
+    43.9
+   ],
+   "avg_win_r": 0.625,
+   "avg_loss_r": -0.515,
+   "median_win_r": 0.511,
+   "median_loss_r": -0.364,
+   "gross_exp_r": -0.1008,
+   "net_exp_r": -0.1272,
+   "cost_r": 0.0264,
+   "pf": 0.654,
+   "t": -1.72,
+   "sum_r": -12.34,
+   "max_dd_r": 19.82,
+   "avg_bars": 4.5,
+   "median_bars": 3.0
+  },
+  "OFF": {
+   "n": 94,
+   "win_pct": 38.3,
+   "wilson": [
+    29.1,
+    48.4
+   ],
+   "avg_win_r": 0.856,
+   "avg_loss_r": -0.535,
+   "median_win_r": 0.53,
+   "median_loss_r": -0.501,
+   "gross_exp_r": 0.0329,
+   "net_exp_r": -0.0021,
+   "cost_r": 0.035,
+   "pf": 0.978,
+   "t": -0.02,
+   "sum_r": -0.2,
+   "max_dd_r": 7.63,
+   "avg_bars": 5.1,
+   "median_bars": 3.0
+  },
+  "NY-KZ": {
+   "n": 91,
+   "win_pct": 41.8,
+   "wilson": [
+    32.2,
+    52.0
+   ],
+   "avg_win_r": 0.547,
+   "avg_loss_r": -0.493,
+   "median_win_r": 0.39,
+   "median_loss_r": -0.411,
+   "gross_exp_r": -0.0342,
+   "net_exp_r": -0.0586,
+   "cost_r": 0.0244,
+   "pf": 0.876,
+   "t": -0.86,
+   "sum_r": -5.33,
+   "max_dd_r": 9.53,
+   "avg_bars": 4.8,
+   "median_bars": 3.0
+  },
+  "LON-CL": {
+   "n": 52,
+   "win_pct": 38.5,
+   "wilson": [
+    26.5,
+    52.0
+   ],
+   "avg_win_r": 0.625,
+   "avg_loss_r": -0.423,
+   "median_win_r": 0.503,
+   "median_loss_r": -0.356,
+   "gross_exp_r": 0.0043,
+   "net_exp_r": -0.0202,
+   "cost_r": 0.0244,
+   "pf": 0.997,
+   "t": -0.21,
+   "sum_r": -1.05,
+   "max_dd_r": 5.14,
+   "avg_bars": 5.6,
+   "median_bars": 3.5
+  },
+  "LON-KZ": {
+   "n": 50,
+   "win_pct": 40.0,
+   "wilson": [
+    27.6,
+    53.8
+   ],
+   "avg_win_r": 1.077,
+   "avg_loss_r": -0.565,
+   "median_win_r": 0.835,
+   "median_loss_r": -0.446,
+   "gross_exp_r": 0.1227,
+   "net_exp_r": 0.0917,
+   "cost_r": 0.031,
+   "pf": 1.474,
+   "t": 0.6,
+   "sum_r": 4.58,
+   "max_dd_r": 6.59,
+   "avg_bars": 5.0,
+   "median_bars": 4.0
+  },
+  "LON-FIX": {
+   "n": 27,
+   "win_pct": 37.0,
+   "wilson": [
+    21.5,
+    55.8
+   ],
+   "avg_win_r": 0.661,
+   "avg_loss_r": -0.646,
+   "median_win_r": 0.667,
+   "med
