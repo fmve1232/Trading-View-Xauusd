@@ -423,6 +423,11 @@ def test_the_gate_stops_on_missing_macro_data(tmp_path, monkeypatch):
     assert O.read_series(str(tmp_path / "dxy.csv")).to_numpy() == pytest.approx(dx.to_numpy())
     monkeypatch.setattr(sources, "fred", lambda *a: rl[rl.index < "2026-11-01"])
     assert not O.gate("rd", str(tmp_path))["passed"]
+    monkeypatch.setattr(sources, "fred", lambda *a: rl)
+    for end, ok in (("2026-11-18 21:40", True), ("2026-11-18 21:35", False)):                    # amendment A2: the file's last bar
+        cut = df[df.index <= pd.Timestamp(end, tz="UTC")]
+        monkeypatch.setattr(O.B3, "load", lambda rd, st, c=cut: (c.assign(volume=0.0)[["open", "high", "low", "close"]], {"research": {}}))
+        assert O.gate("rd", str(tmp_path))["passed"] is ok, end
 
 
 @pytest.fixture(scope="module")

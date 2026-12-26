@@ -20,6 +20,7 @@ Choices the registration left open, fixed here before any real outcome:
 - p = (1 + resamples at or below zero) / (resamples + 1).
 - Amendment A1 (research/registrations/QPEE-OV1-A1.json): a second control from the 7 days AFTER the trade, because days before the event
   helped to make the trend that chose the direction. A candidate has to beat both controls.
+- Amendment A2 (QPEE-OV1-A2.json): the data gate asks for the gold file's real last bar, 2026-11-18 21:40 UTC, not 2026-11-25.
 - Net R is over every filled trade, timeouts included; rates and lift are over decided trades.
 """
 from __future__ import annotations
@@ -59,6 +60,7 @@ K_RND, K_MAP, MIN_MATCH = 50, 20, 5
 AFTER_DAYS = 7                                                                  # amendment A1: the second control's days after the trade
 MIN_DECIDED, ALPHA = 300, 0.05
 CUT = pd.Timestamp("2026-11-26", tz="UTC")
+GOLD_LAST = pd.Timestamp("2026-11-18 21:40", tz="UTC")                          # amendment A2: the last bar of the registered gold file
 LOWS = ("PDL", "PWL", "PML", "ASL", "LOL", "NYL")
 HIGHS = ("PDH", "PWH", "PMH", "ASH", "LOH", "NYH")
 CLASSES = ("WITH", "OVER_10_15", "OVER_15_20", "OVER_20", "NEVER", "QUIET")
@@ -506,7 +508,7 @@ def read_series(path: str) -> pd.Series:
 
 
 def gate(rd: str, macro: str) -> dict:
-    """Before any outcome: the gold file reaches 2026-11-25; DXY and DFII10 each give a sign input on at least 95% of the trading dates."""
+    """Before any outcome: the gold file reaches its last bar, 2026-11-18 21:40 (amendment A2); DXY and DFII10 each give a sign input on at least 95% of the trading dates."""
     check_reused()
     df, rep = load_gold(rd)
     dxy, real = sources.yahoo("DX-Y.NYB", "1d", "10y")["close"], sources.fred("DFII10")
@@ -517,7 +519,7 @@ def gate(rd: str, macro: str) -> dict:
     D = np.unique(((pd.DatetimeIndex(cal["trading_date"]) - pd.Timestamp("1970-01-01")) // pd.Timedelta(days=1)).to_numpy(np.int64))
     cov = {"dxy": float(np.mean(~np.isnan(daily_sign(dxy, D, 5, 0)))), "dfii10": float(np.mean(~np.isnan(daily_sign(real, D, 1, 2))))}
     eur = B5.load_eur(rd)
-    checks = {"gold_reaches_2026_11_25": bool(len(df) and df.index[-1] >= pd.Timestamp("2026-11-25", tz="UTC")), "dxy_95": cov["dxy"] >= 0.95, "dfii10_95": cov["dfii10"] >= 0.95}
+    checks = {"gold_reaches_2026_11_18_2140": bool(len(df) and df.index[-1] >= GOLD_LAST), "dxy_95": cov["dxy"] >= 0.95, "dfii10_95": cov["dfii10"] >= 0.95}
     return {"registration": REG, "utc": datetime.now(timezone.utc).isoformat(), "gold": rep["research"], "gold_last_used": str(df.index[-1]), "gold_bars": len(df),
             "trading_dates": int(len(D)), "coverage": cov, "dxy_rows": int(len(dxy)), "dfii10_rows": int(len(real)), "eur_rows": 0 if eur is None else int(len(eur)),
             "checks": checks, "passed": all(checks.values()), "input_sha256": H.data_hash(df), "code_sha256": code_hash()}

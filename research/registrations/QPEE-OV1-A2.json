@@ -1,0 +1,19 @@
+{
+ "id": "QPEE-OV1-A2",
+ "amends": "QPEE-OV1 (with QPEE-OV1-A1)",
+ "created_utc": "2026-12-26",
+ "kind": "pre-outcome amendment: the end date of the gold data in the data gate",
+ "operator_approval": "2026-12-26: \"Approve\", to the question: \"Do you approve amendment A2, which ends the gold data at 18 Nov 2026, 21:40 UTC instead of 25 Nov, and then running QPEE-OV1 once?\"",
+ "outcomes_seen_before_this_amendment": "None. Run 52003469694 stopped at the data gate, before the study step. Its gate file holds row counts, dates and coverage only (research/results/qpee_ov1_gate_run1.json).",
+ "finding": {
+  "gate": "The registration names the file TD_XAU_USD_5min on the research-data branch (commit 48fd0f876) and asks that it reach 2026-11-25. That file ends at 2026-11-18 21:40 UTC. 2026-11-25 17:30 UTC is where TD_EUR_USD_15min ends. DXY and DFII10 passed with 100% of trading dates covered.",
+  "consequence": "As written, the gate could never pass on the registered file."
+ },
+ "change": "The gate asks for the gold file's real last bar, 2026-11-18 21:40 UTC. No bar is added from another source. The study uses 2020-03-16 to 2026-11-18.",
+ "code": "Only the gate's date check and comments changed in quantum/research/qpee_ov1.py. The analysis gives identical output before and after on a simulated history, so the calibration of A1 stands.",
+ "workflow": "The workflow now pulls only the working branch before it pushes. The first run spent 10 minutes fetching every branch.",
+ "unchanged": "Everything else in QPEE-OV1 and QPEE-OV1-A1: bias, levels, events, candidates, stops, exits, costs, controls, pass rule, 300 trades, both periods, the 90% rule, one run, no rescue.",
+ "code_sha256_16": {
+  "quantum/research/qpee_ov1.py": "f50f2e7810691dd2"
+ }
+}

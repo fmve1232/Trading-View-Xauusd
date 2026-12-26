@@ -62,7 +62,8 @@ M = [("daily value of the day itself", "if business_lag else D - 1", "if busines
      ("one period is enough", '"both_periods": all(', '"both_periods": any('),
      ("ninety by the rate", 'a["wilson95"][0] >= 0.90', 'a["wilson95"][1] >= 0.90'),
      ("the study may run again", "if os.path.exists(a.out):", "if False:"),
-     ("gate ignores the real yield", "all(checks.values()), \"input_sha256\"", "checks[\"dxy_95\"], \"input_sha256\"")]
+     ("gate ignores the real yield", "all(checks.values()), \"input_sha256\"", "checks[\"dxy_95\"], \"input_sha256\""),
+     ("gate accepts a short gold file", "df.index[-1] >= GOLD_LAST", "df.index[-1] >= CUT - pd.Timedelta(days=60)")]
 
 
 def one(m) -> tuple[str, bool]:

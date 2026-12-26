@@ -1336,7 +1336,8 @@
    ],
    "registrations": [
     "QPEE-OV1.json",
-    "QPEE-OV1-A1.json"
+    "QPEE-OV1-A1.json",
+    "QPEE-OV1-A2.json"
    ],
    "modules": [
     "qpee_ov1.py",
