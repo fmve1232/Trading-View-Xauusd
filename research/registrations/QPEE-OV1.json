@@ -1,0 +1,82 @@
+{
+ "id": "QPEE-OV1",
+ "title": "The overshoot after a liquidation against the day's macro and micro bias: does entering $10-$20 beyond the alert price reach +$10 before the stop more often than matched random entries, with positive net R?",
+ "created_utc": "2026-12-26",
+ "status": "REGISTERED before any code or outcome of this study. Approved by the operator on 2026-12-26.",
+ "operator_instruction": "2026-12-26: \"After the liquidity, market should go in the favor of macro and micro indicators calculation, but in some cases market go against for few dollars, 10 to 15, or in some cases $20, then revert back to the direction of micro and macro indicators. So we have to mark those entry points that will be fulfilled our target of 90% accuracy achievement.\" On docs/qpee/PROPOSAL_QPEE_OV1.md: \"Yes, approved, run QPEE-OV1 as written\". The question answered was whether to run it once, exactly as written, ahead of the execution-data review of the 2026-12-08 decision.",
+ "proposal": "docs/qpee/PROPOSAL_QPEE_OV1.md (commit bef3d63)",
+ "data": {
+  "gold": "Twelve Data XAU/USD 5-minute, research-data branch TD_XAU_USD_5min, loaded with b33.load (integrity scan, market-closed bars dropped), bars before 2026-11-26 00:00 UTC",
+  "eurusd": "Twelve Data EUR/USD 15-minute, TD_EUR_USD_15min",
+  "daily": "Yahoo DX-Y.NYB daily closes (10y range) and FRED DFII10, fetched once in the run by quantum/data/sources.py; not stored",
+  "read_status": "2020-2026 gold prices were read by many studies. The result can reject the idea or make it promising, never confirm it (Amendment J). No live forward record is read (Amendment K).",
+  "gate": "Before any outcome: the gold file reaches 2026-11-25, and DXY and DFII10 each give a non-missing sign input on at least 95% of the trading dates. Otherwise the run stops with no outcome."
+ },
+ "bias": {
+  "macro": "majority of three signs, each oriented to gold: -sign(DXY close change over 5 observations; last close dated before the UTC date D of the decision), -sign(DFII10 change over 1 observation; last observation dated at least 2 business days before D), +sign(EUR/USD 4-hour change, b35.eur_align at the decision time). Any missing or zero sign = no bias. A daily series whose last usable observation is more than 7 calendar days old = missing.",
+  "micro": "b34.trends 1h and 4h (EMA50 against EMA200 on the last completed bar), equal and not zero",
+  "d": "exists only when macro = micro",
+  "clarification_1": "B7's USD5 / REAL1 also had a noise filter (|change| at least its 252-observation median). The proposal's text says 'signs' of the changes and does not mention the filter. The plain signs are used. Reason, stated before any count or outcome: each filter passes about half the days by construction, so with 'a zero sign means no bias' about a quarter of the days would remain, and the 300-trade rule could hardly be met."
+ },
+ "event": {
+  "bars": "complete 15-minute bars built from the 5-minute bars (b32.htf)",
+  "levels": "shadow.build_pools on the 15-minute bars: PDH/PDL, PWH/PWL, last completed Asia / London / New York session high / low; previous calendar month of trading dates by the same function (prev_group), not where the previous month is the first in the data",
+  "intact": "an instance is a run of bars with the same level value; it is consumed by the first bar that trades beyond it. If the close before that bar was already beyond the level, it is consumed without an event.",
+  "event": "the first bar whose low is below an intact low while d = +1 (high above an intact high while d = -1), whether it closes back inside (sweep) or beyond (breakout). One event per bar; every level taken is recorded",
+  "decision": "t0 = the event bar's close; i = its last 5-minute bar; A0 = that close; s = A0 / 3600. Bias is read at t0.",
+  "start_end": "after b32.WARMUP (30 days); events whose 8-hour order window plus 288-bar horizon does not fit in the data are left out"
+ },
+ "part_1_map": {
+  "status": "description only; it decides nothing",
+  "classes": "over the next 288 five-minute bars, from A0: WITH = +10 s before -10 s; OVER_10_15 / OVER_15_20 / OVER_20 = -10 s first and price later came back to A0, by the deepest point before the return; NEVER = -10 s first and no return; QUIET = neither. A bar touching both +10 s and -10 s counts as -10 s first.",
+  "comparison": "the same table for matched random times (same rule as the control, up to 20 per event)"
+ },
+ "candidates": {
+  "OV-L10 / OV-L15 / OV-L20": "limit at A0 - d x 10 / 15 / 20 s; valid for 5-minute bars that open within 8 hours of t0; cancelled when a bar trades +10 s from A0 (a bar that does both = cancelled); filled when price trades through the limit by half the modelled spread, at the limit or the bar's better open; an open beyond limit - d x 13 s cancels (b32.fill). Stop 13 s from the fill, live in the fill bar; the target counts from the next bar.",
+  "OV-RC": "price trades at least 10 s beyond A0 against d, not yet having traded +10 s; then the first 5-minute bar (that bar included) whose close is beyond the previous 5-minute bar's extreme in d; market entry at the next open, which must be within 8 hours of t0; cancelled when +10 s from A0 trades first. Stop 0.5 s beyond the extreme since t0, at least 5 s from the entry; above 13 s, or an entry beyond the extreme = NOT TAKEN.",
+  "BASE": "reported only: market at the next open after t0, stop 13 s",
+  "one_position": "per candidate, an event is skipped while the candidate's order or position from an earlier event is alive"
+ },
+ "exits": "+10 s decides; +15 s and +20 s are reported. b32.race: 288 bars; a bar with both stop and target = AMBIGUOUS, counted as the stop; TIMEOUT is not decided, and closes at the last close for net R.",
+ "costs": "b32.trade_cost, as B34 (spread by session, $0.20 slippage a side, $0.07 commission, news window x3, $0.20 more on a stop), also for limit fills. Size: b33.size, $650 including cost. net R = net / stop distance. Sensitivity, not deciding: cost_model screen_x1 and zero cost.",
+ "control": {
+  "rule": "for each filled trade up to 50 market entries at the next open: same direction, same stop and targets in s; same ISO week, another trading date; New York clock within 60 minutes of the trade's fill bar, else 120; same volatility tercile (ATR14 of 5-minute bars / s, terciles by calendar year). Fewer than 5 matches = no control, and the trade is left out of the lift only.",
+  "calibration": "Before the real run the finished code is run on simulated random walks, which have no edge. The lift there should be zero. If the week-matched control is off by more than 1 point for a candidate, an amendment written before any real outcome states how it is handled."
+ },
+ "family_and_pass_rule": {
+  "family": "the four candidates at +10 s, whole period",
+  "pass": [
+   "lift over random > 0 with one-sided day-cluster bootstrap p, Holm over four, below 0.05",
+   "lower 95% bound of the mean net R above zero",
+   "at least 300 decided trades, else INSUFFICIENT",
+   "mean lift and mean net R both above zero in 2020-2023 and in 2024-2026"
+  ],
+  "statistics": "clusters = trading date of the event; 10,000 resamples; seed 20261226",
+  "target_90": "judged separately: met only if the lower Wilson 95% bound of the +10 s rate is at least 90%"
+ },
+ "verdict_words": "PROMISING ON READ DATA / FAIL / INSUFFICIENT; no candidate passing = NO OVERSHOOT EDGE",
+ "no_rescue": "one run. No other depth, stop, bias rule, level or window afterwards. A bug found after the run is fixed in a dated amendment and the run repeated in full; both runs are kept.",
+ "order_of_work": [
+  "this registration and its data-access entry",
+  "code and tests",
+  "random-walk calibration",
+  "one run on GitHub Actions",
+  "results, trial log, merged ledger, decision log"
+ ],
+ "outputs": [
+  "research/results/qpee_ov1.json (aggregates only)",
+  "docs/qpee/OV1_RESULTS.md",
+  "research/trials.jsonl (four lines)"
+ ],
+ "reused_code_sha256_16": {
+  "quantum/research/b32.py": "1a6a8451b3987a67",
+  "quantum/research/b33.py": "c99e4e03cebb5325",
+  "quantum/research/b34.py": "505793569793b577",
+  "quantum/research/b35.py": "bf00bf4f9ba873c2",
+  "quantum/shadow.py": "40e6cbece5cf4508",
+  "quantum/sessions.py": "647e360db43eb3ea",
+  "quantum/ta.py": "662fd4e978cab46d",
+  "audit/tools/cost_model.py": "a486be22da56493b"
+ },
+ "unchanged": "engine, freeze key, alerts, forward records, Pine files, B36 / B37 records. NO VALIDATED EDGE = NO TRADE stands."
+}

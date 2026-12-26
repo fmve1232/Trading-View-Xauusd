@@ -1,6 +1,6 @@
 # Proposal QPEE-OV1: entering the overshoot after a liquidation against the day's macro and micro bias
 
-**Status: PROPOSAL, NOT APPROVED, NOT RUN** (written 2026-12-26). No data has been read for it and no code exists.
+**Status: APPROVED by the operator on 2026-12-26** ("Yes, approved, run QPEE-OV1 as written"). Registration: `research/registrations/QPEE-OV1.json`.
 
 **Operator's request, 2026-12-26.** *"After the liquidity, market should go in the favor of macro and micro indicators
 calculation, but in some cases market go against for few dollars, 10 to 15, or in some cases $20, then revert back ...

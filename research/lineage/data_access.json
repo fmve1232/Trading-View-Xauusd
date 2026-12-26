@@ -1328,6 +1328,26 @@
    "first_utc": "2026-12-21T11:56:48.162434+00:00",
    "last_utc": "2026-12-21T11:56:48.162538+00:00",
    "purpose": "the two leads on 2020-2026 ticks; part B reads forward data once"
+  },
+  {
+   "study": "QPEE-OV1",
+   "ledger_names": [
+    "QPEE-OV1"
+   ],
+   "registrations": [
+    "QPEE-OV1.json"
+   ],
+   "modules": [],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-26T00:00:00+00:00",
+   "last_utc": "2026-12-26T00:00:00+00:00",
+   "purpose": "entries $10-$20 beyond the alert price after a liquidation against the bias",
+   "approved": "Operator, 2026-12-26: \"Yes, approved, run QPEE-OV1 as written\""
   }
  ]
 }
