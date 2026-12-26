@@ -40,7 +40,12 @@ M = [("daily value of the day itself", "if business_lag else D - 1", "if busines
      ("overlapping positions", 'if ev["i"] < busy:', "if False:"),
      ("order still alive at its close", 'if ev["i"] < busy:', 'if ev["i"] <= busy:'),
      ("position not held", 'busy = z["T"][TP]["j"]', "pass"),
-     ("control on the same date", 'c = c[X.f["tdate"][c] != X.f["tdate"][k]]', "pass"),
+     ("control on the same date", "c = c[td[c] != td[k]]", "pass"),
+     ("second control from the day itself", 'td[k], side="right"): np', 'td[k], side="left"): np'),
+     ("second control over 14 days", "td[k] + AFTER_DAYS", "td[k] + 2 * AFTER_DAYS"),
+     ("second control any volatility", "c = c[self.terc[c] == self.terc[k]]", "pass"),
+     ("one control is enough", 'max(res[c]["+10"]["lift"]["p"], res[c]["+10"]["lift_after"]["p"])', 'min(res[c]["+10"]["lift"]["p"], res[c]["+10"]["lift_after"]["p"])'),
+     ("second control ignored in the periods", 'pos(p["lift"]) and pos(p["lift_after"])', 'pos(p["lift"])'),
      ("control clock ignored", "pick = c[gap <= 60]", "pick = c"),
      ("control any volatility", "vol[a] <= q[0], 0", "vol[a] <= q[0], 1"),
      ("control sees its own bar", "self.terc = np.r_[0, terc[:-1]]", "self.terc = terc"),
@@ -51,7 +56,7 @@ M = [("daily value of the day itself", "if business_lag else D - 1", "if busines
      ("map depth without the return bar", "ka + 2 + int(back[0])", "ka + 1 + int(back[0])"),
      ("resampling trades, not days", "u, inv = np.unique(days, return_inverse=True)", "u, inv = np.unique(np.arange(len(v)), return_inverse=True)"),
      ("a timeout counts as decided", 'dec = [z for z in trs if z["T"][T]["out"] != "TIMEOUT"]', "dec = list(trs)"),
-     ("no Holm", "for c, hp in zip(CANDS, ps):", 'for c, hp in zip(CANDS, [res[c]["+10"]["lift"]["p"] for c in CANDS]):'),
+     ("no Holm", "for c, hp in zip(CANDS, ps):", 'for c, hp in zip(CANDS, [max(res[c]["+10"]["lift"]["p"], res[c]["+10"]["lift_after"]["p"]) for c in CANDS]):'),
      ("net R by its mean", 'a["net_r"]["ci95"][0] > 0', 'a["net_r"]["mean"] > 0'),
      ("no minimum of trades", 'a["decided"] >= MIN_DECIDED', "True"),
      ("one period is enough", '"both_periods": all(', '"both_periods": any('),
@@ -86,8 +91,8 @@ def main() -> int:
     if "--list" in sys.argv:
         print("\n".join(m[0] for m in M))
         return 0
-    if one(("unchanged copy", "REG = \"QPEE-OV1\"\n", "REG = \"QPEE-OV1\"\n"))[1]:
-        print("the unchanged copy fails: nothing can be concluded")
+    if one(("unmutated copy", "REG = \"QPEE-OV1\"\n", "REG = \"QPEE-OV1\"\n"))[1]:
+        print("the unmutated copy fails: nothing can be concluded")
         return 1
     with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(one, M))

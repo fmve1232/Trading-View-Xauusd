@@ -224,7 +224,7 @@ def test_both_in_one_bar_is_a_loss_and_no_decision_is_a_timeout():
     assert z["out"] == "AMBIGUOUS" and z["R0"] == pytest.approx(-1)
     z = O.trades(ctx([FLAT] * 400), [ev()], "BASE")[0][0]
     assert z["T"][10.0]["out"] == "TIMEOUT"
-    z["rnd"] = {10.0: 0.5}
+    z["rnd"] = z["rnd_after"] = {10.0: 0.5}
     c = O.cell([z], 10.0, 1)
     assert (c["filled"], c["decided"], c["net_r"]["n"], c["lift"]["n"]) == (1, 0, 1, 0)
 
@@ -286,6 +286,25 @@ def test_the_control_matches_direction_week_clock_and_volatility(sim):
     assert (P.terc[j] == want[j - 1]).all() and (want[j] != want[j - 1]).sum() > 50 and set(P.terc[j]) == {0, 1, 2}       # the bar before the entry
 
 
+def test_the_second_control_uses_only_the_seven_days_after_the_trade(sim):
+    """Amendment A1: a day before the event helped to make the trend that chose the direction."""
+    X = sim[4]
+    P = O.Pool(X, 0)
+    td, n = X.f["tdate"], 0
+    for k in np.arange(6000, 14000, 777):
+        p = P.draw(int(k), 0, 50, after=True)
+        n += len(p) > 0
+        assert ((td[p] > td[k]) & (td[p] <= td[k] + 7)).all() and (P.terc[p] == P.terc[k]).all()
+        g = np.abs(X.f["nymin"][p] - X.f["nymin"][k])
+        assert (np.minimum(g, 1440 - g) <= 120).all()
+    assert n >= 8
+    z = {"k": 9000, "d": 1, "sl_s": 13.0}
+    p = P.draw(9000, 2, 50, after=True)
+    oc = [B.race(X, int(k), int(k), 1, X.o[k], 13 * X.s[k - 1], 10 * X.s[k - 1])[0] for k in p]
+    dec = [x for x in oc if x != "TIMEOUT"]
+    assert P.rate(z, 2, after=True)[10.0] == pytest.approx(sum(x == "WIN" for x in dec) / len(dec))
+
+
 def test_few_matches_give_no_control(sim, monkeypatch):
     X = sim[4]
     P = O.Pool(X, 0)
@@ -294,9 +313,10 @@ def test_few_matches_give_no_control(sim, monkeypatch):
     P.g[key] = P.g[key][:0]
     r = P.rate({"k": k, "d": 1, "sl_s": 13.0}, 0)
     assert r["n"] == 0 and r[10.0] is None
-    z = {"k": k, "day": 1, "sl_s": 13.0, "rnd": r, "T": {10.0: {"out": "WIN", "R": 0.7, "R0": 0.77, "Rs": 0.6, "usd": 1.0}}}
+    z = {"k": k, "day": 1, "sl_s": 13.0, "rnd": r, "rnd_after": {10.0: 0.4}, "T": {10.0: {"out": "WIN", "R": 0.7, "R0": 0.77, "Rs": 0.6, "usd": 1.0}}}
     c = O.cell([z], 10.0, 1)
     assert c["decided"] == 1 and c["with_control"] == 0 and c["lift"]["mean"] is None and c["lift"]["p"] == 1.0
+    assert c["with_control_after"] == 1 and c["lift_after"]["mean"] == pytest.approx(0.6) and c["random_rate_after"] == 0.4
 
 
 def test_the_control_uses_the_trades_stop_and_the_same_race(sim):
@@ -331,26 +351,27 @@ def test_the_bootstrap_resamples_days():
 
 
 def _res(**kw):
-    base = dict(p=0.001, lift=0.05, lo=0.02, dec=400, l1=0.05, l2=0.05, r1=0.1, r2=0.1, w=0.6)
+    base = dict(p=0.001, lift=0.05, pa=0.001, la=0.05, lo=0.02, dec=400, l1=0.05, l2=0.05, a1=0.05, a2=0.05, r1=0.1, r2=0.1, w=0.6)
     out = {}
     for c in O.CANDS:
         q = {**base, **kw.get(c.replace("-", "_"), kw.get("all", {}))}
-        per = lambda lf, r: {"lift": {"mean": lf}, "net_r": {"mean": r}}  # noqa: E731
-        out[c] = {"+10": {"lift": {"mean": q["lift"], "p": q["p"]}, "net_r": {"mean": 0.1, "ci95": [q["lo"], 0.3]}, "decided": q["dec"], "wilson95": [q["w"], 0.99]},
-                  "2020-2023": per(q["l1"], q["r1"]), "2024-2026": per(q["l2"], q["r2"])}
+        per = lambda lf, la, r: {"lift": {"mean": lf}, "lift_after": {"mean": la}, "net_r": {"mean": r}}  # noqa: E731
+        out[c] = {"+10": {"lift": {"mean": q["lift"], "p": q["p"]}, "lift_after": {"mean": q["la"], "p": q["pa"]}, "net_r": {"mean": 0.1, "ci95": [q["lo"], 0.3]}, "decided": q["dec"], "wilson95": [q["w"], 0.99]},
+                  "2020-2023": per(q["l1"], q["a1"], q["r1"]), "2024-2026": per(q["l2"], q["a2"], q["r2"])}
     O.verdicts(out)
     return out
 
 
 def test_the_pass_rule_needs_every_part():
     assert {r["verdict"] for r in _res().values()} == {"PROMISING ON READ DATA"}
-    for bad in (dict(p=0.2), dict(lift=-0.01), dict(lo=-0.001), dict(l1=-0.01), dict(l2=-0.01), dict(r1=-0.1), dict(r2=-0.1)):
+    for bad in (dict(p=0.2), dict(lift=-0.01), dict(lo=-0.001), dict(l1=-0.01), dict(l2=-0.01), dict(r1=-0.1), dict(r2=-0.1),
+                dict(pa=0.2), dict(la=-0.01), dict(a1=-0.01), dict(a2=-0.01)):
         assert _res(OV_L10=bad)["OV-L10"]["verdict"] == "FAIL", bad
     assert _res(OV_L10=dict(dec=299))["OV-L10"]["verdict"] == "INSUFFICIENT" and _res(OV_L10=dict(dec=300))["OV-L10"]["verdict"] == "PROMISING ON READ DATA"
 
 
 def test_holm_over_the_four_candidates_and_ninety_judged_apart():
-    r = _res(all=dict(p=0.9), OV_L10=dict(p=0.012), OV_RC=dict(p=0.02))
+    r = _res(all=dict(p=0.9), OV_L10=dict(p=0.012), OV_RC=dict(p=0.001, pa=0.02))               # the larger p of the two controls
     assert r["OV-L10"]["holm_p"] == pytest.approx(0.048) and r["OV-L10"]["verdict"] == "PROMISING ON READ DATA"
     assert r["OV-RC"]["holm_p"] == pytest.approx(0.06) and r["OV-RC"]["verdict"] == "FAIL"
     assert not r["OV-L10"]["target_90_met"] and _res(all=dict(w=0.90))["OV-L10"]["target_90_met"]
@@ -365,6 +386,7 @@ def test_the_whole_analysis_on_a_small_walk(sim):
         c = r["units"][u]["orders"]
         assert c["events"] == sum(v for k, v in c.items() if k != "events") and c["FILLED"] == r["units"][u]["+10"]["filled"]
     assert sum(r["map"]["event_count"].values()) == r["events"]["used"] and sum(r["map"]["random_share"].values()) == pytest.approx(1)
+    assert sum(r["map"]["random_after_share"].values()) == pytest.approx(1)
     assert r["verdict"] == "NO OVERSHOOT EDGE" and json.loads(json.dumps(r)) == r
 
 

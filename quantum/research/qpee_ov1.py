@@ -18,6 +18,8 @@ Choices the registration left open, fixed here before any real outcome:
 - The map: "came back" needs a later bar than the one that first reached -10 s; the depth includes the bar of the return, because the
   order inside a bar is unknown. Random times are weighted per event.
 - p = (1 + resamples at or below zero) / (resamples + 1).
+- Amendment A1 (research/registrations/QPEE-OV1-A1.json): a second control from the 7 days AFTER the trade, because days before the event
+  helped to make the trend that chose the direction. A candidate has to beat both controls.
 - Net R is over every filled trade, timeouts included; rates and lift are over decided trades.
 """
 from __future__ import annotations
@@ -54,6 +56,7 @@ SL, TP, TPS = 13.0, 10.0, (10.0, 15.0, 20.0)
 RC_BUF, RC_MIN = 0.5, 5.0
 WINDOW = 8 * 3600
 K_RND, K_MAP, MIN_MATCH = 50, 20, 5
+AFTER_DAYS = 7                                                                  # amendment A1: the second control's days after the trade
 MIN_DECIDED, ALPHA = 300, 0.05
 CUT = pd.Timestamp("2026-11-26", tz="UTC")
 LOWS = ("PDL", "PWL", "PML", "ASL", "LOL", "NYL")
@@ -255,13 +258,19 @@ class Pool:
         o = np.argsort(key, kind="stable")
         u, a = np.unique(key[o], return_index=True)
         ko = kk[o]
+        self.kk = kk
         self.g = {int(w): ko[x:y] for w, x, y in zip(u, a, np.r_[a[1:], len(kk)])}
         self.memo: dict = {}
 
-    def draw(self, k: int, unit: int, size: int) -> np.ndarray:
-        X = self.X
-        c = self.g.get(int(self.week[k] * 10 + self.terc[k]), np.zeros(0, np.int64))
-        c = c[X.f["tdate"][c] != X.f["tdate"][k]]
+    def draw(self, k: int, unit: int, size: int, after: bool = False) -> np.ndarray:
+        """Registered: the same ISO week, another trading date. after (amendment A1): the 7 calendar days after the trade's date."""
+        X, td = self.X, self.X.f["tdate"]
+        if after:
+            c = self.kk[np.searchsorted(td[self.kk], td[k], side="right"): np.searchsorted(td[self.kk], td[k] + AFTER_DAYS, side="right")]
+            c = c[self.terc[c] == self.terc[k]]
+        else:
+            c = self.g.get(int(self.week[k] * 10 + self.terc[k]), np.zeros(0, np.int64))
+            c = c[td[c] != td[k]]
         gap = np.abs(X.f["nymin"][c] - X.f["nymin"][k])
         gap = np.minimum(gap, 1440 - gap)
         pick = c[gap <= 60]
@@ -269,11 +278,11 @@ class Pool:
             pick = c[gap <= 120]
         if len(pick) < MIN_MATCH:
             return pick[:0]
-        return H.seeded_rng([SEED, unit, int(k)]).choice(pick, size=min(size, len(pick)), replace=False)
+        return H.seeded_rng([SEED, unit + 1000 * after, int(k)]).choice(pick, size=min(size, len(pick)), replace=False)
 
-    def rate(self, z: dict, unit: int) -> dict:
+    def rate(self, z: dict, unit: int, after: bool = False) -> dict:
         """Share of the matches that reach each target first, among those decided."""
-        X, pick = self.X, self.draw(z["k"], unit, K_RND)
+        X, pick = self.X, self.draw(z["k"], unit, K_RND, after)
         out: dict = {"n": int(len(pick))}
         for T in TPS:
             w = n = 0
@@ -310,18 +319,19 @@ def classify(X: B.Ctx, i: int, d: int) -> str:
 
 def the_map(X: B.Ctx, evs: list[dict], pool: Pool) -> dict:
     ev = {k: 0 for k in CLASSES}
-    rnd = {k: 0.0 for k in CLASSES}
-    m = 0
     for e in evs:
         ev[classify(X, e["i"], e["d"])] += 1
-        pick = pool.draw(e["i"] + 1, 99, K_MAP)
-        if len(pick):
-            m += 1
+    n = len(evs)
+    out = {"events": n, "event_share": {k: v / n if n else None for k, v in ev.items()}, "event_count": ev}
+    for name, after in (("random", False), ("random_after", True)):
+        rnd, m = {k: 0.0 for k in CLASSES}, 0
+        for e in evs:
+            pick = pool.draw(e["i"] + 1, 99, K_MAP, after)
+            m += len(pick) > 0
             for k in pick:
                 rnd[classify(X, int(k) - 1, e["d"])] += 1.0 / len(pick)
-    n = len(evs)
-    return {"events": n, "event_share": {k: v / n if n else None for k, v in ev.items()}, "event_count": ev,
-            "events_with_random": m, "random_share": {k: v / m if m else None for k, v in rnd.items()}}
+        out[f"events_with_{name}"], out[f"{name}_share"] = m, {k: v / m if m else None for k, v in rnd.items()}
+    return out
 
 
 # ---------------------------------------------------------------- statistics
@@ -344,10 +354,11 @@ def cell(trs: list[dict], T: float, seed: int) -> dict:
     w = sum(z["T"][T]["out"] == "WIN" for z in dec)
     out = {"filled": len(trs), "decided": len(dec), "wins": w, "ambiguous": sum(z["T"][T]["out"] == "AMBIGUOUS" for z in dec),
            "rate": w / len(dec) if dec else None, "wilson95": list(H.wilson(w, len(dec))) if dec else None}
-    ctl = [z for z in dec if z["rnd"].get(T) is not None]
-    out["with_control"] = len(ctl)
-    out["random_rate"] = float(np.mean([z["rnd"][T] for z in ctl])) if ctl else None
-    out["lift"] = boot(np.array([(z["T"][T]["out"] == "WIN") - z["rnd"][T] for z in ctl], float), np.array([z["day"] for z in ctl]), seed)
+    for key, tail in (("rnd", ""), ("rnd_after", "_after")):                    # the registered control, and amendment A1's
+        ctl = [z for z in dec if z[key].get(T) is not None]
+        out["with_control" + tail] = len(ctl)
+        out["random_rate" + tail] = float(np.mean([z[key][T] for z in ctl])) if ctl else None
+        out["lift" + tail] = boot(np.array([(z["T"][T]["out"] == "WIN") - z[key][T] for z in ctl], float), np.array([z["day"] for z in ctl]), seed + (tail != "") * 5)
     days = np.array([z["day"] for z in trs])
     for name, key in (("net_r", "R"), ("net_r_zero_cost", "R0"), ("net_r_screen_cost", "Rs")):
         out[name] = boot(np.array([z["T"][T][key] for z in trs], float), days, seed + 1)
@@ -357,15 +368,15 @@ def cell(trs: list[dict], T: float, seed: int) -> dict:
 
 
 def verdicts(res: dict) -> None:
-    ps = B.holm([res[c]["+10"]["lift"]["p"] for c in CANDS])
+    pos = lambda b: b["mean"] is not None and b["mean"] > 0  # noqa: E731
+    ps = B.holm([max(res[c]["+10"]["lift"]["p"], res[c]["+10"]["lift_after"]["p"]) for c in CANDS])      # amendment A1: both controls
     for c, hp in zip(CANDS, ps):
         a, r = res[c]["+10"], res[c]
         per = [r["2020-2023"], r["2024-2026"]]
-        checks = {"lift_holm": bool(a["lift"]["mean"] is not None and a["lift"]["mean"] > 0 and hp < ALPHA),
+        checks = {"lift_holm": bool(pos(a["lift"]) and pos(a["lift_after"]) and hp < ALPHA),
                   "net_r_lower_above_zero": bool(a["net_r"]["ci95"] and a["net_r"]["ci95"][0] > 0),
                   "decided_300": a["decided"] >= MIN_DECIDED,
-                  "both_periods": all(p["lift"]["mean"] is not None and p["lift"]["mean"] > 0 and p["net_r"]["mean"] is not None and p["net_r"]["mean"] > 0
-                                      for p in per)}
+                  "both_periods": all(pos(p["lift"]) and pos(p["lift_after"]) and pos(p["net_r"]) for p in per)}
         r["holm_p"], r["checks"] = hp, checks
         r["verdict"] = "INSUFFICIENT" if not checks["decided_300"] else "PROMISING ON READ DATA" if all(checks.values()) else "FAIL"
         r["target_90_met"] = bool(a["wilson95"] and a["wilson95"][0] >= 0.90)
@@ -383,7 +394,7 @@ def analyse(X: B.Ctx, d_at: np.ndarray, with_map: bool = True) -> dict:
     for u, unit in enumerate(UNITS):
         trs, oc = trades(X, evs, unit)
         for z in trs:
-            z["rnd"] = pool.rate(z, u)
+            z["rnd"], z["rnd_after"] = pool.rate(z, u), pool.rate(z, u, after=True)
         r = {"orders": oc}
         for q, T in enumerate(TPS):
             r[f"+{T:g}"] = cell(trs, T, 100 * u + 10 * q)
@@ -399,7 +410,7 @@ def analyse(X: B.Ctx, d_at: np.ndarray, with_map: bool = True) -> dict:
 
 # ---------------------------------------------------------------- simulated prices with no edge
 def simulate(seed: int, start: str = "2020-03-01", end: str = "2026-11-26", sigma: float = 6e-4, sub: int = 12) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
-    """A driftless random walk on gold's trading calendar, with a daily volatility cycle and slowly changing volatility, and unrelated
+    """A driftless random walk (continuous inside each bar) on gold's trading calendar, with a daily volatility cycle and slowly changing volatility, and unrelated
     random walks for EUR/USD, DXY and the real yield. No market price is read."""
     rng = H.seeded_rng([SEED, 7, seed])
     idx = pd.date_range(start, end, freq="5min", tz="UTC", inclusive="left")
@@ -419,8 +430,11 @@ def simulate(seed: int, start: str = "2020-03-01", end: str = "2026-11-26", sigm
     step = z.sum(1) - sg ** 2 / 2
     lo_ = np.cumsum(jump + np.r_[0.0, step[:-1]]) + math.log(2400.0)
     path = lo_[:, None] + np.cumsum(z - (sg ** 2 / 2 / sub)[:, None], axis=1)
-    o, c = np.exp(lo_), np.exp(path[:, -1])
-    df = pd.DataFrame({"open": o, "high": np.exp(np.maximum(path.max(1), lo_)), "low": np.exp(np.minimum(path.min(1), lo_)), "close": c}, index=idx)
+    # the high and low of the continuous path: inside each step the extreme of a Brownian bridge between its two ends
+    a, b, v = np.c_[lo_, path[:, :-1]], path, (sg ** 2 / sub)[:, None]
+    hi = (a + b + np.sqrt((b - a) ** 2 - 2 * v * np.log(rng.uniform(1e-300, 1, a.shape)))) / 2
+    lo = (a + b - np.sqrt((b - a) ** 2 - 2 * v * np.log(rng.uniform(1e-300, 1, a.shape)))) / 2
+    df = pd.DataFrame({"open": np.exp(lo_), "high": np.exp(hi.max(1)), "low": np.exp(lo.min(1)), "close": np.exp(path[:, -1])}, index=idx)
     ei = pd.date_range(start, end, freq="15min", tz="UTC", inclusive="left")
     ei = ei[~sources.gold_shut(ei)]
     eur = pd.DataFrame({"close": 1.1 * np.exp(np.cumsum(rng.normal(0, 3e-4, len(ei))))}, index=ei)
@@ -435,7 +449,8 @@ def one_sim(seed: int) -> dict:
     row = {"seed": seed, "events": r["events"]["used"], "map": r["map"]}
     for u in UNITS:
         a = r["units"][u]["+10"]
-        row[u] = {"decided": a["decided"], "rate": a["rate"], "random": a["random_rate"], "lift": a["lift"]["mean"], "p": a["lift"]["p"],
+        row[u] = {"decided": a["decided"], "rate": a["rate"], "random": a["random_rate"], "lift": a["lift"]["mean"], "random_after": a["random_rate_after"], "lift_after": a["lift_after"]["mean"],
+                  "p": a["lift"]["p"], "p_after": a["lift_after"]["p"], "p_both": max(a["lift"]["p"], a["lift_after"]["p"]),
                   "r0": a["net_r_zero_cost"]["mean"], "median_stop_s": a["median_stop_s"]}
     return row
 
@@ -444,16 +459,17 @@ def calibrate(sims: int, workers: int, first: int = 0) -> dict:
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
         rows = list(ex.map(one_sim, range(first, first + sims)))
-    out: dict = {"registration": REG, "sims": sims, "first_seed": first, "code_sha256": code_hash(), "units": {}}
+    out: dict = {"registration": REG, "what": "simulated prices with no edge; no market data", "sims": sims, "first_seed": first, "code_sha256": code_hash(), "units": {}}
     ms = lambda x: {"mean": float(np.mean(x)), "se": float(np.std(x, ddof=1) / math.sqrt(len(x)))}  # noqa: E731
     for u in UNITS:
         a = [r[u] for r in rows]
-        out["units"][u] = {"decided_per_sim": float(np.mean([x["decided"] for x in a])), "lift": ms([x["lift"] for x in a]), "rate": ms([x["rate"] for x in a]),
-                           "random": ms([x["random"] for x in a]), "net_r_zero_cost": ms([x["r0"] for x in a]),
-                           "share_p_below_05": float(np.mean([x["p"] < 0.05 for x in a])), "median_stop_s": float(np.mean([x["median_stop_s"] for x in a]))}
+        out["units"][u] = {"decided_per_sim": float(np.mean([x["decided"] for x in a])), "share_of_sims_with_300": float(np.mean([x["decided"] >= MIN_DECIDED for x in a])),
+                           **{k: ms([x[k] for x in a]) for k in ("rate", "random", "lift", "random_after", "lift_after")}, "net_r_zero_cost": ms([x["r0"] for x in a]),
+                           "share_p_below_05": {k: float(np.mean([x[k] < 0.05 for x in a])) for k in ("p", "p_after", "p_both")},
+                           "median_stop_s": float(np.mean([x["median_stop_s"] for x in a]))}
     out["events_per_sim"] = float(np.mean([r["events"] for r in rows]))
-    out["map_event"] = {k: float(np.mean([r["map"]["event_share"][k] for r in rows])) for k in CLASSES}
-    out["map_random"] = {k: float(np.mean([r["map"]["random_share"][k] for r in rows])) for k in CLASSES}
+    for nm in ("event", "random", "random_after"):
+        out[f"map_{nm}"] = {k: float(np.mean([r["map"][f"{nm}_share"][k] for r in rows])) for k in CLASSES}
     return out
 
 
