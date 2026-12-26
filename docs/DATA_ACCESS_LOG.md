@@ -62,7 +62,7 @@ Times are the first and last trial record (UTC). The commit is the one that adde
 | QPEE-TF1 | H1015, H1617, H1819 | 2026-12-14 22:11 | 2026-12-14 22:11 | QPEE-TF1 (15cb5d783, 2026-12-14) | tick flow in the alert candle |
 | QPEE-SQ1 | H1015, H1617, H1819 | 2026-12-21 08:00 | 2026-12-21 08:00 | QPEE-SQ1 (1f403b559, 2026-12-20) | day sequence of levels; 2009 failed its data check |
 | QPEE-CF1 | T2026 | 2026-12-21 11:56 | 2026-12-21 11:56 | QPEE-CF1 (b1901c7d4, 2026-12-21) | the two leads on 2020-2026 ticks; part B reads forward data once |
-| QPEE-OV1 | VAL, HOLD, Y2026 | 2026-12-26 00:00 | 2026-12-26 00:00 | QPEE-OV1 (branch) | entries $10-$20 beyond the alert price after a liquidation against the bias |
+| QPEE-OV1 | VAL, HOLD, Y2026 | 2026-12-26 00:00 | 2026-12-26 00:00 | QPEE-OV1 (branch), QPEE-OV1-A1 (branch) | entries $10-$20 beyond the alert price after a liquidation against the bias |
 
 ## Studies that read development or forward data only
 

@@ -1,0 +1,142 @@
+{
+ "id": "QPEE-OV1-A1",
+ "amends": "QPEE-OV1",
+ "created_utc": "2026-12-26",
+ "kind": "pre-outcome amendment: the no-edge calibration found the registered control off by more than 1 point",
+ "outcomes_seen_before_this_amendment": "None. Only simulated prices were read. No entry, race, rate, control or net R was computed on real gold prices, and the stage file that starts the run did not exist.",
+ "finding": {
+  "calibration": "160 simulated histories with no edge, code 27933f214dec3cc6, research/results/qpee_ov1_calibration.json. Lift in points, mean and 95% half-width; it should be zero.",
+  "lift_same_week_registered": {
+   "OV-L10": [
+    -4.0,
+    0.53
+   ],
+   "OV-L15": [
+    -3.9,
+    0.6
+   ],
+   "OV-L20": [
+    -3.23,
+    0.7
+   ],
+   "OV-RC": [
+    -2.15,
+    0.42
+   ],
+   "BASE": [
+    -3.0,
+    0.3
+   ]
+  },
+  "lift_days_after": {
+   "OV-L10": [
+    -1.57,
+    0.52
+   ],
+   "OV-L15": [
+    -1.41,
+    0.57
+   ],
+   "OV-L20": [
+    -1.07,
+    0.69
+   ],
+   "OV-RC": [
+    -0.3,
+    0.46
+   ],
+   "BASE": [
+    -0.06,
+    0.3
+   ]
+  },
+  "off_by_more_than_1_point_same_week": [
+   "OV-L10",
+   "OV-L15",
+   "OV-L20",
+   "OV-RC"
+  ],
+  "off_by_more_than_1_point_days_after": [
+   "OV-L10",
+   "OV-L15",
+   "OV-L20"
+  ],
+  "cause_1": "The same-week control includes days before the event. Those days helped to make the 1h and 4h trends and the macro signs that chose the direction, so random entries there succeed too often. The control is too strict, not too easy.",
+  "cause_1_numbers_pct": {
+   "what": "success rate of the matched random entries by where they lie, 40 other simulated histories",
+   "OV-L10": {
+    "days_before": 60.2,
+    "days_after": 56.3,
+    "any_week": 56.7
+   },
+   "OV-L15": {
+    "days_before": 60.3,
+    "days_after": 56.3,
+    "any_week": 57.0
+   },
+   "OV-L20": {
+    "days_before": 60.2,
+    "days_after": 56.1,
+    "any_week": 57.0
+   },
+   "OV-RC": {
+    "days_before": 40.1,
+    "days_after": 37.1,
+    "any_week": 37.0
+   },
+   "BASE": {
+    "days_before": 62.8,
+    "days_after": 57.0,
+    "any_week": 56.9
+   }
+  },
+  "cause_2": "Limit orders start slightly behind for two registered reasons: price must trade through the limit by half the spread, and a target touched inside the fill bar does not count.",
+  "cause_2_numbers_pct": {
+   "what": "success rate of the candidate itself, the same 40 histories",
+   "OV-L10": {
+    "registered_rules": 55.3,
+    "target_also_in_the_fill_bar": 56.2,
+    "fill_on_a_touch": 56.5
+   },
+   "OV-L15": {
+    "registered_rules": 55.4,
+    "target_also_in_the_fill_bar": 56.4,
+    "fill_on_a_touch": 56.5
+   },
+   "OV-L20": {
+    "registered_rules": 56.0,
+    "target_also_in_the_fill_bar": 56.9,
+    "fill_on_a_touch": 57.3
+   }
+  }
+ },
+ "change": {
+  "second_control": "For each filled trade, up to 50 market entries drawn exactly as the registered control (direction, stop, targets, New York clock, volatility tercile, at least 5 matches), but from the 7 calendar days after the trade's trading date. It is reported beside the registered control.",
+  "pass_rule": "A candidate must beat both controls. Its p-value is the larger of the two; Holm over the four candidates uses that value; both lifts must be above zero over the whole period and in 2020-2023 and 2024-2026. Every other condition is unchanged.",
+  "not_weaker": "The registered lift condition stays in full and a condition is added, so nothing that would have failed as registered can pass now.",
+  "cost_of_this_choice": "The registered control stays biased against the candidates by the points above. A candidate that beats the days-after control but not the registered one is a FAIL, and the results page shows both so that this can be seen.",
+  "limit_orders": "The two strict fill rules stay as registered. Their handicap is not added back to any result; the results page states it.",
+  "map": "The table of random times is given for both controls."
+ },
+ "expected_on_no_edge": {
+  "decided_trades_a_history": {
+   "OV-L10": 310,
+   "OV-L15": 209,
+   "OV-L20": 145,
+   "OV-RC": 314,
+   "BASE": 777
+  },
+  "share_of_histories_with_300_decided": {
+   "OV-L10": 0.65,
+   "OV-L15": 0.0,
+   "OV-L20": 0.0,
+   "OV-RC": 0.81
+  },
+  "note": "Simulated counts, not real ones. OV-L15 and OV-L20 will probably end INSUFFICIENT. The 300 stays."
+ },
+ "choices_the_registration_left_open": "Listed in the docstring of quantum/research/qpee_ov1.py, fixed before any real outcome.",
+ "unchanged": "Data, bias, levels, events, candidates, stops, exits, costs, size, seed, resamples, the 300-trade rule, both periods, the 90% rule, one run, no rescue.",
+ "code_sha256_16": {
+  "quantum/research/qpee_ov1.py": "27933f214dec3cc6"
+ }
+}
