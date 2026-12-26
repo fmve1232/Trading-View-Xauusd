@@ -1,0 +1,36 @@
+{
+ "registration": "QPEE-OV1",
+ "utc": "2026-12-26T20:22:14.147729+00:00",
+ "gold": {
+  "rows": 509379,
+  "duplicates": 0,
+  "unordered": 0,
+  "ohlc_inconsistent_dropped": 0,
+  "bars_in_weekly_closure": 34633,
+  "gaps_over_15min_in_trading_hours": 208,
+  "bars_range_over_15_atr": 108,
+  "first": "2020-03-16 01:10:00+00:00",
+  "last": "2026-11-18 21:40:00+00:00",
+  "kept": 509379,
+  "market_closed_dropped": 38496,
+  "kept_tradable": 470883
+ },
+ "gold_last_used": "2026-11-18 21:40:00+00:00",
+ "gold_bars": 470883,
+ "trading_dates": 1728,
+ "coverage": {
+  "dxy": 1.0,
+  "dfii10": 1.0
+ },
+ "dxy_rows": 2515,
+ "dfii10_rows": 5997,
+ "eur_rows": 178237,
+ "checks": {
+  "gold_reaches_2026_11_25": false,
+  "dxy_95": true,
+  "dfii10_95": true
+ },
+ "passed": false,
+ "input_sha256": "ae1bad293d440784",
+ "code_sha256": "27933f214dec3cc6"
+}
