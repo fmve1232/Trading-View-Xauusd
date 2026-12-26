@@ -1349,8 +1349,8 @@
     "HOLD",
     "Y2026"
    ],
-   "first_utc": "2026-12-26T00:00:00+00:00",
-   "last_utc": "2026-12-26T00:00:00+00:00",
+   "first_utc": "2026-12-26T20:58:50+00:00",
+   "last_utc": "2026-12-26T20:59:10+00:00",
    "purpose": "entries $10-$20 beyond the alert price after a liquidation against the bias",
    "approved": "Operator, 2026-12-26: \"Yes, approved, run QPEE-OV1 as written\""
   }

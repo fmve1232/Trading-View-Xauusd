@@ -44,7 +44,7 @@ def num(b: dict) -> str:
 def why(r: dict) -> str:
     c, a = r["checks"], r["+10"]
     bad = [t for k, t in (("decided_300", f"only {a['decided']} decided trades of the 300 required"), ("lift_holm", "not reliably better than random"),
-                          ("net_r_lower_above_zero", "the 95% range of net R reaches zero or below"), ("both_periods", "not positive in both periods")) if not c[k]]
+                          ("net_r_lower_above_zero", "loses money after costs, the whole 95% range is below zero" if a["net_r"]["ci95"] and a["net_r"]["ci95"][1] < 0 else "no reliable profit after costs"), ("both_periods", "not positive in both periods")) if not c[k]]
     return "; ".join(bad) or "every condition met"
 
 
@@ -105,7 +105,7 @@ def doc() -> str:
           "- **Limit orders start slightly behind.** The price must trade through the limit, and a target inside the fill bar does not count. Both rules are strict on purpose and were kept.", "",
           "## Data and limits", "",
           f"- **Gold:** Twelve Data, 5 minutes, {d['data']['first'][:10]} to {d['data']['last'][:10]}, {d['data']['bars']:,} bars. The data check passed: DXY gave a sign on {pct(g['coverage']['dxy'])} of the days, the real yield on {pct(g['coverage']['dfii10'])}.",
-          f"- **Bias:** macro and micro agreed on a direction in {pct(d['bias_share_of_bars']['up'] + d['bias_share_of_bars']['down'])} of the time.",
+          f"- **Bias:** macro and micro agreed on a direction {pct(d['bias_share_of_bars']['up'] + d['bias_share_of_bars']['down'])} of the time.",
           "- **End date:** the registration asked for gold up to 25 Nov 2026, but its file ends on 18 Nov, 21:40 UTC. The first attempt stopped at the data check with no outcome (`research/results/qpee_ov1_gate_run1.json`). Amendment A2 set the real end date.",
           "- **All of this history was read by earlier studies.** It can reject the idea or make it promising. It cannot confirm it.",
           "- **One run.** No other depth, stop, level or time window was tried, and none will be on this history.",
