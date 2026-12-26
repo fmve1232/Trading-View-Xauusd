@@ -60,11 +60,11 @@ jobs:
           python -m quantum.research.qpee_ov1 gate --rd rd --macro "$RUNNER_TEMP/macro" --out research/results/qpee_ov1_gate.json || rc=$?
           test -e research/results/qpee_ov1_gate.json || exit 1
           git add research/results/qpee_ov1_gate.json
-          git commit -q -m "QPEE-OV1: data gate (no outcome), run ${{ github.run_id }}" && git pull -q --rebase && git push -q
+          git commit -q -m "QPEE-OV1: data gate (no outcome), run ${{ github.run_id }}" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q
           exit $rc
 
       - name: The study, once
         run: |
           python -m quantum.research.qpee_ov1 study --rd rd --macro "$RUNNER_TEMP/macro" --out research/results/qpee_ov1.json
           git add research/results/qpee_ov1.json
-          git commit -q -m "QPEE-OV1: the one run, aggregates only, run ${{ github.run_id }}" && git pull -q --rebase && git push -q
+          git commit -q -m "QPEE-OV1: the one run, aggregates only, run ${{ github.run_id }}" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q
