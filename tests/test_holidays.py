@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from quantum import breakouts as B, holdout, holidays as H, sweeps as S
+from quantum import breakouts as B, holdout, holidays as H, keyzones as K, sweeps as S
 from quantum.data import sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +41,7 @@ def test_the_javascript_copies_are_equal(path):
 
 
 def test_the_frozen_engine_is_not_touched():
-    assert not {"holidays.py", "breakouts.py", "sweeps.py"} & set(holdout.ENGINE_SOURCES)
+    assert not {"holidays.py", "breakouts.py", "sweeps.py", "keyzones.py"} & set(holdout.ENGINE_SOURCES)
     assert not bool(sources.gold_shut(pd.DatetimeIndex(["2026-12-25T12:00Z"]))[0])       # known: the engine still reads these bars
 
 
@@ -81,6 +81,70 @@ def test_the_fast_lane_gets_no_level_for_a_shut_bar():
     t, c, h, lo = _tape(60)
     w = S.watch({"15m": _payload(t, c, h, lo)}, int(t[-1]) + 960)
     assert w is None or w["bar_t"] == XMAS                                   # the bar after the last real one, never a later one
+
+
+@pytest.mark.parametrize("at, sec, name", [
+    ("2026-12-24T18:30Z", 900, None), ("2026-12-24T18:45Z", 900, "Christmas"), ("2026-12-24T18:00Z", 3600, None),      # opened before the close
+    ("2026-12-27T22:45Z", 900, "Christmas"), ("2026-12-27T22:00Z", 3600, "Christmas"), ("2026-12-27T23:00Z", 900, None),
+    ("2026-12-27T22:00Z", 14400, None), ("2026-12-27T18:00Z", 14400, "Christmas"),                                     # 22:00 holds 23:00 to 02:00
+    ("2026-12-25T12:00Z", 0, "Christmas")])
+def test_shut_bar_keeps_the_4h_bar_across_the_reopening(at, sec, name):
+    assert H.shut_bar(H.epoch(at), sec) == name
+
+
+REOPEN = H.epoch("2026-12-27T23:00Z")
+
+
+def _pl(t, c, h, lo, sec=900):
+    p = _payload(t, c, h, lo)
+    p["meta"]["tf_sec"] = sec
+    return p
+
+
+def test_the_key_zones_keep_the_4h_bar_across_the_reopening():
+    t = [H.epoch(x) for x in ("2026-12-24T14:00Z", "2026-12-24T18:00Z", "2026-12-24T22:00Z", "2026-12-25T02:00Z", "2026-12-27T22:00Z")]
+    b = K.bars(_pl(np.array(t), [1.0] * 5, [2.0] * 5, [0.5] * 5, 14400))
+    assert list(b["t"]) == [t[0], t[1], t[4]] and len(b["h"]) == 3
+
+
+def _reopened(shut=60, real=5, step=-3.5):
+    """The tape with carried quotes, then real bars after the reopening that fall through them."""
+    t, c, h, lo = _tape(shut)
+    c2 = c[299] + step * np.arange(1, real + 1)
+    return (np.r_[t, REOPEN + 900 * np.arange(real)], np.r_[c, c2], np.r_[h, c2 + 1.5], np.r_[lo, c2 - 1.5])
+
+
+def _from_carried(z):
+    return any(XMAS + 900 <= s["t_known"] < REOPEN for s in z["sources"])
+
+
+def _messages(t, c, h, lo, first):
+    """The watch's events, run after each bar from index first on, as the site does; and the last zones."""
+    st, out = {}, []
+    for k in range(first, len(t) + 1):
+        p, now = {"15m": _pl(t[:k], c[:k], h[:k], lo[:k])}, int(t[k - 1]) + 960
+        zb = K.build(p, now)
+        out += K.watch(st, zb, K.bars(p["15m"]), now)
+    return [e for e in out if e["bar_t"] >= REOPEN], zb
+
+
+def test_the_key_zones_are_the_same_with_and_without_the_carried_quotes(monkeypatch):
+    """28 Dec 2026, 04:15 PKT: a KEY ZONE WATCH message said BROKEN about a zone made of holiday quotes, visited 53 times."""
+    t, c, h, lo = _reopened()
+    real = np.r_[0:300, 360:365]
+    a, za = _messages(t, c, h, lo, 361)
+    b, zb = _messages(t[real], c[real], h[real], lo[real], 301)
+    assert za["ok"] and za == zb and a == b
+    monkeypatch.setattr(H, "shut", lambda x: None)                            # as before the fix
+    old, zo = _messages(t, c, h, lo, 361)
+    assert za != zo and [e for e in old if _from_carried(e["zone"])]          # a phone message about a zone no trade ever made
+
+
+def test_the_key_zones_previous_day_is_the_last_real_one():
+    t, c, h, lo = _reopened()
+    s = {x["kind"]: x["price"] for x in K.level_sources(K.bars(_pl(t, c, h, lo)), 3.0)}
+    day = (t >= H.epoch("2026-12-23T23:00Z")) & (t < XMAS)                     # the trading day of 24 December
+    assert s["PDH"] == h[day].max() and s["PDL"] == lo[day].min()
 
 
 def test_the_calendar_reads_nothing_but_the_clock():
