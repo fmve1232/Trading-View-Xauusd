@@ -30514,6 +30514,34 @@
    "verdict": "NO TRADE",
    "reason": "an opposite 15m structure break came first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1796390100|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1796390100,
+   "t_close": 1796391000,
+   "dir": 1,
+   "p0": 3638.19,
+   "what": "PDL 3636.67 swept and rejected",
+   "id": 843,
+   "seen": 1798478362,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3653.19,
+   "invalid_at": 3625.19,
+   "cap_at": 3658.19,
+   "confirm20_at": 3658.19,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 71.32,
+   "why": "the first 15m close $15 beyond was $71.32 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1796391900,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $71.32 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
