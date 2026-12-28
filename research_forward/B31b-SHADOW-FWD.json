@@ -13940,6 +13940,30 @@
 "vol_ratio": 0.849,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1796338800|-1|EQL|3738.18",
+"module": "C",
+"dir": -1,
+"kind": "EQL",
+"lv": 3738.18,
+"order_t": 1796338800,
+"order_close": 1796339700,
+"recorded_utc": 1798435149,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3738.18,
+"market": null,
+"p_ref": 3738.18,
+"stop": 3741.1826,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
