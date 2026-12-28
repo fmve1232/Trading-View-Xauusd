@@ -1580,10 +1580,12 @@ every partition at once with the operator's approval. `docs/DATA_ACCESS_LOG.md` 
 
 | Period | Studies that read it |
 |---|---|
-| Validation, 24 Jan 2023 to 1 Jul 2024 | 19 |
-| Holdout, 1 Jul 2024 to 1 Jan 2026 | 14 |
-| 2026 up to each study (never sealed) | 25 |
+| Validation, 24 Jan 2023 to 1 Jul 2024 | 20 |
+| Holdout, 1 Jul 2024 to 1 Jan 2026 | 15 |
+| 2026 up to each study (never sealed) | 26 |
 | HistData ticks 2010 to 2015, 2016 to 2017, 2018 to 2019, and Jan 2020 to Nov 2026 | 5, 5, 3 and 1 |
+
+The counts follow `research/lineage/data_access.json`; QPEE-OV1, approved on 26 December 2026, added one to each of the first three.
 
 HistData 2009 failed its data check. No outcome was read from it, and it is not usable.
 
