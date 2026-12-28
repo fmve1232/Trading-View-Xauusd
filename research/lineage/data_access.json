@@ -62,7 +62,10 @@
   "B31b-W8.json",
   "B31b-W8-cost.json",
   "B31b-W12.json",
-  "B31b-W13.json"
+  "B31b-W13.json",
+  "QPEE-OV1.json",
+  "QPEE-OV1-A1.json",
+  "QPEE-OV1-A2.json"
  ],
  "branch_only_modules": [
   "w3liq.py",
@@ -71,7 +74,9 @@
   "w7breakout.py",
   "w8quality.py",
   "w12session.py",
-  "w13precision.py"
+  "w13precision.py",
+  "qpee_ov1.py",
+  "qpee_ov1_report.py"
  ],
  "registration_commits": {
   "B10.json": "51acb002e, 2026-11-11",
@@ -1328,6 +1333,31 @@
    "first_utc": "2026-12-21T11:56:48.162434+00:00",
    "last_utc": "2026-12-21T11:56:48.162538+00:00",
    "purpose": "the two leads on 2020-2026 ticks; part B reads forward data once"
+  },
+  {
+   "study": "QPEE-OV1",
+   "ledger_names": [
+    "QPEE-OV1"
+   ],
+   "registrations": [
+    "QPEE-OV1.json",
+    "QPEE-OV1-A1.json",
+    "QPEE-OV1-A2.json"
+   ],
+   "modules": [
+    "qpee_ov1.py",
+    "qpee_ov1_report.py"
+   ],
+   "reads": [
+    "DEV",
+    "VAL",
+    "HOLD",
+    "Y2026"
+   ],
+   "first_utc": "2026-12-26T20:58:50+00:00",
+   "last_utc": "2026-12-26T20:59:10+00:00",
+   "purpose": "entries $10-$20 beyond the alert price after a liquidation against the bias",
+   "approved": "Operator, 2026-12-26: \"Yes, approved, run QPEE-OV1 as written\""
   }
  ]
 }

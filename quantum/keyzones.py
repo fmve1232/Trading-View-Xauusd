@@ -20,6 +20,7 @@ mark on M15 / M30 / H1 / H4 and the structure of each timeframe, with reproducib
     flipped zone), and BROKEN on the bar whose close accepts it; after either message, that price band gets no
     further AT ZONE until a closed bar is 1.5 x ATR14(15m) away from it (by price band, not zone id, since a cluster's
     id can change as levels roll);
+  * bars inside an exchange holiday are left out (quantum/holidays.py): no swing, level, visit or ATR comes from them;
   * structure per timeframe: the last swing highs / lows (lower highs and lower lows = bearish, higher highs and higher
     lows = bullish, else mixed), the EMA20 / 50 / 100 / 200 stack, and the last BOS / CHoCH / MSS marker of the engine.
 
@@ -33,7 +34,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import sessions, shadow, ta
+from . import holidays, sessions, shadow, ta
 
 ZONE_TFS = {"15m": 900, "30m": 1800, "1h": 3600, "4h": 14400}
 PIVOT = 3
@@ -55,7 +56,8 @@ def _num(a) -> np.ndarray:
 
 
 def bars(p: dict | None) -> dict | None:
-    """Closed OHLC arrays of a payload (the chart holds closed bars only), or None."""
+    """Closed OHLC arrays of a payload (the chart holds closed bars only), or None. A bar inside an exchange holiday is left out: Twelve
+    Data carries the last quote with a few cents of jitter there (docs/data/HOLIDAY_GUARD.md)."""
     if not p or p.get("meta", {}).get("synthetic") or not (p.get("chart") or {}).get("t"):
         return None
     ch = p["chart"]
@@ -64,7 +66,9 @@ def bars(p: dict | None) -> dict | None:
     t = np.asarray(ch["t"], np.int64)
     o, h, l, c = (_num(ch[k]) for k in ("o", "h", "l", "c"))
     ok = np.isfinite(o) & np.isfinite(h) & np.isfinite(l) & np.isfinite(c)
-    return {"t": t[ok], "o": o[ok], "h": h[ok], "l": l[ok], "c": c[ok], "sec": int(p["meta"].get("tf_sec") or 0)}
+    sec = int(p["meta"].get("tf_sec") or 0)
+    ok &= np.array([holidays.shut_bar(int(x), sec) is None for x in t])
+    return {"t": t[ok], "o": o[ok], "h": h[ok], "l": l[ok], "c": c[ok], "sec": sec}
 
 
 def atr14(b: dict) -> float:
