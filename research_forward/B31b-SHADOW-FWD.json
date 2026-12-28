@@ -14085,6 +14085,31 @@
 "cost": 0.97,
 "status": "REJECTED",
 "why": "stop"
+},
+{
+"key": "C|1796352300|-1|EQL|3726.11",
+"module": "C",
+"dir": -1,
+"kind": "EQL",
+"lv": 3726.11,
+"order_t": 1796352300,
+"order_close": 1796353200,
+"recorded_utc": 1798448647,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3726.11,
+"market": null,
+"p_ref": 3726.11,
+"stop": 3730.846,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": false,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REJECTED",
+"why": "stop"
 }
 ],
 "days": [
