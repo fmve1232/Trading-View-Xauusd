@@ -1,4 +1,4 @@
-# Twelve Data against the live OANDA stream and COMEX futures, through the sweep alerts' own rule (docs/PROPOSAL_ALERT_FEED.md).
+# Twelve Data against the live OANDA stream, the cTrader demo feed and COMEX futures, through the sweep and breakout alerts' own rules (docs/PROPOSAL_ALERT_FEED.md).
 # Read only: no secret, no write permission. Only aggregates leave the machine; the candles are deleted with it.
 name: feed-side-by-side
 
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/alert-feed-proposal"]
-    paths: [".github/workflows/feed-side-by-side.yml", "audit/tools/feed_side_by_side.py", "audit/tools/oanda_bars_read.mjs"]
+    paths: [".github/workflows/feed-side-by-side.yml", "audit/tools/feed_side_by_side.py", "audit/tools/live_bars_read.mjs"]
 
 permissions:
   contents: read
@@ -32,5 +32,5 @@ jobs:
       - name: Compare
         shell: bash
         run: |
-          node audit/tools/oanda_bars_read.mjs "https://fmve1232.github.io/Trading-View-Xauusd/" "$RUNNER_TEMP/oanda.json"
-          python audit/tools/feed_side_by_side.py --store store --oanda "$RUNNER_TEMP/oanda.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          node audit/tools/live_bars_read.mjs "https://fmve1232.github.io/Trading-View-Xauusd/" "$RUNNER_TEMP/live.json"
+          python audit/tools/feed_side_by_side.py --store store --live "$RUNNER_TEMP/live.json" | tee -a "$GITHUB_STEP_SUMMARY"
