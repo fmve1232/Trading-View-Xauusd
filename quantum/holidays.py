@@ -4,7 +4,7 @@ Why: Twelve Data prints a carried-forward quote with a few cents of jitter while
 the daily break, not on holidays. After the early close of 24 December 2026 the sweep and breakout monitors took that jitter for real
 bars and sent alerts (docs/data/HOLIDAY_GUARD.md). gold_shut itself is part of the frozen engine and is not changed.
 
-Used by breakouts._bars (so also by sweeps and the fast lane's levels), the quantum-site gate job (no run while shut) and Amendment K's
+Used by breakouts._bars (so also by sweeps and the fast lane's levels), keyzones.bars, the quantum-site gate job (no run while shut) and Amendment K's
 reading. scheduler/worker.js HOLIDAYS (scheduler, relay, fast lane) and site/app.js HOLIDAYS are copies;
 tests/test_holidays.py keeps the three equal. Standard library only: the gate job runs this file on its own.
 
@@ -33,6 +33,12 @@ SPANS = tuple((epoch(a), epoch(b), name) for a, b, name in CLOSED)
 def shut(t: float) -> str | None:
     """The holiday's name when gold is shut for it at t (seconds, UTC), else None. A bar belongs to it by its opening time."""
     return next((name for a, b, name in SPANS if a <= t < b), None)
+
+
+def shut_bar(t: float, sec: int) -> str | None:
+    """The holiday's name when a whole bar of sec seconds that opens at t lies inside it, else None. The 4-hour bar across the reopening
+    opens at 22:00 UTC, inside the closure, but the engine builds it from the hours after 23:00 only: it is a real bar."""
+    return shut(t) if shut(t + max(sec, 1) - 1) else None
 
 
 def no_run(t: float) -> str | None:
