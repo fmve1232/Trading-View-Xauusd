@@ -15825,6 +15825,30 @@
 "vol_ratio": 0.502,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1796645700|-1|ASL|3761.52",
+"module": "C",
+"dir": -1,
+"kind": "ASL",
+"lv": 3761.52,
+"order_t": 1796645700,
+"order_close": 1796646600,
+"recorded_utc": 1798550369,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3761.52,
+"market": null,
+"p_ref": 3761.52,
+"stop": 3775.3596000000002,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 1.294,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
