@@ -31371,6 +31371,34 @@
    "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
    "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 46% of 949 trades (2020-22, 95% 43%-49%) against a break-even of 47.4%; FAIL (B21 H5 / H6)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "SWEEP|15m|1796650200|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1796650200,
+   "t_close": 1796651100,
+   "dir": 1,
+   "p0": 3764.22,
+   "what": "sweep at TDL 3756.29",
+   "id": 868,
+   "seen": 1798572826,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3779.22,
+   "invalid_at": 3751.22,
+   "cap_at": 3784.22,
+   "confirm20_at": 3784.22,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 21.07,
+   "why": "the first 15m close $15 beyond was $21.07 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1796655600,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $21.07 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
