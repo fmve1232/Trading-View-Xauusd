@@ -31399,6 +31399,69 @@
    "verdict": "NO TRADE",
    "reason": "the first 15m close $15 beyond was $21.07 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "ENG|1h|1798552800|-1",
+   "kind": "ENG",
+   "tf": "1h",
+   "t": 1798552800,
+   "t_close": 1798556400,
+   "dir": -1,
+   "p0": 3575.73,
+   "what": "engine 1h signal, TQ 61",
+   "id": 863,
+   "seen": 1798556676,
+   "backfill": false,
+   "late": false,
+   "repeats": 3,
+   "confirm_at": 3560.73,
+   "invalid_at": 3588.73,
+   "cap_at": 3555.73,
+   "confirm20_at": 3555.73,
+   "status": "CONFIRMED",
+   "bars": 2,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but INSUFFICIENT DATA \u2014 NOT STATISTICALLY VALIDATED: +$15 before -$13 after a $15 confirmation was 60% of 20 trades (2020-22, 95% 39%-78%) against a break-even of 47.4%; INSUFFICIENT: too few confirmed signals (20 in 2020-22, 7 in 2023-24)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "t_conf": 1798558200,
+   "entry": 3560.51,
+   "entry_px": 3560.51,
+   "move_usd": 15.22,
+   "sl": 3573.51,
+   "tp1": 3545.51,
+   "tp2": 3540.51,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "CONFIRMED",
+    "scan_t": null,
+    "t": 1798563600,
+    "px": 3552.82
+   },
+   "result": {
+    "T15": {
+     "out": "TP",
+     "usd": 15.0,
+     "mfe": 15.0,
+     "mae": 6.33,
+     "mfe_px": 15.0,
+     "mae_px": 6.329999999999927,
+     "t": 1798570800,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "TP",
+     "usd": 20.0,
+     "mfe": 20.0,
+     "mae": 6.33,
+     "mfe_px": 20.0,
+     "mae_px": 6.329999999999927,
+     "t": 1798573500,
+     "scan_t": null
+    }
+   },
+   "t_done": 1798573500
   }
  ]
 }
