@@ -3,127 +3,6 @@
  "started_utc": 1793987456,
  "setups": [
   {
-   "id": 168,
-   "tf": "15m",
-   "t": 1794974400,
-   "t_dec": 1794975300,
-   "dir": -1,
-   "entry": 3785.26,
-   "kind": "BREAKOUT",
-   "levels": [
-    [
-     "TDL",
-     3786.01
-    ],
-    [
-     "1HL",
-     3786.01
-    ]
-   ],
-   "zones": [
-    "below value-area low 3848.99"
-   ],
-   "sl": 3798.26,
-   "tp": 3770.26,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": false
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794975672,
-   "result": "TP",
-   "t_res": 1794987300,
-   "mfe": 19.270000000000437,
-   "mae": 11.819999999999709,
-   "bars": 41,
-   "path": "5m"
-  },
-  {
-   "id": 170,
-   "tf": "15m",
-   "t": 1794982500,
-   "t_dec": 1794983400,
-   "dir": -1,
-   "entry": 3779.38,
-   "kind": "BREAKOUT",
-   "levels": [
-    [
-     "TDL",
-     3779.46
-    ],
-    [
-     "4HL",
-     3779.46
-    ],
-    [
-     "1HL",
-     3779.46
-    ]
-   ],
-   "zones": [
-    "below value-area low 3846.44"
-   ],
-   "sl": 3792.38,
-   "tp": 3764.38,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": false
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794983856,
-   "result": "TP",
-   "t_res": 1794989400,
-   "mfe": 19.980000000000018,
-   "mae": 3.5899999999996908,
-   "bars": 21,
-   "path": "5m"
-  },
-  {
-   "id": 171,
-   "tf": "15m",
-   "t": 1794985200,
-   "t_dec": 1794986100,
-   "dir": -1,
-   "entry": 3773.35,
-   "kind": "BREAKOUT",
-   "levels": [
-    [
-     "TDL",
-     3774.48
-    ],
-    [
-     "1HL",
-     3774.48
-    ]
-   ],
-   "zones": [
-    "below value-area low 3835.70"
-   ],
-   "sl": 3786.35,
-   "tp": 3758.35,
-   "checks": {
-    "major": false,
-    "trend": true,
-    "bias": true,
-    "session": true
-   },
-   "confirmed": false,
-   "phone": false,
-   "t_alert": 1794986578,
-   "result": "TP",
-   "t_res": 1794990000,
-   "mfe": 15.960000000000036,
-   "mae": 1.7699999999999818,
-   "bars": 14,
-   "path": "5m"
-  },
-  {
    "id": 173,
    "tf": "15m",
    "t": 1794988800,
@@ -18283,16 +18162,121 @@
    "mae": 13.080000000000382,
    "bars": 38,
    "path": "5m"
+  },
+  {
+   "id": 669,
+   "tf": "15m",
+   "t": 1798549200,
+   "t_dec": 1798550100,
+   "dir": 1,
+   "entry": 3591.23,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3587.57
+    ]
+   ],
+   "zones": [
+    "value-area low 3588.05"
+   ],
+   "sl": 3578.23,
+   "tp": 3606.23,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798550369,
+   "result": "SL",
+   "t_res": 1798554900,
+   "mfe": 8.090000000000146,
+   "mae": 13.75,
+   "bars": 17,
+   "path": "5m"
+  },
+  {
+   "id": 670,
+   "tf": "15m",
+   "t": 1798550100,
+   "t_dec": 1798551000,
+   "dir": -1,
+   "entry": 3590.93,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HH",
+     3592.48
+    ]
+   ],
+   "zones": [
+    "POC 3590.10 (15m engine profile, last 100 bars, GC futures volume)"
+   ],
+   "sl": 3603.93,
+   "tp": 3575.93,
+   "checks": {
+    "major": false,
+    "trend": true,
+    "bias": true,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798551267,
+   "result": "TP",
+   "t_res": 1798555200,
+   "mfe": 16.56999999999971,
+   "mae": 8.390000000000327,
+   "bars": 15,
+   "path": "5m"
+  },
+  {
+   "id": 672,
+   "tf": "15m",
+   "t": 1798552800,
+   "t_dec": 1798553700,
+   "dir": 1,
+   "entry": 3589.17,
+   "kind": "SWEEP",
+   "levels": [
+    [
+     "1HL",
+     3586.8
+    ]
+   ],
+   "zones": [
+    "value-area low 3588.05"
+   ],
+   "sl": 3576.17,
+   "tp": 3604.17,
+   "checks": {
+    "major": false,
+    "trend": false,
+    "bias": false,
+    "session": true
+   },
+   "confirmed": false,
+   "phone": false,
+   "t_alert": 1798553927,
+   "result": "SL",
+   "t_res": 1798555200,
+   "mfe": 2.5099999999997635,
+   "mae": 14.809999999999945,
+   "bars": 6,
+   "path": "5m"
   }
  ],
  "live": {
   "BREAKOUT": [
-   288,
-   129
+   285,
+   126
   ],
   "SWEEP": [
-   132,
-   50
+   135,
+   51
   ],
   "4H BREAKOUT": [
    79,
