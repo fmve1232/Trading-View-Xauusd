@@ -15970,6 +15970,30 @@
 "vol_ratio": 4.991,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1798559100|-1|PWL|3567.61",
+"module": "C",
+"dir": -1,
+"kind": "PWL",
+"lv": 3567.61,
+"order_t": 1798559100,
+"order_close": 1798560000,
+"recorded_utc": 1798560272,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3567.61,
+"market": null,
+"p_ref": 3567.61,
+"stop": 3584.0704,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON+NY",
+"ranging": false,
+"vol_ratio": 2.67,
+"cost": 0.77,
+"status": "REPEAT"
 }
 ],
 "days": [
