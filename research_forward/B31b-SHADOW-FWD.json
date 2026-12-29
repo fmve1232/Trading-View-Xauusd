@@ -15435,6 +15435,58 @@
 "vol_ratio": 0.986,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1796867100|-1|PWL|3790.02",
+"module": "C",
+"dir": -1,
+"kind": "PWL",
+"lv": 3790.02,
+"order_t": 1796867100,
+"order_close": 1796868000,
+"recorded_utc": 1798523170,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3790.02,
+"market": null,
+"p_ref": 3790.02,
+"stop": 3801.6462,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": true,
+"vol_ratio": 0.55,
+"cost": 0.97,
+"status": "DONE",
+"fill_t": 1796873400,
+"fill_bar_t": 1796873400,
+"day": "2026-12-10",
+"entry": 3790.02,
+"D": 11.63,
+"lots": 0.516,
+"out": [
+"TP",
+"TP",
+"SL"
+],
+"exit_t": 1796875200,
+"exit_bar_t": 1796874300,
+"r1": 0.7169,
+"ladder_r": 0.5846,
+"ladder_usd": 379.97,
+"ladder_r_op": 0.6792,
+"mfe": 13.84,
+"mae": 0.0,
+"min_to_tp1": 15,
+"mirror": {
+"out": [
+"SL",
+"SL",
+"SL"
+],
+"ladder_r": -1.0
+}
 }
 ],
 "days": [
