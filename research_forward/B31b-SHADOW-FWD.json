@@ -15608,6 +15608,30 @@
 "vol_ratio": 1.545,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "D|1798524900|-1|VWAP|3614.07",
+"module": "D",
+"dir": -1,
+"kind": "VWAP",
+"lv": 3614.07,
+"order_t": 1798524900,
+"order_close": 1798525800,
+"recorded_utc": 1798526946,
+"timely": true,
+"entry_type": "MARKET",
+"limit": null,
+"market": 3613.96,
+"p_ref": 3613.96,
+"stop": 3619.487,
+"inval": null,
+"false_break": false,
+"vwap": 3606.57,
+"session": "ASIAN",
+"ranging": true,
+"vol_ratio": 1.563,
+"cost": 0.97,
+"status": "REPEAT"
 }
 ],
 "days": [
