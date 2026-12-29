@@ -14999,6 +14999,31 @@
 "vol_ratio": 0.756,
 "cost": 0.77,
 "status": "REPEAT"
+},
+{
+"key": "C|1798501500|1|NYH|3598.42",
+"module": "C",
+"dir": 1,
+"kind": "NYH",
+"lv": 3598.42,
+"order_t": 1798501500,
+"order_close": 1798502400,
+"recorded_utc": 1798502708,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3598.42,
+"market": null,
+"p_ref": 3598.42,
+"stop": 3593.9694,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "OFF",
+"ranging": false,
+"vol_ratio": 1.034,
+"cost": 0.97,
+"status": "REJECTED",
+"why": "stop"
 }
 ],
 "days": [
