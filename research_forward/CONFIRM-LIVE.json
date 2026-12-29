@@ -30837,6 +30837,69 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1796414400|1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1796414400,
+   "t_close": 1796415300,
+   "dir": 1,
+   "p0": 3785.83,
+   "what": "breakout at TDH 3785.56",
+   "id": 852,
+   "seen": 1798515253,
+   "backfill": false,
+   "late": true,
+   "repeats": 1,
+   "confirm_at": 3800.83,
+   "invalid_at": 3772.83,
+   "cap_at": 3805.83,
+   "confirm20_at": 3805.83,
+   "status": "CONFIRMED",
+   "bars": 96,
+   "scan_t": null,
+   "t_conf": 1796598900,
+   "entry": 3805.45,
+   "entry_px": 3805.45,
+   "move_usd": 19.62,
+   "sl": 3792.45,
+   "tp1": 3820.45,
+   "tp2": 3825.45,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "CONFIRMED",
+    "scan_t": null,
+    "t": 1796600700,
+    "px": 3807.87
+   },
+   "result": {
+    "T15": {
+     "out": "TP",
+     "usd": 15.0,
+     "mfe": 15.0,
+     "mae": 6.4,
+     "mfe_px": 15.0,
+     "mae_px": 6.399999999999636,
+     "t": 1796602500,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 18.2,
+     "mae": 13.0,
+     "mfe_px": 18.200000000000273,
+     "mae_px": 13.0,
+     "t": 1796606100,
+     "scan_t": null
+    }
+   },
+   "t_done": 1796606100,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 48% of 958 trades (2020-22, 95% 45%-52%) against a break-even of 47.4%; FAIL (B21 H7 / H8)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
