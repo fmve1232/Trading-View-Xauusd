@@ -1,2 +1,3 @@
 bar_open,run_utc,old_open,old_high,old_low,old_close,new_open,new_high,new_low,new_close,kind,ref_run,n_bars
 2026-12-28 23:40:00+00:00,2026-12-29T00:05:19Z,,,,,,,,,rebased,,1011
+2026-12-28 23:50:00+00:00,2026-12-29T00:19:21Z,42.224998,42.244999,42.220001,42.244999,42.224998,42.259998,42.215000,42.259998,changed,,
