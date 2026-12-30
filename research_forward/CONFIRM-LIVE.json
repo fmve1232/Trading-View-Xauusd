@@ -32135,6 +32135,69 @@
    "scan_t": null,
    "why": "price traded $13 against first",
    "t_done": 1798620300
+  },
+  {
+   "key": "GRAB|15m|1798594200|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1798594200,
+   "t_close": 1798595100,
+   "dir": 1,
+   "p0": 3549.93,
+   "what": "PDL 3537.44 swept and rejected",
+   "id": 877,
+   "seen": 1798595375,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3564.93,
+   "invalid_at": 3536.93,
+   "cap_at": 3569.93,
+   "confirm20_at": 3569.93,
+   "status": "CONFIRMED",
+   "bars": 16,
+   "verdict": "NO TRADE \u2014 INSUFFICIENT CONFIRMATION",
+   "reason": "confirmed, but NOT VALIDATED: its registered test failed: +$15 before -$13 after a $15 confirmation was 43% of 302 trades (2020-22, 95% 38%-49%) against a break-even of 47.4%; FAIL (B21 H1 / H2)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "t_conf": 1798609500,
+   "entry": 3565.05,
+   "entry_px": 3565.05,
+   "move_usd": 15.12,
+   "sl": 3552.05,
+   "tp1": 3580.05,
+   "tp2": 3585.05,
+   "rr1": 1.1538461538461537,
+   "rr2": 1.5384615384615385,
+   "x20": {
+    "status": "CONFIRMED",
+    "scan_t": null,
+    "t": 1798611300,
+    "px": 3570.3
+   },
+   "result": {
+    "T15": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 6.89,
+     "mae": 13.0,
+     "mfe_px": 6.889999999999873,
+     "mae_px": 13.0,
+     "t": 1798623000,
+     "scan_t": null
+    },
+    "T20": {
+     "out": "SL",
+     "usd": -13.0,
+     "mfe": 6.89,
+     "mae": 13.0,
+     "mfe_px": 6.889999999999873,
+     "mae_px": 13.0,
+     "t": 1798623000,
+     "scan_t": null
+    }
+   },
+   "t_done": 1798623000
   }
  ]
 }
