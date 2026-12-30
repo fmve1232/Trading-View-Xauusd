@@ -32396,6 +32396,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAKOUT|15m|1798631100|-1",
+   "kind": "BREAKOUT",
+   "tf": "15m",
+   "t": 1798631100,
+   "t_close": 1798632000,
+   "dir": -1,
+   "p0": 3532.63,
+   "what": "breakout at TDL 3533.04",
+   "id": 886,
+   "seen": 1798632279,
+   "backfill": false,
+   "late": false,
+   "repeats": 3,
+   "confirm_at": 3517.63,
+   "invalid_at": 3545.63,
+   "cap_at": 3512.63,
+   "confirm20_at": 3512.63,
+   "status": "INVALIDATED",
+   "bars": 9,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1798640100
   }
  ]
 }
