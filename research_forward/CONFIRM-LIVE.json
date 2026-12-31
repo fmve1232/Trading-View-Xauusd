@@ -33613,6 +33613,33 @@
    "scan_t": null,
    "why": "an opposite 15m structure break came first",
    "t_done": 1798727400
+  },
+  {
+   "key": "SWEEP|15m|1796812200|1",
+   "kind": "SWEEP",
+   "tf": "15m",
+   "t": 1796812200,
+   "t_close": 1796813100,
+   "dir": 1,
+   "p0": 3781.04,
+   "what": "sweep at TDL 3776.50",
+   "id": 925,
+   "seen": 1798734849,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3796.04,
+   "invalid_at": 3768.04,
+   "cap_at": 3801.04,
+   "confirm20_at": 3801.04,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "an opposite 15m structure break came first",
+   "t_done": 1796818500,
+   "verdict": "NO TRADE",
+   "reason": "an opposite 15m structure break came first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
