@@ -16412,13 +16412,35 @@
 "ranging": true,
 "vol_ratio": 0.839,
 "cost": 0.77,
-"status": "OPEN",
+"status": "DONE",
 "fill_t": 1798728300,
 "fill_bar_t": 1798728300,
 "day": "2026-12-31",
 "entry": 3578.33,
 "D": 10.67,
-"lots": 0.568
+"lots": 0.568,
+"out": [
+"TP",
+"TP",
+"SL"
+],
+"exit_t": 1798730100,
+"exit_bar_t": 1798729200,
+"r1": 0.8067,
+"ladder_r": 0.224,
+"ladder_usd": 145.63,
+"ladder_r_op": 0.2811,
+"mfe": 15.3,
+"mae": 3.13,
+"min_to_tp1": 15,
+"mirror": {
+"out": [
+"SL",
+"SL",
+"SL"
+],
+"ladder_r": -1.0
+}
 },
 {
 "key": "C|1796844600|-1|LOL|3769.39",
