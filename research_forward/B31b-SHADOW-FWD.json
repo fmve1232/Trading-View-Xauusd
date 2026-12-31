@@ -16287,6 +16287,31 @@
 "vol_ratio": null,
 "cost": 0.97,
 "status": "REPEAT"
+},
+{
+"key": "C|1796777100|1|PDH|3763.85",
+"module": "C",
+"dir": 1,
+"kind": "PDH",
+"lv": 3763.85,
+"order_t": 1796777100,
+"order_close": 1796778000,
+"recorded_utc": 1798693459,
+"timely": false,
+"entry_type": "RETEST",
+"limit": 3763.85,
+"market": null,
+"p_ref": 3763.85,
+"stop": 3756.7382000000002,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "ASIAN",
+"ranging": true,
+"vol_ratio": null,
+"cost": 0.97,
+"status": "REJECTED",
+"why": "room"
 }
 ],
 "days": [
