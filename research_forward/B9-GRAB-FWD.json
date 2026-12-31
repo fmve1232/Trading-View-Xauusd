@@ -1825,7 +1825,7 @@
    "src": "twelvedata:XAU/USD",
    "status": "OPEN",
    "mfe": 10.61,
-   "mae": 4.88,
+   "mae": 10.01,
    "id": 63,
    "alert": {
     "t": 1798686264,
@@ -1850,8 +1850,8 @@
    "tp": 3558.8,
    "sl": 3584.8,
    "src": "twelvedata:XAU/USD",
-   "status": "OPEN",
-   "mfe": 7.47,
+   "status": "TP",
+   "mfe": 14.09,
    "mae": 6.53,
    "id": 64,
    "alert": {
@@ -1859,7 +1859,9 @@
     "px": 3569.36,
     "t_px": 1798687979,
     "live": true
-   }
+   },
+   "t_res": 1798695000,
+   "bars": 25
   }
  ],
  "checks": [

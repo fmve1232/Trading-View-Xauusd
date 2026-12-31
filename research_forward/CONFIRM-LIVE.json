@@ -32937,6 +32937,33 @@
     }
    },
    "t_done": 1798686000
+  },
+  {
+   "key": "BREAK|15m|1798689600|1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1798689600,
+   "t_close": 1798690500,
+   "dir": 1,
+   "p0": 3576.9,
+   "what": "PDH 3571.94 broken",
+   "id": 908,
+   "seen": 1798690777,
+   "backfill": false,
+   "late": false,
+   "repeats": 0,
+   "confirm_at": 3591.9,
+   "invalid_at": 3563.9,
+   "cap_at": 3596.9,
+   "confirm20_at": 3596.9,
+   "status": "INVALIDATED",
+   "bars": 6,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)",
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1798695900
   }
  ]
 }
