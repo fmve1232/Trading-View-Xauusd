@@ -1,0 +1,41 @@
+{
+ "id": "B15c-ENGINE-FWD",
+ "registration": "research/registrations/B15c-ENGINE-FWD.json",
+ "started_utc": 1796027102,
+ "ended_utc": 1796245863,
+ "trades": [
+  {
+   "id": 34,
+   "tf": "15m",
+   "dir": -1,
+   "entry": 3626.46,
+   "t_dec": 1796047200,
+   "status": "TP",
+   "result": "TP",
+   "t_res": 1796048100,
+   "tp2_result": "BE",
+   "path": "5m",
+   "late": false,
+   "move_alert": 0.38,
+   "session": "London+NY"
+  },
+  {
+   "id": 35,
+   "tf": "15m",
+   "dir": -1,
+   "entry": 3617.29,
+   "t_dec": 1796139000,
+   "status": "TP",
+   "result": "TP",
+   "t_res": 1796140800,
+   "tp2_result": "TP2",
+   "path": "5m",
+   "late": false,
+   "move_alert": 0.05,
+   "session": "London+NY"
+  }
+ ],
+ "excluded": 0,
+ "checks": [],
+ "verdict": null
+}
