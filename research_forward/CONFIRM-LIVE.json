@@ -32991,6 +32991,33 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "GRAB|15m|1796772600|1",
+   "kind": "GRAB",
+   "tf": "15m",
+   "t": 1796772600,
+   "t_close": 1796773500,
+   "dir": 1,
+   "p0": 3756.57,
+   "what": "PDL 3754.84 swept and rejected",
+   "id": 910,
+   "seen": 1798698874,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3771.57,
+   "invalid_at": 3743.57,
+   "cap_at": 3776.57,
+   "confirm20_at": 3776.57,
+   "status": "INVALIDATED",
+   "bars": 96,
+   "scan_t": null,
+   "why": "price traded $13 against first",
+   "t_done": 1796781600,
+   "verdict": "NO TRADE",
+   "reason": "price traded $13 against first",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
