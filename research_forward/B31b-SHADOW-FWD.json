@@ -16389,6 +16389,30 @@
 "cost": 0.77,
 "status": "REJECTED",
 "why": "stop"
+},
+{
+"key": "C|1798727400|1|ASH|3578.33",
+"module": "C",
+"dir": 1,
+"kind": "ASH",
+"lv": 3578.33,
+"order_t": 1798727400,
+"order_close": 1798728300,
+"recorded_utc": 1798728567,
+"timely": true,
+"entry_type": "RETEST",
+"limit": 3578.33,
+"market": null,
+"p_ref": 3578.33,
+"stop": 3567.6586,
+"inval": null,
+"false_break": true,
+"vwap": null,
+"session": "LONDON",
+"ranging": true,
+"vol_ratio": 0.839,
+"cost": 0.77,
+"status": "PENDING"
 }
 ],
 "days": [
