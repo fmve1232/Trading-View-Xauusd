@@ -33750,6 +33750,34 @@
    "verdict": "NO TRADE",
    "reason": "price traded $13 against first",
    "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
+  },
+  {
+   "key": "BREAK|15m|1796848200|1",
+   "kind": "BREAK",
+   "tf": "15m",
+   "t": 1796848200,
+   "t_close": 1796849100,
+   "dir": 1,
+   "p0": 3814.68,
+   "what": "PDH 3798.81 broken",
+   "id": 931,
+   "seen": 1798755107,
+   "backfill": false,
+   "late": true,
+   "repeats": 0,
+   "confirm_at": 3829.68,
+   "invalid_at": 3801.68,
+   "cap_at": 3834.68,
+   "confirm20_at": 3834.68,
+   "status": "EXPIRED",
+   "bars": 96,
+   "scan_t": null,
+   "overshoot_usd": 34.38,
+   "why": "the first 15m close $15 beyond was $34.38 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "t_done": 1796850000,
+   "verdict": "NO TRADE",
+   "reason": "the first 15m close $15 beyond was $34.38 beyond the trigger price: over the $20 cap, so no entry (no chasing)",
+   "data_source": "twelvedata:XAU/USD 15m bars (closed bars only)"
   }
  ]
 }
