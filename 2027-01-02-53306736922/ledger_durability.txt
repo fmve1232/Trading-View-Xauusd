@@ -1,0 +1,4 @@
+200 consecutive ledger commits, 2026-12-29T18:49:01Z -> 2026-12-31T22:12:01Z (345822b57)
+append-only files: 11; lines appended: 1,142; closed trades moved to the archive: 0
+setups dropped from SETUP-LIVE.json by its 500 limit in these commits: 46
+records lost: 0

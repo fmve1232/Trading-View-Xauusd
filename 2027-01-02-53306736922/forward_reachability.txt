@@ -1,0 +1,55 @@
+/home/runner/work/_temp/ledger; as of 2026-12-31
+sweep               15m                   139 of 100              reached  —                           reached
+sweep               30m                    37 of 100           2027-03-10  2027-02-18 to 2027-04-07    in time
+sweep               1h                     19 of 100           2027-06-18  2027-04-23 to 2027-09-20    at risk
+sweep               4h                      7 of 100           2028-06-02  2027-10-18 to 2029-11-08    NOT in time
+sweep               1h and 4h together     26 of 100           2027-04-23  2027-03-19 to 2027-06-16    in time
+breakout E1         15m                    72 of 100           2027-01-18  2027-01-12 to 2027-01-25    in time
+breakout E1         30m                    43 of 100           2027-02-25  2027-02-10 to 2027-03-19    in time
+breakout E1         1h                     37 of 100           2027-03-10  2027-02-18 to 2027-04-07    in time
+breakout E1         4h                     11 of 100           2027-11-18  2027-07-16 to 2028-07-18    NOT in time
+breakout E1         1h and 4h together     48 of 100           2027-02-12  2027-02-02 to 2027-03-03    in time
+breakout E1         all timeframes        163 of 100              reached  —                           reached
+breakout E2         15m                    76 of 100           2027-01-14  2027-01-11 to 2027-01-20    in time
+breakout E2         30m                    50 of 100           2027-02-12  2027-02-01 to 2027-03-01    in time
+breakout E2         1h                     39 of 100           2027-03-04  2027-02-16 to 2027-03-31    in time
+breakout E2         4h                     21 of 100           2027-06-01  2027-04-13 to 2027-08-18    at risk
+breakout E2         1h and 4h together     60 of 100           2027-01-27  2027-01-20 to 2027-02-08    in time
+breakout E2         all timeframes        186 of 100              reached  —                           reached
+shadow module       A                       0 of 100   too few to project  —                           NOT in time
+shadow module       B                       0 of 100   too few to project  —                           NOT in time
+shadow module       C                       6 of 100           2028-12-22  2028-01-24 to 2031-03-17    NOT in time
+shadow module       D                      12 of 100           2027-12-09  2027-08-03 to 2028-08-08    NOT in time
+shadow module       E                       0 of 100   too few to project  —                           NOT in time
+shadow module       all together           18 of 100           2027-08-03  2027-05-24 to 2027-12-01    NOT in time
+engine signals      B15e                   23 of 100           2027-04-05  2027-03-05 to 2027-05-20    in time
+arm Treatment       5m                     19 of 50            2027-02-15  2027-01-28 to 2027-03-16    in time
+arm Treatment       5m                     19 of 100           2027-04-29  2027-03-22 to 2027-07-02    
+arm Treatment       15m                     5 of 50            2027-08-31  2027-05-03 to 2028-07-18    NOT in time
+arm Treatment       15m                     5 of 100           2028-05-26  2027-09-21 to 2030-03-19    
+arm Treatment       30m                     5 of 50            2027-08-31  2027-05-03 to 2028-07-18    NOT in time
+arm Treatment       30m                     5 of 100           2028-05-26  2027-09-21 to 2030-03-19    
+arm Treatment       1h                      5 of 50            2027-08-31  2027-05-03 to 2028-07-18    NOT in time
+arm Treatment       1h                      5 of 100           2028-05-26  2027-09-21 to 2030-03-19    
+arm Treatment       4h                      1 of 50    too few to project  —                           NOT in time
+arm Treatment       4h                      1 of 100   too few to project  —                           
+arm H1 Challenger   5m                     22 of 50            2027-02-04  2027-01-22 to 2027-02-26    in time
+arm H1 Challenger   5m                     22 of 100           2027-04-09  2027-03-09 to 2027-05-28    
+arm H1 Challenger   15m                     7 of 50            2027-06-17  2027-04-01 to 2027-12-08    NOT in time
+arm H1 Challenger   15m                     7 of 100           2027-12-29  2027-07-22 to 2029-01-01    
+arm H1 Challenger   30m                     4 of 50            2027-11-03  2027-05-25 to 2029-03-02    NOT in time
+arm H1 Challenger   30m                     4 of 100           2028-10-04  2027-11-08 to 2031-07-03    
+arm H1 Challenger   1h                      5 of 50            2027-08-31  2027-05-03 to 2028-07-18    NOT in time
+arm H1 Challenger   1h                      5 of 100           2028-05-26  2027-09-21 to 2030-03-19    
+arm H1 Challenger   4h                      1 of 50    too few to project  —                           NOT in time
+arm H1 Challenger   4h                      1 of 100   too few to project  —                           
+arm H4 Playbook     5m                    903 of 50               reached  —                           reached
+arm H4 Playbook     5m                    903 of 100              reached  —                           reached
+arm H4 Playbook     15m                   290 of 50               reached  —                           reached
+arm H4 Playbook     15m                   290 of 100              reached  —                           reached
+arm H4 Playbook     30m                   172 of 50               reached  —                           reached
+arm H4 Playbook     30m                   172 of 100              reached  —                           reached
+arm H4 Playbook     1h                     82 of 50               reached  —                           reached
+arm H4 Playbook     1h                     82 of 100           2027-01-07  2027-01-05 to 2027-01-11    
+arm H4 Playbook     4h                     20 of 50            2027-02-11  2027-01-27 to 2027-03-09    in time
+arm H4 Playbook     4h                     20 of 100           2027-04-21  2027-03-17 to 2027-06-21    
